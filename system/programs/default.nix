@@ -36,19 +36,20 @@
       };
     };
 
-    # Enable gamescope
     gamescope = {
       enable = true;
       capSysNice = true;
     };
-
-    # Enable gamemode
     gamemode.enable = true;
 
-    # GPG
     gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
+    };
+
+    appimage = {
+      enable = true;
+      binfmt = true;
     };
   };
 }

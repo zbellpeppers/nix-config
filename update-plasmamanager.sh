@@ -59,7 +59,7 @@ echo "Writing final Nix configuration to: $TARGET_FILE"
 # Write the header, overwriting the target file
 cat > "$TARGET_FILE" << EOF
 { inputs, ... }: {
-  imports = [ inputs.plasma-manager.homeManagerModules.plasma-manager ];
+  imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
 EOF
 
 # Append the processed body
