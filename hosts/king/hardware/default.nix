@@ -23,7 +23,7 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
-    device = "/dev/disk/by-label/nix-root";
+    device = "/dev/disk/by-label/NIX-ROOT";
     fsType = "btrfs";
     options = [
       "subvol=@"
@@ -35,7 +35,7 @@
   };
 
   fileSystems."/home" = {
-    device = "/dev/disk/by-label/nix-root";
+    device = "/dev/disk/by-label/NIX-ROOT";
     fsType = "btrfs";
     options = [
       "subvol=@home"
@@ -47,7 +47,7 @@
   };
 
   fileSystems."/nix" = {
-    device = "/dev/disk/by-label/nix-root";
+    device = "/dev/disk/by-label/NIX-ROOT";
     fsType = "btrfs";
     options = [
       "subvol=@nix"
@@ -59,7 +59,7 @@
   };
 
   fileSystems."/var" = {
-    device = "/dev/disk/by-label/nix-root";
+    device = "/dev/disk/by-label/NIX-ROOT";
     fsType = "btrfs";
     options = [
       "subvol=@var"

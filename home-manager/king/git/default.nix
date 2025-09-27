@@ -6,11 +6,11 @@
 
     # Credentials
     userName = "zbellpeppers";
-    userEmail = "github@bell-peppers.com";
+    userEmail = "codeberg@hide.bpf.onl";
 
     # Signing Configuration
     signing = {
-      key = "A582DBD744F07D8467B7889BE2C0C01207AB6977";
+      key = "B7DDB478CB99746DE4888642FF08A83746503DA1";
       signByDefault = true;
       signer = "${pkgs.gnupg}/bin/gpg2"; # Explicit path for NixOS
     };
@@ -48,12 +48,7 @@
         default = "simple";
       };
       init = {
-        defaultBranch = "master";
-      };
-      url = {
-        "git@github.com:" = {
-          insteadOf = "https://github.com/";
-        };
+        defaultBranch = "main";
       };
     };
   };

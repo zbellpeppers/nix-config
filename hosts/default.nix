@@ -49,14 +49,16 @@ let
           home-manager.extraSpecialArgs = {
             inherit inputs;
             flake = self;
-          } // extraHomeManagerConfig;
+          }
+          // extraHomeManagerConfig;
         }
         # Flatpak
         inputs.nix-flatpak.nixosModules.nix-flatpak
 
         # Ragenix repo
         inputs.ragenix.nixosModules.default
-      ] ++ modules;
+      ]
+      ++ modules;
 
       specialArgs = {
         inherit inputs;

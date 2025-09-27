@@ -1,20 +1,17 @@
 {
   pkgs,
+  inputs,
   ...
 }:
-let
-  sambashareGid = 3000; # Pick some GID > 1000
-in
 {
   imports = [
     ./boot
     ./flatpak
     ./hardware
-    ./server
+    # ./server
   ];
   # Host-specific configuration goes here
   networking.hostName = "king";
-  users.groups.sambashare.gid = sambashareGid;
 
   # User creation
   users.users.zachary = {
@@ -31,23 +28,6 @@ in
       "scanner"
       "podman"
       "i2c"
-      "sambashare"
-    ];
-  };
-
-  users.groups = {
-    sarah = {
-      gid = 1001;
-    };
-  };
-  # Sarah system user
-  users.users.sarah = {
-    isSystemUser = true;
-    description = "Sarah Bell Peppers";
-    shell = pkgs.fish;
-    group = "sarah";
-    extraGroups = [
-      "sambashare"
     ];
   };
 
@@ -56,12 +36,7 @@ in
     xserver = {
       videoDrivers = [ "amdgpu" ];
       xkb = {
-        extraLayouts.soul = {
-          description = "Soul layout";
-          languages = [ "eng" ];
-          symbolsFile = ./soul;
-        };
-        layout = "soul,us";
+        layout = "us";
         variant = ",";
         options = "grp:win_space_toggle,caps:capslock";
       };
@@ -72,6 +47,7 @@ in
 
   environment = {
     systemPackages = [
+      inputs.zen-browser.packages."x86_64-linux".default
     ];
     # Set default terminal editor to micro
     variables = {
