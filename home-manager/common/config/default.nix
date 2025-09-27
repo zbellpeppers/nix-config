@@ -4,6 +4,5 @@
     ./konsole
     ./persepolis
     ./speedcrunch
-    ./yakuake
   ];
 }

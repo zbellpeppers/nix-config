@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 {
   # Tealdeer (TLDR) Configuration
   programs.tealdeer = {

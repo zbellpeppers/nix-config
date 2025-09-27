@@ -130,7 +130,6 @@
     # Monitor brightness
     i2c.enable = true;
 
-    # Enable bluetooth - Activate on boot
     bluetooth = {
       enable = true;
       powerOnBoot = true;

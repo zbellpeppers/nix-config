@@ -1,6 +1,5 @@
 {
   pkgs,
-  inputs,
   ...
 }:
 {
@@ -12,9 +11,7 @@
   ];
 
   home.packages = with pkgs; [
-    obsidian
-    rustc
-    cargo
+    joplin-desktop
   ];
 
   home.username = "zachary";

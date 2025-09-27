@@ -25,6 +25,6 @@
   # Provides IP for Specific Scanner
   services.saned = {
     enable = true;
-    extraConfig = "192.168.1.109";
+    extraConfig = "192.168.5.109";
   };
 }

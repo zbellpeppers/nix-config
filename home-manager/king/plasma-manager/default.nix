@@ -345,10 +345,10 @@
       "kwinrc"."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
+      "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
+      "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       "kwinrc"."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/d531c95f-540c-49f6-b942-f38811bc1616"."tiles" = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";

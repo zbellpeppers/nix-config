@@ -8,12 +8,9 @@
     ./boot
     ./flatpak
     ./hardware
-    # ./server
   ];
-  # Host-specific configuration goes here
   networking.hostName = "king";
 
-  # User creation
   users.users.zachary = {
     isNormalUser = true;
     description = "Zachary Bell Peppers";
@@ -53,7 +50,6 @@
     variables = {
       EDITOR = "micro";
       VISUAL = "micro";
-      RUST_MIN_STACK = "16777216";
     };
   };
 
@@ -69,7 +65,6 @@
     timeZone = "America/New_York";
   };
 
-  # Select Internationalisation Properties.
   i18n = {
     defaultLocale = "en_US.UTF-8";
     extraLocaleSettings = {

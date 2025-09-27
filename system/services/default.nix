@@ -3,18 +3,11 @@
   ...
 }:
 {
-  systemd.services = {
-    systemd-udev-settle.enable = false; # May reduce booting time
-  };
-
   services = {
     # Packages that require higher permissions access
     udev.packages = with pkgs; [
       via
     ];
-
-    # OpenRGB control
-    hardware.openrgb.enable = true;
 
     # Openssh configuration
     openssh = {

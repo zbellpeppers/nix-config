@@ -36,12 +36,7 @@ in
     # Set default keyboard layout
     xserver = {
       xkb = {
-        extraLayouts.soul = {
-          description = "Soul layout";
-          languages = [ "eng" ];
-          symbolsFile = ./soul;
-        };
-        layout = "soul,us";
+        layout = "us";
         variant = ",";
         options = "grp:win_space_toggle,caps:capslock";
       };

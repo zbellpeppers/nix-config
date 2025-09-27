@@ -6,9 +6,8 @@
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
-      nerd-fonts.fira-code
+      nerd-fonts.roboto-mono
       roboto
-      roboto-mono
       roboto-serif
     ];
     fontconfig = {
@@ -16,7 +15,7 @@
       defaultFonts = {
         serif = [ "Roboto Serif" ];
         sansSerif = [ "Roboto" ];
-        monospace = [ "Roboto Mono" ];
+        # monospace = [ "Roboto Mono" ];
       };
     };
   };
