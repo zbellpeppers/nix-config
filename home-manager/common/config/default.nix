@@ -1,7 +1,6 @@
 { ... }:
 {
   imports = [
-    ./konsole
     ./persepolis
     ./speedcrunch
   ];
