@@ -54,9 +54,10 @@ let
         }
         # Flatpak
         inputs.nix-flatpak.nixosModules.nix-flatpak
-
         # Ragenix repo
         inputs.ragenix.nixosModules.default
+        # Chaos nix repo
+        inputs.chaotic.nixosModules.default
       ]
       ++ modules;
 

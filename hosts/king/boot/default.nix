@@ -1,19 +1,20 @@
 {
   pkgs,
   lib,
+  config,
   ...
 }:
 {
+  #! Remove when removing cachyos kernel
+  services.scx.enable = true;
   boot = {
     # Enable ntfs support
     supportedFilesystems = [ "ntfs" ];
-
-    # Specifices the Linux Kernel
-    kernelPackages = pkgs.linuxPackages_lqx;
-
-    # # Enables r8125 Realtek Ethernet Driver
-    # extraModulePackages = with config.boot.kernelPackages; [ r8125 ];
-    # kernelModules = [ "r8125" ];
+    # Cachyos Kernel
+    kernelPackages = pkgs.linuxPackages_cachyos;
+    # Enables r8125 Realtek Ethernet Driver
+    extraModulePackages = with config.boot.kernelPackages; [ r8125 ];
+    kernelModules = [ "r8125" ];
 
     # Bootloader Configuration
     loader = {
