@@ -36,6 +36,7 @@
     imagemagick
     dig
     clinfo
+    file
 
     # GUI Tools
     kdePackages.partitionmanager
