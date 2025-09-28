@@ -10,7 +10,7 @@
 
     # Signing Configuration
     signing = {
-      key = "B7DDB478CB99746DE4888642FF08A83746503DA1";
+      key = "3772905C35439FCF4471E318CF9D06FF02E4CD13";
       signByDefault = true;
       signer = "${pkgs.gnupg}/bin/gpg2"; # Explicit path for NixOS
     };
