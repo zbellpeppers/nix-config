@@ -51,5 +51,6 @@
       enable = true;
       binfmt = true;
     };
+    nix-index-database.comma.enable = true;
   };
 }

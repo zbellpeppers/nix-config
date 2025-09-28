@@ -58,6 +58,8 @@ let
         inputs.ragenix.nixosModules.default
         # Chaos nix repo
         inputs.chaotic.nixosModules.default
+        # Nix index database
+        inputs.nix-index-database.nixosModules.nix-index
       ]
       ++ modules;
 
