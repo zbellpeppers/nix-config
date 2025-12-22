@@ -4,7 +4,7 @@
 
   # Enables Pantheon desktop environment and the LightDM display manager
   services.xserver.enable = true;
-  services.xserver.desktopManager.pantheon.enable = true;
+  services.desktopManager.pantheon.enable = true;
 
   # Disable specific pantheon default apps:
   # environment.pantheon.excludePackages = with pkgs; [

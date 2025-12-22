@@ -1,6 +1,5 @@
 { pkgs, inputs, ... }:
 {
-  system.rebuild.enableNg = true;
   nix = {
     # Set specific nix path for nixd
     nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];

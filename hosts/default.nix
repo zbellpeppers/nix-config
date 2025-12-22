@@ -8,7 +8,7 @@ let
   inherit (self) inputs;
 
   feriumOverlay = final: prev: {
-    ferium = nixpkgs-ferium.legacyPackages.${prev.system}.ferium;
+    ferium = nixpkgs-ferium.legacyPackages.${prev.stdenv.hostPlatform.system}.ferium;
   };
   # Function to create a NixOS system configuration
   mkHost =

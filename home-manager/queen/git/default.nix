@@ -4,30 +4,18 @@
   programs.git = {
     enable = true;
 
-    # Credentials
-    userName = "zbellpeppers";
-    userEmail = "github@bell-peppers.com";
-
-    # Signing Configuration
-    signing = {
-      key = "FEAEDF00B345DC509C4EB9E4AD82954BE6EA50D4";
-      signByDefault = true;
-      signer = "${pkgs.gnupg}/bin/gpg2"; # Explicit path for NixOS
-    };
-
-    # Useful aliases
-    aliases = {
-      co = "checkout";
-      br = "branch";
-      ci = "commit";
-      st = "status";
-      unstage = "reset HEAD --";
-      last = "log -1 HEAD";
-      visual = "!gitk";
-    };
-
-    # Additional config
-    extraConfig = {
+    settings = {
+      user.name = "zbellpeppers";
+      user.email = "codeberg@hide.bpf.onl";
+      aliases = {
+        co = "checkout";
+        br = "branch";
+        ci = "commit";
+        st = "status";
+        unstage = "reset HEAD --";
+        last = "log -1 HEAD";
+        visual = "!gitk";
+      };
       gpg = {
         format = "openpgp";
         ssh = {
@@ -48,13 +36,15 @@
         default = "simple";
       };
       init = {
-        defaultBranch = "master";
+        defaultBranch = "main";
       };
-      url = {
-        "git@github.com:" = {
-          insteadOf = "https://github.com/";
-        };
-      };
+    };
+
+    # Signing Configuration
+    signing = {
+      key = "3772905C35439FCF4471E318CF9D06FF02E4CD13";
+      signByDefault = true;
+      signer = "${pkgs.gnupg}/bin/gpg2"; # Explicit path for NixOS
     };
   };
 }
