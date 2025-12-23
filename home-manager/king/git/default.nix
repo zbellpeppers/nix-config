@@ -6,7 +6,7 @@
 
     settings = {
       user.name = "zbellpeppers";
-      user.email = "codeberg@hide.bpf.onl";
+      user.email = "zbellpeppers@pm.me";
       aliases = {
         co = "checkout";
         br = "branch";
@@ -42,7 +42,7 @@
 
     # Signing Configuration
     signing = {
-      key = "3772905C35439FCF4471E318CF9D06FF02E4CD13";
+      key = "28388D9F629076A7";
       signByDefault = true;
       signer = "${pkgs.gnupg}/bin/gpg2"; # Explicit path for NixOS
     };

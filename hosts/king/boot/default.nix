@@ -31,7 +31,7 @@
         path: guid(759783ce-b67b-0c91-662d-c8d2126b847e):/EFI/Microsoft/Boot/bootmgfw.efi
         ";
         style = {
-          wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black];
+          wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath];
           wallpaperStyle = "centered";
         };
       };
