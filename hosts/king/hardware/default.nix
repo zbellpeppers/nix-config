@@ -80,16 +80,15 @@
   };
 
   fileSystems."/mnt/nfs" = {
-    device = "pve-main:/";
+    device = "pve-host:/";
     fsType = "nfs";
     options = [
+      "soft"
       "x-systemd.automount"
-      "noauto"
-      "x-systemd.idle-timeout=600"
+      "x-systemd.idle-timeout=5min"
       "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=5s"
+      "x-systemd.mount-timeout=10s"
       "_netdev"
-      "nfsvers=4.2"
     ];
   };
 
