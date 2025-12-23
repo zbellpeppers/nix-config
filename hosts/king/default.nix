@@ -45,10 +45,10 @@
     systemPackages = [
       inputs.zen-browser.packages."x86_64-linux".default
     ];
-    # Set default terminal editor to micro
+    # Set default terminal editor to helix
     variables = {
-      EDITOR = "helix";
-      VISUAL = "helix";
+      EDITOR = "hx";
+      VISUAL = "hx";
     };
   };
 
