@@ -48,15 +48,13 @@ in
     # Spell Checks and Dictionaries
     aspell
     aspellDicts.en
-    hunspell
-    hunspellDicts.en-us
 
     # Programming
     gcc
     kdePackages.kate
     python313
     python313Packages.pip
-    python313Packages.pipx
+    pipx
 
     # General Apps
     speedcrunch
