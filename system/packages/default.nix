@@ -39,6 +39,14 @@
     file
     helix
 
+    # Language Servers
+    rust-analyzer
+    ruff
+    nil
+    lua-language-server
+    jdt-language-server
+    gopls
+
     # GUI Tools
     kdePackages.partitionmanager
     kdePackages.kjournald

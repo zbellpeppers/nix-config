@@ -8,7 +8,10 @@
   # #! Remove when removing cachyos kernel
   # services.scx.enable = true;
   boot = {
-    supportedFilesystems = [ "ntfs" ];
+    supportedFilesystems = [
+      "ntfs"
+      "nfs"
+    ];
     kernelPackages = pkgs.linuxPackages_zen;
     # Enables r8125 Realtek Ethernet Driver
     extraModulePackages = [ config.boot.kernelPackages.r8125 ];
@@ -31,7 +34,7 @@
         path: guid(759783ce-b67b-0c91-662d-c8d2126b847e):/EFI/Microsoft/Boot/bootmgfw.efi
         ";
         style = {
-          wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath];
+          wallpapers = [ pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath ];
           wallpaperStyle = "centered";
         };
       };

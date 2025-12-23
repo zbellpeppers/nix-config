@@ -14,7 +14,6 @@ in
     ./nushell
     ./tealdeer
     ./vscode
-    ./zsh
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [

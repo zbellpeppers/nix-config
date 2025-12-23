@@ -27,5 +27,6 @@
   };
   programs.nushell = {
     enable = true;
+    configFile.source = "/home/zachary/nix-config/home-manager/common/nushell/config.nu";
   };
 }

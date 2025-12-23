@@ -79,6 +79,15 @@
     ];
   };
 
+  fileSystems."/mnt/nfs" = {
+    device = "pve-main:/";
+    fsType = "nfs";
+    options = [
+      "x-systemd.automount"
+      "noauto"
+    ];
+  };
+
   # Enable btrfs autoscrubbing
   services.btrfs.autoScrub = {
     enable = true;
