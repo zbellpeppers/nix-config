@@ -9,7 +9,7 @@ CONFIG_DIR="$HOME/nix-config/home-manager/king/plasma-manager"
 # The final Nix configuration file
 TARGET_FILE="$CONFIG_DIR/default.nix"
 # The command to run plasma-manager's dump feature
-DUMP_COMMAND="nix run github:nix-community/plasma-manager -- dump"
+DUMP_COMMAND="nix run github:nix-community/plasma-manager"
 # The formatter command to use
 FORMATTER_COMMAND="nix run nixpkgs#nixpkgs-fmt --"
 # Temporary file to store the raw dump

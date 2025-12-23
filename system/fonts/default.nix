@@ -15,9 +15,9 @@
     fontconfig = {
       enable = true;
       defaultFonts = {
-        serif = [ "Roboto Serif" ];
-        sansSerif = [ "Roboto" ];
-        monospace = [ "Roboto Mono" ];
+        serif = [ "Iosevka Nerd Font" ];
+        sansSerif = [ "Iosevka Nerd Font" ];
+        monospace = [ "Iosevka Nerd Font Mono" ];
       };
     };
   };

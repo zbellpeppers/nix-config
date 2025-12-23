@@ -44,5 +44,8 @@
 
     # Server tools
     nss_latest
+
+    # Gaming related
+    packwiz
   ];
 }
