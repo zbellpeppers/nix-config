@@ -17,6 +17,9 @@ in
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
+    # Entertainment
+    stremio
+    
     # Remote Access
     rustdesk-flutter
 
@@ -33,6 +36,8 @@ in
     # Browser Related
     persepolis
     xclicker
+    vivaldi
+    vivaldi-ffmpeg-codecs
 
     # Entertainment
     vlc
@@ -44,6 +49,7 @@ in
     kdePackages.skanpage
     protonmail-desktop
     protonvpn-gui
+    onlyoffice-desktopeditors
 
     # Spell Checks and Dictionaries
     aspell

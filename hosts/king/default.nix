@@ -6,7 +6,6 @@
 {
   imports = [
     ./boot
-    ./flatpak
     ./hardware
   ];
   networking.hostName = "king";
@@ -14,7 +13,7 @@
   users.users.zachary = {
     isNormalUser = true;
     description = "Zachary Bell Peppers";
-    shell = pkgs.fish;
+    shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -48,14 +47,14 @@
     ];
     # Set default terminal editor to micro
     variables = {
-      EDITOR = "micro";
-      VISUAL = "micro";
+      EDITOR = "helix";
+      VISUAL = "helix";
     };
   };
 
   # Set micro to default sudoeditor
   security.sudo.extraConfig = ''
-    Defaults editor=${pkgs.micro}/bin/micro
+    Defaults editor=${pkgs.helix}/bin/helix
     Defaults pwfeedback
   '';
 

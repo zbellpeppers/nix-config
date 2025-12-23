@@ -35,6 +35,9 @@ let
             config = {
               allowUnfree = true;
               allowBroken = true;
+              permittedInsecurePackages = [
+                "qtwebengine-5.15.19"
+              ];
             };
             overlays = overlays;
           };
@@ -52,13 +55,8 @@ let
           }
           // extraHomeManagerConfig;
         }
-        # Flatpak
-        inputs.nix-flatpak.nixosModules.nix-flatpak
-        # Ragenix repo
         inputs.ragenix.nixosModules.default
-        # Chaos nix repo
         inputs.chaotic.nixosModules.default
-        # Nix index database
         inputs.nix-index-database.nixosModules.nix-index
       ]
       ++ modules;

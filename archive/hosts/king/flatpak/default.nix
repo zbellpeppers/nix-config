@@ -17,10 +17,6 @@
       onCalendar = "daily";
     };
     packages = [
-      "com.stremio.Stremio"
-      "org.onlyoffice.desktopeditors"
-      "com.vivaldi.Vivaldi"
-      "org.freecad.FreeCAD"
     ];
   };
 }

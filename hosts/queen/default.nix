@@ -7,7 +7,6 @@
 {
   imports = [
     ./boot
-    ./flatpak
     ./hardware
   ];
   # Host-specific configuration goes here
