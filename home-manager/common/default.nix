@@ -11,15 +11,13 @@ in
     ./config
     ./fish
     ./micro
+    ./nushell
     ./tealdeer
     ./vscode
     ./zsh
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
-    # Entertainment
-    stremio
-    
     # Remote Access
     rustdesk-flutter
 
@@ -39,10 +37,11 @@ in
     vivaldi
     vivaldi-ffmpeg-codecs
 
-    # Entertainment
+    # Media
     vlc
+    stremio
 
-    #Communication
+    # Communication
     vesktop
 
     # Office Apps
@@ -66,6 +65,8 @@ in
     speedcrunch
     fsearch
     via
+    proton-authenticator
+    copyq
 
     # Torrenting
     calibre

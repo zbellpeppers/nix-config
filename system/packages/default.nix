@@ -37,6 +37,7 @@
     dig
     clinfo
     file
+    helix
 
     # GUI Tools
     kdePackages.partitionmanager
