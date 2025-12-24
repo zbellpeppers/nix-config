@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
 	"log"
@@ -41,6 +42,25 @@ func main() {
 		log.Fatalf("Invalid command: '%s'. Valid commands are: %v", command, validCommands)
 	}
 
+	// Git preface - MOVED TO THE TOP
+	skipGit := contains(gitSkipCommands, command)
+	var commitMsg string
+
+	if !skipGit {
+		fmt.Println("Enter a commit message (or press Enter for default):")
+		reader := bufio.NewReader(os.Stdin)
+		input, _ := reader.ReadString('\n')
+		commitMsg = strings.TrimSpace(input)
+
+		if commitMsg == "" {
+			timestamp := time.Now().Format("20060102-150405")
+			commitMsg = fmt.Sprintf("nixos - build #%s", timestamp)
+		}
+		fmt.Printf("Commit message: %s\n", commitMsg)
+	} else {
+		fmt.Printf("Command '%s' detected. Skipping git operations.\n", command)
+	}
+
 	// Setup logging
 	home := os.Getenv("HOME")
 	logDir := filepath.Join(home, ".cache", "nixos-rebuild-logs")
@@ -51,20 +71,6 @@ func main() {
 	timestamp := time.Now().Format("20060102-150405")
 	logFile := filepath.Join(logDir, fmt.Sprintf("rebuild-%s.log", timestamp))
 	fmt.Printf("📝 Logging to: %s\n", logFile)
-
-	// Git preface
-	skipGit := contains(gitSkipCommands, command)
-	var commitMsg string
-
-	if !skipGit {
-		fmt.Println("Enter a commit message (or press Enter for default):")
-		fmt.Scanln(&commitMsg)
-		if commitMsg == "" {
-			commitMsg = fmt.Sprintf("nixos - build #%s", timestamp)
-		}
-	} else {
-		fmt.Printf("Command '%s' detected. Skipping git operations.\n", command)
-	}
 
 	// Capture current system state
 	fmt.Println("📸 Capturing current system state...")
@@ -90,6 +96,9 @@ func main() {
 	_, err = script.Exec(fmt.Sprintf("sudo rsync -a --delete --exclude=.git %s/ /etc/nixos/", nixConfigDir)).Stdout()
 	if err != nil {
 		fmt.Printf("\n❌ Critical Failure during sync!\n")
+		if !skipGit && commitMsg != "" {
+			fmt.Printf("\n📋 Your commit message was:\n%s\n", commitMsg)
+		}
 		restoreBackup(backupDir)
 		os.Exit(1)
 	}
@@ -108,6 +117,9 @@ func main() {
 	_, err = script.Exec(rebuildCmd).Tee().WriteFile(logFile)
 	if err != nil {
 		fmt.Printf("\n❌ Critical Failure! Check %s for details.\n", logFile)
+		if !skipGit && commitMsg != "" {
+			fmt.Printf("\n📋 Your commit message was:\n%s\n", commitMsg)
+		}
 		restoreBackup(backupDir)
 		os.Exit(1)
 	}
@@ -144,7 +156,7 @@ func main() {
 		fmt.Printf("⚠️  Warning: Failed to remove backup directory: %v\n", err)
 	}
 
-	// Git operations
+	// Git operations - simplified
 	if !skipGit {
 		if err := os.Chdir(nixConfigDir); err != nil {
 			fmt.Printf("⚠️  Warning: Failed to change to nix-config directory: %v\n", err)
@@ -154,7 +166,10 @@ func main() {
 		fmt.Println("🐙 Performing git operations...")
 
 		_, err1 := script.Exec("git add .").Stdout()
-		_, err2 := script.Exec(fmt.Sprintf("git commit -m \"%s\"", commitMsg)).Stdout()
+
+		// Simple shell quoting - wrap in single quotes and escape any single quotes
+		quotedMsg := "'" + strings.ReplaceAll(commitMsg, "'", `'\''`) + "'"
+		_, err2 := script.Exec(fmt.Sprintf("git commit -m %s", quotedMsg)).Stdout()
 		_, err3 := script.Exec("git push").Stdout()
 
 		if err1 != nil || err2 != nil || err3 != nil {
