@@ -1,4 +1,5 @@
-{ inputs, ... }: {
+{ inputs, ... }:
+{
   imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
   programs.plasma = {
     enable = true;
@@ -17,10 +18,16 @@
       kmix.increase_microphone_volume = "Microphone Volume Up";
       kmix.increase_volume = "Volume Up";
       kmix.increase_volume_small = "Shift+Volume Up";
-      kmix.mic_mute = [ "Microphone Mute" "Meta+Volume Mute" ];
+      kmix.mic_mute = [
+        "Microphone Mute"
+        "Meta+Volume Mute"
+      ];
       kmix.mute = "Volume Mute";
       ksmserver."Halt Without Confirmation" = [ ];
-      ksmserver."Lock Session" = [ "Meta+L" "Screensaver" ];
+      ksmserver."Lock Session" = [
+        "Meta+L"
+        "Screensaver"
+      ];
       ksmserver."Log Out" = "Ctrl+Alt+Del";
       ksmserver."Log Out Without Confirmation" = [ ];
       ksmserver.LogOut = [ ];
@@ -33,7 +40,10 @@
       kwin."Decrease Opacity" = [ ];
       kwin."Edit Tiles" = "Meta+T";
       kwin.Expose = "Ctrl+F9";
-      kwin.ExposeAll = [ "Ctrl+F10" "Launch (C)" ];
+      kwin.ExposeAll = [
+        "Ctrl+F10"
+        "Launch (C)"
+      ];
       kwin.ExposeClass = "Ctrl+F7";
       kwin.ExposeClassCurrentDesktop = [ ];
       kwin."Grid View" = "Meta+G";
@@ -95,12 +105,24 @@
       kwin."Switch to Screen to the Right" = [ ];
       kwin."Toggle Night Color" = [ ];
       kwin."Toggle Window Raise/Lower" = [ ];
-      kwin."Walk Through Windows" = [ "Meta+Tab" "Alt+Tab" ];
-      kwin."Walk Through Windows (Reverse)" = [ "Meta+Shift+Tab" "Alt+Shift+Tab" ];
+      kwin."Walk Through Windows" = [
+        "Meta+Tab"
+        "Alt+Tab"
+      ];
+      kwin."Walk Through Windows (Reverse)" = [
+        "Meta+Shift+Tab"
+        "Alt+Shift+Tab"
+      ];
       kwin."Walk Through Windows Alternative" = [ ];
       kwin."Walk Through Windows Alternative (Reverse)" = [ ];
-      kwin."Walk Through Windows of Current Application" = [ "Meta+`" "Alt+`" ];
-      kwin."Walk Through Windows of Current Application (Reverse)" = [ "Meta+~" "Alt+~" ];
+      kwin."Walk Through Windows of Current Application" = [
+        "Meta+`"
+        "Alt+`"
+      ];
+      kwin."Walk Through Windows of Current Application (Reverse)" = [
+        "Meta+~"
+        "Alt+~"
+      ];
       kwin."Walk Through Windows of Current Application Alternative" = [ ];
       kwin."Walk Through Windows of Current Application Alternative (Reverse)" = [ ];
       kwin."Window Above Other Windows" = [ ];
@@ -182,7 +204,10 @@
       kwin."Window to Screen 7" = [ ];
       kwin.disableInputCapture = "Meta+Shift+Esc";
       kwin.view_actual_size = "Meta+0";
-      kwin.view_zoom_in = [ "Meta++" "Meta+\x3d" ];
+      kwin.view_zoom_in = [
+        "Meta++"
+        "Meta+x3d"
+      ];
       kwin.view_zoom_out = "Meta+-";
       mediacontrol.mediavolumedown = [ ];
       mediacontrol.mediavolumeup = [ ];
@@ -204,9 +229,15 @@
       org_kde_powerdevil.Sleep = "Sleep";
       org_kde_powerdevil."Toggle Keyboard Backlight" = "Keyboard Light On/Off";
       org_kde_powerdevil."Turn Off Screen" = [ ];
-      org_kde_powerdevil.powerProfile = [ "Battery" "Meta+B" ];
+      org_kde_powerdevil.powerProfile = [
+        "Battery"
+        "Meta+B"
+      ];
       plasmashell."Slideshow Wallpaper Next Image" = [ ];
-      plasmashell."activate application launcher" = [ "Meta" "Alt+F1" ];
+      plasmashell."activate application launcher" = [
+        "Meta"
+        "Alt+F1"
+      ];
       plasmashell."activate task manager entry 1" = "Meta+1";
       plasmashell."activate task manager entry 10" = [ ];
       plasmashell."activate task manager entry 2" = "Meta+2";
@@ -222,7 +253,7 @@
       plasmashell.cycle-panels = "Meta+Alt+P";
       plasmashell.cycleNextAction = [ ];
       plasmashell.cyclePrevAction = [ ];
-      plasmashell.edit_clipboard = "\\\\, \\\\, ";
+      plasmashell.edit_clipboard = "\\\\\\, \\\\\\, ";
       plasmashell."manage activities" = "Meta+Q";
       plasmashell."next activity" = [ ];
       plasmashell."previous activity" = [ ];
@@ -235,11 +266,15 @@
       plasmashell."switch to previous activity" = [ ];
       plasmashell."toggle do not disturb" = [ ];
       "services/Alacritty.desktop"._launch = "Ctrl+Alt+S";
-      "services/org.kde.spectacle.desktop"._launch = [ "Meta+J" "Meta+Shift+S" ];
+      "services/org.kde.spectacle.desktop"._launch = [
+        "Meta+J"
+        "Meta+Shift+S"
+      ];
     };
     configFile = {
       baloofilerc.General.dbVersion = 2;
-      baloofilerc.General."exclude filters" = "*~,*.part,*.o,*.la,*.lo,*.loT,*.moc,moc_*.cpp,qrc_*.cpp,ui_*.h,cmake_install.cmake,CMakeCache.txt,CTestTestfile.cmake,libtool,config.status,confdefs.h,autom4te,conftest,confstat,Makefile.am,*.gcode,.ninja_deps,.ninja_log,build.ninja,*.csproj,*.m4,*.rej,*.gmo,*.pc,*.omf,*.aux,*.tmp,*.po,*.vm*,*.nvram,*.rcore,*.swp,*.swap,lzo,litmain.sh,*.orig,.histfile.*,.xsession-errors*,*.map,*.so,*.a,*.db,*.qrc,*.ini,*.init,*.img,*.vdi,*.vbox*,vbox.log,*.qcow2,*.vmdk,*.vhd,*.vhdx,*.sql,*.sql.gz,*.ytdl,*.tfstate*,*.class,*.pyc,*.pyo,*.elc,*.qmlc,*.jsc,*.fastq,*.fq,*.gb,*.fasta,*.fna,*.gbff,*.faa,po,CVS,.svn,.git,_darcs,.bzr,.hg,CMakeFiles,CMakeTmp,CMakeTmpQmake,.moc,.obj,.pch,.uic,.npm,.yarn,.yarn-cache,__pycache__,node_modules,node_packages,nbproject,.terraform,.venv,venv,core-dumps,lost+found";
+      baloofilerc.General."exclude filters" =
+        "*~,*.part,*.o,*.la,*.lo,*.loT,*.moc,moc_*.cpp,qrc_*.cpp,ui_*.h,cmake_install.cmake,CMakeCache.txt,CTestTestfile.cmake,libtool,config.status,confdefs.h,autom4te,conftest,confstat,Makefile.am,*.gcode,.ninja_deps,.ninja_log,build.ninja,*.csproj,*.m4,*.rej,*.gmo,*.pc,*.omf,*.aux,*.tmp,*.po,*.vm*,*.nvram,*.rcore,*.swp,*.swap,lzo,litmain.sh,*.orig,.histfile.*,.xsession-errors*,*.map,*.so,*.a,*.db,*.qrc,*.ini,*.init,*.img,*.vdi,*.vbox*,vbox.log,*.qcow2,*.vmdk,*.vhd,*.vhdx,*.sql,*.sql.gz,*.ytdl,*.tfstate*,*.class,*.pyc,*.pyo,*.elc,*.qmlc,*.jsc,*.fastq,*.fq,*.gb,*.fasta,*.fna,*.gbff,*.faa,po,CVS,.svn,.git,_darcs,.bzr,.hg,CMakeFiles,CMakeTmp,CMakeTmpQmake,.moc,.obj,.pch,.uic,.npm,.yarn,.yarn-cache,__pycache__,node_modules,node_packages,nbproject,.terraform,.venv,venv,core-dumps,lost+found";
       baloofilerc.General."exclude filters version" = 9;
       dolphinrc.General.FilterBar = true;
       dolphinrc.General.ViewPropsTimestamp = "2025,4,4,8,12,59.201";
@@ -282,7 +317,8 @@
       kcminputrc.Mouse.cursorTheme = "Breeze_Light";
       kded5rc.Module-device_automounter.autoload = false;
       kdeglobals."DirSelect Dialog"."DirSelectDialog Size" = "960,540";
-      kdeglobals."DirSelect Dialog"."Splitter State" = "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
+      kdeglobals."DirSelect Dialog"."Splitter State" =
+        "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
       kdeglobals.General.XftHintStyle = "hintslight";
       kdeglobals.General.XftSubPixel = "none";
       kdeglobals.General.fixed = "Iosevka Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
@@ -326,8 +362,10 @@
       kiorc."Executable scripts".behaviourOnLaunch = "alwaysAsk";
       kscreenlockerrc.Daemon.LockGrace = 30;
       kscreenlockerrc.Daemon.Timeout = 15;
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image =
+        "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage =
+        "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
       ksplashrc.KSplash.Theme = "a2n.kuro";
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".Days = 7;
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".LimitReachedAction = 0;
@@ -342,25 +380,44 @@
       kwinrc.NightColor.Mode = "Constant";
       kwinrc.NightColor.NightTemperature = 1800;
       kwinrc.Tiling.padding = 4;
-      kwinrc."Tiling/6658d5bc-2de5-5706-a3dc-884add4e97b7".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/6bc5a7fa-b895-5b89-bf84-27564dbc5aa7".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/7418b520-0e3e-5a43-8c74-67b2ea22689f".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/92e842d7-5928-5c43-884a-4912e7cc82ed".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/cf868cde-6dea-4343-a202-068da40ad281".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/d531c95f-540c-49f6-b942-f38811bc1616".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/6658d5bc-2de5-5706-a3dc-884add4e97b7".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/6bc5a7fa-b895-5b89-bf84-27564dbc5aa7".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/7418b520-0e3e-5a43-8c74-67b2ea22689f".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/92e842d7-5928-5c43-884a-4912e7cc82ed".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/cf868cde-6dea-4343-a202-068da40ad281".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/d531c95f-540c-49f6-b942-f38811bc1616".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles =
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc.Xwayland.Scale = 1;
       kwinrc."org.kde.kdecoration2".theme = "__aurorae__svg__MoeDark";
       kxkbrc.Layout.Model = "pc86";
@@ -392,7 +449,10 @@
       spectaclerc.VideoSave.videoFilenameTemplate = "<yyyy>-<MM>-<dd>_<hh>:<mm>:<ss><Ap>";
     };
     dataFile = {
-      "kate/anonymous.katesession"."Document 0".URL = "file:///home/zachary/Desktop/arch-backup/home/zachary/.config/yazi/keymap.toml";
+      "kate/anonymous.katesession"."Document 0".URL =
+        "file:///home/zachary/Desktop/arch-backup/home/zachary/.config/yazi/keymap.toml";
+      "kate/anonymous.katesession"."Document 1".URL =
+        "file:///home/zachary/.local/share/qBittorrent/nova3/engines/jackett.json";
       "kate/anonymous.katesession"."Kate Plugins".bookmarksplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".cmaketoolsplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".compilerexplorer = false;
@@ -429,7 +489,8 @@
       "kate/anonymous.katesession"."Kate Plugins".textfilterplugin = true;
       "kate/anonymous.katesession".MainWindow0."Active ViewSpace" = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-H-Splitter = "0,1875,0";
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Bar-0-TvList = "kate_private_plugin_katefiletreeplugin,kateproject,kateprojectgit,lspclient_symbol_outline";
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Bar-0-TvList =
+        "kate_private_plugin_katefiletreeplugin,kateproject,kateprojectgit,lspclient_symbol_outline";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Splitter = 947;
@@ -441,35 +502,48 @@
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-Splitter = 1875;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Bar-0-TvList = "output,diagnostics,kate_plugin_katesearch,kateprojectinfo,kate_private_plugin_katekonsoleplugin";
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Bar-0-TvList =
+        "output,diagnostics,kate_plugin_katesearch,kateprojectinfo,kate_private_plugin_katekonsoleplugin";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Splitter = 1596;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-Style = 2;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-Visible = true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-diagnostics-Position = 3;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-diagnostics-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-diagnostics-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-diagnostics-Visible = false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_plugin_katesearch-Position = 3;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_plugin_katesearch-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_plugin_katesearch-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_plugin_katesearch-Visible = false;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Position = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Show-Button-In-Sidebar = true;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Visible = false;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Position = 3;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Show-Button-In-Sidebar = true;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Visible = false;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Position =
+        0;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Show-Button-In-Sidebar =
+        true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katefiletreeplugin-Visible =
+        false;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Position =
+        3;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Show-Button-In-Sidebar =
+        true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kate_private_plugin_katekonsoleplugin-Visible =
+        false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateproject-Position = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateproject-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateproject-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateproject-Visible = false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectgit-Position = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectgit-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectgit-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectgit-Visible = false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectinfo-Position = 3;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectinfo-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectinfo-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-kateprojectinfo-Visible = false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-lspclient_symbol_outline-Position = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-lspclient_symbol_outline-Show-Button-In-Sidebar = true;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-lspclient_symbol_outline-Show-Button-In-Sidebar =
+        true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-lspclient_symbol_outline-Visible = false;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-output-Position = 3;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-output-Show-Button-In-Sidebar = true;
@@ -483,8 +557,11 @@
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Count = 1;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Documents = 0;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0"."View 0" = 0;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0"."View 1" = 1;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorColumn = 0;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorLine = 8;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 1".CursorColumn = 0;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 1".CursorLine = 6;
       "kate/anonymous.katesession"."Open Documents".Count = 1;
       "kate/anonymous.katesession"."Open MainWindows".Count = 1;
       "kate/anonymous.katesession"."Plugin:kateprojectplugin:".projects = "";
@@ -501,8 +578,10 @@
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".Recursive = true;
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".Replaces = "";
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".Search = "";
-      "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeAllProjects = true;
-      "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeCurrentFile = true;
+      "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeAllProjects =
+        true;
+      "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeCurrentFile =
+        true;
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeFolder = true;
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeOpenFiles = true;
       "kate/anonymous.katesession"."Plugin:katesearchplugin:MainWindow:0".SearchAsYouTypeProject = true;
