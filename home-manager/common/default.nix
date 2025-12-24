@@ -9,8 +9,6 @@ in
   imports = [
     ./bash
     ./config
-    ./fish
-    ./micro
     ./nushell
     ./tealdeer
     ./vscode
