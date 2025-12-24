@@ -376,7 +376,7 @@
       plasmanotifyrc."Applications/zen".Seen = true;
       plasmaparc.General.AudioFeedback = false;
       plasmaparc.General.RaiseMaximumVolume = true;
-      plasmaparc.General.VolumeStep = 2;
+      plasmaparc.General.VolumeStep = 3;
       plasmarc.Theme.name = "Aritim-Dark-Flat-Blur";
       plasmarc.Wallpapers.usersWallpapers = "";
       spectaclerc.General.autoSaveImage = true;
