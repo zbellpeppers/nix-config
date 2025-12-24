@@ -402,13 +402,13 @@
 
       # Nixos specific
       def upflake [] {
-        ^cd ($env.HOME)/nix-config
+        cd ($env.HOME)/nix-config
         nix flake update
       }
-      alias upgit = ^exec ($env.HOME)/nix-config/rebuild.nu
-      alias garbage = ^sudo nix-collect-garbage -d
+      alias upgit = ^($env.HOME)/nix-config/rebuild.nu
+      alias garbage = sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
-      alias upplasma = exec ^($env.HOME)/nix-config/update-plasmamanager.sh
+      alias upplasma = ^($env.HOME)/nix-config/update-plasmamanager.sh
     '';
   };
 }
