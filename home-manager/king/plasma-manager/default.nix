@@ -182,7 +182,7 @@
       kwin."Window to Screen 7" = [ ];
       kwin.disableInputCapture = "Meta+Shift+Esc";
       kwin.view_actual_size = "Meta+0";
-      kwin.view_zoom_in = [ "Meta++" "Meta+=" ];
+      kwin.view_zoom_in = [ "Meta++" "Meta+\x3d" ];
       kwin.view_zoom_out = "Meta+-";
       mediacontrol.mediavolumedown = [ ];
       mediacontrol.mediavolumeup = [ ];
@@ -222,7 +222,7 @@
       plasmashell.cycle-panels = "Meta+Alt+P";
       plasmashell.cycleNextAction = [ ];
       plasmashell.cyclePrevAction = [ ];
-      plasmashell.edit_clipboard = "\\, \\, ";
+      plasmashell.edit_clipboard = "\\\\, \\\\, ";
       plasmashell."manage activities" = "Meta+Q";
       plasmashell."next activity" = [ ];
       plasmashell."previous activity" = [ ];
@@ -285,11 +285,11 @@
       kdeglobals."DirSelect Dialog"."Splitter State" = "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
       kdeglobals.General.XftHintStyle = "hintslight";
       kdeglobals.General.XftSubPixel = "none";
-      kdeglobals.General.fixed = "Roboto Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
-      kdeglobals.General.font = "Roboto,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
-      kdeglobals.General.menuFont = "Roboto,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
-      kdeglobals.General.smallestReadableFont = "Roboto,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
-      kdeglobals.General.toolBarFont = "Roboto,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.General.fixed = "Iosevka Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.General.font = "Iosevka Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.General.menuFont = "Iosevka Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.General.smallestReadableFont = "Iosevka Nerd Font,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.General.toolBarFont = "Iosevka Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
       kdeglobals.Icons.Theme = "Papirus-Dark";
       kdeglobals.KDE.AnimationDurationFactor = 0.25;
       kdeglobals."KFileDialog Settings"."Allow Expansion" = false;
@@ -315,7 +315,7 @@
       kdeglobals.PreviewSettings.MaximumRemoteSize = 0;
       kdeglobals.WM.activeBackground = "20,26,33,216";
       kdeglobals.WM.activeBlend = "20,26,33";
-      kdeglobals.WM.activeFont = "Roboto,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+      kdeglobals.WM.activeFont = "Iosevka Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
       kdeglobals.WM.activeForeground = "211,218,227";
       kdeglobals.WM.inactiveBackground = "47,52,63";
       kdeglobals.WM.inactiveBlend = "47,52,63";
@@ -483,6 +483,8 @@
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Count = 1;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Documents = 0;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0"."View 0" = 0;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorColumn = 0;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorLine = 8;
       "kate/anonymous.katesession"."Open Documents".Count = 1;
       "kate/anonymous.katesession"."Open MainWindows".Count = 1;
       "kate/anonymous.katesession"."Plugin:kateprojectplugin:".projects = "";

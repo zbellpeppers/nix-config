@@ -61,7 +61,7 @@
             };
           };
         };
-        "editor.fontFamily" = "Iosevka Nerd Font Mono";
+        "editor.fontFamily" = "Iosevka Nerd Font";
         "editor.fontWeight" = "600";
         "editor.wordWrap" = "on";
         "editor.formatOnSave" = true;
