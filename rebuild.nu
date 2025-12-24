@@ -85,10 +85,7 @@ def main [
     }
 
     # Capture State & Backup
-    print "📸 Capturing current system state..."
     let old_system = (get-system-path)
-    
-    # Create temp backup dir
     let backup_dir = (mktemp -d)
     print $"📦 Creating backup of /etc/nixos in ($backup_dir)..."
     ^sudo cp -r /etc/nixos $backup_dir
@@ -100,24 +97,15 @@ def main [
 
     # Execute Rebuild
     let start_time = (date now)
-    let rebuild_success = try {
+    try {
         print $"🚀 Starting NixOS rebuild: ($command) ($args | str join ' ')"
         cd /etc/nixos
         ^sudo nixos-rebuild $command ...$args | ^tee -a $log_file
-        true
-    } catch {
-        print $"\n❌ Rebuild Failed! Check ($log_file) for details."
-        restore-backup $backup_dir
-        false
-    }
-
-    # Git and cleanup
-    if $rebuild_success {
         let end_time = (date now)
         let duration = ($end_time - $start_time)
         print $"\n✅ NixOS rebuild completed successfully in ($duration)!"
 
-        if $command in ["switch" "boot"] {
+        if $command in ["switch" "boot" "test"] {
             let new_system = (get-system-path)
             let report_file = (mktemp --suffix .txt)
 
@@ -130,6 +118,7 @@ def main [
                 print ($changes | first 10 | str join "\n")
             }
         }
+        
         if ("/etc/nixos/flake.lock" | path exists) {
             print "🔐 Updating flake.lock in git repository..."
             try {
@@ -153,7 +142,8 @@ def main [
                 print "⚠️  Git operation didn't finish cleanly (likely nothing to commit)."
             }
         }
-    } else {
-        error make { msg: "A previous failure has bypassed git operations" }
+    } catch {
+        print $"\n❌ Rebuild Failed! Check ($log_file) for details."
+        restore-backup $backup_dir
     }
 }

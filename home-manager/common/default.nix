@@ -2,9 +2,9 @@
   pkgs,
   ...
 }:
-let
-  # appflowy = pkgs.callPackage ../../../../modules/appflowy {};
-in
+# let
+#   # appflowy = pkgs.callPackage ../../../../modules/appflowy {};
+# in
 {
   imports = [
     ./alacritty
@@ -34,6 +34,7 @@ in
     lutris
 
     # Browser Related
+    ladybird
     persepolis
     xclicker
     vivaldi
