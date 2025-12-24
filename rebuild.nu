@@ -98,69 +98,62 @@ def main [
     print "🔄 Syncing files from ~/nix-config to /etc/nixos..."
     ^sudo rsync -a --delete --exclude='.git' $"($nix_config_dir)/" /etc/nixos/
 
-    # 5. Execute Rebuild (Wrapped in try/catch)
+    # Execute Rebuild
     let start_time = (date now)
-    
-    try {
+    let rebuild_success = try {
         print $"🚀 Starting NixOS rebuild: ($command) ($args | str join ' ')"
-        cd "/etc/nixos"
+        cd /etc/nixos
         ^sudo nixos-rebuild $command ...$args | ^tee -a $log_file
-        
-        # If we reached here, the build succeeded
+        true
+    } catch {
+        print $"\n❌ Rebuild Failed! Check ($log_file) for details."
+        restore-backup $backup_dir
+        false
+    }
+
+    # Git and cleanup
+    if $rebuild_success {
         let end_time = (date now)
         let duration = ($end_time - $start_time)
-        
         print $"\n✅ NixOS rebuild completed successfully in ($duration)!"
 
-        # 6. Post-Success Actions
         if $command in ["switch" "boot"] {
             let new_system = (get-system-path)
             let report_file = (mktemp --suffix .txt)
-            
+
             generate-report $old_system $new_system $report_file
-            
             print $"🗒️  Update report generated at: ($report_file)"
             
-            # Preview changes
             let changes = (open $report_file | lines | where ($it | str contains "→"))
             if ($changes | is-not-empty) {
                 print "📦 Preview of changes:"
                 print ($changes | first 10 | str join "\n")
-                if ($changes | length) > 10 {
-                    print $"...and (($changes | length) - 10) more."
-                }
             }
         }
-
-        # Sync flake.lock back to user config if it exists
         if ("/etc/nixos/flake.lock" | path exists) {
             print "🔐 Updating flake.lock in git repository..."
-            if ($"($nix_config_dir)/flake.lock" | path exists) {
-                ^sudo rm $"($nix_config_dir)/flake.lock"
+            try {
+                ^sudo cp /etc/nixos/flake.lock $nix_config_dir
+                ^sudo chown $env.USER $"($nix_config_dir)/flake.lock"
             }
-            ^sudo cp /etc/nixos/flake.lock $nix_config_dir
-            ^sudo chown $env.USER $"($nix_config_dir)/flake.lock"
         }
 
-        # Fix ownership in /etc/nixos
         ^sudo chown -R root:root /etc/nixos
-        
-        # Remove backup
         ^sudo rm -rf $backup_dir
 
-        # 7. Git Operations
         if not $skip_git {
             cd $nix_config_dir
             print "🐙 Performing git operations..."
-            ^git add .
-            ^git commit -m $commit_msg
-            ^git push
-            print "✅ Changes committed and pushed."
+            try {
+                ^git add .
+                ^git commit -m $commit_msg
+                ^git push
+                print "✅ Changes committed and pushed."
+            } catch {
+                print "⚠️  Git operation didn't finish cleanly (likely nothing to commit)."
+            }
         }
-
-    } catch {
-        print $"\n❌ Rebuild Failed! Check ($log_file) for details."
-        restore-backup $backup_dir
-        exit 1
+    } else {
+        error make { msg: "A previous failure has bypassed git operations" }
     }
 }
