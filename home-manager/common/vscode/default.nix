@@ -18,6 +18,7 @@
         aaron-bond.better-comments
         alefragnani.bookmarks
         christian-kohler.path-intellisense
+        jeanp413.open-remote-ssh
         # Colorizers / Highlights
         naumovs.color-highlight
         oderwat.indent-rainbow
@@ -34,6 +35,7 @@
         # Language support
         redhat.vscode-yaml
         foxundermoon.shell-format
+        thenuprojectcontributors.vscode-nushell-lang
         # Markdown support
         zaaack.markdown-editor
         # Rust
@@ -60,7 +62,7 @@
             };
           };
         };
-        "editor.fontFamily" = "FiraCode Nerd Font Mono";
+        "editor.fontFamily" = "Iosevka Nerd Font Mono";
         "editor.fontWeight" = "600";
         "editor.wordWrap" = "on";
         "editor.formatOnSave" = true;
