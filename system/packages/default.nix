@@ -41,6 +41,7 @@
     clinfo
     file
     helix
+    ansible
 
     # Language Servers
     rust-analyzer
@@ -49,6 +50,7 @@
     lua-language-server
     jdt-language-server
     gopls
+    ansible-lint
 
     # GUI Tools
     kdePackages.partitionmanager
