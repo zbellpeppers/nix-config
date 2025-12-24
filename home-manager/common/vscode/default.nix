@@ -18,7 +18,6 @@
         aaron-bond.better-comments
         alefragnani.bookmarks
         christian-kohler.path-intellisense
-        jeanp413.open-remote-ssh
         # Colorizers / Highlights
         naumovs.color-highlight
         oderwat.indent-rainbow
