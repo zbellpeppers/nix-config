@@ -7,8 +7,10 @@ let
 in
 {
   imports = [
+    ./alacritty
     ./bash
     ./config
+    ./helix
     ./nushell
     ./tealdeer
     ./vscode

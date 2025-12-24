@@ -54,7 +54,7 @@
 
   # Set helix to default sudoeditor
   security.sudo.extraConfig = ''
-    Defaults editor=${pkgs.helix}/bin/helix
+    Defaults editor=${pkgs.helix}/bin/hx
     Defaults pwfeedback
   '';
 

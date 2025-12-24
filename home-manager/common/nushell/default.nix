@@ -49,7 +49,7 @@
           }
       }
 
-      if $os == "arch" {
+      if $os == "nixos" {
            if "ZELLIJ" not-in ($env | columns) {
               if "ZELLIJ_AUTO_ATTACH" in ($env | columns) and $env.ZELLIJ_AUTO_ATTACH == "true" {
                   zellij attach -c
@@ -405,7 +405,9 @@
         cd ($env.HOME)/nix-config
         nix flake update
       }
-      alias upgit = ^($env.HOME)/nix-config/rebuild.nu
+      alias nrs = ^($env.HOME)/nix-config/rebuild.nu switch
+      alias nrb = ^($env.HOME)/nix-config/rebuild.nu build
+      alias nrt = ^($env.HOME)/nix-config/rebuild.nu test
       alias garbage = sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
       alias upplasma = ^($env.HOME)/nix-config/update-plasma.nu

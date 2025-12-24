@@ -44,15 +44,6 @@
     helix
     ansible
 
-    # Language Servers
-    rust-analyzer
-    ruff
-    nil
-    lua-language-server
-    jdt-language-server
-    gopls
-    ansible-lint
-
     # GUI Tools
     kdePackages.partitionmanager
     kdePackages.kjournald
