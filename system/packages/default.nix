@@ -15,6 +15,7 @@
     dconf2nix
     nix-prefetch-git
     nix-prefetch-github
+    nix-doc
 
     # CLI Tools
     wget
