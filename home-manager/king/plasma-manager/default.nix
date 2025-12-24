@@ -253,7 +253,7 @@
       plasmashell.cycle-panels = "Meta+Alt+P";
       plasmashell.cycleNextAction = [ ];
       plasmashell.cyclePrevAction = [ ];
-      plasmashell.edit_clipboard = "\\\\\\, \\\\\\, ";
+      plasmashell.edit_clipboard = "\\\\\\\\, \\\\\\\\, ";
       plasmashell."manage activities" = "Meta+Q";
       plasmashell."next activity" = [ ];
       plasmashell."previous activity" = [ ];

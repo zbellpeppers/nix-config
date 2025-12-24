@@ -32,17 +32,34 @@ func main() {
 		os.Exit(1)
 	}
 
+	fmt.Println("Dump successful.")
 	fmt.Println("Processing dumped configuration...")
 
-	// Remove first and last lines (the outer braces)
 	lines, err := script.Echo(dumpOutput).Slice()
 	if err != nil || len(lines) < 2 {
 		fmt.Println("Error: Dump output is too short or invalid.")
 		os.Exit(1)
 	}
 
-	// Skip first line, drop last line
-	processedLines := lines[1 : len(lines)-1]
+	// Find the first line that is just an opening brace
+	startIdx := 0
+	for i, line := range lines {
+		if strings.TrimSpace(line) == "{" {
+			startIdx = i + 1 // Skip this line
+			break
+		}
+	}
+
+	// Find the last line that is just a closing brace
+	endIdx := len(lines)
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.TrimSpace(lines[i]) == "}" {
+			endIdx = i // Don't include this line
+			break
+		}
+	}
+
+	processedLines := lines[startIdx:endIdx]
 	processedBody := strings.Join(processedLines, "\n")
 
 	// Fix Yakuake shortcut configuration
