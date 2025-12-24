@@ -55,7 +55,6 @@
 
     # Programming
     go
-
     # Gaming related
     packwiz
   ];

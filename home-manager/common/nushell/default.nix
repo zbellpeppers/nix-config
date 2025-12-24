@@ -401,14 +401,14 @@
         cd ($env.HOME)/nix-config
         nix flake update
       }
-      alias nrs = ^($env.HOME)/nix-config/rebuild.nu switch
-      alias nrbd = ^($env.HOME)/nix-config/rebuild.nu build
-      alias nrba = ^($env.HOME)/nix-config/rebuild.nu build-activate
-      alias nrb = ^($env.HOME)/nix-config/rebuild.nu boot
-      alias nrt = ^($env.HOME)/nix-config/rebuild.nu test
+      alias nrs = ^($env.HOME)/nix-config/rebuild switch
+      alias nrbd = ^($env.HOME)/nix-config/rebuild build
+      alias nrba = ^($env.HOME)/nix-config/rebuild build-activate
+      alias nrb = ^($env.HOME)/nix-config/rebuild boot
+      alias nrt = ^($env.HOME)/nix-config/rebuild test
       alias garbage = sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
-      alias upplasma = ^($env.HOME)/nix-config/update-plasma.nu
+      alias upplasma = ^($env.HOME)/nix-config/plasma-manager-update
     '';
   };
 }
