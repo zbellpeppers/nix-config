@@ -53,6 +53,9 @@
     # Server tools
     nss_latest
 
+    # Programming
+    go
+
     # Gaming related
     packwiz
   ];
