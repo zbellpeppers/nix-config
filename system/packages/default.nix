@@ -5,6 +5,9 @@
 }:
 {
   environment.systemPackages = with pkgs; [
+    # Shell
+    nushell
+
     # Nix specific tooling
     nixfmt-rfc-style
     nixd
