@@ -5,10 +5,11 @@
 {
   programs = {
     zoxide.enable = true;
-    fish.enable = true;
-    zsh.enable = true;
     kdeconnect.enable = true;
     xwayland.enable = true;
+    gamemode.enable = true;
+    nix-index-database.comma.enable = true;
+
     obs-studio = {
       enable = true;
       enableVirtualCamera = true;
@@ -19,7 +20,7 @@
 
     java = {
       enable = true;
-      package = pkgs.graalvmPackages.graalvm-ce;
+      package = pkgs.zulu;
     };
 
     steam = {
@@ -40,7 +41,6 @@
       enable = true;
       capSysNice = true;
     };
-    gamemode.enable = true;
 
     gnupg.agent = {
       enable = true;
@@ -51,6 +51,5 @@
       enable = true;
       binfmt = true;
     };
-    nix-index-database.comma.enable = true;
   };
 }
