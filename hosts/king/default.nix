@@ -52,7 +52,7 @@
     };
   };
 
-  # Set micro to default sudoeditor
+  # Set helix to default sudoeditor
   security.sudo.extraConfig = ''
     Defaults editor=${pkgs.helix}/bin/helix
     Defaults pwfeedback

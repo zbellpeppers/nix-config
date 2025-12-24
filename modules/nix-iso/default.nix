@@ -62,7 +62,6 @@ in
     git
     neofetch
     kdePackages.kate # KDE text editor
-    micro
   ];
 
   # Ensure BTRFS support is enabled

@@ -16,10 +16,6 @@
     enableNushellIntegration = true;
     enable = true;
   };
-  programs.eza = {
-    enableNushellIntegration = true;
-    enable = true;
-  };
   programs.carapace = {
     enableNushellIntegration = true;
     enable = true;
@@ -406,13 +402,13 @@
 
       # Nixos specific
       def upflake [] {
-        cd ($env.HOME)/nix-config
+        ^cd ($env.HOME)/nix-config
         nix flake update
       }
-      alias upgit = bash ($env.HOME)/nix-config/gitupdate.sh
-      alias garbage = sudo nix-collect-garbage -d
+      alias upgit = ^exec ($env.HOME)/nix-config/rebuild.nu
+      alias garbage = ^sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
-      alias upplasma = bash ($env.HOME)/nix-config/update-plasmamanager.sh"
+      alias upplasma = exec ^($env.HOME)/nix-config/update-plasmamanager.sh
     '';
   };
 }
