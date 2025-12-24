@@ -43,6 +43,8 @@
     file
     helix
     ansible
+    fzf
+    zoxide
 
     # GUI Tools
     kdePackages.partitionmanager

@@ -14,8 +14,10 @@ in
     ./nushell
     ./tealdeer
     ./vscode
+    ./yazi
     ./zellij
   ];
+
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
     # Remote Access

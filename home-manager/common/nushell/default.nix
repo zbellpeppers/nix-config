@@ -4,10 +4,6 @@
     enableNushellIntegration = true;
     enable = true;
   };
-  programs.yazi = {
-    enableNushellIntegration = true;
-    enable = true;
-  };
   programs.starship = {
     enableNushellIntegration = true;
     enable = true;
@@ -221,7 +217,7 @@
 
       # Shell Configuration
       # Adjusted paths for Zsh/Arch standards
-      alias config = config nu
+      alias config = hx $"($env.HOME)/nix-config/home-manager/common/nushell/default.nix"
 
       # Git
       alias lg = lazygit
@@ -406,7 +402,9 @@
         nix flake update
       }
       alias nrs = ^($env.HOME)/nix-config/rebuild.nu switch
-      alias nrb = ^($env.HOME)/nix-config/rebuild.nu build
+      alias nrbd = ^($env.HOME)/nix-config/rebuild.nu build
+      alias nrba = ^($env.HOME)/nix-config/rebuild.nu build-activate
+      alias nrb = ^($env.HOME)/nix-config/rebuild.nu boot
       alias nrt = ^($env.HOME)/nix-config/rebuild.nu test
       alias garbage = sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
