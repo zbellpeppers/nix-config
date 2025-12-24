@@ -408,7 +408,7 @@
       alias upgit = ^($env.HOME)/nix-config/rebuild.nu
       alias garbage = sudo nix-collect-garbage -d
       alias nixsearch = nix search nixpkgs
-      alias upplasma = ^($env.HOME)/nix-config/update-plasmamanager.sh
+      alias upplasma = ^($env.HOME)/nix-config/update-plasma.nu
     '';
   };
 }
