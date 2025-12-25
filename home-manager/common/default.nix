@@ -28,7 +28,7 @@
     ferium
     mangohud
     winetricks
-    wineWow64Packages.unstableFull
+    wineWowPackages.waylandFull
     protontricks
     mono
     lutris
