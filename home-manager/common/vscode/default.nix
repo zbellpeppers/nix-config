@@ -10,6 +10,8 @@
     package = pkgs.vscodium;
     profiles.default = {
       extensions = with pkgs.vscode-marketplace; [
+        # Helix
+        jasew.vscode-helix-emulation
         # Nix
         jnoortheen.nix-ide
         jeff-hykin.better-nix-syntax
