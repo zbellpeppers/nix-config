@@ -8,6 +8,8 @@
     enable = true;
     drivers = [
       pkgs.canon-cups-ufr2
+      pkgs.cups-filters
+      pkgs.cups-browsed
     ];
   };
   # Network discovery
@@ -22,6 +24,6 @@
   };
   services.saned = {
     enable = true;
-    extraConfig = "192.168.5.225";
+    extraConfig = "192.168.5.9";
   };
 }

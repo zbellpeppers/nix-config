@@ -11,6 +11,7 @@
     ./bash
     ./config
     ./helix
+    ./ion
     ./nushell
     ./tealdeer
     ./vscode
