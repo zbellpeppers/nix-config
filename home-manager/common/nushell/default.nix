@@ -365,7 +365,6 @@
       alias fgrep = fgrep --color = auto
       alias egrep = egrep --color = auto
       alias hw = lshw -short
-      alias ls = ^eza -al --color=always --group-directories-first --icons
 
       # Systemd Service Management
       alias scstat = sudo systemctl status

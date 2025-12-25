@@ -66,6 +66,7 @@
     pipx
 
     # General Apps
+    elvish
     speedcrunch
     fsearch
     via
