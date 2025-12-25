@@ -45,6 +45,9 @@
       ];
       userSettings = {
         # Editor
+        "extensions.experimental.affinity" = {
+          "jasew.vscode-helix-emulation" = 1;
+        };
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
         "nix.serverSettings" = {

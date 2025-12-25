@@ -27,8 +27,8 @@
     prismlauncher
     ferium
     mangohud
-    wineWowPackages.waylandFull
     winetricks
+    wineWowPackages.unstableFull
     protontricks
     mono
     lutris
