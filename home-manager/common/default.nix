@@ -65,12 +65,12 @@
     pipx
 
     # General Apps
-    elvish
     speedcrunch
     fsearch
     via
     proton-authenticator
     copyq
+    proton-pass
 
     # Torrenting
     calibre
