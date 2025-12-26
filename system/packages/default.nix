@@ -45,6 +45,7 @@
     ansible
     fzf
     zoxide
+    wireguard-tools
 
     # GUI Tools
     kdePackages.partitionmanager
