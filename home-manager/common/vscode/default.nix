@@ -10,8 +10,6 @@
     package = pkgs.vscodium;
     profiles.default = {
       extensions = with pkgs.vscode-marketplace; [
-        # Helix
-        jasew.vscode-helix-emulation
         # Nix
         jnoortheen.nix-ide
         jeff-hykin.better-nix-syntax
@@ -37,6 +35,7 @@
         redhat.vscode-yaml
         foxundermoon.shell-format
         thenuprojectcontributors.vscode-nushell-lang
+        jnoortheen.xonsh
         # Markdown support
         zaaack.markdown-editor
         # Rust
@@ -45,9 +44,6 @@
       ];
       userSettings = {
         # Editor
-        "extensions.experimental.affinity" = {
-          "jasew.vscode-helix-emulation" = 1;
-        };
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
         "nix.serverSettings" = {
