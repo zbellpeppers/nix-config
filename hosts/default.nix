@@ -54,7 +54,6 @@ let
           }
           // extraHomeManagerConfig;
         }
-        inputs.ragenix.nixosModules.default
         inputs.chaotic.nixosModules.default
         inputs.nix-index-database.nixosModules.nix-index
       ]
@@ -74,10 +73,10 @@ in
     desktop = "plasma";
     modules = [
       {
-        age.identityPaths = [
-          "/home/zachary/.ssh/id_ed25519"
-          "/etc/ssh/ssh_host_ed25519_key"
-        ];
+        # age.identityPaths = [
+        #   "/home/zachary/.ssh/id_ed25519"
+        #   "/etc/ssh/ssh_host_ed25519_key"
+        # ];
       }
     ];
     overlays = [

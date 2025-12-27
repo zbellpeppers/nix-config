@@ -11,11 +11,11 @@
     # Nix specific tooling
     nixfmt-rfc-style
     nixd
-    inputs.ragenix.packages.x86_64-linux.default
     dconf2nix
     nix-prefetch-git
     nix-prefetch-github
     nix-doc
+    alejandra
 
     # CLI Tools
     wget

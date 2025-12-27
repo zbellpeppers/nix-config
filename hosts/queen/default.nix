@@ -16,7 +16,7 @@
   users.users.sarah = {
     isNormalUser = true;
     description = "Sarah Nicole Smallwood";
-    shell = pkgs.zsh;
+    shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
       "wheel"

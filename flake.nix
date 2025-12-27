@@ -16,10 +16,6 @@
     nixpkgs-ferium = {
       url = "github:NixOS/nixpkgs/dc346fdf12f190192e80a6e6f57b185d510ccfb2";
     };
-    ragenix = {
-      url = "github:/yaxitech/ragenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       # IMPORTANT: we're using "libgbm" and is only available in unstable so ensure

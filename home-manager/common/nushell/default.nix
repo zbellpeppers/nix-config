@@ -46,7 +46,7 @@
       }
 
       if $os == "nixos" {
-           if "ZELLIJ" not-in ($env | columns) {
+          if "ZELLIJ" not-in ($env | columns) {
               if "ZELLIJ_AUTO_ATTACH" in ($env | columns) and $env.ZELLIJ_AUTO_ATTACH == "true" {
                   zellij attach -c
               } else {
@@ -233,15 +233,15 @@
       # Docker Commands
       alias ldock = lazydocker
       def dockcdown [] {
-        docker compose stop
-        docker compose down
+          docker compose stop
+          docker compose down
       }
       alias dockcup = docker compose up -d
       alias dockcrestart = docker compose restart
       def dockupdate [] {
-        docker compose stop
-        docker compose pull
-        docker compose up -d
+          docker compose stop
+          docker compose pull
+          docker compose up -d
       }
 
       # Minecraft aliases
@@ -251,115 +251,75 @@
 
       # Package Management
       def refresh [] {
-          if $os == "arch" {
-              sudo pacman -Sy
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt update
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def updat [] {
-          if $os == "arch" {
-              sudo pacman -Syu
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt update
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def full-upgrade [] {
-          if $os == "arch" {
-              sudo pacman -Syu
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt full-upgrade
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def install [...pkg: string] {
-          if $os == "arch" {
-              sudo pacman -S ...$pkg
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt install ...$pkg
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def search [pkg: string] {
-          if $os == "arch" {
-              sudo pacman -Ss $pkg
-          } else if $os == "debian" {
+          if $os == "debian" {
               apt search $pkg
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def remove [...pkg: string] {
-          if $os == "arch" {
-              sudo pacman -Rns ...$pkg
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt remove ...$pkg
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def purge [...pkg: string] {
-          if $os == "arch" {
-              sudo pacman -Rns ...$pkg
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo apt purge ...$pkg
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def list [] {
-          if $os == "arch" {
-              pacman -Q
-          } else if $os == "debian" {
+          if $os == "debian" {
               apt list --installed
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def info [pkg: string] {
-          if $os == "arch" {
-              sudo pacman -Si $pkg
-          } else if $os == "debian" {
+          if $os == "debian" {
               apt show $pkg
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
       def clean [] {
-          if $os == "arch" {
-              let orphans = (pacman -Qtdq)
-              if ($orphans | is-empty) {
-                  echo "No orphaned packages to remove."
-              } else {
-                  sudo pacman -Rns $orphans
-              }
-          } else if $os == "debian" {
-              echo "This function does not have a debian equivalent"
+          if $os == "debian" {
+              echo "sudo apt auto-remove"
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
 
       # Common Use
       def grubup [] {
-          if $os == "arch" {
-              sudo grub2-mkconfig -o /boot/grub2/grub.cfg
-          } else if $os == "debian" {
+          if $os == "debian" {
               sudo update-grub
           } else {
-              error make {msg: "The detected operating system is neither opensuse or debian."}
+              print $"The detected OS: ($os), does not have a specified command. Contact hubby."}
           }
-      }
+
       alias ratemirrors = sudo netselect-apt -t 5 -c US stable
-      alias tarnow = tar -acf
-      alias untar = tar -zxvf
-      alias grubup = sudo grub2-mkconfig -o /boot/grub2/grub.cfg
       alias wget = wget -c
       alias grep = grep --color = auto
       alias fgrep = fgrep --color = auto
@@ -397,8 +357,8 @@
 
       # Nixos specific
       def upflake [] {
-        cd ($env.HOME)/nix-config
-        nix flake update
+          cd $"($env.HOME)/nix-config"
+          nix flake update
       }
       alias nrs = ^($env.HOME)/nix-config/rebuild switch
       alias nrbd = ^($env.HOME)/nix-config/rebuild build

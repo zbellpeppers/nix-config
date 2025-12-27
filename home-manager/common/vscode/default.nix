@@ -13,6 +13,8 @@
         # Nix
         jnoortheen.nix-ide
         jeff-hykin.better-nix-syntax
+        arrterian.nix-env-selector
+        kamadorueda.alejandra
         # General
         bierner.emojisense
         aaron-bond.better-comments
@@ -43,6 +45,10 @@
       ];
       userSettings = {
         # Editor
+        "[nix]" = {
+          "editor.tabSize" = 2;
+          "editor.insertSpaces" = true;
+        };
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
         "nix.serverSettings" = {
