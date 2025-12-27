@@ -56,5 +56,6 @@
 
     # Gaming related
     packwiz
+    mrpack-install
   ];
 }
