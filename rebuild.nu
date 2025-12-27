@@ -32,7 +32,7 @@ def main [
 ] {
   let nix_conf_dir = $"($env.HOME)/nix-config"
   let backup_time = date now | format date "%Y-%m-%d_%H:%M:%S"
-  let nix_backup_dir = $"($nix_conf_dir)/($backup_time)"
+  let nix_backup_dir = $"($env.HOME)/backups/nixos/($backup_time)"
 
   print $"Backing up current /etc/nixos config to ($nix_backup_dir)"
   backup_helper $nix_backup_dir
