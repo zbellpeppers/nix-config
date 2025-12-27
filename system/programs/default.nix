@@ -9,10 +9,6 @@
     gamemode.enable = true;
     nix-index-database.comma.enable = true;
 
-    xonsh = {
-      enable = true;
-    };
-
     obs-studio = {
       enable = true;
       enableVirtualCamera = true;

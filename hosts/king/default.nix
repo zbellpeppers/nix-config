@@ -13,7 +13,7 @@
   users.users.zachary = {
     isNormalUser = true;
     description = "Zachary Bell Peppers";
-    shell = pkgs.xonsh;
+    shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
       "wheel"

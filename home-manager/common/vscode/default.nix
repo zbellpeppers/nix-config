@@ -35,7 +35,6 @@
         redhat.vscode-yaml
         foxundermoon.shell-format
         thenuprojectcontributors.vscode-nushell-lang
-        jnoortheen.xonsh
         # Markdown support
         zaaack.markdown-editor
         # Rust
