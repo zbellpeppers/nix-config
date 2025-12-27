@@ -56,6 +56,8 @@
 
     # Programming
     go
+    python313Packages.python-lsp-server
+
     # Gaming related
     packwiz
   ];

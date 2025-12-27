@@ -74,6 +74,10 @@
               "-"
             ];
           };
+          file-types = [
+            "py"
+            "xsh"
+          ];
           auto-format = true;
         }
         {
