@@ -1,0 +1,86 @@
+{
+  nixpkgs,
+  self,
+  nixpkgs-ferium,
+  ...
+}: let
+  inherit (self) inputs;
+
+  feriumOverlay = final: prev: {
+    ferium = nixpkgs-ferium.legacyPackages.${prev.stdenv.hostPlatform.system}.ferium;
+  };
+  mkHost = {
+    hostname,
+    username,
+    system ? "x86_64-linux",
+    desktop ? "plasma",
+    modules ? [],
+    overlays ? [],
+    extraHomeManagerConfig ? {},
+  }:
+    nixpkgs.lib.nixosSystem {
+      inherit system;
+      modules =
+        [
+          # Host-specific configuration
+          ./${hostname}
+          ../desktop-envs/${desktop}
+          # Common modules
+          ../system
+          # Nixpkgs configuration
+          {
+            nixpkgs = {
+              config = {
+                allowUnfree = true;
+                allowBroken = true;
+                permittedInsecurePackages = [
+                  "qtwebengine-5.15.19"
+                ];
+              };
+              overlays = overlays;
+            };
+          }
+          # Home Manager configuration
+          inputs.home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup_03";
+            home-manager.users.${username} = import ../home-manager/${hostname};
+            home-manager.extraSpecialArgs =
+              {
+                inherit inputs;
+                flake = self;
+              }
+              // extraHomeManagerConfig;
+          }
+          inputs.chaotic.nixosModules.default
+          inputs.nix-index-database.nixosModules.nix-index
+        ]
+        ++ modules;
+
+      specialArgs = {
+        inherit inputs;
+        flake = self;
+      };
+    };
+in {
+  # King host
+  king = mkHost {
+    hostname = "king";
+    username = "zachary";
+    desktop = "plasma";
+    modules = [
+      {
+        # age.identityPaths = [
+        #   "/home/zachary/.ssh/id_ed25519"
+        #   "/etc/ssh/ssh_host_ed25519_key"
+        # ];
+      }
+    ];
+    overlays = [
+      inputs.nix-vscode-extensions.overlays.default
+      feriumOverlay
+    ];
+  };
+}
