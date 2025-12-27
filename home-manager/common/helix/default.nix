@@ -1,5 +1,8 @@
-{ pkgs, lib, ... }:
 {
+  pkgs,
+  lib,
+  ...
+}: {
   programs.helix = {
     enable = true;
     defaultEditor = true;
@@ -61,7 +64,7 @@
           name = "lua";
           formatter = {
             command = "stylua";
-            args = [ "-" ];
+            args = ["-"];
           };
           auto-format = true;
         }
@@ -143,7 +146,7 @@
           "diff"
         ];
         true-color = true;
-        rulers = [ 120 ];
+        rulers = [120];
         soft-wrap = {
           enable = true;
           wrap-indicator = "";
@@ -177,7 +180,7 @@
             "file-name"
             "file-modification-indicator"
           ];
-          center = [ ];
+          center = [];
           right = [
             "diagnostics"
             "position"
@@ -217,7 +220,7 @@
       };
       comment = {
         fg = "light-gray";
-        modifiers = [ "italic" ];
+        modifiers = ["italic"];
       };
       constant = {
         fg = "cyan";
@@ -296,14 +299,14 @@
       };
       markup.bold = {
         fg = "gold";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       markup.italic = {
         fg = "purple";
-        modifiers = [ "italic" ];
+        modifiers = ["italic"];
       };
       markup.strikethrough = {
-        modifiers = [ "crossed_out" ];
+        modifiers = ["crossed_out"];
       };
       markup.list = {
         fg = "red";
@@ -313,7 +316,7 @@
       };
       markup.link.url = {
         fg = "cyan";
-        modifiers = [ "underlined" ];
+        modifiers = ["underlined"];
       };
       markup.link.text = {
         fg = "purple";
@@ -346,26 +349,26 @@
         };
       };
       diagnostic.unnecessary = {
-        modifiers = [ "dim" ];
+        modifiers = ["dim"];
       };
       diagnostic.deprecated = {
-        modifiers = [ "crossed_out" ];
+        modifiers = ["crossed_out"];
       };
       info = {
         fg = "blue";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       hint = {
         fg = "green";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       warning = {
         fg = "yellow";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       error = {
         fg = "red";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.background = {
         bg = "black";
@@ -387,19 +390,19 @@
       };
       ui.virtual.jump-label = {
         fg = "light-gray";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.cursor = {
         fg = "white";
-        modifiers = [ "reversed" ];
+        modifiers = ["reversed"];
       };
       ui.cursor.primary = {
         fg = "white";
-        modifiers = [ "reversed" ];
+        modifiers = ["reversed"];
       };
       ui.cursor.match = {
         fg = "blue";
-        modifiers = [ "underlined" ];
+        modifiers = ["underlined"];
       };
       ui.selection = {
         bg = "faint-gray";
@@ -433,17 +436,17 @@
       ui.statusline.normal = {
         fg = "light-black";
         bg = "blue";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.statusline.insert = {
         fg = "light-black";
         bg = "green";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.statusline.select = {
         fg = "light-black";
         bg = "purple";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.bufferline = {
         fg = "light-gray";
@@ -469,7 +472,7 @@
       ui.text.focus = {
         fg = "white";
         bg = "light-black";
-        modifiers = [ "bold" ];
+        modifiers = ["bold"];
       };
       ui.help = {
         fg = "white";

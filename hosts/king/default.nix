@@ -2,8 +2,7 @@
   pkgs,
   inputs,
   ...
-}:
-{
+}: {
   imports = [
     ./boot
     ./hardware
@@ -30,7 +29,7 @@
   services = {
     # Set default keyboard layout
     xserver = {
-      videoDrivers = [ "amdgpu" ];
+      videoDrivers = ["amdgpu"];
       xkb = {
         layout = "us";
         variant = ",";

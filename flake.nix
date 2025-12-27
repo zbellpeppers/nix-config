@@ -30,21 +30,19 @@
     };
   };
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      nixpkgs-ferium,
-      ...
-    }@inputs:
-    {
-      nixosConfigurations = import ./hosts {
-        inherit
-          inputs
-          nixpkgs
-          nixpkgs-ferium
-          self
-          ;
-      };
+  outputs = {
+    self,
+    nixpkgs,
+    nixpkgs-ferium,
+    ...
+  } @ inputs: {
+    nixosConfigurations = import ./hosts {
+      inherit
+        inputs
+        nixpkgs
+        nixpkgs-ferium
+        self
+        ;
     };
+  };
 }

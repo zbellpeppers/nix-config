@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   xdg.desktopEntries = {
     "vesktop" = {
       name = "Discord";
@@ -36,7 +35,7 @@
         "Development"
         "IDE"
       ];
-      mimeType = [ "x-scheme-handler/vscodium" ];
+      mimeType = ["x-scheme-handler/vscodium"];
       noDisplay = true;
     };
   };

@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   programs.zoxide = {
     enableNushellIntegration = true;
     enable = true;

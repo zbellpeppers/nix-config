@@ -2,8 +2,7 @@
   pkgs,
   inputs,
   ...
-}:
-{
+}: {
   environment.systemPackages = with pkgs; [
     # Shell
     nushell

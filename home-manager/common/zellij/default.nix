@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   programs.zellij = {
     enable = true;
   };
@@ -13,7 +12,7 @@
     }
   '';
   xdg.configFile."zellij/config.kdl".text = ''
-        // If you'd like to override the default keybindings completely, be sure to change "keybinds" to "keybinds clear-defaults=true"
+    // If you'd like to override the default keybindings completely, be sure to change "keybinds" to "keybinds clear-defaults=true"
 
     // Disable start-up tips
     show_startup_tips false

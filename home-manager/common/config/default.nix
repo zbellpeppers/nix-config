@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   imports = [
     ./persepolis
     ./speedcrunch

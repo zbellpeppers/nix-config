@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}:
-{
+{pkgs, ...}: {
   imports = [
   ];
   programs.vscode = {
@@ -54,15 +50,14 @@
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = [ "nixfmt" ];
+              "command" = ["nixfmt"];
             };
             "options" = {
               "nixos" = {
                 "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options";
               };
               "home-manager" = {
-                "expr" =
-                  "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+                "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
               };
             };
           };

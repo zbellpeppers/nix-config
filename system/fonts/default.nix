@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}:
-{
+{pkgs, ...}: {
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
@@ -15,9 +11,9 @@
     fontconfig = {
       enable = true;
       defaultFonts = {
-        serif = [ "Iosevka Nerd Font" ];
-        sansSerif = [ "Iosevka Nerd Font" ];
-        monospace = [ "Iosevka Nerd Font Mono" ];
+        serif = ["Iosevka Nerd Font"];
+        sansSerif = ["Iosevka Nerd Font"];
+        monospace = ["Iosevka Nerd Font Mono"];
       };
     };
   };

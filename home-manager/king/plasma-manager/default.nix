@@ -1,14 +1,13 @@
-{ inputs, ... }:
-{
-  imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
+{inputs, ...}: {
+  imports = [inputs.plasma-manager.homeModules.plasma-manager];
   programs.plasma = {
     enable = true;
     shortcuts = {
-      ActivityManager.switch-to-activity-ba536fc0-033d-4650-aad9-190e4892e3e4 = [ ];
-      "KDE Keyboard Layout Switcher"."Switch keyboard layout to English (US)" = [ ];
-      "KDE Keyboard Layout Switcher"."Switch keyboard layout to English (Workman)" = [ ];
-      "KDE Keyboard Layout Switcher"."Switch keyboard layout to Soul layout" = [ ];
-      "KDE Keyboard Layout Switcher"."Switch keyboard layout to workman" = [ ];
+      ActivityManager.switch-to-activity-ba536fc0-033d-4650-aad9-190e4892e3e4 = [];
+      "KDE Keyboard Layout Switcher"."Switch keyboard layout to English (US)" = [];
+      "KDE Keyboard Layout Switcher"."Switch keyboard layout to English (Workman)" = [];
+      "KDE Keyboard Layout Switcher"."Switch keyboard layout to Soul layout" = [];
+      "KDE Keyboard Layout Switcher"."Switch keyboard layout to workman" = [];
       "KDE Keyboard Layout Switcher"."Switch to Last-Used Keyboard Layout" = "Meta+Alt+L";
       "KDE Keyboard Layout Switcher"."Switch to Next Keyboard Layout" = "Meta+Alt+K";
       kaccess."Toggle Screen Reader On and Off" = "Meta+Alt+S";
@@ -23,21 +22,21 @@
         "Meta+Volume Mute"
       ];
       kmix.mute = "Volume Mute";
-      ksmserver."Halt Without Confirmation" = [ ];
+      ksmserver."Halt Without Confirmation" = [];
       ksmserver."Lock Session" = [
         "Meta+L"
         "Screensaver"
       ];
       ksmserver."Log Out" = "Ctrl+Alt+Del";
-      ksmserver."Log Out Without Confirmation" = [ ];
-      ksmserver.LogOut = [ ];
-      ksmserver.Reboot = [ ];
-      ksmserver."Reboot Without Confirmation" = [ ];
-      ksmserver."Shut Down" = [ ];
+      ksmserver."Log Out Without Confirmation" = [];
+      ksmserver.LogOut = [];
+      ksmserver.Reboot = [];
+      ksmserver."Reboot Without Confirmation" = [];
+      ksmserver."Shut Down" = [];
       kwin."Activate Window Demanding Attention" = "Meta+Ctrl+A";
-      kwin."Cycle Overview" = [ ];
-      kwin."Cycle Overview Opposite" = [ ];
-      kwin."Decrease Opacity" = [ ];
+      kwin."Cycle Overview" = [];
+      kwin."Cycle Overview Opposite" = [];
+      kwin."Decrease Opacity" = [];
       kwin."Edit Tiles" = "Meta+T";
       kwin.Expose = "Ctrl+F9";
       kwin.ExposeAll = [
@@ -45,19 +44,19 @@
         "Launch (C)"
       ];
       kwin.ExposeClass = "Ctrl+F7";
-      kwin.ExposeClassCurrentDesktop = [ ];
+      kwin.ExposeClassCurrentDesktop = [];
       kwin."Grid View" = "Meta+G";
-      kwin."Increase Opacity" = [ ];
+      kwin."Increase Opacity" = [];
       kwin."Kill Window" = "Meta+Ctrl+Esc";
-      kwin."Move Tablet to Next Output" = [ ];
+      kwin."Move Tablet to Next Output" = [];
       kwin.MoveMouseToCenter = "Meta+F6";
       kwin.MoveMouseToFocus = "Meta+F5";
-      kwin.MoveZoomDown = [ ];
-      kwin.MoveZoomLeft = [ ];
-      kwin.MoveZoomRight = [ ];
-      kwin.MoveZoomUp = [ ];
+      kwin.MoveZoomDown = [];
+      kwin.MoveZoomLeft = [];
+      kwin.MoveZoomRight = [];
+      kwin.MoveZoomUp = [];
       kwin.Overview = "Meta+W";
-      kwin."Setup Window Shortcut" = [ ];
+      kwin."Setup Window Shortcut" = [];
       kwin."Show Desktop" = "Meta+D";
       kwin."Switch One Desktop Down" = "Meta+Ctrl+Down";
       kwin."Switch One Desktop Up" = "Meta+Ctrl+Up";
@@ -68,43 +67,43 @@
       kwin."Switch Window Right" = "Meta+Alt+Right";
       kwin."Switch Window Up" = "Meta+Alt+Up";
       kwin."Switch to Desktop 1" = "Ctrl+F1";
-      kwin."Switch to Desktop 10" = [ ];
-      kwin."Switch to Desktop 11" = [ ];
-      kwin."Switch to Desktop 12" = [ ];
-      kwin."Switch to Desktop 13" = [ ];
-      kwin."Switch to Desktop 14" = [ ];
-      kwin."Switch to Desktop 15" = [ ];
-      kwin."Switch to Desktop 16" = [ ];
-      kwin."Switch to Desktop 17" = [ ];
-      kwin."Switch to Desktop 18" = [ ];
-      kwin."Switch to Desktop 19" = [ ];
+      kwin."Switch to Desktop 10" = [];
+      kwin."Switch to Desktop 11" = [];
+      kwin."Switch to Desktop 12" = [];
+      kwin."Switch to Desktop 13" = [];
+      kwin."Switch to Desktop 14" = [];
+      kwin."Switch to Desktop 15" = [];
+      kwin."Switch to Desktop 16" = [];
+      kwin."Switch to Desktop 17" = [];
+      kwin."Switch to Desktop 18" = [];
+      kwin."Switch to Desktop 19" = [];
       kwin."Switch to Desktop 2" = "Ctrl+F2";
-      kwin."Switch to Desktop 20" = [ ];
+      kwin."Switch to Desktop 20" = [];
       kwin."Switch to Desktop 3" = "Ctrl+F3";
       kwin."Switch to Desktop 4" = "Ctrl+F4";
-      kwin."Switch to Desktop 5" = [ ];
-      kwin."Switch to Desktop 6" = [ ];
-      kwin."Switch to Desktop 7" = [ ];
-      kwin."Switch to Desktop 8" = [ ];
-      kwin."Switch to Desktop 9" = [ ];
-      kwin."Switch to Next Desktop" = [ ];
-      kwin."Switch to Next Screen" = [ ];
-      kwin."Switch to Previous Desktop" = [ ];
-      kwin."Switch to Previous Screen" = [ ];
-      kwin."Switch to Screen 0" = [ ];
-      kwin."Switch to Screen 1" = [ ];
-      kwin."Switch to Screen 2" = [ ];
-      kwin."Switch to Screen 3" = [ ];
-      kwin."Switch to Screen 4" = [ ];
-      kwin."Switch to Screen 5" = [ ];
-      kwin."Switch to Screen 6" = [ ];
-      kwin."Switch to Screen 7" = [ ];
-      kwin."Switch to Screen Above" = [ ];
-      kwin."Switch to Screen Below" = [ ];
-      kwin."Switch to Screen to the Left" = [ ];
-      kwin."Switch to Screen to the Right" = [ ];
-      kwin."Toggle Night Color" = [ ];
-      kwin."Toggle Window Raise/Lower" = [ ];
+      kwin."Switch to Desktop 5" = [];
+      kwin."Switch to Desktop 6" = [];
+      kwin."Switch to Desktop 7" = [];
+      kwin."Switch to Desktop 8" = [];
+      kwin."Switch to Desktop 9" = [];
+      kwin."Switch to Next Desktop" = [];
+      kwin."Switch to Next Screen" = [];
+      kwin."Switch to Previous Desktop" = [];
+      kwin."Switch to Previous Screen" = [];
+      kwin."Switch to Screen 0" = [];
+      kwin."Switch to Screen 1" = [];
+      kwin."Switch to Screen 2" = [];
+      kwin."Switch to Screen 3" = [];
+      kwin."Switch to Screen 4" = [];
+      kwin."Switch to Screen 5" = [];
+      kwin."Switch to Screen 6" = [];
+      kwin."Switch to Screen 7" = [];
+      kwin."Switch to Screen Above" = [];
+      kwin."Switch to Screen Below" = [];
+      kwin."Switch to Screen to the Left" = [];
+      kwin."Switch to Screen to the Right" = [];
+      kwin."Toggle Night Color" = [];
+      kwin."Toggle Window Raise/Lower" = [];
       kwin."Walk Through Windows" = [
         "Meta+Tab"
         "Alt+Tab"
@@ -113,8 +112,8 @@
         "Meta+Shift+Tab"
         "Alt+Shift+Tab"
       ];
-      kwin."Walk Through Windows Alternative" = [ ];
-      kwin."Walk Through Windows Alternative (Reverse)" = [ ];
+      kwin."Walk Through Windows Alternative" = [];
+      kwin."Walk Through Windows Alternative (Reverse)" = [];
       kwin."Walk Through Windows of Current Application" = [
         "Meta+`"
         "Alt+`"
@@ -123,85 +122,85 @@
         "Meta+~"
         "Alt+~"
       ];
-      kwin."Walk Through Windows of Current Application Alternative" = [ ];
-      kwin."Walk Through Windows of Current Application Alternative (Reverse)" = [ ];
-      kwin."Window Above Other Windows" = [ ];
-      kwin."Window Below Other Windows" = [ ];
+      kwin."Walk Through Windows of Current Application Alternative" = [];
+      kwin."Walk Through Windows of Current Application Alternative (Reverse)" = [];
+      kwin."Window Above Other Windows" = [];
+      kwin."Window Below Other Windows" = [];
       kwin."Window Close" = "Alt+F4";
-      kwin."Window Custom Quick Tile Bottom" = [ ];
-      kwin."Window Custom Quick Tile Left" = [ ];
-      kwin."Window Custom Quick Tile Right" = [ ];
-      kwin."Window Custom Quick Tile Top" = [ ];
-      kwin."Window Fullscreen" = [ ];
-      kwin."Window Grow Horizontal" = [ ];
-      kwin."Window Grow Vertical" = [ ];
-      kwin."Window Lower" = [ ];
+      kwin."Window Custom Quick Tile Bottom" = [];
+      kwin."Window Custom Quick Tile Left" = [];
+      kwin."Window Custom Quick Tile Right" = [];
+      kwin."Window Custom Quick Tile Top" = [];
+      kwin."Window Fullscreen" = [];
+      kwin."Window Grow Horizontal" = [];
+      kwin."Window Grow Vertical" = [];
+      kwin."Window Lower" = [];
       kwin."Window Maximize" = "Meta+PgUp";
-      kwin."Window Maximize Horizontal" = [ ];
-      kwin."Window Maximize Vertical" = [ ];
+      kwin."Window Maximize Horizontal" = [];
+      kwin."Window Maximize Vertical" = [];
       kwin."Window Minimize" = "Meta+PgDown";
-      kwin."Window Move" = [ ];
-      kwin."Window Move Center" = [ ];
-      kwin."Window No Border" = [ ];
-      kwin."Window On All Desktops" = [ ];
+      kwin."Window Move" = [];
+      kwin."Window Move Center" = [];
+      kwin."Window No Border" = [];
+      kwin."Window On All Desktops" = [];
       kwin."Window One Desktop Down" = "Meta+Ctrl+Shift+Down";
       kwin."Window One Desktop Up" = "Meta+Ctrl+Shift+Up";
       kwin."Window One Desktop to the Left" = "Meta+Ctrl+Shift+Left";
       kwin."Window One Desktop to the Right" = "Meta+Ctrl+Shift+Right";
-      kwin."Window One Screen Down" = [ ];
-      kwin."Window One Screen Up" = [ ];
-      kwin."Window One Screen to the Left" = [ ];
-      kwin."Window One Screen to the Right" = [ ];
+      kwin."Window One Screen Down" = [];
+      kwin."Window One Screen Up" = [];
+      kwin."Window One Screen to the Left" = [];
+      kwin."Window One Screen to the Right" = [];
       kwin."Window Operations Menu" = "Alt+F3";
-      kwin."Window Pack Down" = [ ];
-      kwin."Window Pack Left" = [ ];
-      kwin."Window Pack Right" = [ ];
-      kwin."Window Pack Up" = [ ];
+      kwin."Window Pack Down" = [];
+      kwin."Window Pack Left" = [];
+      kwin."Window Pack Right" = [];
+      kwin."Window Pack Up" = [];
       kwin."Window Quick Tile Bottom" = "Meta+Down";
-      kwin."Window Quick Tile Bottom Left" = [ ];
-      kwin."Window Quick Tile Bottom Right" = [ ];
+      kwin."Window Quick Tile Bottom Left" = [];
+      kwin."Window Quick Tile Bottom Right" = [];
       kwin."Window Quick Tile Left" = "Meta+Left";
       kwin."Window Quick Tile Right" = "Meta+Right";
       kwin."Window Quick Tile Top" = "Meta+Up";
-      kwin."Window Quick Tile Top Left" = [ ];
-      kwin."Window Quick Tile Top Right" = [ ];
-      kwin."Window Raise" = [ ];
-      kwin."Window Resize" = [ ];
-      kwin."Window Shade" = [ ];
-      kwin."Window Shrink Horizontal" = [ ];
-      kwin."Window Shrink Vertical" = [ ];
-      kwin."Window to Desktop 1" = [ ];
-      kwin."Window to Desktop 10" = [ ];
-      kwin."Window to Desktop 11" = [ ];
-      kwin."Window to Desktop 12" = [ ];
-      kwin."Window to Desktop 13" = [ ];
-      kwin."Window to Desktop 14" = [ ];
-      kwin."Window to Desktop 15" = [ ];
-      kwin."Window to Desktop 16" = [ ];
-      kwin."Window to Desktop 17" = [ ];
-      kwin."Window to Desktop 18" = [ ];
-      kwin."Window to Desktop 19" = [ ];
-      kwin."Window to Desktop 2" = [ ];
-      kwin."Window to Desktop 20" = [ ];
-      kwin."Window to Desktop 3" = [ ];
-      kwin."Window to Desktop 4" = [ ];
-      kwin."Window to Desktop 5" = [ ];
-      kwin."Window to Desktop 6" = [ ];
-      kwin."Window to Desktop 7" = [ ];
-      kwin."Window to Desktop 8" = [ ];
-      kwin."Window to Desktop 9" = [ ];
-      kwin."Window to Next Desktop" = [ ];
+      kwin."Window Quick Tile Top Left" = [];
+      kwin."Window Quick Tile Top Right" = [];
+      kwin."Window Raise" = [];
+      kwin."Window Resize" = [];
+      kwin."Window Shade" = [];
+      kwin."Window Shrink Horizontal" = [];
+      kwin."Window Shrink Vertical" = [];
+      kwin."Window to Desktop 1" = [];
+      kwin."Window to Desktop 10" = [];
+      kwin."Window to Desktop 11" = [];
+      kwin."Window to Desktop 12" = [];
+      kwin."Window to Desktop 13" = [];
+      kwin."Window to Desktop 14" = [];
+      kwin."Window to Desktop 15" = [];
+      kwin."Window to Desktop 16" = [];
+      kwin."Window to Desktop 17" = [];
+      kwin."Window to Desktop 18" = [];
+      kwin."Window to Desktop 19" = [];
+      kwin."Window to Desktop 2" = [];
+      kwin."Window to Desktop 20" = [];
+      kwin."Window to Desktop 3" = [];
+      kwin."Window to Desktop 4" = [];
+      kwin."Window to Desktop 5" = [];
+      kwin."Window to Desktop 6" = [];
+      kwin."Window to Desktop 7" = [];
+      kwin."Window to Desktop 8" = [];
+      kwin."Window to Desktop 9" = [];
+      kwin."Window to Next Desktop" = [];
       kwin."Window to Next Screen" = "Meta+Shift+Right";
-      kwin."Window to Previous Desktop" = [ ];
+      kwin."Window to Previous Desktop" = [];
       kwin."Window to Previous Screen" = "Meta+Shift+Left";
-      kwin."Window to Screen 0" = [ ];
-      kwin."Window to Screen 1" = [ ];
-      kwin."Window to Screen 2" = [ ];
-      kwin."Window to Screen 3" = [ ];
-      kwin."Window to Screen 4" = [ ];
-      kwin."Window to Screen 5" = [ ];
-      kwin."Window to Screen 6" = [ ];
-      kwin."Window to Screen 7" = [ ];
+      kwin."Window to Screen 0" = [];
+      kwin."Window to Screen 1" = [];
+      kwin."Window to Screen 2" = [];
+      kwin."Window to Screen 3" = [];
+      kwin."Window to Screen 4" = [];
+      kwin."Window to Screen 5" = [];
+      kwin."Window to Screen 6" = [];
+      kwin."Window to Screen 7" = [];
       kwin.disableInputCapture = "Meta+Shift+Esc";
       kwin.view_actual_size = "Meta+0";
       kwin.view_zoom_in = [
@@ -209,11 +208,11 @@
         "Meta+x3d"
       ];
       kwin.view_zoom_out = "Meta+-";
-      mediacontrol.mediavolumedown = [ ];
-      mediacontrol.mediavolumeup = [ ];
+      mediacontrol.mediavolumedown = [];
+      mediacontrol.mediavolumeup = [];
       mediacontrol.nextmedia = "Media Next";
       mediacontrol.pausemedia = "Media Pause";
-      mediacontrol.playmedia = [ ];
+      mediacontrol.playmedia = [];
       mediacontrol.playpausemedia = "Media Play";
       mediacontrol.previousmedia = "Media Previous";
       mediacontrol.stopmedia = "Media Stop";
@@ -228,18 +227,18 @@
       org_kde_powerdevil.PowerOff = "Power Off";
       org_kde_powerdevil.Sleep = "Sleep";
       org_kde_powerdevil."Toggle Keyboard Backlight" = "Keyboard Light On/Off";
-      org_kde_powerdevil."Turn Off Screen" = [ ];
+      org_kde_powerdevil."Turn Off Screen" = [];
       org_kde_powerdevil.powerProfile = [
         "Battery"
         "Meta+B"
       ];
-      plasmashell."Slideshow Wallpaper Next Image" = [ ];
+      plasmashell."Slideshow Wallpaper Next Image" = [];
       plasmashell."activate application launcher" = [
         "Meta"
         "Alt+F1"
       ];
       plasmashell."activate task manager entry 1" = "Meta+1";
-      plasmashell."activate task manager entry 10" = [ ];
+      plasmashell."activate task manager entry 10" = [];
       plasmashell."activate task manager entry 2" = "Meta+2";
       plasmashell."activate task manager entry 3" = "Meta+3";
       plasmashell."activate task manager entry 4" = "Meta+4";
@@ -248,23 +247,23 @@
       plasmashell."activate task manager entry 7" = "Meta+7";
       plasmashell."activate task manager entry 8" = "Meta+8";
       plasmashell."activate task manager entry 9" = "Meta+9";
-      plasmashell.clear-history = [ ];
+      plasmashell.clear-history = [];
       plasmashell.clipboard_action = "Meta+Ctrl+X";
       plasmashell.cycle-panels = "Meta+Alt+P";
-      plasmashell.cycleNextAction = [ ];
-      plasmashell.cyclePrevAction = [ ];
+      plasmashell.cycleNextAction = [];
+      plasmashell.cyclePrevAction = [];
       plasmashell.edit_clipboard = "\\\\\\\\, \\\\\\\\, ";
       plasmashell."manage activities" = "Meta+Q";
-      plasmashell."next activity" = [ ];
-      plasmashell."previous activity" = [ ];
-      plasmashell.repeat_action = [ ];
+      plasmashell."next activity" = [];
+      plasmashell."previous activity" = [];
+      plasmashell.repeat_action = [];
       plasmashell."show dashboard" = "Ctrl+F12";
-      plasmashell.show-barcode = [ ];
+      plasmashell.show-barcode = [];
       plasmashell.show-on-mouse-pos = "Meta+V";
       plasmashell."stop current activity" = "Meta+S";
-      plasmashell."switch to next activity" = [ ];
-      plasmashell."switch to previous activity" = [ ];
-      plasmashell."toggle do not disturb" = [ ];
+      plasmashell."switch to next activity" = [];
+      plasmashell."switch to previous activity" = [];
+      plasmashell."toggle do not disturb" = [];
       "services/Alacritty.desktop"._launch = "Ctrl+Alt+S";
       "services/org.kde.spectacle.desktop"._launch = [
         "Meta+J"
@@ -273,8 +272,7 @@
     };
     configFile = {
       baloofilerc.General.dbVersion = 2;
-      baloofilerc.General."exclude filters" =
-        "*~,*.part,*.o,*.la,*.lo,*.loT,*.moc,moc_*.cpp,qrc_*.cpp,ui_*.h,cmake_install.cmake,CMakeCache.txt,CTestTestfile.cmake,libtool,config.status,confdefs.h,autom4te,conftest,confstat,Makefile.am,*.gcode,.ninja_deps,.ninja_log,build.ninja,*.csproj,*.m4,*.rej,*.gmo,*.pc,*.omf,*.aux,*.tmp,*.po,*.vm*,*.nvram,*.rcore,*.swp,*.swap,lzo,litmain.sh,*.orig,.histfile.*,.xsession-errors*,*.map,*.so,*.a,*.db,*.qrc,*.ini,*.init,*.img,*.vdi,*.vbox*,vbox.log,*.qcow2,*.vmdk,*.vhd,*.vhdx,*.sql,*.sql.gz,*.ytdl,*.tfstate*,*.class,*.pyc,*.pyo,*.elc,*.qmlc,*.jsc,*.fastq,*.fq,*.gb,*.fasta,*.fna,*.gbff,*.faa,po,CVS,.svn,.git,_darcs,.bzr,.hg,CMakeFiles,CMakeTmp,CMakeTmpQmake,.moc,.obj,.pch,.uic,.npm,.yarn,.yarn-cache,__pycache__,node_modules,node_packages,nbproject,.terraform,.venv,venv,core-dumps,lost+found";
+      baloofilerc.General."exclude filters" = "*~,*.part,*.o,*.la,*.lo,*.loT,*.moc,moc_*.cpp,qrc_*.cpp,ui_*.h,cmake_install.cmake,CMakeCache.txt,CTestTestfile.cmake,libtool,config.status,confdefs.h,autom4te,conftest,confstat,Makefile.am,*.gcode,.ninja_deps,.ninja_log,build.ninja,*.csproj,*.m4,*.rej,*.gmo,*.pc,*.omf,*.aux,*.tmp,*.po,*.vm*,*.nvram,*.rcore,*.swp,*.swap,lzo,litmain.sh,*.orig,.histfile.*,.xsession-errors*,*.map,*.so,*.a,*.db,*.qrc,*.ini,*.init,*.img,*.vdi,*.vbox*,vbox.log,*.qcow2,*.vmdk,*.vhd,*.vhdx,*.sql,*.sql.gz,*.ytdl,*.tfstate*,*.class,*.pyc,*.pyo,*.elc,*.qmlc,*.jsc,*.fastq,*.fq,*.gb,*.fasta,*.fna,*.gbff,*.faa,po,CVS,.svn,.git,_darcs,.bzr,.hg,CMakeFiles,CMakeTmp,CMakeTmpQmake,.moc,.obj,.pch,.uic,.npm,.yarn,.yarn-cache,__pycache__,node_modules,node_packages,nbproject,.terraform,.venv,venv,core-dumps,lost+found";
       baloofilerc.General."exclude filters version" = 9;
       dolphinrc.General.FilterBar = true;
       dolphinrc.General.ViewPropsTimestamp = "2025,4,4,8,12,59.201";
@@ -317,8 +315,7 @@
       kcminputrc.Mouse.cursorTheme = "Breeze_Light";
       kded5rc.Module-device_automounter.autoload = false;
       kdeglobals."DirSelect Dialog"."DirSelectDialog Size" = "960,540";
-      kdeglobals."DirSelect Dialog"."Splitter State" =
-        "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
+      kdeglobals."DirSelect Dialog"."Splitter State" = "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
       kdeglobals.General.XftHintStyle = "hintslight";
       kdeglobals.General.XftSubPixel = "none";
       kdeglobals.General.fixed = "Iosevka Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
@@ -362,10 +359,8 @@
       kiorc."Executable scripts".behaviourOnLaunch = "alwaysAsk";
       kscreenlockerrc.Daemon.LockGrace = 30;
       kscreenlockerrc.Daemon.Timeout = 15;
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image =
-        "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage =
-        "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
       ksplashrc.KSplash.Theme = "a2n.kuro";
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".Days = 7;
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".LimitReachedAction = 0;
@@ -380,44 +375,25 @@
       kwinrc.NightColor.Mode = "Constant";
       kwinrc.NightColor.NightTemperature = 1800;
       kwinrc.Tiling.padding = 4;
-      kwinrc."Tiling/6658d5bc-2de5-5706-a3dc-884add4e97b7".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/6bc5a7fa-b895-5b89-bf84-27564dbc5aa7".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/7418b520-0e3e-5a43-8c74-67b2ea22689f".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/92e842d7-5928-5c43-884a-4912e7cc82ed".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/cf868cde-6dea-4343-a202-068da40ad281".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/d531c95f-540c-49f6-b942-f38811bc1616".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
-      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/6658d5bc-2de5-5706-a3dc-884add4e97b7".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/6bc5a7fa-b895-5b89-bf84-27564dbc5aa7".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/7418b520-0e3e-5a43-8c74-67b2ea22689f".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/92e842d7-5928-5c43-884a-4912e7cc82ed".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/cf868cde-6dea-4343-a202-068da40ad281".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/d531c95f-540c-49f6-b942-f38811bc1616".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc.Xwayland.Scale = 1;
       kwinrc."org.kde.kdecoration2".theme = "__aurorae__svg__MoeDark";
       kxkbrc.Layout.Model = "pc86";
@@ -449,10 +425,8 @@
       spectaclerc.VideoSave.videoFilenameTemplate = "<yyyy>-<MM>-<dd>_<hh>:<mm>:<ss><Ap>";
     };
     dataFile = {
-      "kate/anonymous.katesession"."Document 0".URL =
-        "file:///home/zachary/Desktop/arch-backup/home/zachary/.config/yazi/keymap.toml";
-      "kate/anonymous.katesession"."Document 1".URL =
-        "file:///home/zachary/.local/share/qBittorrent/nova3/engines/jackett.json";
+      "kate/anonymous.katesession"."Document 0".URL = "file:///home/zachary/Desktop/arch-backup/home/zachary/.config/yazi/keymap.toml";
+      "kate/anonymous.katesession"."Document 1".URL = "file:///home/zachary/.local/share/qBittorrent/nova3/engines/jackett.json";
       "kate/anonymous.katesession"."Kate Plugins".bookmarksplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".cmaketoolsplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".compilerexplorer = false;
@@ -489,8 +463,7 @@
       "kate/anonymous.katesession"."Kate Plugins".textfilterplugin = true;
       "kate/anonymous.katesession".MainWindow0."Active ViewSpace" = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-H-Splitter = "0,1875,0";
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Bar-0-TvList =
-        "kate_private_plugin_katefiletreeplugin,kateproject,kateprojectgit,lspclient_symbol_outline";
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Bar-0-TvList = "kate_private_plugin_katefiletreeplugin,kateproject,kateprojectgit,lspclient_symbol_outline";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Splitter = 947;
@@ -502,8 +475,7 @@
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-Splitter = 1875;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Bar-0-TvList =
-        "output,diagnostics,kate_plugin_katesearch,kateprojectinfo,kate_private_plugin_katekonsoleplugin";
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Bar-0-TvList = "output,diagnostics,kate_plugin_katesearch,kateprojectinfo,kate_private_plugin_katekonsoleplugin";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-SectSizes = 0;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Splitter = 1596;

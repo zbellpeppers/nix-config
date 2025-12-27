@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   programs.yazi = {
     enable = true;
     enableNushellIntegration = true;
@@ -817,7 +816,6 @@
           bold = true;
         };
         inactive = {
-
         };
       };
       input = {
@@ -825,10 +823,8 @@
           fg = "#8aadf4";
         };
         title = {
-
         };
         value = {
-
         };
         selected = {
           reversed = true;
@@ -844,7 +840,6 @@
           fg = "#8aadf4";
         };
         title = {
-
         };
         hovered = {
           fg = "#f5bde6";
