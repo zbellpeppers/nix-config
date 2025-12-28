@@ -9,6 +9,8 @@ def build_command [
   ...flags: string
 ] {
   cd $"($ETC_NIX_DIR)"
+  sudo rm -rf ./.git
+  sudo rm -rf ./.gitignore
   ^sudo nixos-rebuild $command ...$flags
 }
 
@@ -45,6 +47,8 @@ def main [
     ^sudo rsync -a $"($env.HOME)/nix-config/" "/etc/nixos/"
     build_command $command ...$flags
     print "Rebuild was SUCCESSFUL!"
+    print "Copying over an updated flake.lock"
+    ^sudo cp -f $"($ETC_NIX_DIR)/flake.lock" $"($env.HOME)/nix-config/"
 
     if $do_git_actions {
       print "Preparing to run git actions. Please add your git commit message:"

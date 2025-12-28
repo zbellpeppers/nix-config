@@ -1,15 +1,10 @@
 {
   nixpkgs,
   self,
-  nixpkgs-ferium,
   ...
 }:
 let
   inherit (self) inputs;
-
-  feriumOverlay = final: prev: {
-    ferium = nixpkgs-ferium.legacyPackages.${prev.stdenv.hostPlatform.system}.ferium;
-  };
   mkHost =
     {
       hostname,
@@ -81,7 +76,6 @@ in
     ];
     overlays = [
       inputs.nix-vscode-extensions.overlays.default
-      feriumOverlay
     ];
   };
 }

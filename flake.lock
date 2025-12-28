@@ -198,22 +198,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-ferium": {
-      "locked": {
-        "lastModified": 1718751412,
-        "narHash": "sha256-pOIzmcOw9MFkTS3+Oo+nDTk0Z+pTQxtIVz9B4+DjMU8=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "dc346fdf12f190192e80a6e6f57b185d510ccfb2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "dc346fdf12f190192e80a6e6f57b185d510ccfb2",
-        "type": "github"
-      }
-    },
     "nixpkgs-master": {
       "locked": {
         "lastModified": 1766841177,
@@ -292,7 +276,6 @@
         "nix-index-database": "nix-index-database",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixpkgs": "nixpkgs_3",
-        "nixpkgs-ferium": "nixpkgs-ferium",
         "nixpkgs-master": "nixpkgs-master",
         "plasma-manager": "plasma-manager",
         "zen-browser": "zen-browser"

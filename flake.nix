@@ -13,9 +13,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    nixpkgs-ferium = {
-      url = "github:NixOS/nixpkgs/dc346fdf12f190192e80a6e6f57b185d510ccfb2";
-    };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       # IMPORTANT: we're using "libgbm" and is only available in unstable so ensure
@@ -30,19 +27,19 @@
     };
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    nixpkgs-ferium,
-    ...
-  } @ inputs: {
-    nixosConfigurations = import ./hosts {
-      inherit
-        inputs
-        nixpkgs
-        nixpkgs-ferium
-        self
-        ;
+  outputs =
+    {
+      self,
+      nixpkgs,
+      ...
+    }@inputs:
+    {
+      nixosConfigurations = import ./hosts {
+        inherit
+          inputs
+          nixpkgs
+          self
+          ;
+      };
     };
-  };
 }

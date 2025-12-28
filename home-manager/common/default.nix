@@ -1,4 +1,4 @@
-{pkgs, ...}:
+{ pkgs, ... }:
 # let
 #   # appflowy = pkgs.callPackage ../../../../modules/appflowy {};
 # in
@@ -22,7 +22,6 @@
 
     # Gaming
     prismlauncher
-    ferium
     mangohud
     winetricks
     wineWowPackages.waylandFull
