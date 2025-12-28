@@ -6,7 +6,7 @@
     gamemode.enable = true;
     nix-index-database.comma.enable = true;
     bash.enable = true;
-    # xonsh.enable = true;
+    xonsh.enable = true;
 
     obs-studio = {
       enable = true;

@@ -13,6 +13,7 @@
     nix-prefetch-github
     nix-doc
     alejandra
+    any-nix-shell
 
     # CLI Tools
     wget

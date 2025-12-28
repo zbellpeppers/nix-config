@@ -44,7 +44,6 @@
   environment = {
     systemPackages = [
       inputs.zen-browser.packages."x86_64-linux".default
-      (pkgs.callPackage ../../modules/xonsh/build.nix { })
     ];
     # Set default terminal editor to helix
     variables = {
