@@ -8,7 +8,7 @@ def build_command [
   command: string
   ...flags: string
 ] {
-  cd $"($env.HOME)/nix-config"
+  cd $"($ETC_NIX_DIR)"
   ^sudo nixos-rebuild $command ...$flags
 }
 
@@ -42,6 +42,7 @@ def main [
   print $"Beginning nixos-rebuild with: ($command) ($flags)"
 
   try {
+    ^sudo rsync -a $"($env.HOME)/nix-config/" "/etc/nixos/"
     build_command $command ...$flags
     print "Rebuild was SUCCESSFUL!"
 

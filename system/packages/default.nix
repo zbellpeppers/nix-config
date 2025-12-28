@@ -8,6 +8,7 @@
     nixfmt-rfc-style
     nixd
     dconf2nix
+    nix-prefetch
     nix-prefetch-git
     nix-prefetch-github
     nix-doc
