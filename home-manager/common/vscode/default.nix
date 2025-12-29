@@ -5,12 +5,13 @@
     enable = true;
     package = pkgs.vscodium;
     profiles.default = {
-      extensions = with pkgs.vscode-marketplace; [
+      extensions = with pkgs.nix-vscode-extensions.open-vsx; [
         # Nix
         jnoortheen.nix-ide
         jeff-hykin.better-nix-syntax
         arrterian.nix-env-selector
         kamadorueda.alejandra
+        coopmoney.nix-embedded-languages
         # General
         bierner.emojisense
         aaron-bond.better-comments
@@ -33,6 +34,7 @@
         redhat.vscode-yaml
         foxundermoon.shell-format
         thenuprojectcontributors.vscode-nushell-lang
+        jnoortheen.xonsh
         # Markdown support
         zaaack.markdown-editor
         # Rust
