@@ -28,7 +28,7 @@
         thickness = 0.2;
       };
       terminal = {
-        shell = "${pkgs.xonsh}/bin/xonsh";
+        shell = "${pkgs.bash}/bin/bash";
       };
     };
   };
