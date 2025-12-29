@@ -28,7 +28,7 @@
         thickness = 0.2;
       };
       terminal = {
-        shell = "${pkgs.nushell}/bin/nu";
+        shell = "${pkgs.xonsh}/bin/xonsh";
       };
     };
   };
