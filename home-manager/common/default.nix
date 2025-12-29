@@ -48,6 +48,7 @@
     protonmail-desktop
     protonvpn-gui
     onlyoffice-desktopeditors
+    trilium-desktop
 
     # Spell Checks and Dictionaries
     aspell
