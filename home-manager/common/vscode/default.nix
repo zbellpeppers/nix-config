@@ -35,6 +35,7 @@
         foxundermoon.shell-format
         thenuprojectcontributors.vscode-nushell-lang
         jnoortheen.xonsh
+        tamasfe.even-better-toml
         # Markdown support
         zaaack.markdown-editor
         # Rust
@@ -46,6 +47,12 @@
         "[nix]" = {
           "editor.tabSize" = 2;
           "editor.insertSpaces" = true;
+        };
+        "nix-embedded-languages.include" = {
+          "xonsh" = {
+            "name" = "Xonsh";
+            "scopeName" = "source.xonsh";
+          };
         };
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
