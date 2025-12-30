@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Shell
     nushell
@@ -48,6 +47,7 @@
     # GUI Tools
     kdePackages.partitionmanager
     kdePackages.kjournald
+    kdePackages.kclock
 
     # Server tools
     nss_latest
