@@ -3,14 +3,14 @@
   config,
   ...
 }: {
-  # #! Remove when removing cachyos kernel
-  # services.scx.enable = true;
+  #! Remove when removing cachyos kernel
+  services.scx.enable = true;
   boot = {
     supportedFilesystems = [
       "ntfs"
       "nfs"
     ];
-    kernelPackages = pkgs.linuxPackages_zen;
+    kernelPackages = pkgs.linuxPackages_cachyos-lto-znver4;
     # Enables r8125 Realtek Ethernet Driver
     extraModulePackages = [config.boot.kernelPackages.r8125];
     blacklistedKernelModules = ["r8169"];
