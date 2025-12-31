@@ -2,7 +2,7 @@
   xdg.desktopEntries = {
     "vesktop" = {
       name = "Discord";
-      exec = "vesktop";
+      exec = "vesktop --proxy-server=192.168.5.1:3128";
       icon = "discord";
     };
     "org.speedcrunch.SpeedCrunch" = {
