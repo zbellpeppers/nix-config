@@ -89,15 +89,16 @@ if bool(shutil.which("eza")):
 # Nixos
 if $OS == "nixos":
 	aliases.update({
-		"nrt":"{HOME}/nix-config/rebuild.xsh test".format(HOME=$HOME),
-		"nrs":"{HOME}/nix-config/rebuild.xsh switch".format(HOME=$HOME),
-		"nrb":"{HOME}/nix-config/rebuild.xsh boot".format(HOME=$HOME),
-		"nrbd":"{HOME}/nix-config/rebuild.xsh dry-build".format(HOME=$HOME),
-		"nrba":"{HOME}/nix-config/rebuild.xsh dry-activate".format(HOME=$HOME),
-		"nrbr":"{HOME}/nix-config/rebuild.xsh dry-run".format(HOME=$HOME),
-		"upflake":"cd {HOME}/nix-config && nix flake update".format(HOME=$HOME),
-		"upplasma":"{HOME}/nix-config/plasma-update.xsh".format(HOME=$HOME)
+		"nrt":"~/nix-config/rebuild.xsh test"
+		"nrs":"~/nix-config/rebuild.xsh switch"
+		"nrb":"~/nix-config/rebuild.xsh boot"
+		"nrbd":"~/nix-config/rebuild.xsh dry-build"
+		"nrba":"~/nix-config/rebuild.xsh dry-activate"
+		"nrbr":"~/nix-config/rebuild.xsh dry-run"
+		"upflake":"cd ~/nix-config && nix flake update"
+		"upplasma":"~/nix-config/plasma-update.xsh"
 	})
+
 
 # Debian
 if $OS == "debian":
