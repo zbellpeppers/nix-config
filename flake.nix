@@ -1,6 +1,5 @@
 {
   description = "NixOS + Home Manager Configuration";
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
@@ -27,53 +26,12 @@
     };
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    ...
-  } @ inputs: {
-    nixosConfigurations = {
-      king = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {
-          inherit inputs;
-          flake = self;
-        };
-        modules = [
-          ./hosts/king
-          ./desktop-envs/plasma
-          ./system
-          {
-            nixpkgs = {
-              config = {
-                allowUnfree = true;
-                allowBroken = true;
-                permittedInsecurePackages = [
-                  "qtwebengine-5.15.19"
-                ];
-              };
-              overlays = [
-                inputs.nix-vscode-extensions.overlays.default
-              ];
-            };
-          }
-          # Home Manager configuration
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup_03";
-            home-manager.users."zachary" = import ./home-manager/king;
-            home-manager.extraSpecialArgs = {
-              inherit inputs;
-              flake = self;
-            };
-          }
-          inputs.chaotic.nixosModules.default
-          inputs.nix-index-database.nixosModules.nix-index
-        ];
-        # ++ modules;
-      };
+  outputs = {nixpkgs, ...} @ inputs: {
+    nixosConfigurations = import ./hosts {
+      inherit
+        inputs
+        nixpkgs
+        ;
     };
   };
 }
