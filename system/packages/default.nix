@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Shell
     nushell
@@ -48,6 +47,7 @@
     wl-clipboard-rs
     wl-clip-persist
     fd
+    sqlite
 
     # GUI Tools
     kdePackages.partitionmanager

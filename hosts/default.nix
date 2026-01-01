@@ -65,6 +65,19 @@ in {
     ];
     overlays = [
       inputs.nix-vscode-extensions.overlays.default
+      (final: prev: {
+        xonsh = let
+          myPython = prev.python3.override {
+            packageOverrides = pyFinal: pyPrev: {
+              xonsh = pyFinal.callPackage ../modules/xonsh/unwrapped.nix {};
+            };
+          };
+        in
+          # 2. We use the standard wrapper (your package.nix) with our custom Python
+          prev.callPackage ../modules/xonsh/package.nix {
+            python3 = myPython;
+          };
+      })
     ];
   };
 }

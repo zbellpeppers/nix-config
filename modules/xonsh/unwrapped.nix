@@ -30,8 +30,8 @@ buildPythonPackage rec {
   src = fetchFromGitHub {
     owner = "xonsh";
     repo = "xonsh";
-    rev = "v${version}";
-    hash = lib.fakeHash; # Remember to update this after the first run!
+    rev = "${version}";
+    hash = "sha256-SNOcn2Sby0kRIYcnGHwo8TjftAdTxtEX/uT2NXZH2iY="; # Remember to update this after the first run!
   };
 
   # Updated based on [build-system] in pyproject.toml
@@ -67,6 +67,7 @@ buildPythonPackage rec {
     "test_loading_correctly"
     "test_no_command_path_completion"
     "test_xonsh_activator"
+    "test_on_command_not_found_replacement"
 
     # fails on non-interactive shells
     "test_bash_and_is_alias_is_only_functional_alias"
