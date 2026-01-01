@@ -70,6 +70,7 @@ $AUTO_SUGGEST_IN_COMPLETIONS = True
 $XONSH_AUTOPAIR = True
 $HISTCONTROL = ("ignoredups")
 $XONSH_SHOW_TRACEBACK = True
+$XONSH_HISTORY_BACKEND = 'sqlite'
 
 ## Enviorment
 $EDITOR = "hx"
