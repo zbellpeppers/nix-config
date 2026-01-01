@@ -7,13 +7,14 @@ import sys
 
 git_commands = ["boot", "switch"]
 nix_etc = "/etc/nixos"
-nix_home = os.path.join($HOME, "nix-config") 
+nix_home = os.path.join($HOME, "nix-config")
 
 def build_command(command, *flags):
     cd @(nix_etc)
     sudo rm -rf ./.git
     sudo rm -rf ./.gitignore
-    sudo nixos-rebuild @(command) @(flags)
+    subproc = ![sudo nixos-rebuild @(command) @(flags)]
+    return bool(subproc)
 
 def backup_helper(source, dest):
     print(f"↔️Syncing {source} TO {dest}")
@@ -46,22 +47,24 @@ def main(*args):
         backup_helper(source=nix_home + "/", dest=nix_etc + "/")
 
         print(f"Attempting rebuild with command: {command} {flags}")
-        
-        try:
-            build_command(command, *flags)
-            print("\n✅Rebuild SUCCESSFUL!\n")
-            
-            # Syncing flake.lock back in case of any flake changes
-            print("🔒Updating flake.lock in home directory...")
-            sudo rsync -a @(nix_etc + "/flake.lock") @(nix_home + "/")
-            sudo chown -R @(user):users @(nix_home + "/flake.lock")
 
-            if do_git:
-                message = input("Please input your commit message: ")
-                if message.strip():
-                    git_action_helper(message)
-                else:
-                    print("No commit message provided. Skipping Git Actions")
+        try:
+            if not build_command(command, *flags):
+                raise Exception("NixOS rebuild indicated a build failure. Please check your terminal.")
+            else:
+                print("\n✅Rebuild SUCCESSFUL!\n")
+
+                # Syncing flake.lock back in case of any flake changes
+                print("🔒Updating flake.lock in home directory...")
+                sudo rsync -a @(nix_etc + "/flake.lock") @(nix_home + "/")
+                sudo chown -R @(user):users @(nix_home + "/flake.lock")
+
+                if do_git:
+                    message = input("Please input your commit message: ")
+                    if message.strip():
+                        git_action_helper(message)
+                    else:
+                        print("No commit message provided. Skipping Git Actions")
 
         except Exception as e:
             print(f"\nRebuild FAILED: {e}\n")

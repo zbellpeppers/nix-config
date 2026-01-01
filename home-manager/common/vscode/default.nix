@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   imports = [
   ];
   programs.vscode = {
@@ -9,7 +10,6 @@
         # Nix
         jnoortheen.nix-ide
         jeff-hykin.better-nix-syntax
-        arrterian.nix-env-selector
         kamadorueda.alejandra
         coopmoney.nix-embedded-languages
         # General
@@ -59,14 +59,15 @@
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = ["nixfmt"];
+              "command" = [ "nixfmt" ];
             };
             "options" = {
               "nixos" = {
                 "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options";
               };
               "home-manager" = {
-                "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+                "expr" =
+                  "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
               };
             };
           };

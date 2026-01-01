@@ -14,6 +14,7 @@
     nix-doc
     alejandra
     any-nix-shell
+    nvd
 
     # CLI Tools
     wget
