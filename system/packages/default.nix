@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   environment.systemPackages = with pkgs; [
     # Shell
     nushell
@@ -46,6 +47,7 @@
     wireguard-tools
     wl-clipboard-rs
     wl-clip-persist
+    fd
 
     # GUI Tools
     kdePackages.partitionmanager

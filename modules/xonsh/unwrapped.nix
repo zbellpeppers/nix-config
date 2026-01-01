@@ -2,12 +2,11 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
-
   setuptools,
-  ply,
+  wheel,
+  distro,
   prompt-toolkit,
   pygments,
-
   addBinToPathHook,
   writableTmpDirAsHomeHook,
   gitMinimal,
@@ -18,39 +17,37 @@
   pytest-subprocess,
   pytestCheckHook,
   requests,
-
   coreutils,
-
   nix-update-script,
   python,
   callPackage,
 }:
-
 buildPythonPackage rec {
   pname = "xonsh";
   version = "0.22.0";
   pyproject = true;
 
-  # PyPI package ships incomplete tests
   src = fetchFromGitHub {
     owner = "xonsh";
     repo = "xonsh";
-    tag = version;
-    hash = "sha256-SNOcn2Sby0kRIYcnGHwo8TjftAdTxtEX/uT2NXZH2iY=";
+    rev = "v${version}";
+    hash = lib.fakeHash; # Remember to update this after the first run!
   };
 
+  # Updated based on [build-system] in pyproject.toml
   build-system = [
     setuptools
+    wheel
   ];
 
+  # These correspond to the "full" or "bestshell" extras in pyproject.toml
   dependencies = [
-    ply
-    prompt-toolkit
-    pygments
+    distro # From optional-dependencies.linux
+    prompt-toolkit # From optional-dependencies.ptk
+    pygments # From optional-dependencies.pygments
   ];
 
   nativeCheckInputs = [
-    coreutils
     addBinToPathHook
     writableTmpDirAsHomeHook
     gitMinimal
@@ -93,9 +90,6 @@ buildPythonPackage rec {
     # https://github.com/xonsh/xonsh/issues/5569
     "test_spec_decorator_alias_output_format"
     "test_trace_in_script"
-
-    # I dunno
-    "test_specs"
   ];
 
   disabledTestPaths = [
@@ -127,7 +121,7 @@ buildPythonPackage rec {
     inherit python;
     shellPath = "/bin/xonsh";
     wrapper = throw "The top-level xonsh package is now wrapped. Use it directly.";
-    updateScript = nix-update-script { };
+    updateScript = nix-update-script {};
     # xontribs = import ./xontribs { inherit callPackage; };
   };
 
@@ -135,8 +129,8 @@ buildPythonPackage rec {
     homepage = "https://xon.sh/";
     description = "Python-ish, BASHwards-compatible shell";
     changelog = "https://github.com/xonsh/xonsh/raw/main/CHANGELOG.rst";
-    license = with lib.licenses; [ bsd3 ];
+    license = with lib.licenses; [bsd3];
     mainProgram = "xonsh";
-    maintainers = with lib.maintainers; [ samlukeyes123 ];
+    maintainers = with lib.maintainers; [samlukeyes123];
   };
 }
