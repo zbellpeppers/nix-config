@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Shell
     nushell
@@ -59,6 +58,7 @@
     # Programming
     go
     python313Packages.python-lsp-server
+    hx-lsp
 
     # Gaming related
     packwiz

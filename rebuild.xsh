@@ -6,6 +6,7 @@ import tempfile
 import sys
 
 git_commands = ["boot", "switch"]
+diff_commands = ["boot", "switch", "test"]
 nix_etc = "/etc/nixos"
 nix_home = os.path.join($HOME, "nix-config")
 
@@ -46,6 +47,9 @@ def main(*args):
         print("Copying new config to /etc/nixos...")
         backup_helper(source=nix_home + "/", dest=nix_etc + "/")
 
+        print("Capturing current system packages.")
+        old_sys = $(readlink -f /run/current-system).strip()
+
         print(f"Attempting rebuild with command: {command} {flags}")
 
         try:
@@ -65,6 +69,14 @@ def main(*args):
                         git_action_helper(message)
                     else:
                         print("No commit message provided. Skipping Git Actions")
+
+            if command in diff_commands:
+                if command == "boot":
+                    current_sys = $(eza -l -t created -d /nix/var/nix/profiles/system-*-link | tail -n 1).split('->')[1].strip()
+                else:
+                     current_sys = $(readlink -f /run/current-system).strip()
+                if old_sys != current_sys:
+                    ![nvd diff @(old_sys) @(current_sys)]
 
         except Exception as e:
             print(f"\nRebuild FAILED: {e}\n")
