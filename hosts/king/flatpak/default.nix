@@ -9,10 +9,8 @@
         appId = "com.stremio.Stremio";
         origin = "flathub";
       }
-      {
-        appId = "com.rustdesk.RustDesk";
-        origin = "flathub";
-      }
+      "com.rustdesk.RustDesk"
+      "me.proton.Mail"
     ];
   };
 }

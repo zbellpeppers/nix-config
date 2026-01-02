@@ -44,7 +44,7 @@
 
     # Office Apps
     kdePackages.skanpage
-    protonmail-desktop
+    # protonmail-desktop
     protonvpn-gui
     onlyoffice-desktopeditors
     trilium-desktop
