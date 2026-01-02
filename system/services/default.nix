@@ -1,5 +1,6 @@
 {pkgs, ...}: {
   services = {
+    flatpak.enable = true;
     # Packages that require higher permissions access
     udev.packages = with pkgs; [
       via

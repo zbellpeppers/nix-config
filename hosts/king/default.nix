@@ -2,10 +2,10 @@
   pkgs,
   inputs,
   ...
-}:
-{
+}: {
   imports = [
     ./boot
+    ./flatpak
     ./hardware
   ];
   networking.hostName = "king";
@@ -30,7 +30,7 @@
   services = {
     # Set default keyboard layout
     xserver = {
-      videoDrivers = [ "amdgpu" ];
+      videoDrivers = ["amdgpu"];
       xkb = {
         layout = "us";
         variant = ",";

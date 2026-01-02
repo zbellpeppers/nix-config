@@ -18,7 +18,7 @@
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
     # Remote Access
-    rustdesk-flutter
+    # rustdesk-flutter
 
     # Gaming
     prismlauncher
@@ -38,7 +38,6 @@
 
     # Media
     vlc
-    stremio
 
     # Communication
     vesktop
