@@ -1,6 +1,8 @@
 {
-  description = "NixOS + Home Manager Configuration";
+  description = "Description for the project";
+
   inputs = {
+    flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -14,8 +16,6 @@
     };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
-      # IMPORTANT: we're using "libgbm" and is only available in unstable so ensure
-      # to have it up-to-date or simply don't specify the nixpkgs input
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
@@ -27,12 +27,12 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
   };
 
-  outputs = {nixpkgs, ...} @ inputs: {
-    nixosConfigurations = import ./hosts {
-      inherit
-        inputs
-        nixpkgs
-        ;
+  outputs = inputs @ {flake-parts, ...}:
+    flake-parts.lib.mkFlake {inherit inputs;} {
+      imports = [
+        ./hosts/king/flake-module.nix
+        ./hosts/queen/flake-module.nix
+      ];
+      systems = ["x86_64-linux"];
     };
-  };
 }
