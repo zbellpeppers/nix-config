@@ -38,7 +38,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup_03";
+            home-manager.backupFileExtension = "bak";
             home-manager.users.${username} = import ../home-manager/${hostname};
             home-manager.extraSpecialArgs = {
               inherit inputs;

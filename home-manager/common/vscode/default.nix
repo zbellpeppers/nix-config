@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   imports = [
   ];
   programs.vscode = {
@@ -48,32 +47,26 @@
           "editor.tabSize" = 2;
           "editor.insertSpaces" = true;
         };
-        "nix-embedded-languages.include" = {
-          "xonsh" = {
-            "name" = "Xonsh";
-            "scopeName" = "source.xonsh";
-          };
-        };
+        "nix.formatterPath" = "alejandra";
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = [ "nixfmt" ];
+              "command" = ["alejandra"];
             };
             "options" = {
               "nixos" = {
                 "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options";
               };
               "home-manager" = {
-                "expr" =
-                  "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+                "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
               };
             };
           };
         };
         "editor.fontFamily" = "Iosevka Nerd Font";
-        "editor.fontWeight" = "600";
+        "editor.fontWeight" = "Regular";
         "editor.wordWrap" = "on";
         "editor.formatOnSave" = true;
         "editor.fontLigatures" = true;
