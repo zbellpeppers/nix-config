@@ -14,6 +14,9 @@
     alejandra
     any-nix-shell
     nvd
+    manix
+    nh
+    nix-init
 
     # CLI Tools
     wget
