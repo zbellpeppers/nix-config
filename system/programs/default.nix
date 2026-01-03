@@ -1,6 +1,6 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   programs = {
+    nix-ld.enable = true;
     kdeconnect.enable = true;
     xwayland.enable = true;
     gamemode.enable = true;
