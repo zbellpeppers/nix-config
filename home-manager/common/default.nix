@@ -24,13 +24,12 @@
     prismlauncher
     mangohud
     winetricks
-    wineWowPackages.waylandFull
+    wineWowPackages.unstableFull
     protontricks
     mono
     lutris
 
     # Browser Related
-    ladybird
     persepolis
     xclicker
     vivaldi
