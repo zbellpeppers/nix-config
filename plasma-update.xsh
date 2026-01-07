@@ -2,14 +2,14 @@
 #!nix-shell -i xonsh -p xonsh
 import os.path
 import subprocess
-plasma_conf_dir = os.path.join($HOME, "nix-config", "home-manager", "king", "plasma-manager")
-plasma_conf = os.path.join($HOME, "nix-config", "home-manager", "king", "plasma-manager", "default.nix")
+plasma_conf_dir = os.path.join($HOME, "nix-config", "home-manager", "zachary", "plasma-manager")
+plasma_conf = os.path.join($HOME, "nix-config", "home-manager", "zachary", "plasma-manager", "default.nix")
 
 if __name__ == "__main__":
     print("Dumping plasma configuration file")
     dumped_conf = subprocess.run(
-        ["nix", "run", "github:nix-community/plasma-manager"], 
-        capture_output=True, 
+        ["nix", "run", "github:nix-community/plasma-manager"],
+        capture_output=True,
         text=True
     )
     dumped_conf = dumped_conf.stdout.strip().strip("{")

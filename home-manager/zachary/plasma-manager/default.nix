@@ -182,7 +182,7 @@
       kwin."Window to Screen 7" = [ ];
       kwin.disableInputCapture = "Meta+Shift+Esc";
       kwin.view_actual_size = "Meta+0";
-      kwin.view_zoom_in = ["Meta++" "Meta+x3d"];
+      kwin.view_zoom_in = ["Meta++" ""];
       kwin.view_zoom_out = "Meta+-";
       mediacontrol.mediavolumedown = [ ];
       mediacontrol.mediavolumeup = [ ];
@@ -222,7 +222,7 @@
       plasmashell.cycle-panels = "Meta+Alt+P";
       plasmashell.cycleNextAction = [ ];
       plasmashell.cyclePrevAction = [ ];
-      plasmashell.edit_clipboard = "\\\\\\\\\\, \\\\\\\\\\, ";
+      plasmashell.edit_clipboard = [ ];
       plasmashell."manage activities" = "Meta+Q";
       plasmashell."next activity" = [ ];
       plasmashell."previous activity" = [ ];
@@ -242,7 +242,7 @@
       baloofilerc.General."exclude filters" = "*~,*.part,*.o,*.la,*.lo,*.loT,*.moc,moc_*.cpp,qrc_*.cpp,ui_*.h,cmake_install.cmake,CMakeCache.txt,CTestTestfile.cmake,libtool,config.status,confdefs.h,autom4te,conftest,confstat,Makefile.am,*.gcode,.ninja_deps,.ninja_log,build.ninja,*.csproj,*.m4,*.rej,*.gmo,*.pc,*.omf,*.aux,*.tmp,*.po,*.vm*,*.nvram,*.rcore,*.swp,*.swap,lzo,litmain.sh,*.orig,.histfile.*,.xsession-errors*,*.map,*.so,*.a,*.db,*.qrc,*.ini,*.init,*.img,*.vdi,*.vbox*,vbox.log,*.qcow2,*.vmdk,*.vhd,*.vhdx,*.sql,*.sql.gz,*.ytdl,*.tfstate*,*.class,*.pyc,*.pyo,*.elc,*.qmlc,*.jsc,*.fastq,*.fq,*.gb,*.fasta,*.fna,*.gbff,*.faa,po,CVS,.svn,.git,_darcs,.bzr,.hg,CMakeFiles,CMakeTmp,CMakeTmpQmake,.moc,.obj,.pch,.uic,.npm,.yarn,.yarn-cache,__pycache__,node_modules,node_packages,nbproject,.terraform,.venv,venv,core-dumps,lost+found";
       baloofilerc.General."exclude filters version" = 9;
       dolphinrc.General.FilterBar = true;
-      dolphinrc.General.ViewPropsTimestamp = "2025,4,4,8,12,59.201";
+      dolphinrc.General.ViewPropsTimestamp = "2026,1,7,12,57,8.169";
       dolphinrc."KFileDialog Settings"."Places Icons Auto-resize" = false;
       dolphinrc."KFileDialog Settings"."Places Icons Static Size" = 22;
       dolphinrc."Notification Messages".warnAboutRisksBeforeActingAsAdmin = false;
@@ -278,11 +278,12 @@
       kcminputrc.Keyboard.RepeatDelay = 250;
       kcminputrc.Keyboard.RepeatRate = 35;
       kcminputrc."Libinput/14000/12290/RDMCTMZT EVO80 2.4G Consumer Control".ScrollFactor = 1.5;
+      kcminputrc."Libinput/14000/12290/RDMCTMZT EVO80 2.4G Mouse".PointerAcceleration = "-0.100";
+      kcminputrc."Libinput/14000/12290/RDMCTMZT EVO80 2.4G Mouse".PointerAccelerationProfile = 1;
+      kcminputrc."Libinput/14000/12290/RDMCTMZT EVO80 2.4G Mouse".ScrollFactor = 1.5;
       kcminputrc."Libinput/5426/185/Razer Razer Basilisk V3 X HyperSpeed".PointerAccelerationProfile = 1;
       kcminputrc.Mouse.cursorTheme = "Breeze_Light";
       kded5rc.Module-device_automounter.autoload = false;
-      kdeglobals."DirSelect Dialog"."DirSelectDialog Size" = "960,540";
-      kdeglobals."DirSelect Dialog"."Splitter State" = "x00x00x00xffx00x00x00x01x00x00x00x02x00x00x00x89x00x00x02xa8x00xffxffxffxffx01x00x00x00x01x00";
       kdeglobals.General.XftHintStyle = "hintslight";
       kdeglobals.General.XftSubPixel = "none";
       kdeglobals.General.fixed = "Iosevka Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
@@ -326,8 +327,8 @@
       kiorc."Executable scripts".behaviourOnLaunch = "alwaysAsk";
       kscreenlockerrc.Daemon.LockGrace = 30;
       kscreenlockerrc.Daemon.Timeout = 15;
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
-      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage = "/nix/store/5bfgf0rwd1mn3gkwqqqwlc0ymp9i1ga0-plasma-workspace-wallpapers-6.4.5/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".Image = "file:///nix/store/v3ljig7npb91qzxbdqcfvxzdz05i81a1-plasma-workspace-wallpapers-6.5.4/share/wallpapers/Path/";
+      kscreenlockerrc."Greeter/Wallpaper/org.kde.image/General".PreviewImage = "file:///nix/store/v3ljig7npb91qzxbdqcfvxzdz05i81a1-plasma-workspace-wallpapers-6.5.4/share/wallpapers/Path/";
       ksplashrc.KSplash.Theme = "a2n.kuro";
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".Days = 7;
       ktrashrc."\\/home\\/zachary\\/.local\\/share\\/Trash".LimitReachedAction = 0;
@@ -350,11 +351,13 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/313113fa-87c4-4baa-baba-b99da52a8806".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+      kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/75005aca-ba54-4536-981e-bbc75317f4be".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ad4f99d2-5fa1-4f77-a7d4-45f72fda8566".tiles = "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
@@ -376,7 +379,7 @@
       plasmanotifyrc."Applications/zen".Seen = true;
       plasmaparc.General.AudioFeedback = false;
       plasmaparc.General.RaiseMaximumVolume = true;
-      plasmaparc.General.VolumeStep = 3;
+      plasmaparc.General.VolumeStep = 2;
       plasmarc.Theme.name = "Aritim-Dark-Flat-Blur";
       plasmarc.Wallpapers.usersWallpapers = "";
       spectaclerc.General.autoSaveImage = true;
@@ -392,8 +395,7 @@
       spectaclerc.VideoSave.videoFilenameTemplate = "<yyyy>-<MM>-<dd>_<hh>:<mm>:<ss><Ap>";
     };
     dataFile = {
-      "kate/anonymous.katesession"."Document 0".URL = "file:///home/zachary/Desktop/arch-backup/home/zachary/.config/yazi/keymap.toml";
-      "kate/anonymous.katesession"."Document 1".URL = "file:///home/zachary/.local/share/qBittorrent/nova3/engines/jackett.json";
+      "kate/anonymous.katesession"."Document 0".URL = "file:///run/media/zachary/Ventoy/data/gpg/restore.txt";
       "kate/anonymous.katesession"."Kate Plugins".bookmarksplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".cmaketoolsplugin = false;
       "kate/anonymous.katesession"."Kate Plugins".compilerexplorer = false;
@@ -433,11 +435,11 @@
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Bar-0-TvList = "kate_private_plugin_katefiletreeplugin,kateproject,kateprojectgit,lspclient_symbol_outline";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-SectSizes = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Splitter = 947;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-0-Splitter = 945;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-1-Bar-0-TvList = "";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-1-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-1-SectSizes = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-1-Splitter = 947;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-1-Splitter = 945;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-Bar-0-TvList = "";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-2-SectSizes = 0;
@@ -445,7 +447,7 @@
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Bar-0-TvList = "output,diagnostics,kate_plugin_katesearch,kateprojectinfo,kate_private_plugin_katekonsoleplugin";
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-LastSize = 200;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-SectSizes = 0;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Splitter = 1596;
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-3-Splitter = 1582;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-Style = 2;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-Sidebar-Visible = true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-diagnostics-Position = 3;
@@ -475,7 +477,7 @@
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-output-Position = 3;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-output-Show-Button-In-Sidebar = true;
       "kate/anonymous.katesession".MainWindow0.Kate-MDI-ToolView-output-Visible = false;
-      "kate/anonymous.katesession".MainWindow0.Kate-MDI-V-Splitter = "0,947,0";
+      "kate/anonymous.katesession".MainWindow0.Kate-MDI-V-Splitter = "0,945,0";
       "kate/anonymous.katesession"."MainWindow0 Settings".WindowState = 10;
       "kate/anonymous.katesession"."MainWindow0-Splitter 0".Children = "MainWindow0-ViewSpace 0";
       "kate/anonymous.katesession"."MainWindow0-Splitter 0".Orientation = 1;
@@ -484,11 +486,8 @@
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Count = 1;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0".Documents = 0;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0"."View 0" = 0;
-      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0"."View 1" = 1;
       "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorColumn = 0;
-      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorLine = 8;
-      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 1".CursorColumn = 0;
-      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 1".CursorLine = 6;
+      "kate/anonymous.katesession"."MainWindow0-ViewSpace 0 0".CursorLine = 2;
       "kate/anonymous.katesession"."Open Documents".Count = 1;
       "kate/anonymous.katesession"."Open MainWindows".Count = 1;
       "kate/anonymous.katesession"."Plugin:kateprojectplugin:".projects = "";
