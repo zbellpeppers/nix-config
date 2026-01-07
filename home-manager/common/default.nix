@@ -24,7 +24,7 @@
     prismlauncher
     mangohud
     winetricks
-    wineWowPackages.unstableFull
+    wineWow64Packages.unstableFull
     protontricks
     mono
     lutris
