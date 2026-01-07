@@ -55,6 +55,7 @@
     kdePackages.partitionmanager
     kdePackages.kjournald
     kdePackages.kclock
+    kdePackages.kdialog
 
     # Server tools
     nss_latest
