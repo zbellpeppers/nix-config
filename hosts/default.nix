@@ -34,7 +34,7 @@
             };
           }
           {
-            environment.systemPackages = [inputs.agenix.packages.${system}.default];
+            environment.systemPackages = [inputs.ragenix.packages.${system}.default];
           }
 
           inputs.home-manager.nixosModules.home-manager
