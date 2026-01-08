@@ -5,6 +5,6 @@ let
   king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4fc2aQSV/Uwq1/cvswakzC/XZ03XXH6W8FXPTG2ckD";
   systems = [king];
 in {
-  "syncthing_pass.age".publicKeys = [zachary];
+  "syncthing_pass.age".publicKeys = [king];
   # "secret2.age".publicKeys = users ++ systems;
 }

@@ -7,6 +7,8 @@
     ./boot
     ./flatpak
     ./hardware
+    ./secrets
+    ./services
   ];
   networking.hostName = "king";
 

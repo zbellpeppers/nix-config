@@ -18,14 +18,5 @@
         PermitRootLogin = "prohibit-password"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
       };
     };
-
-    syncthing = {
-      enable = true;
-      openDefaultPorts = true;
-      settings = {
-        user = "zachary";
-      };
-      relay.enable = true;
-    };
   };
 }
