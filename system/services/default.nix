@@ -22,6 +22,9 @@
     syncthing = {
       enable = true;
       openDefaultPorts = true;
+      settings = {
+        user = "zachary";
+      };
       relay.enable = true;
     };
   };
