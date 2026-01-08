@@ -21,6 +21,7 @@
 
     syncthing = {
       enable = true;
+      openDefaultPorts = true;
       relay.enable = true;
     };
   };
