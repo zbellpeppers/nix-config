@@ -56,6 +56,7 @@
     kdePackages.kjournald
     kdePackages.kclock
     kdePackages.kdialog
+    kdePackages.kompare
 
     # Server tools
     nss_latest
