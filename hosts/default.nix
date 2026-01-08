@@ -33,9 +33,6 @@
               overlays = overlays;
             };
           }
-          {
-            environment.systemPackages = [inputs.ragenix.packages.${system}.default];
-          }
 
           inputs.home-manager.nixosModules.home-manager
           {

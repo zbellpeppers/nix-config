@@ -4,6 +4,7 @@
     nushell
 
     # Nix specific tooling
+    ragenix
     nixfmt-rfc-style
     nixd
     dconf2nix
