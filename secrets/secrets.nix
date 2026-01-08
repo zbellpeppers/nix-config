@@ -1,0 +1,10 @@
+let
+  zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
+  users = [zachary];
+
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4fc2aQSV/Uwq1/cvswakzC/XZ03XXH6W8FXPTG2ckD";
+  systems = [king];
+in {
+  "syncthing_pass.age".publicKeys = [zachary];
+  # "secret2.age".publicKeys = users ++ systems;
+}

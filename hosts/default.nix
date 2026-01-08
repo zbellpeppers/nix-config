@@ -33,6 +33,9 @@
               overlays = overlays;
             };
           }
+          {
+            environment.systemPackages = [inputs.agenix.packages.${system}.default];
+          }
 
           inputs.home-manager.nixosModules.home-manager
           {
@@ -58,10 +61,10 @@ in {
     desktop = "plasma";
     modules = [
       {
-        # age.identityPaths = [
-        #   "/home/zachary/.ssh/id_ed25519"
-        #   "/etc/ssh/ssh_host_ed25519_key"
-        # ];
+        age.identityPaths = [
+          "/home/zachary/.ssh/id_ed25519"
+          "/etc/ssh/ssh_host_ed25519_key"
+        ];
       }
     ];
     overlays = [
