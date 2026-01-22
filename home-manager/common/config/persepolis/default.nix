@@ -1,56 +1,57 @@
 {...}: {
   xdg.configFile."persepolis_download_manager/persepolis.conf".text = ''
-    [General]
+        [General]
     ui_direction=ltr
 
-    [AfterDownloadWindow]
-    position=@Point(1920 0)
-    size=@Size(659 311)
+    [AddLinkWindow]
+    position=@Point(0 0)
+    size=@Size(652 480)
 
     [MainWindow]
     column0=169
-    column1=0
+    column1=100
     column10=0
     column11=0
     column12=0
     column2=200
     column3=200
-    column4=200
+    column4=0
     column5=0
     column6=119
     column7=109
-    delete-warning=no
     maximized=no
-    position=@Point(199 245)
-    size=@Size(1006 554)
+    position=@Point(0 0)
+    size=@Size(930 564)
 
     [PreferencesWindow]
-    position=@Point(2094 86)
-    size=@Size(591 649)
+    position=@Point(0 0)
+    size=@Size(578 660)
 
     [ProgressWindow]
-    position=@Point(1920 0)
+    position=@Point(300 300)
     size=@Size(617 304)
 
-    [TextQueue]
-    position=@Point(0 0)
-    size=@Size(700 500)
+    [add_link_initialization]
+    download_user=
+    ip=
+    port=0
+    proxy_user=
 
     [settings]
-    after-dialog=yes
+    after-dialog=no
     awake=yes
     browser-persepolis=yes
     check-clipboard=yes
     chunk-size=100
     color-scheme=System
     column0=yes
-    column1=no
+    column1=yes
     column10=no
     column11=no
     column12=no
     column2=yes
     column3=yes
-    column4=yes
+    column4=no
     column5=no
     column6=yes
     column7=yes
@@ -59,14 +60,14 @@
     dont-check-certificate=no
     dont-show-addlinkwindow=yes
     download_path=/home/zachary/Downloads
-    font=Liberation Sans
+    font=Iosevka Nerd Font
     font-size=10
     hide-window=yes
     icons=Papirus
     locale=en_US
     max-tries=5
-    notification=Native notification
-    retry-wait=1
+    notification=QT notification
+    retry-wait=5
     settings\awake=yes
     shortcuts\add_new_download_shortcut=Ctrl+N
     shortcuts\delete_shortcut=Ctrl+D
@@ -80,18 +81,18 @@
     show-menubar=no
     show-progress=no
     show-sidepanel=yes
-    sound=no
-    sound-volume=50
-    startup=yes
+    sound=yes
+    sound-volume=30
+    startup=no
     style=System
     subfolder=no
-    timeout=5
+    timeout=10
     toolbar_icon_size=32
     tray-icon=yes
     video_finder\max_links=5
     wait-queue=0, 00
 
     [version]
-    version=5.01
+    version=5.2
   '';
 }
