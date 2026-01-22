@@ -38,6 +38,7 @@
       gamescopeSession = {
         enable = true;
       };
+      protontricks.enable = true;
     };
 
     gamescope = {

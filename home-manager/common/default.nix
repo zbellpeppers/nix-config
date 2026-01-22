@@ -25,7 +25,6 @@
     mangohud
     winetricks
     wineWowPackages.waylandFull
-    protontricks
     mono
     lutris
 
