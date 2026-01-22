@@ -4,7 +4,7 @@
     nushell
 
     # Nix specific tooling
-    nixfmt-rfc-style
+    nixfmt
     nixd
     dconf2nix
     nix-prefetch
