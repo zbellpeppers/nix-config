@@ -79,7 +79,7 @@
   };
 
   fileSystems."/mnt/nfs" = {
-    device = "pve-host:/";
+    device = "truenas:/";
     fsType = "nfs";
     options = [
       "soft"
