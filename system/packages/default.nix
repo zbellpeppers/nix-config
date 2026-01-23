@@ -51,6 +51,7 @@
     fd
     sqlite
     unzip
+    zip
 
     # GUI Tools
     kdePackages.partitionmanager
