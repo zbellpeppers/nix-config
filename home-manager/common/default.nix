@@ -67,7 +67,6 @@
     proton-authenticator
     copyq
     proton-pass
-    activitywatch
 
     # Torrenting
     calibre
