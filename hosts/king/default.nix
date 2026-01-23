@@ -6,6 +6,7 @@
   imports = [
     ./boot
     ./flatpak
+    ./gaming
     ./hardware
     ./secrets
     ./services
