@@ -50,6 +50,7 @@
     wl-clip-persist
     fd
     sqlite
+    unzip
 
     # GUI Tools
     kdePackages.partitionmanager
