@@ -47,6 +47,7 @@
     protonvpn-gui
     onlyoffice-desktopeditors
     trilium-desktop
+    anki
 
     # Spell Checks and Dictionaries
     aspell
@@ -66,6 +67,7 @@
     proton-authenticator
     copyq
     proton-pass
+    activitywatch
 
     # Torrenting
     calibre
