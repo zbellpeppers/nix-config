@@ -19,6 +19,7 @@
   home.packages = with pkgs; [
     # Remote Access
     # rustdesk-flutter
+    dbeaver-bin
 
     # Gaming
     prismlauncher
