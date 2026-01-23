@@ -79,7 +79,7 @@
   };
 
   fileSystems."/mnt/nfs" = {
-    device = "truenas:/";
+    device = "truenas:/mnt/main_8tb_redundant/nfs";
     fsType = "nfs";
     options = [
       "soft"
