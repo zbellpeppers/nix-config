@@ -1,5 +1,15 @@
 {...}: {
   xdg.desktopEntries = {
+    "dbeaver" = {
+      name = "DBeaver";
+      exec = "dbeaver";
+      icon = "dbeaver";
+      terminal = false;
+      type = "Application";
+      categories = [
+        "Development"
+      ];
+    };
     "vesktop" = {
       name = "Discord";
       exec = "vesktop --proxy-server=192.168.5.1:3128";
