@@ -48,6 +48,7 @@
     onlyoffice-desktopeditors
     trilium-desktop
     anki
+    stirling-pdf
 
     # Spell Checks and Dictionaries
     aspell
