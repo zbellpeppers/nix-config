@@ -82,7 +82,7 @@
     device = "truenas:/mnt/main_8tb_redundant/nfs";
     fsType = "nfs";
     options = [
-      "soft"
+      "intr"
       "x-systemd.automount"
       "x-systemd.idle-timeout=5min"
       "x-systemd.device-timeout=5s"
