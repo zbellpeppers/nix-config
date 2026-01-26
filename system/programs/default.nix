@@ -1,5 +1,6 @@
 {pkgs, ...}: {
   programs = {
+    nh.enable = true;
     nix-ld = {
       enable = true;
       libraries = with pkgs; [

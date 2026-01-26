@@ -3,8 +3,6 @@
   config,
   ...
 }: {
-  #! Remove when removing cachyos kernel
-  services.scx.enable = true;
   boot = {
     supportedFilesystems = [
       "ntfs"

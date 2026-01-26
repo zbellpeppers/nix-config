@@ -3,6 +3,9 @@
     # Shell
     nushell
 
+    # System tools
+    profile-sync-daemon
+
     # Nix specific tooling
     nixfmt
     nixd
@@ -63,6 +66,7 @@
 
     # Programming
     go
+    gotools
     python313Packages.python-lsp-server
     hx-lsp
 
