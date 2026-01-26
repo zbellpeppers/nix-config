@@ -17,7 +17,7 @@
     "usbhid"
     "sd_mod"
   ];
-  boot.initrd.kernelModules = ["amdgpu"];
+  boot.initrd.kernelModules = [];
   boot.kernelModules = [];
   boot.extraModulePackages = [];
 
