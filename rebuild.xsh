@@ -1,5 +1,3 @@
-#!/usr/bin/env nix-shell
-#!nix-shell -i xonsh -p xonsh
 import os.path
 import os
 import tempfile
