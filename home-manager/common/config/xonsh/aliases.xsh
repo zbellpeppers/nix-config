@@ -35,8 +35,8 @@ aliases.update({
 if $OS == "nixos":
     aliases.update({
         # General
-        "config":"hx /home/zachary/nix-config/home-manager/common/config/xonsh/rc.xsh",
-        "confal":"hx /home/zachary/nix-config/home-manager/common/config/xonsh/aliases.xsh",
+        "config":"codium /home/zachary/nix-config/home-manager/common/config/xonsh/rc.xsh",
+        "confal":"codium /home/zachary/nix-config/home-manager/common/config/xonsh/aliases.xsh",
         "reload":"source ~/.config/xonsh/rc.xsh"
     })
 else:
