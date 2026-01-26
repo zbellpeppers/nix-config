@@ -82,11 +82,12 @@
     device = "truenas:/mnt/main_8tb_redundant/nfs";
     fsType = "nfs";
     options = [
+      "proto=tcp"
       "intr"
-      "x-systemd.automount"
-      "x-systemd.idle-timeout=5min"
-      "x-systemd.device-timeout=5s"
-      "x-systemd.mount-timeout=10s"
+      "noatime"
+      "rsize=1048576"
+      "wsize=1048576"
+      "bg"
       "_netdev"
     ];
   };
