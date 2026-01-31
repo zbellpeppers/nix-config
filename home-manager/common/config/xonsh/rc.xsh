@@ -2,16 +2,18 @@ import os
 import shutil
 import re
 
-execx($(any-nix-shell xonsh --info-right))
-execx($(starship init xonsh))
-
-## Functions
 def get_os_id():
 	with open('/etc/os-release') as file:
 		for lines in file:
 			if lines.startswith('ID='):
 				os_id = lines.removeprefix("ID=")
 				return os_id.strip().strip('"')
+
+$OS = get_os_id()
+
+if $OS == "nixos":
+	execx($(any-nix-shell xonsh --info-right))
+execx($(starship init xonsh))
 
 def _extract(args):
 	if not args:
@@ -75,8 +77,7 @@ $XONSH_HISTORY_BACKEND = 'sqlite'
 ## Enviorment
 $EDITOR = "hx"
 $VISUAL = "hx"
-$DOCKER_HOST = f"unix://{$XDG_RUNTIME_DIR}/docker.sock"
-$OS = get_os_id()
+$DOCKER_HOST = "unix://" + $XDG_RUNTIME_DIR + "/docker.sock"
 for path in [
 	"/home/zachary/.local/bin",
 	"/home/zachary/go/bin",
