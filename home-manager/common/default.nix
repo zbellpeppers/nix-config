@@ -21,14 +21,6 @@
     # rustdesk-flutter
     dbeaver-bin
 
-    # Gaming
-    prismlauncher
-    mangohud
-    winetricks
-    wineWowPackages.waylandFull
-    mono
-    lutris
-
     # Browser Related
     persepolis
     xclicker
@@ -43,7 +35,6 @@
 
     # Office Apps
     kdePackages.skanpage
-    # protonmail-desktop
     protonvpn-gui
     onlyoffice-desktopeditors
     trilium-desktop

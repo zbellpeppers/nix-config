@@ -69,9 +69,7 @@
     gotools
     python313Packages.python-lsp-server
     hx-lsp
-
-    # Gaming related
-    packwiz
-    mrpack-install
+    winetricks
+    wineWowPackages.waylandFull
   ];
 }

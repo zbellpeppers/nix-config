@@ -9,7 +9,6 @@
     };
     kdeconnect.enable = true;
     xwayland.enable = true;
-    gamemode.enable = true;
     nix-index-database.comma.enable = true;
     bash.enable = true;
     xonsh.enable = true;

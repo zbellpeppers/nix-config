@@ -1,5 +1,15 @@
 {pkgs, ...}: {
+  environment.systemPackages = with pkgs; [
+    packwiz
+    mrpack-install
+    prismlauncher
+    mangohud
+    lutris
+  ];
+
   programs = {
+    gamemode.enable = true;
+
     java = {
       enable = true;
       package = pkgs.zulu;
