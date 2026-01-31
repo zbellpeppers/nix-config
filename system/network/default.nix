@@ -13,6 +13,7 @@
     nftables.enable = true;
     firewall = {
       enable = true;
+      allowedTCPPorts = [9000];
     };
   };
 }
