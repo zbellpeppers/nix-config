@@ -5,6 +5,7 @@
 }: {
   imports = [
     ./boot
+    ./docker
     ./flatpak
     ./gaming
     ./hardware
@@ -25,7 +26,6 @@
       "nix"
       "lp"
       "scanner"
-      "podman"
       "i2c"
     ];
   };

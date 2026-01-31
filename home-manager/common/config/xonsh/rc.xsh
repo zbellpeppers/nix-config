@@ -75,6 +75,7 @@ $XONSH_HISTORY_BACKEND = 'sqlite'
 ## Enviorment
 $EDITOR = "hx"
 $VISUAL = "hx"
+$DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/docker.sock"
 $OS = get_os_id()
 for path in [
 	"/home/zachary/.local/bin",

@@ -51,6 +51,7 @@
     python313
     python313Packages.pip
     pipx
+    lazydocker
 
     # General Apps
     speedcrunch
