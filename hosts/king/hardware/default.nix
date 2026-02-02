@@ -28,8 +28,6 @@
       "subvol=@"
       "compress=lzo"
       "noatime"
-      "space_cache=v2"
-      "discard=async"
     ];
   };
 
@@ -40,8 +38,6 @@
       "subvol=@home"
       "compress=lzo"
       "noatime"
-      "space_cache=v2"
-      "discard=async"
     ];
   };
 
@@ -52,8 +48,6 @@
       "subvol=@nix"
       "compress=lzo"
       "noatime"
-      "space_cache=v2"
-      "discard=async"
     ];
   };
 
@@ -64,8 +58,6 @@
       "subvol=@var"
       "compress=lzo"
       "noatime"
-      "space_cache=v2"
-      "discard=async"
     ];
   };
 
@@ -100,7 +92,6 @@
       "/home"
       "/nix"
       "/var"
-      "/tmp"
     ];
     interval = "weekly";
   };
@@ -109,7 +100,7 @@
   swapDevices = [];
   zramSwap = {
     enable = true;
-    algorithm = "lzo";
+    algorithm = "lz4";
   };
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
@@ -128,9 +119,9 @@
     graphics = {
       enable = true;
       enable32Bit = true;
-      extraPackages = with pkgs; [
-        rocmPackages.clr.icd
-      ];
+      # extraPackages = with pkgs; [
+      #   rocmPackages.clr.icd
+      # ];
     };
 
     # Required for usevia.app
