@@ -3,9 +3,6 @@
     # Shell
     nushell
 
-    # System tools
-    profile-sync-daemon
-
     # Nix specific tooling
     nixfmt
     nixd

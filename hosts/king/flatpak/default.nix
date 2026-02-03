@@ -11,6 +11,7 @@
       }
       "com.rustdesk.RustDesk"
       "me.proton.Mail"
+      "org.prismlauncher.PrismLauncher"
     ];
   };
 }

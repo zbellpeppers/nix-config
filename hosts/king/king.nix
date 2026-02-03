@@ -19,6 +19,7 @@
     };
     overlays = [
       inputs.nix-vscode-extensions.overlays.default
+      inputs.nur.overlays.default
       (final: prev: {
         xonsh = let
           myPython = prev.python3.override {

@@ -2,7 +2,6 @@
   environment.systemPackages = with pkgs; [
     packwiz
     mrpack-install
-    prismlauncher
     mangohud
     lutris
   ];

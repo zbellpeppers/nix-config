@@ -96,7 +96,7 @@ if $OS == "nixos":
 		"nrba":"xonsh ~/nix-config/rebuild.xsh dry-activate",
 		"nrbr":"xonsh ~/nix-config/rebuild.xsh dry-run",
 		"upflake":"cd ~/nix-config && nix flake update",
-		"upplasma":"~/nix-config/plasma-update.xsh"
+		"upplasma":"xonsh ~/nix-config/plasma-update.xsh"
 	})
 
 
