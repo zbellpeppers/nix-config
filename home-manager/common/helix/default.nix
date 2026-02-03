@@ -110,6 +110,7 @@
           auto-format = true;
         }
       ];
+
       language-server = {
         toml = {
           command = "taplo";
@@ -122,6 +123,10 @@
           config = {
             gofumpt = true;
           };
+        };
+        harper-ls = {
+          command = "harper-ls";
+          args = ["--stdio"];
         };
       };
     };
