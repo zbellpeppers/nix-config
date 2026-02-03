@@ -31,20 +31,18 @@ buildPythonPackage rec {
     owner = "xonsh";
     repo = "xonsh";
     rev = "${version}";
-    hash = "sha256-SNOcn2Sby0kRIYcnGHwo8TjftAdTxtEX/uT2NXZH2iY="; # Remember to update this after the first run!
+    hash = "sha256-3riw8kCV/oaQnWVAynGaBN2+ZX5vupyJ6HSMwM3Atz8=";
   };
 
-  # Updated based on [build-system] in pyproject.toml
   build-system = [
     setuptools
     wheel
   ];
 
-  # These correspond to the "full" or "bestshell" extras in pyproject.toml
   dependencies = [
-    distro # From optional-dependencies.linux
-    prompt-toolkit # From optional-dependencies.ptk
-    pygments # From optional-dependencies.pygments
+    distro
+    prompt-toolkit
+    pygments
   ];
 
   nativeCheckInputs = [
