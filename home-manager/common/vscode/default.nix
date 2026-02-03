@@ -16,6 +16,7 @@
         aaron-bond.better-comments
         alefragnani.bookmarks
         christian-kohler.path-intellisense
+        elijah-potter.harper
         # Colorizers / Highlights
         naumovs.color-highlight
         oderwat.indent-rainbow
