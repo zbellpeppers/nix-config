@@ -24,7 +24,7 @@
 }:
 buildPythonPackage rec {
   pname = "xonsh";
-  version = "0.22.0";
+  version = "0.22.2";
   pyproject = true;
 
   src = fetchFromGitHub {
