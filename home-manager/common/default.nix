@@ -18,7 +18,6 @@
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
     # Remote Access
-    # rustdesk-flutter
     dbeaver-bin
 
     # Browser Related

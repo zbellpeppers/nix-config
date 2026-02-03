@@ -58,15 +58,9 @@
         {
           name = "nix";
           auto-format = true;
+          file-types = ["nix"];
           formatter.command = lib.getExe pkgs.alejandra;
-        }
-        {
-          name = "lua";
-          formatter = {
-            command = "stylua";
-            args = ["-"];
-          };
-          auto-format = true;
+          language-servers = ["nil" "harper-ls"];
         }
         {
           name = "python";
@@ -127,6 +121,10 @@
         harper-ls = {
           command = "harper-ls";
           args = ["--stdio"];
+        };
+        nil = {
+          command = "nil";
+          required-root-patterns = "flake.nix";
         };
       };
     };
