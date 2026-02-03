@@ -6,6 +6,7 @@
     # Nix specific tooling
     nixfmt
     nixd
+    nil
     dconf2nix
     nix-prefetch
     nix-prefetch-git

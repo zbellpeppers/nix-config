@@ -10,7 +10,6 @@
     extraPackages = with pkgs; [
       rust-analyzer
       ruff
-      nil
       lua-language-server
       jdt-language-server
       gopls
