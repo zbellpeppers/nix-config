@@ -59,7 +59,7 @@
           auto-format = true;
           file-types = ["nix"];
           formatter.command = lib.getExe pkgs.alejandra;
-          language-servers = ["nil" "harper-ls"];
+          language-servers = ["nixd" "harper-ls"];
         }
         {
           name = "python";
@@ -121,9 +121,8 @@
           command = "harper-ls";
           args = ["--stdio"];
         };
-        nil = {
-          command = "nil";
-          required-root-patterns = ["flake.nix"];
+        nixd = {
+          command = "nixd";
         };
       };
     };
