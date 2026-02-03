@@ -58,10 +58,10 @@
             };
             "options" = {
               "nixos" = {
-                "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options";
+                "expr" = "(builtins.getFlake \"/etc/nixos/flake.nix\").nixosConfigurations.king.options";
               };
               "home-manager" = {
-                "expr" = "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+                "expr" = "(builtins.getFlake \"/etc/nixos/flake.nix\").homeConfigurations.king.options";
               };
             };
           };
