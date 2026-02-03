@@ -124,7 +124,7 @@
         };
         nil = {
           command = "nil";
-          required-root-patterns = "flake.nix";
+          required-root-patterns = ["flake.nix"];
         };
       };
     };
