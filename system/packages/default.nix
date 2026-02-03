@@ -62,6 +62,7 @@
     nss_latest
 
     # Programming
+    harper
     go
     gotools
     python313Packages.python-lsp-server
