@@ -6,7 +6,7 @@
   hostname,
   username,
   system ? "x86_64-linux",
-  desktop ? null, # Made nullable for headless servers
+  desktop ? null,
   modules ? [],
   overlays ? [],
 }:
@@ -17,10 +17,8 @@ nixpkgs.lib.nixosSystem {
     [
       # Specific host
       ../hosts/${hostname}
-
       # All systems
       ../system
-
       # External modules
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-index-database.nixosModules.nix-index
@@ -33,8 +31,8 @@ nixpkgs.lib.nixosSystem {
         nixpkgs = {
           config = {
             allowUnfree = true;
-            # allowBroken = true; # generally risky to leave on globally
-            permittedInsecurePackages = ["qtwebengine-5.15.19"];
+            # allowBroken = true; # Only turn on as needed
+            # permittedInsecurePackages = ["qtwebengine-5.15.19"]; # Only turn on as needed
           };
           overlays = overlays;
         };
