@@ -20,7 +20,6 @@
   coreutils,
   nix-update-script,
   python,
-  callPackage,
 }:
 buildPythonPackage rec {
   pname = "xonsh";
