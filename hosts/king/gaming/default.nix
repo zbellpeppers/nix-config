@@ -5,7 +5,6 @@
     mangohud
     goverlay
     lutris
-    heroic
   ];
 
   programs = {
