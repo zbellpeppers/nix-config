@@ -3,6 +3,7 @@
     packwiz
     mrpack-install
     mangohud
+    goverlay
     lutris
   ];
 
