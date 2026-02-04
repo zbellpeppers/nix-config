@@ -23,14 +23,14 @@
 }:
 buildPythonPackage rec {
   pname = "xonsh";
-  version = "0.22.2";
+  version = "0.22.3";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "xonsh";
     repo = "xonsh";
     rev = "${version}";
-    hash = "sha256-3riw8kCV/oaQnWVAynGaBN2+ZX5vupyJ6HSMwM3Atz8=";
+    hash = "sha256-86h9oGqyqrJ6ELWDAd/CFfJJ/gibxR42exSY7HySQqI=";
   };
 
   build-system = [
