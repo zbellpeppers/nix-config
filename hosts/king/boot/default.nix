@@ -14,7 +14,7 @@
     blacklistedKernelModules = ["r8169"];
     kernelModules = ["r8125"];
 
-    # Bootloader Configuration
+    # Boot loader Configuration
     loader = {
       efi.canTouchEfiVariables = true;
       timeout = 5;
@@ -27,7 +27,7 @@
         comment: Windows Boot Manager
         comment: order-priority=20
         protocol: efi
-        path: guid(759783ce-b67b-0c91-662d-c8d2126b847e):/EFI/Microsoft/Boot/bootmgfw.efi
+        path: guid(e3abd1c2-19f2-4ba2-8e9d-d0007b852ca2):/efi/Microsoft/Boot/bootmgfw.efi
         ";
         style = {
           wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath];
