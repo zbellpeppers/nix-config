@@ -39,6 +39,7 @@
     trilium-desktop
     anki
     stirling-pdf
+    ghostfolio
 
     # Spell Checks and Dictionaries
     aspell
