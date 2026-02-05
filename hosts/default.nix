@@ -14,7 +14,7 @@ in {
     overlays = [
       inputs.nur.overlays.default
       inputs.nix-vscode-extensions.overlays.default
-      myOverlays.xonsh
+      # myOverlays.xonsh
     ];
     modules = [
       {

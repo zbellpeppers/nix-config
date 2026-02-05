@@ -11,7 +11,11 @@
     xwayland.enable = true;
     nix-index-database.comma.enable = true;
     bash.enable = true;
-    xonsh.enable = true;
+
+    xonsh = {
+      enable = true;
+      bashCompletion.enable = true;
+    };
 
     obs-studio = {
       enable = true;
@@ -29,6 +33,12 @@
     appimage = {
       enable = true;
       binfmt = true;
+    };
+
+    direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+      enableXonshIntegration = true;
     };
   };
 }
