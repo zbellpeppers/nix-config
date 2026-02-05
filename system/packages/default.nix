@@ -57,7 +57,6 @@
     kdePackages.kclock
     kdePackages.kdialog
     kdePackages.kompare
-    portfolio
 
     # Server tools
     nss_latest
