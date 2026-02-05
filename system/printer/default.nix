@@ -17,6 +17,9 @@
   hardware.sane = {
     enable = true;
     openFirewall = true;
+    extraBackends = [
+      pkgs.sane-airscan
+    ];
   };
   services.saned = {
     enable = true;
