@@ -5,6 +5,7 @@
     mangohud
     goverlay
     lutris
+    rusty-path-of-building
   ];
 
   programs = {
