@@ -6,6 +6,7 @@
     goverlay
     lutris
     rusty-path-of-building
+    (callPackage ../../../modules/exiled-exchange/default.nix {})
   ];
 
   programs = {
