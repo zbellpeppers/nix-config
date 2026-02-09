@@ -8,7 +8,6 @@
     ./bash
     ./config
     ./helix
-    ./nushell
     ./tealdeer
     ./vscode
     ./yazi
