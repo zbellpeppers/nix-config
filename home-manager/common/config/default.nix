@@ -2,6 +2,5 @@
   imports = [
     ./persepolis
     ./speedcrunch
-    ./xonsh
   ];
 }

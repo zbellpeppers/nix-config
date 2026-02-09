@@ -10,6 +10,7 @@
     ./helix
     ./tealdeer
     ./vscode
+    ./xonsh
     ./yazi
     ./zellij
   ];
