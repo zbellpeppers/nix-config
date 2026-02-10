@@ -22,9 +22,9 @@
       };
       git_status = {
         style = "white";
-        ahead = "⇡${count}";
-        diverged = "⇕⇡${ahead_count}⇣${behind_count}";
-        behind = "⇣${count}";
+        ahead = "⇡\${count}";
+        diverged = "⇕⇡\${ahead_count}⇣\${behind_count}";
+        behind = "⇣\${count}";
         deleted = "x";
       };
       cmd_duration = {
@@ -135,12 +135,12 @@
       };
       python = {
         symbol = " ";
-        format = "via [${symbol}python (${version} )(\($virtualenv\) )]($style)";
+        format = "via [\${symbol}python (\${version} )(\($virtualenv\) )]($style)";
         style = "bold yellow";
         pyenv_prefix = "venv ";
         python_binary = ["./venv/bin/python" "python" "python3" "python2"];
         detect_extensions = ["py"];
-        version_format = "v${raw}";
+        version_format = "v\${raw}";
       };
       ruby = {
         symbol = " ";

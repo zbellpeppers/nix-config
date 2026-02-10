@@ -8,6 +8,7 @@
     ./bash
     ./config
     ./helix
+    ./starship
     ./tealdeer
     ./vscode
     ./xonsh
