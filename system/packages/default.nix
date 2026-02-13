@@ -68,6 +68,6 @@
     python313Packages.python-lsp-server
     hx-lsp
     winetricks
-    wineWowPackages.waylandFull
+    wine-wayland
   ];
 }
