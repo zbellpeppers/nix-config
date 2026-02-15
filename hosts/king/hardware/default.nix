@@ -111,10 +111,12 @@
   # networking.interfaces.enp12s0u5.useDHCP = lib.mkDefault true;
 
   # Hardware config
+  services.lact.enable = true;
   hardware = {
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
     amdgpu = {
       opencl.enable = true;
+      overdrive.enable = true;
     };
     graphics = {
       enable = true;
