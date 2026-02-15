@@ -25,6 +25,7 @@
       # Adds proton-ge-custom to steam compatability
       extraCompatPackages = [
         pkgs.proton-ge-bin
+        pkgs.steamtinkerlaunch
       ];
       gamescopeSession = {
         enable = true;
