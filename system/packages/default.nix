@@ -68,6 +68,6 @@
     python313Packages.python-lsp-server
     hx-lsp
     winetricks
-    wine64
+    wineWow64Packages.unstableFull
   ];
 }
