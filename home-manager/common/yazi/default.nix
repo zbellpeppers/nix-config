@@ -1,5 +1,6 @@
 {...}: {
   programs.yazi = {
+    shellWrapperName = "y";
     enable = true;
     enableNushellIntegration = true;
     keymap = {
