@@ -35,7 +35,7 @@
 
     # Office Apps
     kdePackages.skanpage
-    protonvpn-gui
+    proton-vpn
     onlyoffice-desktopeditors
     trilium-desktop
     anki
