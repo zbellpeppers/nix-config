@@ -18,7 +18,7 @@ in
     inherit pname version src;
 
     # Required for keyboard detection
-    extraPkgs = pkgs: [libxkbfile];
+    extraPkgs = pkgs: [xorg.libxkbfile];
 
     extraInstallCommands = ''
       # Install the desktop file and icon
