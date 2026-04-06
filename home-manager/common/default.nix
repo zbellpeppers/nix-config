@@ -26,6 +26,7 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
+    ungoogled-chromium
 
     # Media
     vlc
