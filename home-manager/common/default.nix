@@ -51,6 +51,7 @@
     kdePackages.kate
     python313
     python313Packages.pip
+    python313Packages.pynput
     pipx
     lazydocker
 
