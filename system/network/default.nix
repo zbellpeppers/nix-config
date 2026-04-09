@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   systemd.services."NetworkManager-wait-online" = {
     enable = true;
   };
@@ -7,6 +7,9 @@
   networking = {
     networkmanager = {
       enable = true;
+      plugins = with pkgs; [
+        networkmanager-openvpn
+      ];
     };
 
     # Enable NfTables - Updated Firewall
