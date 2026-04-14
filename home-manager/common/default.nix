@@ -62,6 +62,7 @@
     proton-authenticator
     copyq
     proton-pass
+    kdePackages.yakuake
 
     # Torrenting
     calibre
