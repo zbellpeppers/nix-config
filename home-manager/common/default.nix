@@ -1,4 +1,8 @@
-{pkgs, ...}:
+{
+  pkgs,
+  inputs,
+  ...
+}:
 # let
 #   # appflowy = pkgs.callPackage ../../../../modules/appflowy {};
 # in

@@ -12,11 +12,11 @@ in {
     username = "zachary";
     desktop = "plasma";
     overlays = [
-      inputs.nur.overlays.default
       inputs.nix-vscode-extensions.overlays.default
       # myOverlays.xonsh
     ];
     modules = [
+      inputs.nur.modules.nixos.default
       {
         environment.systemPackages = [
           inputs.ragenix.packages.x86_64-linux.default
