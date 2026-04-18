@@ -70,19 +70,19 @@
     ];
   };
 
-  # fileSystems."/mnt/nfs" = {
-  #   device = "truenas:/mnt/main_8tb_redundant/nfs";
-  #   fsType = "nfs";
-  #   options = [
-  #     "proto=tcp"
-  #     "intr"
-  #     "noatime"
-  #     "rsize=1048576"
-  #     "wsize=1048576"
-  #     "bg"
-  #     "_netdev"
-  #   ];
-  # };
+  fileSystems."/mnt/nfs" = {
+    device = "truenas:/mnt/main_8tb_redundant/nfs";
+    fsType = "nfs";
+    options = [
+      "proto=tcp"
+      "intr"
+      "noatime"
+      "rsize=1048576"
+      "wsize=1048576"
+      "bg"
+      "_netdev"
+    ];
+  };
 
   # Enable btrfs autoscrubbing
   services.btrfs.autoScrub = {
