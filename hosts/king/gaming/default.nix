@@ -23,9 +23,9 @@
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
       localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
       # Adds proton-ge-custom to steam compatability
-      extraCompatPackages = [
-        pkgs.proton-ge-bin
-        pkgs.steamtinkerlaunch
+      extraCompatPackages = with pkgs; [
+        proton-ge-bin
+        nur.repos.vladexa.proton-cachyos-v4
       ];
       gamescopeSession = {
         enable = true;

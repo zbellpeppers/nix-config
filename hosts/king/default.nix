@@ -1,6 +1,6 @@
 {
   pkgs,
-  inputs,
+  zen-browser,
   ...
 }: {
   imports = [
@@ -46,7 +46,7 @@
 
   environment = {
     systemPackages = [
-      inputs.zen-browser.packages."x86_64-linux".default
+      zen-browser.packages."x86_64-linux".default
     ];
     # Set default terminal editor to helix
     variables = {

@@ -3,23 +3,98 @@
   inputs,
   ...
 }: let
-  lib = import ../lib/mkHost.nix {inherit nixpkgs inputs;};
+  inherit
+    (inputs)
+    home-manager
+    nix-flatpak
+    nix-index-database
+    nix-vscode-extensions
+    nur
+    plasma-manager
+    ragenix
+    zen-browser
+    ;
+
+  # Flake inputs exposed by name to all modules
+  flakeInputs = {
+    inherit
+      home-manager
+      nix-flatpak
+      nix-index-database
+      nix-vscode-extensions
+      nur
+      plasma-manager
+      ragenix
+      zen-browser
+      ;
+  };
+
   myOverlays = import ../overlays {inherit inputs;};
+
+  mkHost = {
+    hostname,
+    username,
+    system ? "x86_64-linux",
+    desktop ? null,
+    modules ? [],
+    overlays ? [],
+  }:
+    nixpkgs.lib.nixosSystem {
+      inherit system;
+
+      specialArgs = {inherit inputs;} // flakeInputs;
+
+      modules =
+        [
+          ../hosts/${hostname}
+          ../system
+
+          # External modules
+          home-manager.nixosModules.home-manager
+          nix-index-database.nixosModules.nix-index
+          nix-flatpak.nixosModules.nix-flatpak
+          ragenix.nixosModules.default
+
+          # Nixpkgs configuration
+          {
+            nixpkgs = {
+              config.allowUnfree = true;
+              # config.allowBroken = true;
+              # config.permittedInsecurePackages = ["qtwebengine-5.15.19"];
+              inherit overlays;
+            };
+          }
+
+          # Home-manager configuration
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "bak";
+              users.${username} = import ../home-manager/${hostname};
+              extraSpecialArgs = {inherit inputs;} // flakeInputs;
+            };
+          }
+        ]
+        ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}
+        ++ modules;
+    };
 in {
-  # Your Main Rig
-  king = lib {
+  # Main rig
+  king = mkHost {
     hostname = "king";
     username = "zachary";
     desktop = "plasma";
+
     overlays = [
-      inputs.nix-vscode-extensions.overlays.default
-      # myOverlays.xonsh
+      nix-vscode-extensions.overlays.default
     ];
+
     modules = [
-      inputs.nur.modules.nixos.default
+      nur.modules.nixos.default
       {
         environment.systemPackages = [
-          inputs.ragenix.packages.x86_64-linux.default
+          ragenix.packages.x86_64-linux.default
         ];
       }
     ];

@@ -14,7 +14,7 @@ if __name__ == "__main__":
     # print(repr(dumped_conf))
 
     header = """{ inputs, ... }: {
-  imports = [ inputs.plasma-manager.homeModules.plasma-manager ];"""
+  imports = [ plasma-manager.homeModules.plasma-manager ];"""
 
     formatted_conf = ''.join([header, dumped_conf])
     echo @(formatted_conf) > @(plasma_conf)
