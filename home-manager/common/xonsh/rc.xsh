@@ -70,7 +70,7 @@ $COMPLETIONS_CONFIRM = True # Selecting a tab completion won't execute
 $AUTO_CD = True # Typing directory name will cd to it
 $AUTO_SUGGEST_IN_COMPLETIONS = True
 $XONSH_AUTOPAIR = True
-$HISTCONTROL = {"erasedups", "ignoredups"}
+$HISTCONTROL = {"ignoredups"}
 $XONSH_SHOW_TRACEBACK = True
 $XONSH_HISTORY_BACKEND = 'sqlite'
 

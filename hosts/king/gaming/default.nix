@@ -1,4 +1,7 @@
 {pkgs, ...}: {
+  # FOR DWARF-THERAPIST ONLY
+  boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
+
   environment.systemPackages = with pkgs; [
     packwiz
     mrpack-install
@@ -7,6 +10,7 @@
     # lutris
     rusty-path-of-building
     (callPackage ../../../modules/exiled-exchange/default.nix {})
+    (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
   ];
 
   programs = {
