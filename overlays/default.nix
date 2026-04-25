@@ -11,4 +11,16 @@
         python3 = myPython;
       };
   };
+
+  dwarf-therapist = final: prev: {
+    dwarf-therapist = prev.dwarf-therapist.overrideAttrs (oldAttrs: {
+      postInstall =
+        (oldAttrs.postInstall or "")
+        + ''
+          # Linux memory layouts go here; use osx/ or windows/ on other platforms
+          install -Dm644 ${../overlays/therapist.ini} \
+            $out/share/dwarftherapist/memory_layouts/linux/my-layout.ini
+        '';
+    });
+  };
 }

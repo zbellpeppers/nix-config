@@ -1,17 +1,17 @@
 {pkgs, ...}: {
-  # FOR DWARF-THERAPIST ONLY
-  boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
+  # # FOR DWARF-THERAPIST ONLY
+  # boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
 
   environment.systemPackages = with pkgs; [
     packwiz
     mrpack-install
     mangohud
     goverlay
-    # dwarf-therapist
     # lutris
     rusty-path-of-building
+    dwarf-therapist
     (callPackage ../../../modules/exiled-exchange/default.nix {})
-    (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
+    # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
   ];
 
   programs = {
