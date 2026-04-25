@@ -11,8 +11,6 @@ def get_os_id():
 
 $OS = get_os_id()
 
-if $OS == "nixos":
-	execx($(any-nix-shell xonsh --info-right))
 execx($(starship init xonsh))
 
 def _extract(args):

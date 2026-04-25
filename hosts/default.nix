@@ -88,7 +88,6 @@ in {
 
     overlays = [
       nix-vscode-extensions.overlays.default
-      myOverlays.dwarf-therapist
     ];
 
     modules = [
