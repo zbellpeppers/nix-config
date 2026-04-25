@@ -4,7 +4,7 @@
     mrpack-install
     mangohud
     goverlay
-    lutris
+    # lutris
     rusty-path-of-building
     (callPackage ../../../modules/exiled-exchange/default.nix {})
   ];
