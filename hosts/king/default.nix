@@ -9,6 +9,7 @@
     ./flatpak
     ./gaming
     ./hardware
+    ./programs
     ./secrets
     ./services
   ];
@@ -27,6 +28,7 @@
       "lp"
       "scanner"
       "i2c"
+      "ydotool"
     ];
   };
 
