@@ -34,6 +34,7 @@
 
     # Media
     vlc
+    gimp
 
     # Communication
     vesktop
