@@ -69,5 +69,7 @@
     hx-lsp
     winetricks
     wineWow64Packages.unstableFull
+    glib
+    grim
   ];
 }
