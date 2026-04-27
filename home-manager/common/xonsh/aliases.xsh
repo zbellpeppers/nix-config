@@ -2,9 +2,9 @@ import shutil
 # General
 aliases.update({
 	"wget":"wget -c",
-	"grep":"grep --color = auto",
-	"fgrep":"fgrep --color = auto",
-	"egrep":"egrep --color = auto",
+	"grep":"grep --color=auto",
+	"fgrep":"fgrep --color=auto",
+	"egrep":"egrep --color=auto",
 	"hw":"lshw -short",
 	"ports":"ss -tulanp",
 	"reboot":"systemctl reboot",
