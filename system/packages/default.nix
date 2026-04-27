@@ -62,14 +62,16 @@
     # Server tools
     nss_latest
 
+    # Emulation
+    wine-wayland
+    winetricks
+
     # Programming
     harper
     go
     gotools
     python313Packages.python-lsp-server
     hx-lsp
-    winetricks
-    wineWow64Packages.unstableFull
     glib
     grim
   ];
