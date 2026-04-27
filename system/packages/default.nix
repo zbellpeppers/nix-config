@@ -50,6 +50,7 @@
     wl-clip-persist
     fd
     sqlite
+    nettools
 
     # GUI Tools
     kdePackages.partitionmanager
