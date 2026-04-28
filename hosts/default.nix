@@ -12,6 +12,7 @@
     nur
     plasma-manager
     ragenix
+    rust-overlay
     zen-browser
     ;
 
@@ -25,6 +26,7 @@
       nur
       plasma-manager
       ragenix
+      rust-overlay
       zen-browser
       ;
   };
@@ -88,6 +90,7 @@ in {
 
     overlays = [
       nix-vscode-extensions.overlays.default
+      rust-overlay.overlays.default
     ];
 
     modules = [

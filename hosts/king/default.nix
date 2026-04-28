@@ -49,6 +49,7 @@
   environment = {
     systemPackages = [
       zen-browser.packages."x86_64-linux".default
+      pkgs.rust-bin.stable.latest.default
     ];
     # Set default terminal editor to helix
     variables = {
