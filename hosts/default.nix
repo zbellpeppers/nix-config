@@ -12,7 +12,6 @@
     nur
     plasma-manager
     ragenix
-    rust-overlay
     zen-browser
     ;
 
@@ -26,7 +25,6 @@
       nur
       plasma-manager
       ragenix
-      rust-overlay
       zen-browser
       ;
   };
@@ -62,7 +60,6 @@
             nixpkgs = {
               config.allowUnfree = true;
               # config.allowBroken = true;
-              # config.permittedInsecurePackages = ["qtwebengine-5.15.19"];
               inherit overlays;
             };
           }
@@ -90,7 +87,6 @@ in {
 
     overlays = [
       nix-vscode-extensions.overlays.default
-      rust-overlay.overlays.default
     ];
 
     modules = [
