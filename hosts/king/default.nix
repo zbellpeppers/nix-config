@@ -32,12 +32,6 @@
     ];
   };
 
-  xdg = {
-    portal = {
-      enable = true;
-    };
-  };
-
   services = {
     # Set default keyboard layout
     xserver = {

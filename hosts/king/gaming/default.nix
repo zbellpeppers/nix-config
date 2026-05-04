@@ -47,7 +47,6 @@
       # Adds proton-ge-custom to steam compatability
       extraCompatPackages = with pkgs; [
         proton-ge-bin
-        nur.repos.vladexa.proton-cachyos-v4
       ];
       gamescopeSession = {
         enable = true;
