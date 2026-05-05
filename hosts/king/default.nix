@@ -29,6 +29,7 @@
       "scanner"
       "i2c"
       "ydotool"
+      "render"
     ];
   };
 
