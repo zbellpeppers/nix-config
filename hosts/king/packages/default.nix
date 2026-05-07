@@ -11,5 +11,6 @@
     python313Packages.numpy
     python313Packages.easyocr
     python313Packages.pynput
+    python313Packages.torchWithRocm
   ];
 }
