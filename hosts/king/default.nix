@@ -1,14 +1,11 @@
-{
-  pkgs,
-  zen-browser,
-  ...
-}: {
+{pkgs, ...}: {
   imports = [
     ./boot
     ./docker
     ./flatpak
     ./gaming
     ./hardware
+    ./packages
     ./programs
     ./secrets
     ./services
@@ -48,9 +45,6 @@
   };
 
   environment = {
-    systemPackages = [
-      zen-browser.packages."x86_64-linux".default
-    ];
     # Set default terminal editor to helix
     variables = {
       EDITOR = "hx";
