@@ -62,6 +62,7 @@
             nixpkgs = {
               config.allowUnfree = true;
               # config.allowBroken = true;
+              config.rocmSupport = true;
               inherit overlays;
             };
           }
