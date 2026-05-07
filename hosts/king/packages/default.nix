@@ -13,5 +13,7 @@
     python313Packages.pynput
     python313Packages.torchWithRocm
     python313Packages.six
+    python313Packages.evdev
+    python313Packages.xlib
   ];
 }
