@@ -31,7 +31,7 @@
       ;
   };
 
-  myOverlays = import ../overlays {inherit inputs;};
+  # myOverlays = import ../overlays {inherit inputs;};
 
   mkHost = {
     hostname,
