@@ -6,6 +6,7 @@
   inherit
     (inputs)
     home-manager
+    nix-cachyos-kernel
     nix-flatpak
     nix-index-database
     nix-vscode-extensions
@@ -19,6 +20,7 @@
   flakeInputs = {
     inherit
       home-manager
+      nix-cachyos-kernel
       nix-flatpak
       nix-index-database
       nix-vscode-extensions
@@ -87,6 +89,7 @@ in {
 
     overlays = [
       nix-vscode-extensions.overlays.default
+      nix-cachyos-kernel.overlays.default
     ];
 
     modules = [
