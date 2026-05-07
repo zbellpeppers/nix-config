@@ -15,6 +15,9 @@
     xonsh = {
       enable = true;
       bashCompletion.enable = true;
+      extraPackages = with pkgs; [
+        xonsh.xontribs.xontrib-vox
+      ];
     };
 
     obs-studio = {
