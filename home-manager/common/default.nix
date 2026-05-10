@@ -38,6 +38,7 @@
 
     # Communication
     vesktop
+    protonmail-desktop
 
     # Office Apps
     kdePackages.skanpage

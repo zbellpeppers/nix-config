@@ -10,7 +10,6 @@
         origin = "flathub";
       }
       "com.rustdesk.RustDesk"
-      "me.proton.Mail"
       "org.prismlauncher.PrismLauncher"
       "com.usebottles.bottles"
     ];
