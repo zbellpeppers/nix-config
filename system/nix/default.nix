@@ -10,6 +10,7 @@
     package = pkgs.lix;
 
     settings = {
+      # Automatically reuse same links for multiple packages
       auto-optimise-store = true;
 
       # Uses binary Cache - Saves download time
