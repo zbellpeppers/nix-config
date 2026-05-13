@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: {
   services = {
@@ -32,6 +33,13 @@
       enable = true;
       host = "0.0.0.0";
       openFirewall = true;
+    };
+
+    ollama = {
+      enable = true;
+      host = "0.0.0.0";
+      openFirewall = true;
+      package = pkgs.ollama-rocm;
     };
   };
   # Prevent keyd from starting on boot
