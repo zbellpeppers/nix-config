@@ -5,7 +5,7 @@
     ./flatpak
     ./gaming
     ./hardware
-    # ./nix
+    ./nix
     ./packages
     ./programs
     ./secrets
