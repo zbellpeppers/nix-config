@@ -1,8 +1,7 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  bluetooth-autoconnect = pkgs.callPackage ../../modules/bluetooth-autoconnect/default.nix {};
+in {
   environment.systemPackages = with pkgs; [
-    # Shell
-    nushell
-
     # Nix specific tooling
     nixfmt
     nixd
@@ -31,9 +30,7 @@
     hwinfo
     tealdeer
     grc
-    wl-clipboard-rs
     age
-    sops
     ethtool
     vulkan-tools
     exiftool
@@ -73,6 +70,18 @@
     python313Packages.python-lsp-server
     hx-lsp
     glib
-    grim
+
+    # Media
+    bluetooth-autoconnect
   ];
+  systemd.services.bluetooth-autoconnect = {
+    description = "Bluetooth autoconnect service";
+    before = ["bluetooth.service"];
+    wantedBy = ["bluetooth.service"];
+
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${bluetooth-autoconnect}/bin/bluetooth-autoconnect -d";
+    };
+  };
 }
