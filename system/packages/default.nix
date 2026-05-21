@@ -56,6 +56,7 @@ in {
     kdePackages.kdialog
     kdePackages.kompare
     mission-center
+    blueman
 
     # Server tools
     nss_latest
