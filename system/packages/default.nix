@@ -1,6 +1,4 @@
-{pkgs, ...}: let
-  bluetooth-autoconnect = pkgs.callPackage ../../modules/bluetooth-autoconnect/default.nix {};
-in {
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Nix specific tooling
     nixfmt
@@ -71,18 +69,5 @@ in {
     python313Packages.python-lsp-server
     hx-lsp
     glib
-
-    # Media
-    bluetooth-autoconnect
   ];
-  systemd.services.bluetooth-autoconnect = {
-    description = "Bluetooth autoconnect service";
-    before = ["bluetooth.service"];
-    wantedBy = ["bluetooth.service"];
-
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${bluetooth-autoconnect}/bin/bluetooth-autoconnect -d";
-    };
-  };
 }
