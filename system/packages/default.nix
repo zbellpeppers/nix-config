@@ -55,6 +55,7 @@ in {
     kdePackages.kclock
     kdePackages.kdialog
     kdePackages.kompare
+    mission-center
 
     # Server tools
     nss_latest
