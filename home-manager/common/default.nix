@@ -58,7 +58,7 @@
     python313
     python313Packages.pip
     python313Packages.pynput
-    pipx
+    # pipx # Broken on 2026-05-27
     lazydocker
 
     # General Apps
