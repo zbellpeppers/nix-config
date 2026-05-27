@@ -60,7 +60,7 @@
     nss_latest
 
     # Emulation
-    wine-wayland
+    wine64
     winetricks
 
     # Programming
