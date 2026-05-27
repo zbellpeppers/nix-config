@@ -2,6 +2,8 @@ import os
 import shutil
 import re
 
+xontrib load vox
+
 def get_os_id():
 	with open('/etc/os-release') as file:
 		for lines in file:
