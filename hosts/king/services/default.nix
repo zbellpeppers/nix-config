@@ -56,6 +56,7 @@
         HIP_VISIBLE_DEVICES = "0";
         OLLAMA_CONTEXT_LENGTH = "32000";
         CUDA_VISIBLE_DEVICES = "0";
+        OLLAMA_VULKAN = "1";
       };
     };
   };
