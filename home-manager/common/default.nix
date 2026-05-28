@@ -47,6 +47,7 @@
     trilium-desktop
     anki
     stirling-pdf
+    joplin-desktop
 
     # Spell Checks and Dictionaries
     aspell
