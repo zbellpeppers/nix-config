@@ -91,6 +91,9 @@ in {
     overlays = [
       nix-vscode-extensions.overlays.default
       nix-cachyos-kernel.overlays.default
+      (final: prev: {
+        trilium-desktop = prev.callPackage ../modules/trilium/package.nix {};
+      })
     ];
 
     modules = [

@@ -11,4 +11,8 @@
         python3 = myPython;
       };
   };
+
+  trilium-desktop = final: prev: {
+    trilium-desktop = prev.callPackage ./path/to/package.nix {};
+  };
 }

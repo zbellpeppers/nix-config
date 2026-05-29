@@ -44,10 +44,8 @@
     kdePackages.skanpage
     proton-vpn
     onlyoffice-desktopeditors
-    trilium-desktop
     anki
     stirling-pdf
-    joplin-desktop
 
     # Spell Checks and Dictionaries
     aspell
@@ -70,6 +68,7 @@
     copyq
     proton-pass
     kdePackages.yakuake
+    trilium-desktop
 
     # Torrenting
     calibre
