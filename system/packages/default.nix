@@ -13,6 +13,7 @@
     nvd
     manix
     nix-init
+    any-nix-shell
 
     # CLI Tools
     wget
