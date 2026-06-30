@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: {
   services = {
@@ -43,19 +42,6 @@
         WEB_SEARCH_RESULT_COUNT = "5";
         WEB_SEARCH_ENGINE = "searxng";
         SEARXNG_QUERY_URL = "https://searxng.bpf.onl/search?q=<query>";
-      };
-    };
-
-    ollama = {
-      enable = true;
-      host = "0.0.0.0";
-      openFirewall = true;
-      package = pkgs.ollama-rocm;
-      rocmOverrideGfx = "10.3.0";
-      environmentVariables = {
-        ROCR_VISIBLE_DEVICES = "0";
-        OLLAMA_CONTEXT_LENGTH = "32000";
-        OLLAMA_VULKAN = "1";
       };
     };
   };
