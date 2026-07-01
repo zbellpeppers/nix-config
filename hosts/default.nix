@@ -60,8 +60,12 @@
           # Nixpkgs configuration
           {
             nixpkgs = {
-              config.allowUnfree = true;
-              # config.allowBroken = true;
+              config = {
+                allowUnfree = true;
+                permittedInsecurePackages = [
+                  "pnpm-10.29.2"
+                ];
+              };
               inherit overlays;
             };
           }
