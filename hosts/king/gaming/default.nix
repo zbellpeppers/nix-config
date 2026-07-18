@@ -26,7 +26,6 @@
           });
     })
     rusty-path-of-building
-    dwarf-therapist
     (callPackage ../../../modules/exiled-exchange/default.nix {})
     # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
   ];
@@ -44,10 +43,8 @@
       remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
       localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
-      # Adds proton-ge-custom to steam compatability
       extraCompatPackages = with pkgs; [
         proton-ge-bin
-        nur.repos.forkprince.proton-cachyos-v3-bin
       ];
       gamescopeSession = {
         enable = true;
