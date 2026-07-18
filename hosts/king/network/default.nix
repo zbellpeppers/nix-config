@@ -2,7 +2,7 @@
   # Networking / Ethernet / Wifi Configuration
   networking = {
     firewall = {
-      allowedTCPPorts = [8080];
+      allowedTCPPorts = [3000];
     };
   };
 }
