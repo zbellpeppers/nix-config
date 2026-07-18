@@ -5,6 +5,7 @@
     ./flatpak
     ./gaming
     ./hardware
+    ./network
     ./nix
     ./packages
     ./programs
