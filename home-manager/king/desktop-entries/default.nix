@@ -12,7 +12,7 @@
     };
     "vesktop" = {
       name = "Discord";
-      exec = "vesktop --proxy-server=192.168.5.1:3128";
+      exec = "vesktop";
       icon = "discord";
     };
     "org.speedcrunch.SpeedCrunch" = {
