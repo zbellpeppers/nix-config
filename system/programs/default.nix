@@ -1,12 +1,6 @@
 {pkgs, ...}: {
   programs = {
     nh.enable = true;
-    nix-ld = {
-      enable = true;
-      libraries = with pkgs; [
-        icu
-      ];
-    };
     kdeconnect.enable = true;
     xwayland.enable = true;
     nix-index-database.comma.enable = true;
