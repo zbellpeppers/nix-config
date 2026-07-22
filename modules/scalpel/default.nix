@@ -25,7 +25,7 @@
   systemd,
 }: let
   pname = "scalpel";
-  version = "0.9.16";
+  version = "0.9.17";
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
