@@ -29,7 +29,7 @@
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "sha256-hYZ6MkhwkZ0JR29iPyHvMlG6lwABEv0Q0TcfDT77n7g=";
+    hash = "sha256-IGidMTnA7xGAjX+uD6J5UZKn/3JUrAKNVihIg23t08A=";
   };
 
   appimageContents = appimageTools.extractType2 {inherit pname version src;};
@@ -59,15 +59,15 @@ in
       pkgs.libxkbcommon
       pkgs.mesa
       pkgs.systemd # libudev
-      pkgs.xorg.libxkbfile # keyboard detection, like exiled-exchange-2
-      pkgs.xorg.libX11
-      pkgs.xorg.libXcomposite
-      pkgs.xorg.libXdamage
-      pkgs.xorg.libXext
-      pkgs.xorg.libXfixes
-      pkgs.xorg.libXrandr
-      pkgs.xorg.libxcb
-      pkgs.xorg.libxshmfence
+      pkgs.libxkbfile # keyboard detection, like exiled-exchange-2
+      pkgs.libX11
+      pkgs.libXcomposite
+      pkgs.libXdamage
+      pkgs.libXext
+      pkgs.libXfixes
+      pkgs.libXrandr
+      pkgs.libxcb
+      pkgs.libxshmfence
     ];
 
     extraInstallCommands = ''
