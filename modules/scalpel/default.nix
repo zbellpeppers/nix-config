@@ -29,7 +29,7 @@
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "";
+    hash = "sha256-t6zr02a8H4shSQu0IJniNyhETH5D2TBg+YWBPLXQtR8=";
   };
 
   appimageContents = appimageTools.extractType2 {inherit pname version src;};
