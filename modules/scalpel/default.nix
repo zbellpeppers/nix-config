@@ -25,11 +25,11 @@
   systemd,
 }: let
   pname = "scalpel";
-  version = "1.0.0";
+  version = "1.0.1";
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "sha256-t6zr02a8H4shSQu0IJniNyhETH5D2TBg+YWBPLXQtR8=";
+    hash = "sha256-jQHmH6RjHYtXZoIg9p1NlDmTOXDPFPzR7JVSk7T4Pzg=";
   };
 
   appimageContents = appimageTools.extractType2 {inherit pname version src;};
@@ -78,7 +78,7 @@ in
 
       # Fix the Desktop File Exec command (AppImage's own Exec uses AppRun --no-sandbox %U)
       substituteInPlace $out/share/applications/${pname}.desktop \
-        --replace 'Exec=AppRun --no-sandbox %U' 'Exec=${pname} --no-sandbox %U'
+        --replace 'Exec=AppRun --no-sandbox %U' 'Exec=${pname} --ozone-platform=x11 --no-sandbox %U'
     '';
 
     meta = {
