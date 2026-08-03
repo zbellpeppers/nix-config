@@ -44,7 +44,7 @@
     kdePackages.skanpage
     proton-vpn
     onlyoffice-desktopeditors
-    anki
+    # anki # Broken as of 2026-08-03
     stirling-pdf
 
     # Spell Checks and Dictionaries
