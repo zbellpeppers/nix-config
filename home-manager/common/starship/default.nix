@@ -33,9 +33,9 @@
         disabled = false;
       };
       battery = {
-        full_symbol = " ";
-        charging_symbol = " ";
-        discharging_symbol = " ";
+        full_symbol = " ";
+        charging_symbol = " ";
+        discharging_symbol = " ";
         disabled = true;
         display = [
           {
@@ -69,21 +69,15 @@
       };
       status = {
         symbol = "🔴";
-        format = "[\[$symbol$status_common_meaning$status_signal_name$status_maybe_int\]]($style)";
+        format = "[\\[$symbol$status_common_meaning$status_signal_name$status_maybe_int\\]]($style)";
         map_symbol = true;
         disabled = false;
       };
-      aws = {
-        symbol = "  ";
-      };
-      conda = {
-        symbol = " ";
-      };
-      dart = {
-        symbol = " ";
-      };
+      aws = {symbol = "  ";};
+      conda = {symbol = " ";};
+      dart = {symbol = " ";};
       docker_context = {
-        symbol = " ";
+        symbol = " ";
         format = "via [$symbol$context]($style) ";
         style = "blue bold";
         only_with_files = true;
@@ -91,74 +85,36 @@
         detect_folders = [];
         disabled = false;
       };
-      elixir = {
-        symbol = " ";
-      };
-      elm = {
-        symbol = " ";
-      };
-      git_branch = {
-        symbol = " ";
-      };
-      golang = {
-        symbol = " ";
-      };
-      hg_branch = {
-        symbol = " ";
-      };
-      java = {
-        symbol = " ";
-      };
-      julia = {
-        symbol = " ";
-      };
-      haskell = {
-        symbol = "λ ";
-      };
-      memory_usage = {
-        symbol = " ";
-      };
-      nim = {
-        symbol = " ";
-      };
-      nix_shell = {
-        symbol = " ";
-      };
-      package = {
-        symbol = " ";
-      };
-      perl = {
-        symbol = " ";
-      };
-      php = {
-        symbol = " ";
-      };
+      elixir = {symbol = " ";};
+      elm = {symbol = " ";};
+      git_branch = {symbol = " ";};
+      golang = {symbol = " ";};
+      hg_branch = {symbol = " ";};
+      java = {symbol = " ";};
+      julia = {symbol = " ";};
+      haskell = {symbol = "λ ";};
+      memory_usage = {symbol = " ";};
+      nim = {symbol = " ";};
+      nix_shell = {symbol = " ";};
+      package = {symbol = " ";};
+      perl = {symbol = " ";};
+      php = {symbol = " ";};
       python = {
-        symbol = " ";
-        format = "via [\${symbol}python (\${version} )(\($virtualenv\) )]($style)";
+        symbol = " ";
+        format = "via [\${symbol}python (\${version} )(\\($virtualenv\\) )]($style)";
         style = "bold yellow";
         pyenv_prefix = "venv ";
         python_binary = ["./venv/bin/python" "python" "python3" "python2"];
         detect_extensions = ["py"];
         version_format = "v\${raw}";
       };
-      ruby = {
-        symbol = " ";
-      };
-      rust = {
-        symbol = " ";
-      };
-      scala = {
-        symbol = " ";
-      };
-      shlvl = {
-        symbol = " ";
-      };
-      swift = {
-        symbol = "ﯣ ";
-      };
+      ruby = {symbol = " ";};
+      rust = {symbol = " ";};
+      scala = {symbol = " ";};
+      shlvl = {symbol = " ";};
+      swift = {symbol = "ﯣ ";};
       nodejs = {
-        format = "via [ Node.js $version](bold green) ";
+        format = "via [ Node.js $version](bold green) ";
         detect_files = ["package.json" ".node-version"];
         detect_folders = ["node_modules"];
       };

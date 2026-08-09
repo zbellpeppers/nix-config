@@ -19,7 +19,7 @@
     General\Language=C
     General\LeaveLastExpression=false
     General\RadixCharacter=*
-    General\SessionSave=false
+    General\SessionSave=true
     General\SyntaxHighlighting=true
     General\WindowPositionSave=false
     Layout\BitfieldVisible=false

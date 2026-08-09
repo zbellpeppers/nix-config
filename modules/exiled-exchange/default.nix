@@ -2,7 +2,7 @@
   lib,
   appimageTools,
   fetchurl,
-  xorg,
+  libxkbfile,
 }: let
   pname = "exiled-exchange-2";
   version = "0.15.8";
@@ -18,7 +18,7 @@ in
     inherit pname version src;
 
     # Required for keyboard detection
-    extraPkgs = pkgs: [xorg.libxkbfile];
+    extraPkgs = pkgs: [libxkbfile];
 
     extraInstallCommands = ''
       # Install the desktop file and icon
