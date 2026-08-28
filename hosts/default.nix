@@ -12,7 +12,6 @@
     nix-vscode-extensions
     nur
     plasma-manager
-    ragenix
     zen-browser
     ;
 
@@ -26,7 +25,6 @@
       nix-vscode-extensions
       nur
       plasma-manager
-      ragenix
       zen-browser
       ;
   };
@@ -55,7 +53,6 @@
           home-manager.nixosModules.home-manager
           nix-index-database.nixosModules.nix-index
           nix-flatpak.nixosModules.nix-flatpak
-          ragenix.nixosModules.default
 
           # Nixpkgs configuration
           {
@@ -103,7 +100,6 @@ in {
       nur.modules.nixos.default
       {
         environment.systemPackages = [
-          ragenix.packages.x86_64-linux.default
         ];
       }
     ];

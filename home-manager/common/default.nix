@@ -45,7 +45,7 @@
     proton-vpn
     onlyoffice-desktopeditors
     # anki # Broken as of 2026-08-03
-    stirling-pdf
+    # stirling-pdf # Broken 2026-08-28
 
     # Spell Checks and Dictionaries
     aspell

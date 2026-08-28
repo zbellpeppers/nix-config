@@ -9,7 +9,6 @@
     ./nix
     ./packages
     ./programs
-    ./secrets
     ./services
   ];
   networking.hostName = "king";
