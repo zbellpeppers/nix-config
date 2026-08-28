@@ -25,14 +25,14 @@
   systemd,
 }: let
   pname = "scalpel";
-  version = "1.0.1";
+  version = "1.0.3";
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "sha256-jQHmH6RjHYtXZoIg9p1NlDmTOXDPFPzR7JVSk7T4Pzg=";
+    hash = "sha256-fk6pq7yKGhU/PB3wktO68su2v/5J6rwtPqtezKaP3cA";
   };
 
-  appimageContents = appimageTools.extractType2 {inherit pname version src;};
+  appimageContents = appimageTools.extract {inherit pname version src;};
 in
   appimageTools.wrapType2 {
     inherit pname version src;
