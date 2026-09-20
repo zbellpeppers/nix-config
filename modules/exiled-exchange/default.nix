@@ -5,11 +5,11 @@
   libxkbfile,
 }: let
   pname = "exiled-exchange-2";
-  version = "0.16.1";
+  version = "0.16.3";
 
   src = fetchurl {
     url = "https://github.com/Kvan7/Exiled-Exchange-2/releases/download/v${version}/Exiled-Exchange-2-${version}.AppImage";
-    hash = "sha256-S7Y1ckANTL55Wg+zQjKsYDVIpWWohVPq5qFHeczVEYc=";
+    hash = "sha256-aAHFELdlL7cccpzAW9ROHF1hZDAnQGTLLtDonS0CT2Q=";
   };
 
   appimageContents = appimageTools.extract {inherit pname version src;};
@@ -28,7 +28,7 @@ in
       # 2. Fix the Desktop File Exec command
       # We replace 'Exec=AppRun' with our binary AND the mandatory flag.
       substituteInPlace $out/share/applications/${pname}.desktop \
-        --replace 'Exec=AppRun' 'Exec=${pname} --ozone-platform=x11'
+        --replace-fail 'Exec=AppRun' 'Exec=${pname} --ozone-platform=x11'
     '';
 
     meta = {
