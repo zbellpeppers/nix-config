@@ -37,6 +37,7 @@
     gimp
 
     # Communication
+    goofcord
     vesktop
     protonmail-desktop
 
