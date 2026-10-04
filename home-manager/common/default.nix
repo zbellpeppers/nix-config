@@ -38,7 +38,6 @@
 
     # Communication
     goofcord
-    vesktop
     protonmail-desktop
 
     # Office Apps
