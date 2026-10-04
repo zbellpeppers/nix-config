@@ -5,7 +5,10 @@
 }: {
   nix = {
     # Set specific nix path for nixd
-    nixPath = ["nixpkgs=${inputs.nixpkgs}"];
+    settings = {
+      nix-path = ["nixpkgs=${inputs.nixpkgs}"];
+    };
+
     # Enable lix
     package = pkgs.lix;
 

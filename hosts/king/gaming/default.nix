@@ -7,7 +7,7 @@
     packwiz
     mrpack-install
     mangohud
-    goverlay
+    # goverlay # Broken on 2026-10-03
     # lutris
     (pkgs.lutris.override {
       # Intercept buildFHSEnv to modify target packages
