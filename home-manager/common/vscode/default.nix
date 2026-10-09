@@ -35,6 +35,7 @@
         thenuprojectcontributors.vscode-nushell-lang
         jnoortheen.xonsh
         tamasfe.even-better-toml
+        modular-mojotools.vscode-mojo
         # Markdown support
         zaaack.markdown-editor
         # Rust

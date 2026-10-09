@@ -61,7 +61,7 @@
                 allowUnfree = true;
                 permittedInsecurePackages = [
                   "pnpm-10.29.2"
-                  "electron-41.10.6" # Needed for trilium-desktop
+                  "electron-41.10.7" # Needed for trilium-desktop
                 ];
               };
               inherit overlays;
