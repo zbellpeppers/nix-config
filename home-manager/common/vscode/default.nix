@@ -67,7 +67,7 @@
           };
         };
         "editor.fontFamily" = "Iosevka Nerd Font";
-        "editor.fontWeight" = "Regular";
+        "editor.fontWeight" = "normal";
         "editor.wordWrap" = "on";
         "editor.formatOnSave" = true;
         "editor.fontLigatures" = true;
