@@ -48,7 +48,6 @@
           "editor.tabSize" = 2;
           "editor.insertSpaces" = true;
         };
-        "nix.formatterPath" = "nixfmt-rs";
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "nixd";
         "nix.serverSettings" = {
