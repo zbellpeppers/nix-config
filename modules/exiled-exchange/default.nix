@@ -3,7 +3,8 @@
   appimageTools,
   fetchurl,
   libxkbfile,
-}: let
+}:
+let
   pname = "exiled-exchange-2";
   version = "0.16.3";
 
@@ -12,30 +13,30 @@
     hash = "sha256-aAHFELdlL7cccpzAW9ROHF1hZDAnQGTLLtDonS0CT2Q=";
   };
 
-  appimageContents = appimageTools.extract {inherit pname version src;};
+  appimageContents = appimageTools.extract { inherit pname version src; };
 in
-  appimageTools.wrapType2 {
-    inherit pname version src;
+appimageTools.wrapType2 {
+  inherit pname version src;
 
-    # Required for keyboard detection
-    extraPkgs = pkgs: [libxkbfile];
+  # Required for keyboard detection
+  extraPkgs = pkgs: [ libxkbfile ];
 
-    extraInstallCommands = ''
-      # Install the desktop file and icon
-      install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
-      install -m 444 -D ${appimageContents}/${pname}.png $out/share/icons/hicolor/512x512/apps/${pname}.png
+  extraInstallCommands = ''
+    # Install the desktop file and icon
+    install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
+    install -m 444 -D ${appimageContents}/${pname}.png $out/share/icons/hicolor/512x512/apps/${pname}.png
 
-      # 2. Fix the Desktop File Exec command
-      # We replace 'Exec=AppRun' with our binary AND the mandatory flag.
-      substituteInPlace $out/share/applications/${pname}.desktop \
-        --replace-fail 'Exec=AppRun' 'Exec=${pname} --ozone-platform=x11'
-    '';
+    # 2. Fix the Desktop File Exec command
+    # We replace 'Exec=AppRun' with our binary AND the mandatory flag.
+    substituteInPlace $out/share/applications/${pname}.desktop \
+      --replace-fail 'Exec=AppRun' 'Exec=${pname} --ozone-platform=x11'
+  '';
 
-    meta = {
-      description = "Path of Exile 2 trading app for price checking";
-      homepage = "https://github.com/Kvan7/Exiled-Exchange-2";
-      license = lib.licenses.gpl3;
-      platforms = ["x86_64-linux"];
-      mainProgram = "exiled-exchange-2";
-    };
-  }
+  meta = {
+    description = "Path of Exile 2 trading app for price checking";
+    homepage = "https://github.com/Kvan7/Exiled-Exchange-2";
+    license = lib.licenses.gpl3;
+    platforms = [ "x86_64-linux" ];
+    mainProgram = "exiled-exchange-2";
+  };
+}

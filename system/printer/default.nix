@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Needed drivers for canon laser printer
   services.printing = {
     enable = true;

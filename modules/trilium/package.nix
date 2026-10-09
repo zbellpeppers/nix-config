@@ -10,7 +10,8 @@
   copyDesktopItems,
   wrapGAppsHook3,
   asar,
-}: let
+}:
+let
   pname = "trilium-desktop";
   version = "0.103.0";
   src = fetchurl {
@@ -21,67 +22,72 @@
     description = "Hierarchical note taking application with focus on building large personal knowledge bases";
     homepage = "https://triliumnotes.org/";
     license = lib.licenses.agpl3Plus;
-    sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     maintainers = with lib.maintainers; [
       eliandoran
       fliegendewurst
     ];
     mainProgram = "trilium";
-    platforms = ["x86_64-linux"];
+    platforms = [ "x86_64-linux" ];
   };
 in
-  stdenv.mkDerivation {
-    inherit pname version meta src;
+stdenv.mkDerivation {
+  inherit
+    pname
+    version
+    meta
+    src
+    ;
 
-    postPatch = ''
-      rm ./trilium-portable.sh
-    '';
+  postPatch = ''
+    rm ./trilium-portable.sh
+  '';
 
-    nativeBuildInputs = [
-      unzip
-      makeBinaryWrapper
-      wrapGAppsHook3
-      copyDesktopItems
-      autoPatchelfHook
-      asar
-    ];
+  nativeBuildInputs = [
+    unzip
+    makeBinaryWrapper
+    wrapGAppsHook3
+    copyDesktopItems
+    autoPatchelfHook
+    asar
+  ];
 
-    buildInputs = [
-      (lib.getLib stdenv.cc.cc)
-    ];
+  buildInputs = [
+    (lib.getLib stdenv.cc.cc)
+  ];
 
-    desktopItems = [
-      (makeDesktopItem {
-        name = "Trilium";
-        exec = "trilium";
-        icon = "trilium";
-        comment = meta.description;
-        desktopName = "Trilium Notes";
-        categories = ["Office"];
-        startupWMClass = "Trilium Notes";
-      })
-    ];
+  desktopItems = [
+    (makeDesktopItem {
+      name = "Trilium";
+      exec = "trilium";
+      icon = "trilium";
+      comment = meta.description;
+      desktopName = "Trilium Notes";
+      categories = [ "Office" ];
+      startupWMClass = "Trilium Notes";
+    })
+  ];
 
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out/bin"
-      mkdir -p "$out/share/trilium"
-      mkdir -p "$out/share/icons/hicolor/512x512/apps"
-      cp -r ./* "$out/share/trilium/"
-      rm $out/share/trilium/{*.so*,trilium,chrome_crashpad_handler,chrome-sandbox}
-      tmp=$(mktemp -d)
-      asar extract $out/share/trilium/resources/app.asar $tmp
-      rm $out/share/trilium/resources/app.asar
-      autoPatchelf $tmp
-      cp $tmp/public/assets/icon.png $out/share/icons/hicolor/512x512/apps/trilium.png
-      asar pack $tmp/ $out/share/trilium/resources/app.asar
-      rm -rf $tmp
-      makeWrapper ${lib.getExe electron_41} $out/bin/trilium \
-        "''${gappsWrapperArgs[@]}" \
-        --set-default ELECTRON_IS_DEV 0 \
-        --add-flags $out/share/trilium/resources/app.asar
-      runHook postInstall
-    '';
+  installPhase = ''
+    runHook preInstall
+    mkdir -p "$out/bin"
+    mkdir -p "$out/share/trilium"
+    mkdir -p "$out/share/icons/hicolor/512x512/apps"
+    cp -r ./* "$out/share/trilium/"
+    rm $out/share/trilium/{*.so*,trilium,chrome_crashpad_handler,chrome-sandbox}
+    tmp=$(mktemp -d)
+    asar extract $out/share/trilium/resources/app.asar $tmp
+    rm $out/share/trilium/resources/app.asar
+    autoPatchelf $tmp
+    cp $tmp/public/assets/icon.png $out/share/icons/hicolor/512x512/apps/trilium.png
+    asar pack $tmp/ $out/share/trilium/resources/app.asar
+    rm -rf $tmp
+    makeWrapper ${lib.getExe electron_41} $out/bin/trilium \
+      "''${gappsWrapperArgs[@]}" \
+      --set-default ELECTRON_IS_DEV 0 \
+      --add-flags $out/share/trilium/resources/app.asar
+    runHook postInstall
+  '';
 
-    dontWrapGApps = true;
-  }
+  dontWrapGApps = true;
+}

@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # # FOR DWARF-THERAPIST ONLY
   # boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
 
@@ -11,23 +11,30 @@
     # lutris
     (pkgs.lutris.override {
       # Intercept buildFHSEnv to modify target packages
-      buildFHSEnv = args:
-        pkgs.buildFHSEnv (args
+      buildFHSEnv =
+        args:
+        pkgs.buildFHSEnv (
+          args
           // {
-            multiPkgs = envPkgs: let
-              # Fetch original package list
-              originalPkgs = args.multiPkgs envPkgs;
+            multiPkgs =
+              envPkgs:
+              let
+                # Fetch original package list
+                originalPkgs = args.multiPkgs envPkgs;
 
-              # Disable tests for openldap
-              customLdap = envPkgs.openldap.overrideAttrs (_: {doCheck = false;});
-            in
+                # Disable tests for openldap
+                customLdap = envPkgs.openldap.overrideAttrs (_: {
+                  doCheck = false;
+                });
+              in
               # Replace broken openldap with the custom one
-              builtins.filter (p: (p.pname or "") != "openldap") originalPkgs ++ [customLdap];
-          });
+              builtins.filter (p: (p.pname or "") != "openldap") originalPkgs ++ [ customLdap ];
+          }
+        );
     })
     rusty-path-of-building
-    (callPackage ../../../modules/exiled-exchange/default.nix {})
-    (callPackage ../../../modules/scalpel/default.nix {})
+    (callPackage ../../../modules/exiled-exchange/default.nix { })
+    (callPackage ../../../modules/scalpel/default.nix { })
     # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
   ];
 

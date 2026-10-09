@@ -38,7 +38,9 @@
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 
-  outputs = {nixpkgs, ...} @ inputs: {
-    nixosConfigurations = import ./hosts {inherit inputs nixpkgs;};
-  };
+  outputs =
+    { nixpkgs, ... }@inputs:
+    {
+      nixosConfigurations = import ./hosts { inherit inputs nixpkgs; };
+    };
 }

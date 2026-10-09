@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   programs.yazi = {
     shellWrapperName = "y";
     enable = true;

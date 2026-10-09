@@ -2,7 +2,8 @@
   pkgs,
   config,
   ...
-}: {
+}:
+{
   boot = {
     supportedFilesystems = [
       "ntfs"
@@ -10,9 +11,9 @@
     ];
     kernelPackages = pkgs.linuxPackages_zen;
     # Enables r8125 Realtek Ethernet Driver
-    extraModulePackages = [config.boot.kernelPackages.r8125];
-    blacklistedKernelModules = ["r8169"];
-    kernelModules = ["r8125"];
+    extraModulePackages = [ config.boot.kernelPackages.r8125 ];
+    blacklistedKernelModules = [ "r8169" ];
+    kernelModules = [ "r8125" ];
 
     # Boot loader Configuration
     loader = {
@@ -30,7 +31,7 @@
         path: guid(e3abd1c2-19f2-4ba2-8e9d-d0007b852ca2):/efi/Microsoft/Boot/bootmgfw.efi
         ";
         style = {
-          wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath];
+          wallpapers = [ pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath ];
           wallpaperStyle = "centered";
         };
       };

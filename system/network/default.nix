@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   systemd.services."NetworkManager-wait-online" = {
     enable = true;
   };
@@ -16,7 +16,7 @@
     nftables.enable = true;
     firewall = {
       enable = true;
-      allowedTCPPorts = [9000];
+      allowedTCPPorts = [ 9000 ];
     };
   };
 }

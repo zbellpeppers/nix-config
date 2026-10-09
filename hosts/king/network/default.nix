@@ -1,8 +1,8 @@
-{...}: {
+{ ... }: {
   # Networking / Ethernet / Wifi Configuration
   networking = {
     firewall = {
-      allowedTCPPorts = [3000];
+      allowedTCPPorts = [ 3000 ];
     };
   };
 }

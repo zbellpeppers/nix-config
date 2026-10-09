@@ -2,9 +2,9 @@
   nixpkgs,
   inputs,
   ...
-}: let
-  inherit
-    (inputs)
+}:
+let
+  inherit (inputs)
     home-manager
     nix-cachyos-kernel
     nix-flatpak
@@ -31,69 +31,76 @@
 
   # myOverlays = import ../overlays {inherit inputs;};
 
-  mkHost = {
-    hostname,
-    username,
-    system ? "x86_64-linux",
-    desktop ? null,
-    modules ? [],
-    overlays ? [],
-  }:
+  mkHost =
+    {
+      hostname,
+      username,
+      system ? "x86_64-linux",
+      desktop ? null,
+      modules ? [ ],
+      overlays ? [ ],
+    }:
     nixpkgs.lib.nixosSystem {
       inherit system;
 
-      specialArgs = {inherit inputs;} // flakeInputs;
+      specialArgs = {
+        inherit inputs;
+      }
+      // flakeInputs;
 
-      modules =
-        [
-          ../hosts/${hostname}
-          ../system
+      modules = [
+        ../hosts/${hostname}
+        ../system
 
-          # External modules
-          home-manager.nixosModules.home-manager
-          nix-index-database.nixosModules.nix-index
-          nix-flatpak.nixosModules.nix-flatpak
+        # External modules
+        home-manager.nixosModules.home-manager
+        nix-index-database.nixosModules.nix-index
+        nix-flatpak.nixosModules.nix-flatpak
 
-          # Nixpkgs configuration
-          {
-            nixpkgs = {
-              config = {
-                allowUnfree = true;
-                permittedInsecurePackages = [
-                  "pnpm-10.29.2"
-                  "electron-41.10.7" # Needed for trilium-desktop
-                ];
-              };
-              inherit overlays;
+        # Nixpkgs configuration
+        {
+          nixpkgs = {
+            config = {
+              allowUnfree = true;
+              permittedInsecurePackages = [
+                "pnpm-10.29.2"
+                "electron-41.10.7" # Needed for trilium-desktop
+              ];
             };
-          }
+            inherit overlays;
+          };
+        }
 
-          # Home-manager configuration
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "bak";
-              users.${username} = import ../home-manager/${hostname};
-              extraSpecialArgs = {inherit inputs;} // flakeInputs;
-            };
-          }
-        ]
-        ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}
-        ++ modules;
+        # Home-manager configuration
+        {
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            backupFileExtension = "bak";
+            users.${username} = import ../home-manager/${hostname};
+            extraSpecialArgs = {
+              inherit inputs;
+            }
+            // flakeInputs;
+          };
+        }
+      ]
+      ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}
+      ++ modules;
     };
-in {
+in
+{
   # Main rig
   king = mkHost {
     hostname = "king";
     username = "zachary";
-    desktop = "plasma";
+    desktop = "cosmic";
 
     overlays = [
       nix-vscode-extensions.overlays.default
       nix-cachyos-kernel.overlays.default
       (final: prev: {
-        trilium-desktop = prev.callPackage ../modules/trilium/package.nix {};
+        trilium-desktop = prev.callPackage ../modules/trilium/package.nix { };
       })
     ];
 

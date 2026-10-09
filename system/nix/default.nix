@@ -2,11 +2,12 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   nix = {
     # Set specific nix path for nixd
     settings = {
-      nix-path = ["nixpkgs=${inputs.nixpkgs}"];
+      nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
     };
 
     # Enable lix
@@ -20,8 +21,8 @@
       builders-use-substitutes = true;
 
       # allow sudo users to mark the following values as trusted
-      allowed-users = ["@wheel"];
-      trusted-users = ["@wheel"];
+      allowed-users = [ "@wheel" ];
+      trusted-users = [ "@wheel" ];
       accept-flake-config = true;
 
       # Prevents certain build items from being removed via nix-collect-garbage

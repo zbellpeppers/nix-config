@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   imports = [
   ];
   programs.vscodium = {
@@ -52,7 +52,7 @@
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = ["nixfmt"];
+              "command" = [ "nixfmt" ];
             };
             "options" = {
               "nixos" = {

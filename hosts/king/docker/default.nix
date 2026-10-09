@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   virtualisation.docker = {
     enable = false;
 
@@ -6,7 +6,7 @@
       enable = true;
       setSocketVariable = true;
       daemon.settings = {
-        registry-mirrors = ["https://mirror.gcr.io"];
+        registry-mirrors = [ "https://mirror.gcr.io" ];
       };
     };
   };

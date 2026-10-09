@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   imports = [
     ./boot
     ./docker
@@ -34,7 +34,7 @@
   services = {
     # Set default keyboard layout
     xserver = {
-      videoDrivers = ["amdgpu"];
+      videoDrivers = [ "amdgpu" ];
       xkb = {
         layout = "us";
         variant = ",";

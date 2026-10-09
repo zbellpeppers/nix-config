@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   services.flatpak = {
     update.auto = {
       enable = true;
