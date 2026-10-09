@@ -4,11 +4,10 @@
   programs.vscodium = {
     enable = true;
     profiles.default = {
+      mutableUserSettings = true;
       extensions = with pkgs.nix-vscode-extensions.open-vsx; [
         # Nix
         jnoortheen.nix-ide
-        jeff-hykin.better-nix-syntax
-        kamadorueda.alejandra
         coopmoney.nix-embedded-languages
         # General
         bierner.emojisense
