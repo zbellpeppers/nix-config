@@ -1,7 +1,6 @@
 {pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Nix specific tooling
-    nixfmt
     nixfmt-rs
     nixd
     dconf2nix

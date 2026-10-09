@@ -52,7 +52,7 @@
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = ["nixfmt-rs"];
+              "command" = ["nixfmt"];
             };
             "options" = {
               "nixos" = {
