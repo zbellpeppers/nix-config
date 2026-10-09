@@ -54,7 +54,7 @@
         "nix.serverSettings" = {
           "nixd" = {
             "formatting" = {
-              "command" = ["alejandra"];
+              "command" = ["nixfmt-rs"];
             };
             "options" = {
               "nixos" = {
