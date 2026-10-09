@@ -94,7 +94,7 @@ in
   king = mkHost {
     hostname = "king";
     username = "zachary";
-    desktop = "cosmic";
+    desktop = "plasma";
 
     overlays = [
       nix-vscode-extensions.overlays.default
