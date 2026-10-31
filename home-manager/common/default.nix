@@ -71,7 +71,6 @@
     trilium-desktop
 
     # Torrenting
-    calibre
     qbittorrent-enhanced
   ];
 }

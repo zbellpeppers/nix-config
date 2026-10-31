@@ -13,6 +13,7 @@ let
     nur
     plasma-manager
     zen-browser
+    openclaw
     ;
 
   # Flake inputs exposed by name to all modules
@@ -26,6 +27,7 @@ let
       nur
       plasma-manager
       zen-browser
+      openclaw
       ;
   };
 
@@ -56,6 +58,7 @@ let
         home-manager.nixosModules.home-manager
         nix-index-database.nixosModules.nix-index
         nix-flatpak.nixosModules.nix-flatpak
+        openclaw.nixosModules.default
 
         # Nixpkgs configuration
         {
@@ -102,6 +105,7 @@ in
       (final: prev: {
         trilium-desktop = prev.callPackage ../modules/trilium/package.nix { };
       })
+      openclaw.overlays.default
     ];
 
     modules = [

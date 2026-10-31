@@ -37,9 +37,5 @@
       nix-direnv.enable = true;
       enableXonshIntegration = true;
     };
-
-    ccache = {
-      enable = true;
-    };
   };
 }
