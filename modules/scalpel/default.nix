@@ -2,35 +2,14 @@
   lib,
   appimageTools,
   fetchurl,
-  xorg,
-  glib,
-  gtk3,
-  nss,
-  nspr,
-  alsa-lib,
-  at-spi2-atk,
-  at-spi2-core,
-  atk,
-  cairo,
-  pango,
-  gdk-pixbuf,
-  cups,
-  dbus,
-  expat,
-  libdrm,
-  libnotify,
-  libuuid,
-  libxkbcommon,
-  mesa,
-  systemd,
 }:
 let
   pname = "scalpel";
-  version = "1.0.4";
+  version = "1.0.5";
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "sha256-yPQvKdJiyvIpjHkP4BoD4WGsQcU+jO3LiCnX3KojB6s=";
+    hash = "sha256-rluRhBthCcfAuPIvcZMRm86Tyf3GOYR+blfaT2dxQx0=";
   };
 
   appimageContents = appimageTools.extract { inherit pname version src; };
