@@ -20,6 +20,9 @@ in
     oxygen
     elisa
     discover
+    kmail
+    ktnef
+    merkuro
   ];
   services = {
     displayManager = {

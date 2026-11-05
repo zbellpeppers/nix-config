@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   imports = [
     ../common
     ./git
@@ -7,7 +7,8 @@
   ];
   home.stateVersion = "26.05";
   home.packages = with pkgs; [
+    lmstudio
+    openclaw
   ];
-  home.file.".local/share/dwarftherapist/memory_layouts/linux/therapist.ini".source =
-    ./therapist.ini;
+  home.file.".local/share/dwarftherapist/memory_layouts/linux/therapist.ini".source = ./therapist.ini;
 }
