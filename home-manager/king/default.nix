@@ -7,8 +7,7 @@
   ];
   home.stateVersion = "26.05";
   home.packages = with pkgs; [
-    lmstudio
-    openclaw
+    lmstudio-bionic
   ];
   home.file.".local/share/dwarftherapist/memory_layouts/linux/therapist.ini".source = ./therapist.ini;
 }
