@@ -63,7 +63,6 @@ let
               permittedInsecurePackages = [
                 "pnpm-10.29.2"
                 "electron-41.10.7" # Needed for trilium-desktop
-                "openclaw-2026.10.5"
               ];
             };
             inherit overlays;
