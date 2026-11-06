@@ -59,6 +59,7 @@
     python313Packages.pynput
     # pipx # Broken on 2026-05-27
     lazydocker
+    harper
 
     # General Apps
     speedcrunch
