@@ -6,28 +6,24 @@
 let
   inherit (inputs)
     home-manager
-    nix-cachyos-kernel
     nix-flatpak
     nix-index-database
     nix-vscode-extensions
     nur
     plasma-manager
     zen-browser
-    openclaw
     ;
 
   # Flake inputs exposed by name to all modules
   flakeInputs = {
     inherit
       home-manager
-      nix-cachyos-kernel
       nix-flatpak
       nix-index-database
       nix-vscode-extensions
       nur
       plasma-manager
       zen-browser
-      openclaw
       ;
   };
 
@@ -58,7 +54,6 @@ let
         home-manager.nixosModules.home-manager
         nix-index-database.nixosModules.nix-index
         nix-flatpak.nixosModules.nix-flatpak
-        openclaw.nixosModules.default
 
         # Nixpkgs configuration
         {
@@ -101,11 +96,9 @@ in
 
     overlays = [
       nix-vscode-extensions.overlays.default
-      nix-cachyos-kernel.overlays.default
       (final: prev: {
         trilium-desktop = prev.callPackage ../modules/trilium/package.nix { };
       })
-      openclaw.overlays.default
     ];
 
     modules = [

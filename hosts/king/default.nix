@@ -1,6 +1,5 @@
 { pkgs, ... }: {
   imports = [
-    ./ai
     ./boot
     ./docker
     ./flatpak
