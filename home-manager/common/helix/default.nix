@@ -30,7 +30,6 @@
           "rust"
           "python"
           "lua"
-          "nu"
           "yaml"
           "bash"
           "caddyfile"

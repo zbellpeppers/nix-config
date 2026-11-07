@@ -60,6 +60,7 @@
     # pipx # Broken on 2026-05-27
     lazydocker
     harper
+    mojo-bin
 
     # General Apps
     speedcrunch
