@@ -30,8 +30,6 @@
         aleksa-codes.one-dark-modern-pro
         # Language support
         redhat.vscode-yaml
-        foxundermoon.shell-format
-        thenuprojectcontributors.vscode-nushell-lang
         jnoortheen.xonsh
         tamasfe.even-better-toml
         golang.go
