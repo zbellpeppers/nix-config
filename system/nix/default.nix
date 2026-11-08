@@ -5,15 +5,13 @@
 }:
 {
   nix = {
-    # Set specific nix path for nixd
-    settings = {
-      nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
-    };
-
     # Enable lix
     package = pkgs.lix;
 
     settings = {
+      # Set a specific nix path for nixd
+      nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
+
       # Automatically reuse same links for multiple packages
       auto-optimise-store = true;
 
