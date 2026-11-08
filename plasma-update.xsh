@@ -1,7 +1,7 @@
 import os.path
 import subprocess
-plasma_conf_dir = os.path.join($HOME, "nix-config", "home-manager", "zachary", "plasma-manager")
-plasma_conf = os.path.join($HOME, "nix-config", "home-manager", "zachary", "plasma-manager", "default.nix")
+plasma_conf_dir = os.path.join($HOME, "nix-config", "home-manager", "king", "plasma-manager")
+plasma_conf = os.path.join($HOME, "nix-config", "home-manager", "king", "plasma-manager", "default.nix")
 
 if __name__ == "__main__":
     print("Dumping plasma configuration file")
@@ -14,7 +14,7 @@ if __name__ == "__main__":
     # print(repr(dumped_conf))
 
     header = """{ inputs, ... }: {
-  imports = [ plasma-manager.homeModules.plasma-manager ];"""
+  imports = [ inputs.plasma-manager.homeModules.plasma-manager ];"""
 
     formatted_conf = ''.join([header, dumped_conf])
     echo @(formatted_conf) > @(plasma_conf)
