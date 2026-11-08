@@ -40,6 +40,8 @@
         # Rust
         rust-lang.rust-analyzer
         fill-labs.dependi
+        # AI Assistant
+        continue.continue
       ];
       userSettings = {
         # Editor
