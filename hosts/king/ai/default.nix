@@ -15,4 +15,16 @@
     # Harness
     lmstudio-bionic
   ];
+
+  services = {
+    ollama = {
+      enable = true;
+      port = 11434;
+      host = "0.0.0.0";
+      package = pkgs.ollama-vulkan;
+      environmentVariables = {
+        OLLAMA_CONTEXT_LENGTH = "65536";
+      };
+    };
+  };
 }
