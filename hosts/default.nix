@@ -94,6 +94,7 @@ in
 
     overlays = [
       nix-vscode-extensions.overlays.default
+      (import ../overlays/aws-lc-env.nix)
     ];
 
     modules = [

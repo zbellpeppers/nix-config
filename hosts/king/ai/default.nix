@@ -15,7 +15,7 @@
 
     # Harness
     lmstudio-bionic
-    # goose-desktop
+    goose-desktop
   ];
 
   services = {
@@ -36,7 +36,7 @@
       settings = {
         ctx-size = 126072;
         host = "0.0.0.0";
-        model = "/home/zachary/ai-models/Muse-Glimmer-30B-UD-Q6_K_XL.gguf";
+        model = "/var/lib/llama-cpp/Muse-Glimmer-30B-UD-Q6_K_XL.gguf";
         port = 9931;
       };
     };
