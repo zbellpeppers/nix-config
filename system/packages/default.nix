@@ -68,6 +68,7 @@
     harper
     go
     gotools
+    gopls
     python313Packages.python-lsp-server
     hx-lsp
     glib
