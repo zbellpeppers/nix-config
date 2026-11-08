@@ -29,6 +29,8 @@
       "i2c"
       "ydotool"
       "render"
+      "input"
+      "uinput"
     ];
   };
 

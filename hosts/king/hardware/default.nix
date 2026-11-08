@@ -147,5 +147,7 @@
         };
       };
     };
+
+    uinput.enable = true;
   };
 }
