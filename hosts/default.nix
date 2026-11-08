@@ -94,7 +94,8 @@ in
 
     overlays = [
       nix-vscode-extensions.overlays.default
-      (import ../overlays/aws-lc-env.nix)
+      (import ../overlays/goose.nix)
+      (import ../overlays/path-of-building.nix)
     ];
 
     modules = [
