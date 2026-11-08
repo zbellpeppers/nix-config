@@ -15,16 +15,29 @@
 
     # Harness
     lmstudio-bionic
+    # goose-desktop
   ];
 
   services = {
-    ollama = {
+    # ollama = {
+    #   enable = true;
+    #   port = 11434;
+    #   host = "0.0.0.0";
+    #   package = pkgs.ollama-vulkan;
+    #   environmentVariables = {
+    #     OLLAMA_CONTEXT_LENGTH = "128000";
+    #   };
+    # };
+
+    llama-cpp = {
       enable = true;
-      port = 11434;
-      host = "0.0.0.0";
-      package = pkgs.ollama-vulkan;
-      environmentVariables = {
-        OLLAMA_CONTEXT_LENGTH = "128000";
+      openFirewall = true;
+      package = pkgs.llama-cpp-rocm;
+      settings = {
+        ctx-size = 126072;
+        host = "0.0.0.0";
+        model = "/home/zachary/ai-models/Muse-Glimmer-30B-UD-Q6_K_XL.gguf";
+        port = 9931;
       };
     };
   };

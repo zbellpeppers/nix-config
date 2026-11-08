@@ -1,6 +1,7 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     # Nix specific tooling
+    aws-lc
     nixfmt-rs
     nixd
     dconf2nix

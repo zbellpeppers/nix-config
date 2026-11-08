@@ -27,8 +27,6 @@ let
       ;
   };
 
-  # myOverlays = import ../overlays {inherit inputs;};
-
   mkHost =
     {
       hostname,
@@ -96,9 +94,6 @@ in
 
     overlays = [
       nix-vscode-extensions.overlays.default
-      (final: prev: {
-        trilium-desktop = prev.callPackage ../modules/trilium/package.nix { };
-      })
     ];
 
     modules = [

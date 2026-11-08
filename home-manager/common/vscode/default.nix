@@ -37,6 +37,8 @@
         zaaack.markdown-editor
         # Rust
         rust-lang.rust-analyzer
+        # AI
+        continue.continue
       ];
       userSettings = {
         # Editor

@@ -7,7 +7,7 @@
     packwiz
     mrpack-install
     mangohud
-    # goverlay #! Broken on 2026-10-03
+    goverlay
     # lutris
     (pkgs.lutris.override {
       # Intercept buildFHSEnv to modify target packages
@@ -32,7 +32,7 @@
           }
         );
     })
-    rusty-path-of-building
+    # rusty-path-of-building
     (callPackage ../../../modules/exiled-exchange/default.nix { })
     (callPackage ../../../modules/scalpel/default.nix { })
     # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
