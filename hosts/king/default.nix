@@ -39,9 +39,9 @@
     description = "Queen";
     shell = pkgs.bash;
     extraGroups = [ "networkmanager" ];
-    # openssh.authorizedKeys.keys = [
-    #   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... REPLACE_WITH_HER_PUBLIC_KEY"
-    # ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG044UXz+3J3Y9LIke65CLlxRQIcf1aITVykxZoG1kKJ"
+    ];
   };
 
   services = {
