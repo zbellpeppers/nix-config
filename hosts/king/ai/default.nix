@@ -16,6 +16,7 @@
     github-mcp-server
     nodejs_26
     uv
+    mcp-server-fetch
 
     # Harness
     lmstudio-bionic
