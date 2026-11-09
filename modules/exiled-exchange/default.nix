@@ -2,7 +2,6 @@
   lib,
   appimageTools,
   fetchurl,
-  libxkbfile,
 }:
 let
   pname = "exiled-exchange-2";
@@ -18,8 +17,34 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
-  # Required for keyboard detection
-  extraPkgs = pkgs: [ libxkbfile ];
+  # Required for keyboard detection and Electron dependencies
+  extraPkgs = pkgs: [
+    pkgs.libxkbfile
+    pkgs.glib
+    pkgs.gtk3
+    pkgs.nss
+    pkgs.nspr
+    pkgs.alsa-lib
+    pkgs.at-spi2-atk
+    pkgs.at-spi2-core
+    pkgs.atk
+    pkgs.cairo
+    pkgs.pango
+    pkgs.cups
+    pkgs.dbus
+    pkgs.expat
+    pkgs.libdrm
+    pkgs.libxkbcommon
+    pkgs.mesa # libgbm
+    pkgs.libX11
+    pkgs.libXcomposite
+    pkgs.libXdamage
+    pkgs.libXext
+    pkgs.libXfixes
+    pkgs.libXrandr
+    pkgs.libxcb
+    pkgs.systemd # libudev
+  ];
 
   extraInstallCommands = ''
     # Install the desktop file and icon
