@@ -17,7 +17,27 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
-  # Standard Electron/Chromium runtime dependencies
+  # Verified 2026-11-09 by disassembling the 1.0.5 AppImage
+  # (Electron 32.3.3 / Chromium 128) with readelf NEEDED + ldd:
+  #
+  # The main binary links directly against:
+  # glib (glib/gobject/gio), nss (nss3/nssutil3/smime3), nspr, dbus,
+  # atk, at-spi2-atk (atk-bridge), at-spi2-core (atspi), cups, libdrm,
+  # gtk3, pango, cairo, X11/Xcomposite/Xdamage/Xext/Xfixes/Xrandr,
+  # gbm (mesa), expat, xcb and xkbcommon.
+  #
+  # The AppImage bundles its own copies of libnotify, libXtst, libXss,
+  # libappindicator, libindicator, libgconf, libEGL, libGLESv2,
+  # libffmpeg and the Vulkan loader, so those do NOT need to come from
+  # Nix. libuuid, libxkbfile, libxshmfence and systemd (libudev) are
+  # not linked at all.
+  #
+  # Tray icon note: Electron dlopens the bundled libappindicator for
+  # appindicator-based tray icons; that path would additionally need
+  # pkgs.gtk2 (libgtk-x11-2.0) and pkgs.libdbusmenu-gtk3. They are
+  # intentionally omitted because gtk2 is flagged as broken in current
+  # nixpkgs (NixOS 27.05 migration, nixpkgs#410814); without them the
+  # tray falls back to the bundled XEmbed implementation (libXtst).
   extraPkgs = pkgs: [
     pkgs.glib
     pkgs.gtk3
@@ -29,17 +49,12 @@ appimageTools.wrapType2 {
     pkgs.atk
     pkgs.cairo
     pkgs.pango
-    pkgs.gdk-pixbuf
     pkgs.cups
     pkgs.dbus
     pkgs.expat
     pkgs.libdrm
-    pkgs.libnotify
-    pkgs.libuuid
     pkgs.libxkbcommon
-    pkgs.mesa
-    pkgs.systemd # libudev
-    pkgs.libxkbfile # keyboard detection, like exiled-exchange-2
+    pkgs.mesa # libgbm
     pkgs.libX11
     pkgs.libXcomposite
     pkgs.libXdamage
@@ -47,7 +62,6 @@ appimageTools.wrapType2 {
     pkgs.libXfixes
     pkgs.libXrandr
     pkgs.libxcb
-    pkgs.libxshmfence
   ];
 
   extraInstallCommands = ''

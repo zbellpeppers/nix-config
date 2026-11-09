@@ -14,6 +14,7 @@
       "golangci-lint"
       "ansible"
       "r"
+      "mcp-server-github"
     ];
   };
 }
