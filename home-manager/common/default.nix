@@ -14,7 +14,6 @@
     ./helix
     ./starship
     ./tealdeer
-    # ./vscode
     ./xonsh
     ./yazi
     ./zed-editor
@@ -31,8 +30,6 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
-    ungoogled-chromium
-    brave-origin
 
     # Media
     vlc
@@ -46,8 +43,8 @@
     kdePackages.skanpage
     proton-vpn
     onlyoffice-desktopeditors
-    # anki # Broken as of 2026-08-03
-    # stirling-pdf # Broken 2026-08-28
+    anki-bin # Broken as of 2026-08-03
+    stirling-pdf # Broken 2026-08-28
 
     # Spell Checks and Dictionaries
     aspell
@@ -55,11 +52,9 @@
 
     # Programming
     gcc
-    kdePackages.kate
     python313
     python313Packages.pip
     python313Packages.pynput
-    # pipx # Broken on 2026-05-27
     lazydocker
     harper
     mojo-bin
