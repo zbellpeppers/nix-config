@@ -44,6 +44,16 @@
             name = "Ornith";
             ttl = 300;
           };
+          "Flint" = {
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/flint-nvfp4.gguf --ctx-size 131072 --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --metrics --jinja";
+            name = "Flint";
+            ttl = 300;
+          };
+          "Gemma" = {
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/gemma-4-31B-it-qat-UD-Q4_K_XL.gguf --model-draft /var/lib/llama-models/mtp-gemma-4-31B-it-F16.gguf --spec-type draft-mtp --spec-draft-n-max 4 --ctx-size 131072 --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --metrics --jinja";
+            name = "Gemma";
+            ttl = 300;
+          };
         };
       };
     };
