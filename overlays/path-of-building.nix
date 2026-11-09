@@ -1,18 +1,14 @@
-final: prev: {
-  rusty-path-of-building = prev.rusty-path-of-building.overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-      prev.zstd.dev
-      prev.oniguruma.dev
-    ];
-    env = (old.env or { }) // {
-      AWS_LC_SYS_USE_SYSTEM = "0";
-      AWS_LC_FIPS_SYS_USE_SYSTEM = "0";
-      PKG_CONFIG_PATH = "${prev.zstd.dev}/lib/pkgconfig:${prev.oniguruma.dev}/lib/pkgconfig:${old.env.PKG_CONFIG_PATH or ""}";
-    };
-    preBuild =
-      (old.preBuild or "")
-      + "\n"
-      + "export AWS_LC_SYS_USE_SYSTEM=0\nexport AWS_LC_FIPS_SYS_USE_SYSTEM=0\n";
-    doCheck = false;
-  });
+final: prev:
+let
+  override =
+    pkg:
+    pkg.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or [ ]) ++ [
+        prev.aws-lc
+        prev.zstd
+      ];
+    });
+in
+{
+  rusty-path-of-building = override prev.rusty-path-of-building;
 }
