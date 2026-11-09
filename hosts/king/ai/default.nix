@@ -7,6 +7,7 @@
   environment.systemPackages = with pkgs; [
     # AI CLI Tools
     whichllm
+    huggingface-cli
 
     # AI MCP Servers
     mcp-nixos
