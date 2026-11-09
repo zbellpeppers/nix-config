@@ -19,22 +19,12 @@
   ];
 
   services = {
-    # ollama = {
-    #   enable = true;
-    #   port = 11434;
-    #   host = "0.0.0.0";
-    #   package = pkgs.ollama-vulkan;
-    #   environmentVariables = {
-    #     OLLAMA_CONTEXT_LENGTH = "128000";
-    #   };
-    # };
-
     llama-cpp = {
       enable = true;
       openFirewall = true;
       package = pkgs.llama-cpp-rocm;
       settings = {
-        ctx-size = 126072;
+        ctx-size = 262144;
         host = "0.0.0.0";
         model = "/var/lib/llama-cpp/Muse-Glimmer-30B-UD-Q6_K_XL.gguf";
         port = 9931;
