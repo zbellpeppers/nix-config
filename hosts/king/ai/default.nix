@@ -15,6 +15,7 @@
     mcp-searxng
     github-mcp-server
     nodejs_26
+    uv
 
     # Harness
     lmstudio-bionic
