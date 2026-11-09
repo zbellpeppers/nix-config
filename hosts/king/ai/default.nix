@@ -22,9 +22,9 @@
     llama-cpp = {
       enable = true;
       openFirewall = true;
-      package = pkgs.llama-cpp-rocm;
+      package = pkgs.llama-cpp-vulkan;
       settings = {
-        ctx-size = 262144;
+        ctx-size = 131072;
         host = "0.0.0.0";
         model = "/var/lib/llama-cpp/Qwen3.8-27B-UD-Q4_K_XL.gguf";
         port = 9931;

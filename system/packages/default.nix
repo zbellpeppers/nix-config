@@ -10,7 +10,6 @@
     nix-prefetch-github
     nix-doc
     alejandra
-    # any-nix-shell
     nvd
     manix
     nix-init
