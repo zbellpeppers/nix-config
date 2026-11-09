@@ -51,14 +51,14 @@
   environment = {
     # Set default terminal editor to helix
     variables = {
-      EDITOR = "hx";
-      VISUAL = "hx";
+      EDITOR = "zeditor";
+      VISUAL = "zeditor";
     };
   };
 
   # Set helix to default sudoeditor
   security.sudo.extraConfig = ''
-    Defaults editor=${pkgs.helix}/bin/hx
+    Defaults editor=${pkgs.zed-editor}/bin/zeditor
     Defaults pwfeedback
   '';
 

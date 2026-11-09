@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Git configuration
   programs.git = {
     enable = true;
@@ -22,7 +22,7 @@
         };
       };
       core = {
-        editor = "codium";
+        editor = "zeditor";
         autocrlf = "input";
       };
       color = {

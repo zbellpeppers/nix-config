@@ -75,8 +75,8 @@ $XONSH_SHOW_TRACEBACK = True
 $XONSH_HISTORY_BACKEND = 'sqlite'
 
 ## Enviorment
-$EDITOR = "hx"
-$VISUAL = "hx"
+$EDITOR = "zeditor"
+$VISUAL = "zeditor"
 $DOCKER_HOST = "unix://" + $XDG_RUNTIME_DIR + "/docker.sock"
 for path in [
 	"/home/zachary/.local/bin",
@@ -90,4 +90,3 @@ source ~/.config/xonsh/aliases.xsh
 
 ## LEAVE AT THE END OF CONFIG FILE
 execx($(zoxide init xonsh), 'exec', __xonsh__.ctx, filename='zoxide')
-

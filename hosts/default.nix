@@ -8,7 +8,6 @@ let
     home-manager
     nix-flatpak
     nix-index-database
-    nix-vscode-extensions
     nur
     plasma-manager
     zen-browser
@@ -20,7 +19,6 @@ let
       home-manager
       nix-flatpak
       nix-index-database
-      nix-vscode-extensions
       nur
       plasma-manager
       zen-browser
@@ -93,7 +91,6 @@ in
     desktop = "plasma";
 
     overlays = [
-      nix-vscode-extensions.overlays.default
       (import ../overlays/goose.nix)
       (import ../overlays/path-of-building.nix)
     ];
