@@ -5,9 +5,6 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # AI Powered terminals
-    warp-terminal
-
     # AI CLI Tools
     whichllm
     huggingface-cli
@@ -20,6 +17,7 @@
     # Harness
     lmstudio-bionic
     goose-desktop
+    goose-cli
   ];
 
   services = {

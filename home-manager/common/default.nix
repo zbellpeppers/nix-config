@@ -14,7 +14,7 @@
     ./helix
     ./starship
     ./tealdeer
-    ./vscode
+    # ./vscode
     ./xonsh
     ./yazi
     ./zed-editor
@@ -32,6 +32,7 @@
     vivaldi
     vivaldi-ffmpeg-codecs
     ungoogled-chromium
+    brave-origin
 
     # Media
     vlc
