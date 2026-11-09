@@ -31,6 +31,7 @@
         spec-type = "draft-mtp";
         spec-draft-n-max = 3;
         port = 9931;
+        sleep-idle-seconds = 300;
       };
     };
   };
