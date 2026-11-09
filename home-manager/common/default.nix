@@ -17,6 +17,7 @@
     ./vscode
     ./xonsh
     ./yazi
+    ./zed-editor
     ./zellij
   ];
 
