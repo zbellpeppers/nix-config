@@ -7,6 +7,13 @@
       "material-icon-theme"
       "one-dark-pro"
       "docker-compose"
+      "harper"
+      "colored-zed-icons-theme"
+      "rainbow-csv"
+      "colorizer"
+      "golangci-lint"
+      "ansible"
+      "r"
     ];
   };
 }
