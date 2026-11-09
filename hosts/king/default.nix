@@ -34,6 +34,16 @@
     ];
   };
 
+  users.users.queen = {
+    isNormalUser = true;
+    description = "Queen";
+    shell = pkgs.bash;
+    extraGroups = [ "networkmanager" ];
+    # openssh.authorizedKeys.keys = [
+    #   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... REPLACE_WITH_HER_PUBLIC_KEY"
+    # ];
+  };
+
   services = {
     # Set default keyboard layout
     xserver = {
@@ -60,6 +70,7 @@
   security.sudo.extraConfig = ''
     Defaults editor=${pkgs.zed-editor}/bin/zeditor
     Defaults pwfeedback
+    queen ALL=(ALL) NOPASSWD: /run/current-system/sw/bin/shutdown
   '';
 
   # Uses local time

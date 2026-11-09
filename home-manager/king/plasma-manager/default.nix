@@ -469,21 +469,21 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/0f0b04cd-f5c1-43e7-b520-0fbbca1ecfdd".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/10578bb0-fa93-4011-9cbd-5b762869c09e".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/1310af3f-a8ce-42d0-b1e5-1b2e8bfe782d".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/29030351-36e1-4fa9-a952-dbf738c962f2".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/313113fa-87c4-4baa-baba-b99da52a8806".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/389705ab-2ae2-41ae-b63f-7232bc66b8e2".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/3ca1afd6-cd4b-4d5d-bcf8-0eb799973abb".padding =
         4;
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/3ca1afd6-cd4b-4d5d-bcf8-0eb799973abb".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles =
@@ -491,11 +491,11 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/4ea219c1-167a-414a-b54e-a760f2846ddc".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/6846e5d0-802d-4b18-a38c-698fed7c72e7".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/73d97fd0-50b9-41a7-b451-f9f3ed37ecc4".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/75005aca-ba54-4536-981e-bbc75317f4be".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/78ae8fe8-6d45-40eb-a150-bf4f1957686e".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/a17195a3-8a08-41a8-909e-cb7fbb2d97e2".tiles =
@@ -509,9 +509,9 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e721b97b-cff8-4146-bf04-dbdd6a7975f6".padding =
         4;
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e721b97b-cff8-4146-bf04-dbdd6a7975f6".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e9b0be32-fb87-4193-afa6-64e92e8ae3e9".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":\x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}\x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc.Xwayland.Scale = 1;

@@ -17,6 +17,8 @@
     nodejs_26
     uv
     mcp-server-fetch
+    mcp-server-filesystem
+    playwright-mcp
 
     # Harness
     lmstudio-bionic
