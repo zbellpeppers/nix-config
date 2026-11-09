@@ -8,6 +8,7 @@
     # AI CLI Tools
     whichllm
     huggingface-cli
+    llama-cpp-vulkan
 
     # AI MCP Servers
     mcp-nixos
