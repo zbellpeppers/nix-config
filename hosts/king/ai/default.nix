@@ -8,7 +8,6 @@
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-vulkan
 
     # AI MCP Servers
     mcp-nixos
@@ -54,7 +53,7 @@
         healthCheckTimeout = 60;
         sendLoadingState = true;
         models = {
-          "Qwen3.8" = {
+          "qwen-3-8" = {
             cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-cpp/Qwen3.8-27B-UD-Q4_K_XL.gguf --model-draft /var/lib/llama-cpp/mtp-Qwen3.8-27B-Q4_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 131072 --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --metrics --jinja";
             name = "Qwen";
             env = [
@@ -63,7 +62,7 @@
             ];
             ttl = 300;
           };
-          "Gemma4" = {
+          "gemma-4" = {
             cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-cpp/gemma-4-31B-it-UD-Q4_K_XL.gguf --model-draft /var/lib/llama-cpp/mtp-gemma-4-31B-it-BF16.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 131072 --cache-type-k q8_0 --cache-type-v q8_0 --cache-ram 16384 --metrics --jinja";
             name = "Gemma4";
             env = [
