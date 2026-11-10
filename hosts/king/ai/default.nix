@@ -45,6 +45,11 @@
             name = "Ornith";
             ttl = 300;
           };
+          "Flint" = {
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/flint.MXFP4_MOE.gguf --ctx-size 131072 --cache-type-k q8_0 --cache-type-v q8_0";
+            name = "Flint";
+            ttl = 300;
+          };
         };
       };
     };
