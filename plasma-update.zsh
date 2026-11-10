@@ -21,3 +21,17 @@ header='{ inputs, ... }: {
   imports = [ inputs.plasma-manager.homeModules.plasma-manager ];'
 
 printf '%s%s' "$header" "$dumped_conf" > "$plasma_conf"
+
+# Format the generated file with nixfmt.
+# The `nixfmt-rs` package installs a binary named `nixfmt`, so check for that
+# first; fall back to `nixfmt-rs` if present, else `nix run`.
+print "Formatting $plasma_conf with nixfmt..."
+if command -v nixfmt >/dev/null 2>&1; then
+    nixfmt "$plasma_conf"
+elif command -v nixfmt-rs >/dev/null 2>&1; then
+    nixfmt-rs "$plasma_conf"
+else
+    nix run github:numtide/nixfmt-rs -- "$plasma_conf"
+fi
+
+print "✅Wrote and formatted $plasma_conf"
