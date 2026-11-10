@@ -23,6 +23,7 @@
     lmstudio-bionic
     goose-desktop
     goose-cli
+    pi-coding-agent
   ];
 
   services = {
