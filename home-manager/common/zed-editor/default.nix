@@ -1,5 +1,6 @@
-{ ... }: {
+{ pkgs, ... }: {
   programs.zed-editor = {
+    defaultEditor = true;
     enable = true;
     extensions = [
       "nix"
@@ -15,6 +16,9 @@
       "ansible"
       "r"
       "mcp-server-github"
+    ];
+    extraPackages = with pkgs; [
+      nixd
     ];
   };
 }

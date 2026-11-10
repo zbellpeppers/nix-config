@@ -12,6 +12,9 @@
     ./programs
     ./services
   ];
+
+  environment.pathsToLink = [ "/share/zsh" ];
+
   networking.hostName = "king";
 
   users.users.zachary = {

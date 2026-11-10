@@ -1,11 +1,4 @@
-{
-  pkgs,
-  inputs,
-  ...
-}:
-# let
-#   # appflowy = pkgs.callPackage ../../../../modules/appflowy {};
-# in
+{ pkgs, ... }:
 {
   imports = [
     ./alacritty
@@ -18,13 +11,13 @@
     ./yazi
     ./zed-editor
     ./zellij
+    ./zsh
   ];
 
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
     # Remote Access
     dbeaver-bin
-
     # Browser Related
     persepolis
     xclicker
@@ -43,8 +36,8 @@
     kdePackages.skanpage
     proton-vpn
     onlyoffice-desktopeditors
-    anki-bin # Broken as of 2026-08-03
-    stirling-pdf # Broken 2026-08-28
+    anki-bin
+    stirling-pdf
 
     # Spell Checks and Dictionaries
     aspell
