@@ -6,14 +6,6 @@
     nix-index-database.comma.enable = true;
     bash.enable = true;
 
-    xonsh = {
-      enable = true;
-      bashCompletion.enable = true;
-      extraPackages = with pkgs; [
-        xonsh.xontribs.xontrib-vox
-      ];
-    };
-
     obs-studio = {
       enable = true;
       enableVirtualCamera = true;
@@ -35,7 +27,7 @@
     direnv = {
       enable = true;
       nix-direnv.enable = true;
-      enableXonshIntegration = true;
+      enableZshIntegration = true;
     };
   };
 }

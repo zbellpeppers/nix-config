@@ -7,7 +7,6 @@
     ./helix
     ./starship
     ./tealdeer
-    ./xonsh
     ./yazi
     ./zed-editor
     ./zellij
