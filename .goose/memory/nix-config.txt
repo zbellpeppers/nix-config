@@ -1,0 +1,6 @@
+# lix nix strings escaping
+The /home/zachary/nix-config repo uses Lix (a Nix fork, v2.95.4), NOT standard Nix. In Lix, the `\${VAR}` backslash-escape inside indented strings (''...'') does NOT suppress interpolation the way it does in standard Nix — it still tries to interpolate the Nix variable and fails with "undefined variable". Workaround: avoid `${...}` in Nix strings entirely; use the brace-less shell form `$VAR` (e.g. `$XDG_RUNTIME_DIR`, `$PATH`), which is valid shell AND is not a Nix/Lix interpolation trigger (interpolation requires `${`). Verify Nix changes with `nix-instantiate --parse <file>` and, for home-manager, `nix eval .#nixosConfigurations.<host>.config.home-manager.users.<user>....`
+
+# home-manager zsh options
+Current home-manager (unstable/main) renamed some zsh options: `programs.zsh.shellInitExtra` no longer exists -> use `programs.zsh.initContent` (added to .zshrc); `programs.zsh.envVars` no longer exists -> use `programs.zsh.envExtra` (added to .zshenv) or `programs.zsh.localVariables` (top of .zshrc). Always verify option names against home-manager via mcp-nixos (source=home-manager) before editing, since names change between releases. Additive zsh options that are safe (do not overwrite the managed .zshrc): shellAliases, initContent, envExtra, autocd, enableCompletion, completionInit, plugins, antidote.*.
+
