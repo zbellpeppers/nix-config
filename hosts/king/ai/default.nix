@@ -49,10 +49,12 @@
       };
     };
   };
+
+  # Llama-swap needs a user to be able to read from /var/lib/llama-models
   systemd.services.llama-swap = {
     serviceConfig = {
       DynamicUser = lib.mkForce false;
-      User = "zachary"; # or a dedicated llama-swap system user
+      User = "zachary";
       SupplementaryGroups = [
         "video"
         "render"

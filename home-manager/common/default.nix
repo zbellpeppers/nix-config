@@ -17,6 +17,7 @@
   home.packages = with pkgs; [
     # Remote Access
     dbeaver-bin
+
     # Browser Related
     persepolis
     xclicker

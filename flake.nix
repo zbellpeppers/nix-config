@@ -1,5 +1,5 @@
 {
-  description = "Description for the project";
+  description = "Beppers personal flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

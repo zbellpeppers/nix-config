@@ -16,9 +16,7 @@
       "ansible"
       "r"
       "mcp-server-github"
-    ];
-    extraPackages = with pkgs; [
-      nixd
+      "mojo"
     ];
   };
 }
