@@ -2,6 +2,7 @@
   programs.zellij = {
     enable = true;
     enableBashIntegration = true;
+    enableZshIntegration = true;
   };
   # Kdl files are extremely tedious to translate. This is much simpler and easier to maintain.
   xdg.configFile."zellij/layouts/default.kdl".text = ''
@@ -281,7 +282,7 @@
     // Choose the path to the default shell that zellij will use for opening new panes
     // Default: $SHELL
     //
-    default_shell "xonsh"
+    default_shell "zsh"
 
     // Choose the path to override cwd that zellij will use for opening new panes
     //
