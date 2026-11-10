@@ -7,7 +7,6 @@
     ./gaming
     ./hardware
     ./network
-    ./nix
     ./packages
     ./programs
     ./services
