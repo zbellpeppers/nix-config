@@ -12,7 +12,6 @@
     ./zellij
     ./zsh
   ];
-
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
     # Remote Access

@@ -9,6 +9,7 @@
     ./network
     ./packages
     ./programs
+    ./secrets
     ./services
   ];
 
@@ -35,6 +36,8 @@
       "uinput"
     ];
   };
+
+  age.identityPaths = [ "/home/zachary/.ssh/id_ed25519" ];
 
   users.users.queen = {
     isNormalUser = true;
