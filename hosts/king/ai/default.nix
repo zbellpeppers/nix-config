@@ -17,8 +17,6 @@
     github-mcp-server
     nodejs_26
     uv
-    mcp-server-fetch
-    mcp-server-filesystem
     context7-mcp
     playwright-mcp
     firecrawl-mcp
@@ -26,6 +24,11 @@
     # Harness
     goose-desktop
     goose-cli
+
+    # Requested / missing Agent packages
+    # Packages the agent needed but that were missing from the system.
+    # Add here after confirming availability via mcp-nixos.
+    python3Packages.pyyaml
   ];
 
   services = {
