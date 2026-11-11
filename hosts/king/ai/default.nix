@@ -20,6 +20,8 @@
     mcp-server-fetch
     mcp-server-filesystem
     context7-mcp
+    playwright-mcp
+    firecrawl-mcp
 
     # Harness
     goose-desktop
