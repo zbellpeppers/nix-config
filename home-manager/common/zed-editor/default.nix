@@ -4,7 +4,7 @@ let
     if [ -f /run/agenix/github_access_token ]; then
       export GITHUB_PERSONAL_ACCESS_TOKEN="$(tr -d '\n' < /run/agenix/github_access_token)"
     fi
-    exec ${pkgs.zed-editor}/bin/zed "$@"
+    exec ${pkgs.zed-editor}/bin/zeditor "$@"
   '';
 in
 {
