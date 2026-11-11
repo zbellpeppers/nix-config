@@ -33,6 +33,8 @@
       validateConfigFile = true;
       port = 9931;
       settings = {
+        unloadTimeout = 30;
+        globalConcurrencyLimit = 2;
         healthCheckTimeout = 60;
         sendLoadingState = true;
         models = {
