@@ -8,7 +8,7 @@ let
   '';
 in
 {
-  xdg.desktopEntries."org.zed-editor.zed" = {
+  xdg.desktopEntries."Zed" = {
     name = "Zed";
     icon = "zed";
     comment = "A high-performance, multiplayer code editor.";
