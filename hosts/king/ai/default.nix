@@ -8,7 +8,7 @@
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-vulkan
+    llama-cpp-rocm
 
     # AI MCP Servers
     mcp-nixos
@@ -36,12 +36,12 @@
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Qwen";
             ttl = 300;
           };
           "Ornith" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Ornith";
             ttl = 300;
           };

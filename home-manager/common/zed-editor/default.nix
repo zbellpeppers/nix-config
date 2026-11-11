@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ ... }: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
