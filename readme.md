@@ -11,15 +11,16 @@ Lets break down each section!
    - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.).
    - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`.
      Note: this will NOT enable the home-manager commands. You don't run `home-manager switch` to update home-manager — it's managed through `nixos-rebuild` instead. I built two near-identical PCs so I didn't need to delegate a separate section per host.
-     **Zed round-trip:** `common/zed-editor/zed-settings-to-nix.py` converts Zed's JSON settings into valid Nix. If you change a Zed setting in the editor, run the new JSON through the helper and update `common/zed-editor/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
+     **Zed round-trip:** the `json-to-nix` binary (built from `modules/json-to-nix/`, also available via `nix run .#json-to-nix`) converts Zed's JSON settings into valid Nix. If you change a Zed setting in the editor, run the new JSON through it and update `common/zed-editor/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). It takes a path argument, or — run bare — pops a file-picker dialog (kdialog) to select any `.json` file; with no GUI it falls back to a prompt, then to `~/.config/zed/settings.json`. The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
 
 3. **hosts:** This defines the system(s) via a customized function `mkHost` in `hosts/default.nix`. Currently there is only **one** host defined: **`king`** (my PC, user `zachary`, desktop `plasma`). Each host declares its `hostname`, `username`, and `desktop`, plus any overlays and extra modules. You can build with:
    - `sudo nixos-rebuild switch --flake .#king`
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
 
-4. **modules:** This is where my custom NixOS modules live. There are currently **four**:
+4. **modules:** This is where my custom NixOS modules live. There are currently **five**:
    - **`nix-iso`** — generates a customizable NixOS installation ISO, so you can specify the keyboard layout, timezone/location, etc. before the ISO is built (saves fiddling with keyboard settings or a blue-light filter post-install).
+   - **`json-to-nix`** — a small Go tool that converts a JSON settings file (e.g. Zed's `settings.json`) into Nix syntax. It's built via `buildGoModule` and installed as a system package (see the Zed round-trip note in section 2).
    - **`dwarftherapist`**, **`exiled-exchange`** (Exiled Exchange 2), and **`scalpel`** — these are [AppImage](https://appimage.org/) wrappers (`appimageTools.wrapType2`) for desktop apps that aren't in `nixpkgs`. They let me bundle a specific AppImage version as a proper system package.
 
 5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **two** overlays:

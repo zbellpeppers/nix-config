@@ -41,5 +41,6 @@
     { nixpkgs, ... }@inputs:
     {
       nixosConfigurations = import ./hosts { inherit inputs nixpkgs; };
+      packages.x86_64-linux."json-to-nix" = import ./modules/json-to-nix/package.nix { pkgs = nixpkgs.legacyPackages.x86_64-linux; };
     };
 }
