@@ -12,6 +12,7 @@ let
     plasma-manager
     zen-browser
     globalprotect-openconnect
+    ragenix
     ;
 
   # Flake inputs exposed by name to all modules
@@ -24,6 +25,7 @@ let
       plasma-manager
       zen-browser
       globalprotect-openconnect
+      ragenix
       ;
   };
 
@@ -47,11 +49,6 @@ let
       modules = [
         ../hosts/${hostname}
         ../system
-
-        # External modules
-        home-manager.nixosModules.home-manager
-        nix-index-database.nixosModules.nix-index
-        nix-flatpak.nixosModules.nix-flatpak
 
         # Nixpkgs configuration
         {
@@ -99,6 +96,10 @@ in
 
     modules = [
       nur.modules.nixos.default
+      home-manager.nixosModules.home-manager
+      nix-index-database.nixosModules.nix-index
+      nix-flatpak.nixosModules.nix-flatpak
+      ragenix.nixosModules.default
       {
         environment.systemPackages = [
         ];

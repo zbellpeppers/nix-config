@@ -1,12 +1,6 @@
-{
-  pkgs,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 {
   nix = {
-    # Enable lix
-    package = pkgs.lix;
 
     settings = {
       # Set a specific nix path for nixd
@@ -38,6 +32,7 @@
       extra-experimental-features = [
         "flakes"
         "nix-command"
+        "recursive-nix"
       ];
 
       # Automatic usage of --show-trace when a build error occurs

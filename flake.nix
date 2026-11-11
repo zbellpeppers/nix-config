@@ -33,6 +33,8 @@
     };
 
     globalprotect-openconnect.url = "github:yuezk/GlobalProtect-openconnect";
+
+    ragenix.url = "github:yaxitech/ragenix";
   };
 
   outputs =

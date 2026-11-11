@@ -1,7 +1,4 @@
 { pkgs, ... }: {
-  # # FOR DWARF-THERAPIST ONLY
-  # boot.kernel.sysctl."kernel.yama.ptrace_scope" = 0;
-
   environment.systemPackages = with pkgs; [
     scanmem # Game conqueror - cheat engine clone
     packwiz
