@@ -48,6 +48,7 @@
     sqlite
     nettools
     bluetui
+    jq
 
     # GUI Tools
     kdePackages.partitionmanager
