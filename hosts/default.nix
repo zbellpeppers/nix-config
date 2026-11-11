@@ -11,6 +11,7 @@ let
     nur
     plasma-manager
     zen-browser
+    globalprotect-openconnect
     ;
 
   # Flake inputs exposed by name to all modules
@@ -22,6 +23,7 @@ let
       nur
       plasma-manager
       zen-browser
+      globalprotect-openconnect
       ;
   };
 
@@ -100,6 +102,10 @@ in
       {
         environment.systemPackages = [
         ];
+      }
+      globalprotect-openconnect.nixosModules.default
+      {
+        programs.globalprotect-openconnect.enable = true;
       }
     ];
   };
