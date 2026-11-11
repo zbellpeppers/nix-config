@@ -19,7 +19,6 @@
     wget
     pciutils
     p7zip
-    fastfetch
     ddcutil
     unrar
     appimage-run
