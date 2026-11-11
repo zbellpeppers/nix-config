@@ -102,6 +102,7 @@ in
       ragenix.nixosModules.default
       {
         environment.systemPackages = [
+          ragenix.packages.x86_64-linux.default
         ];
       }
       globalprotect-openconnect.nixosModules.default
