@@ -33,6 +33,7 @@ in
       "ansible"
       "r"
       "mojo"
+      "git-firefly"
     ];
     mutableUserSettings = true;
     userSettings = {

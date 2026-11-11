@@ -2,3 +2,4 @@ archive
 flake.lock
 projects
 result
+.playwright-mcp
