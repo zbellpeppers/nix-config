@@ -218,54 +218,36 @@
       kwin.view_actual_size = "Meta+0";
       kwin.view_zoom_in = "Meta++";
       kwin.view_zoom_out = "Meta+-";
-      "kwin/$InverseAction"."Cycle Overview" = "Cycle Overview Opposite";
       "kwin/$InverseAction"."Cycle Overview Opposite" = "Cycle Overview";
       "kwin/$InverseAction"."Decrease Opacity" = "Increase Opacity";
       "kwin/$InverseAction".MoveZoomDown = "MoveZoomUp";
       "kwin/$InverseAction".MoveZoomLeft = "MoveZoomRight";
-      "kwin/$InverseAction".MoveZoomRight = "MoveZoomLeft";
-      "kwin/$InverseAction"."Switch One Desktop Down" = "Switch One Desktop Up";
-      "kwin/$InverseAction"."Switch One Desktop to the Right" = "Switch One Desktop to the Left";
-      "kwin/$InverseAction"."Switch Window Down" = "Switch Window Up";
+      "kwin/$InverseAction"."Switch One Desktop Up" = "Switch One Desktop Down";
+      "kwin/$InverseAction"."Switch One Desktop to the Left" = "Switch One Desktop to the Right";
       "kwin/$InverseAction"."Switch Window Left" = "Switch Window Right";
-      "kwin/$InverseAction"."Switch Window Right" = "Switch Window Left";
-      "kwin/$InverseAction"."Switch to Next Desktop" = "Switch to Previous Desktop";
+      "kwin/$InverseAction"."Switch Window Up" = "Switch Window Down";
       "kwin/$InverseAction"."Switch to Next Screen" = "Switch to Previous Screen";
-      "kwin/$InverseAction"."Switch to Previous Screen" = "Switch to Next Screen";
-      "kwin/$InverseAction"."Switch to Screen Above" = "Switch to Screen Below";
+      "kwin/$InverseAction"."Switch to Previous Desktop" = "Switch to Next Desktop";
       "kwin/$InverseAction"."Switch to Screen Below" = "Switch to Screen Above";
-      "kwin/$InverseAction"."Switch to Screen to the Left" = "Switch to Screen to the Right";
       "kwin/$InverseAction"."Switch to Screen to the Right" = "Switch to Screen to the Left";
       "kwin/$InverseAction"."Walk Through Windows" = "Walk Through Windows (Reverse)";
-      "kwin/$InverseAction"."Walk Through Windows (Reverse)" = "Walk Through Windows";
-      "kwin/$InverseAction"."Walk Through Windows Alternative" =
-        "Walk Through Windows Alternative (Reverse)";
       "kwin/$InverseAction"."Walk Through Windows Alternative (Reverse)" =
         "Walk Through Windows Alternative";
-      "kwin/$InverseAction"."Walk Through Windows of Current Application" =
-        "Walk Through Windows of Current Application (Reverse)";
       "kwin/$InverseAction"."Walk Through Windows of Current Application (Reverse)" =
         "Walk Through Windows of Current Application";
       "kwin/$InverseAction"."Walk Through Windows of Current Application Alternative" =
         "Walk Through Windows of Current Application Alternative (Reverse)";
-      "kwin/$InverseAction"."Walk Through Windows of Current Application Alternative (Reverse)" =
-        "Walk Through Windows of Current Application Alternative";
-      "kwin/$InverseAction"."Window Grow Horizontal" = "Window Shrink Horizontal";
       "kwin/$InverseAction"."Window Grow Vertical" = "Window Shrink Vertical";
-      "kwin/$InverseAction"."Window Lower" = "Window Raise";
-      "kwin/$InverseAction"."Window One Desktop Down" = "Window One Desktop Up";
+      "kwin/$InverseAction"."Window One Desktop Up" = "Window One Desktop Down";
       "kwin/$InverseAction"."Window One Desktop to the Right" = "Window One Desktop to the Left";
       "kwin/$InverseAction"."Window One Screen Down" = "Window One Screen Up";
-      "kwin/$InverseAction"."Window One Screen Up" = "Window One Screen Down";
       "kwin/$InverseAction"."Window One Screen to the Right" = "Window One Screen to the Left";
-      "kwin/$InverseAction"."Window Pack Down" = "Window Pack Up";
       "kwin/$InverseAction"."Window Pack Right" = "Window Pack Left";
       "kwin/$InverseAction"."Window Pack Up" = "Window Pack Down";
       "kwin/$InverseAction"."Window Raise" = "Window Lower";
-      "kwin/$InverseAction"."Window Shrink Vertical" = "Window Grow Vertical";
+      "kwin/$InverseAction"."Window Shrink Horizontal" = "Window Grow Horizontal";
       "kwin/$InverseAction"."Window to Next Desktop" = "Window to Previous Desktop";
       "kwin/$InverseAction"."Window to Next Screen" = "Window to Previous Screen";
-      "kwin/$InverseAction"."Window to Previous Desktop" = "Window to Next Desktop";
       "kwin/$InverseAction".view_zoom_out = "view_zoom_in";
       mediacontrol.mediavolumedown = [ ];
       mediacontrol.mediavolumeup = [ ];
@@ -398,7 +380,7 @@
       kdeglobals.KDE.ShowDeleteCommand = false;
       kdeglobals.KDE.contrast = 4;
       kdeglobals.KDE.frameContrast = 0.2;
-      kdeglobals.KDE.widgetStyle = "Union";
+      kdeglobals.KDE.widgetStyle = "Breeze";
       kdeglobals."KFileDialog Settings"."Allow Expansion" = false;
       kdeglobals."KFileDialog Settings"."Automatically select filename extension" = true;
       kdeglobals."KFileDialog Settings"."Breadcrumb Navigation" = true;
@@ -501,7 +483,7 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/3ca1afd6-cd4b-4d5d-bcf8-0eb799973abb".padding =
         4;
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/3ca1afd6-cd4b-4d5d-bcf8-0eb799973abb".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/413b1466-d2dc-43db-bbe9-83099bca69f1".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/43f87bd4-3ee9-4b20-8dcd-2462189745d4".tiles =
@@ -527,7 +509,7 @@
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e721b97b-cff8-4146-bf04-dbdd6a7975f6".padding =
         4;
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e721b97b-cff8-4146-bf04-dbdd6a7975f6".tiles =
-        "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
+        "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/e9b0be32-fb87-4193-afa6-64e92e8ae3e9".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/ece8aa73-345e-41c5-99a8-d16f38222487".tiles =

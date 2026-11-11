@@ -21,6 +21,7 @@
     htop # process viewer
     ncdu # disk usage analysis
     entr # re-run commands on file change
+    gdb # diagnostic tool
 
     # Less common but useful agent tools (verified in nixpkgs 2026-11-11)
     duckdb # in-process SQL over CSV/JSON/Parquet files
