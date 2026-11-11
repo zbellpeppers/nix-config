@@ -1,3 +1,8 @@
-{...}: {
-  age.secrets.github_access_token.file = ../../../secrets/github_access_token.age;
+{ ... }: {
+  age = {
+    identityPaths = [ "/home/zachary/.ssh/id_ed25519" ];
+    secrets = {
+      github_access_token.file = ../../../secrets/github_access_token.age;
+    };
+  };
 }
