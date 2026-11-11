@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
   nix = {
-
     settings = {
       # Set a specific nix path for nixd
       nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
@@ -17,23 +16,27 @@
       trusted-users = [ "@wheel" ];
       accept-flake-config = true;
 
-      # Prevents certain build items from being removed via nix-collect-garbage
+      # Prevents derivations from being removed via nix-collect-garbage
       keep-derivations = true;
-      keep-outputs = true;
 
       # Stops the constant git warnings
       warn-dirty = false;
 
       # Continue building derivations if something fails
       keep-going = true;
-      log-lines = 20;
+      log-lines = 25;
 
       # Enables Flakes and other experimental commands
-      extra-experimental-features = [
+      experimental-features = [
+        "blake3-hashes"
+        "ca-derivations"
         "flakes"
         "nix-command"
         "recursive-nix"
       ];
+
+      # Ensures that the result of Nix expressions is fully determined by explicitly declared inputs, and not influenced by external state
+      pure-eval = true;
 
       # Automatic usage of --show-trace when a build error occurs
       show-trace = true;
