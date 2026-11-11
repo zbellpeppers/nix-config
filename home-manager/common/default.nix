@@ -2,8 +2,6 @@
 {
   imports = [
     ./alacritty
-    ./bash
-    ./config
     ./helix
     ./starship
     ./tealdeer

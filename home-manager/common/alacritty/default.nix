@@ -28,7 +28,7 @@
         thickness = 0.2;
       };
       terminal = {
-        shell = "${pkgs.bash}/bin/bash";
+        shell = "${pkgs.zsh}/bin/zsh";
       };
     };
   };
