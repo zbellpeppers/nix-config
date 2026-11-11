@@ -10,7 +10,8 @@ in
 {
   xdg.desktopEntries."org.zed-editor.zed" = {
     name = "Zed";
-    icon = "org.zed-editor.zed";
+    icon = "zed";
+    comment = "A high-performance, multiplayer code editor.";
     exec = "${launchZed} %F";
     categories = [
       "TextEditor"
