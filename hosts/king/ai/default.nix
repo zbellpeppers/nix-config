@@ -9,6 +9,7 @@
     whichllm
     huggingface-cli
     llama-cpp-vulkan
+    git-xet
 
     # AI MCP Servers
     mcp-nixos
