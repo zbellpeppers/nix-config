@@ -19,6 +19,7 @@
     uv
     mcp-server-fetch
     mcp-server-filesystem
+    context7-mcp
 
     # Harness
     goose-desktop
