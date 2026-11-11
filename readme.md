@@ -18,9 +18,9 @@ Lets break down each section!
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
 
-4. **modules:** This is where my custom NixOS modules live. There are currently **five**:
+4. **modules:** This is where my custom NixOS modules live. There are currently **six**:
    - **`nix-iso`** — generates a customizable NixOS installation ISO, so you can specify the keyboard layout, timezone/location, etc. before the ISO is built (saves fiddling with keyboard settings or a blue-light filter post-install).
-   - **`json-to-nix`** — a small Go tool that converts a JSON settings file (e.g. Zed's `settings.json`) into Nix syntax. It's built via `buildGoModule` and installed as a system package (see the Zed round-trip note in section 2).
+   - **`json-to-nix`** / **`toml-to-nix`** — small Python tools (built via `buildPythonApplication`, also available via `nix run .#json-to-nix` / `.#toml-to-nix`) that convert a JSON or TOML settings file (e.g. Zed's `settings.json`) into valid Nix syntax, preserving key order. Installed as system packages (see the Zed round-trip note in section 2).
    - **`dwarftherapist`**, **`exiled-exchange`** (Exiled Exchange 2), and **`scalpel`** — these are [AppImage](https://appimage.org/) wrappers (`appimageTools.wrapType2`) for desktop apps that aren't in `nixpkgs`. They let me bundle a specific AppImage version as a proper system package.
 
 5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **two** overlays:

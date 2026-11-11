@@ -3,3 +3,4 @@ flake.lock
 projects
 result
 .playwright-mcp
+__pycache__/
