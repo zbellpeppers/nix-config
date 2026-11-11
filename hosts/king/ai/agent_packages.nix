@@ -21,5 +21,24 @@
     htop # process viewer
     ncdu # disk usage analysis
     entr # re-run commands on file change
+
+    # Less common but useful agent tools (verified in nixpkgs 2026-11-11)
+    duckdb # in-process SQL over CSV/JSON/Parquet files
+    poppler-utils # pdftotext, pdfinfo — PDF text extraction
+    unar # universal archive extraction (rar, 7z, iso, cab, ...)
+    moreutils # sponge, slurp, peek, and other small utilities
+    xmlstarlet # XML querying and manipulation
+    csvkit # CSV inspection/conversion (csvlook, csvsql, ...)
+    sox # audio processing CLI
+    parallel # GNU parallel — run commands across datasets/CPU
+    dos2unix # line-ending conversion
+    ast-grep # structural code search/rewrite
+    glow # terminal markdown/man rendering
+    socat # Swiss-army socket/network utility
+    expect # automate interactive prompts
+    asciinema # terminal session recording
+    rclone # cloud storage sync
+    dust # disk usage summary (modern ncdu-style)
+    vips # fast image processing for large images
   ];
 }

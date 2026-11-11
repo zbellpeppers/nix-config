@@ -4,7 +4,7 @@
     "kernel.yama.ptrace_scope" = 0;
   };
 
-  # Seperate package file for agents to added packages they're missing to
+  # Separate package file for agents to add packages they're missing to
   imports = [ ./agent_packages.nix ];
 
   environment.systemPackages = with pkgs; [
@@ -14,15 +14,19 @@
     llama-cpp-vulkan
     git-xet
 
+    # Tools for running MCP Servers
+    nodejs_26
+    uv
+
     # AI MCP Servers
     mcp-nixos
     mcp-searxng
     github-mcp-server
-    nodejs_26
-    uv
     context7-mcp
     playwright-mcp
     firecrawl-mcp
+    codebase-memory-mcp
+    mcp-server-time
 
     # Harness
     goose-desktop
