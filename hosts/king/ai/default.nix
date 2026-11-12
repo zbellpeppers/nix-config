@@ -52,7 +52,7 @@
             ttl = 300;
           };
           "Qwopus" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Qwopus3.8-27B-Coder-Flash-Q4_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Qwopus";
             ttl = 300;
           };
