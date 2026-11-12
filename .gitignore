@@ -4,3 +4,4 @@ projects
 result
 .playwright-mcp
 __pycache__/
+.codebase-memory
