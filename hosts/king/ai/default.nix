@@ -65,6 +65,8 @@
         RADIANCE_EMBED_BITS = "4";
         RADIANCE_MXFP4_WIDE_MAX_M = "192";
         RADIANCE_ADAPTIVE_WIDTH = "perseq";
+        # 4-bit KV cache (TetraAttention): ~1.75x the KV pool for the same VRAM
+        KVCACHE_DTYPE = "kv4";
       };
 
       # Everything after the image in the original docker run command
@@ -74,7 +76,7 @@
         "--max-model-len"
         "262144"
         "--gpu-memory-utilization"
-        "0.98"
+        "0.95"
         "--kv-cache-dtype"
         "fp8"
         "--mamba-ssm-cache-dtype"
@@ -100,6 +102,7 @@
         "--compilation-config.cudagraph_capture_sizes"
         "[8,16,24,32,40,48,56,64]"
         "--enable-prefix-caching"
+        "--no-async-scheduling"
         "--skip-mm-profiling"
         "--enable-mm-embeds"
         "--limit-mm-per-prompt.image"
