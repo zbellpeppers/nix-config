@@ -1,4 +1,4 @@
-{ desktop, ... }: {
+{ desktop, lib, ... }: {
   services.flatpak = {
     update.auto = {
       enable = true;
@@ -13,6 +13,6 @@
       "org.prismlauncher.PrismLauncher"
       "com.usebottles.bottles"
     ]
-    ++ (if desktop == "cosmic" then [ "dev.edfloreshz.CosmicTweaks" ] else [ ]);
+    ++ lib.optionals (desktop == "cosmic") [ "dev.edfloreshz.CosmicTweaks" ];
   };
 }

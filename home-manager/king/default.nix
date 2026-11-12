@@ -1,17 +1,12 @@
-{ desktop, ... }: {
+{ desktop, lib, ... }: {
   imports = [
     ../common
     ./git
   ]
-  ++ (
-    if desktop == "plasma" then
-      [
-        ./plasma-manager.nix
-        ./kde-desktop-entries
-      ]
-    else
-      [ ]
-  );
+  ++ lib.optionals (desktop == "plasma") [
+    ./plasma-manager.nix
+    ./kde-desktop-entries
+  ];
 
   home.stateVersion = "26.05";
 }

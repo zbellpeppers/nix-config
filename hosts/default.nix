@@ -4,21 +4,28 @@
   ...
 }:
 let
+  modules = import ../modules;
   mkHost =
     {
       hostname,
       username,
       system ? "x86_64-linux",
       desktop ? null,
-      modules ? [ ],
+      extraModules ? [ ],
       overlays ? [ ],
     }:
     nixpkgs.lib.nixosSystem {
       inherit system;
 
       specialArgs = {
-        inherit inputs desktop;
-      };
+        inherit
+          inputs
+          desktop
+          hostname
+          modules
+          ;
+      }
+      // modules;
 
       modules = [
         ../hosts/${hostname}
@@ -51,13 +58,13 @@ let
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop};
             };
             extraSpecialArgs = {
-              inherit inputs desktop;
+              inherit inputs desktop hostname;
             };
           };
         }
       ]
       ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/nixos.nix
-      ++ modules;
+      ++ extraModules;
     };
 in
 {
@@ -71,8 +78,8 @@ in
       (import ../overlays/rust-app-deps.nix)
     ];
 
-    modules = [
-      ../modules/goose
+    extraModules = [
+      modules.goose
       inputs.nur.modules.nixos.default
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak
