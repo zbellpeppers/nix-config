@@ -65,8 +65,6 @@
         RADIANCE_EMBED_BITS = "4";
         RADIANCE_MXFP4_WIDE_MAX_M = "192";
         RADIANCE_ADAPTIVE_WIDTH = "perseq";
-        # 4-bit KV cache (TetraAttention): ~1.75x the KV pool for the same VRAM
-        KVCACHE_DTYPE = "kv4";
       };
 
       # Everything after the image in the original docker run command
@@ -76,7 +74,7 @@
         "--max-model-len"
         "262144"
         "--gpu-memory-utilization"
-        "0.95"
+        "0.85"
         "--kv-cache-dtype"
         "fp8"
         "--mamba-ssm-cache-dtype"
@@ -202,6 +200,65 @@
         "video"
         "render"
       ];
+    };
+  };
+
+  # vLLM healthcheck: pings /health every 60s (first ping 60s after boot).
+  # The NixOS oci-containers module has no native docker healthcheck, so this
+  # is a systemd timer + service. It distinguishes:
+  #   - container process dead  -> restart immediately
+  #   - container alive, /health OK -> reset failure counter
+  #   - container alive, /health failing -> count consecutive failures; only
+  #     restart after a sustained window (THRESHOLD pings). This grace window
+  #     matters: the server takes ~3-4 min to load, so a naive restart-on-fail
+  #     would thrash during boot.
+  systemd.services.vllm-healthcheck = {
+    script = ''
+      #!/usr/bin/env bash
+      set -uo pipefail
+
+      UNIT="docker-vllm"
+      HEALTH_URL="http://127.0.0.1:8000/health"
+      STATE_DIR="/var/lib/vllm-healthcheck"
+      STATE_FILE="$STATE_DIR/fail_count"
+      THRESHOLD=8   # ~8 minutes of sustained failure before restarting
+
+      mkdir -p "$STATE_DIR"
+
+      # Container process dead (crashed or stopped) -> restart it.
+      if ! systemctl is-active --quiet "$UNIT"; then
+        echo "[$UNIT] container not active; restarting"
+        systemctl restart "$UNIT"
+        exit 0
+      fi
+
+      # Container alive; check the API health endpoint.
+      if curl -fsS --max-time 10 "$HEALTH_URL" >/dev/null 2>&1; then
+        echo 0 > "$STATE_FILE"
+        exit 0
+      fi
+
+      # Unhealthy: increment the consecutive-failure counter.
+      count=$(cat "$STATE_FILE" 2>/dev/null || echo 0)
+      count=$(( count + 1 ))
+      echo "$count" > "$STATE_FILE"
+      echo "[$UNIT] health check failed (consecutive: $count)"
+
+      if [ "$count" -ge "$THRESHOLD" ]; then
+        echo "[$UNIT] sustained failure; restarting container"
+        echo 0 > "$STATE_FILE"
+        systemctl restart "$UNIT"
+      fi
+      exit 0
+    '';
+    serviceConfig.Type = "oneshot";
+  };
+
+  systemd.timers.vllm-healthcheck = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBoot = "60s";
+      OnUnitActive = "60s";
     };
   };
 }
