@@ -17,7 +17,7 @@
     backend = "docker";
 
     containers.vllm = {
-      image = "ghcr.io/slybase/vllm-sly-radiance:1.8.1-rocm10.1";
+      image = "ghcr.io/slybase/vllm-sly-radiance:1.11.0-rocm10.1";
 
       # AMD GPU (ROCm): device nodes; group-add has no dedicated option,
       # 44 = video, 109 = render on this system

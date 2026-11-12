@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "56ad873a66cd397449461043e0b02b24c3c02132",
-    "indexed_at": "2026-11-12T18:31:03Z",
+    "commit": "86ce426371ec6ffed8bdbf2ed589b23fdfc195bc",
+    "indexed_at": "2026-11-12T18:32:15Z",
     "project": "home-zachary-nix-config",
     "nodes": 295,
-    "edges": 575,
+    "edges": 576,
     "original_size": 3211264,
-    "compressed_size": 213596,
+    "compressed_size": 213519,
     "compression_level": 3
 }
