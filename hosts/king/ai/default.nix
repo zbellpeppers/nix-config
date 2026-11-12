@@ -1,4 +1,10 @@
-{ pkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
   # Necessary for game access permissions
   boot.kernel.sysctl = {
     "kernel.yama.ptrace_scope" = 0;
@@ -49,6 +55,12 @@
         "/var/lib/aiter-cache:/root/.aiter"
         # Chat template (bind-mount the host file into the container)
         "/home/zachary/Downloads/qwen-fixed-v22.5.jinja:/opt/qwen-fixed.jinja"
+      ];
+
+      # API key (vLLM reads VLLM_API_KEY from env). Passed via --env-file so the
+      # secret is read at runtime, not baked into the Nix build / repo.
+      environmentFiles = [
+        config.age.secrets.vllm_api_key.path
       ];
 
       environment = {

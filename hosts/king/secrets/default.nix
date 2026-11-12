@@ -7,6 +7,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      vllm_api_key = {
+        file = ../../../secrets/vllm_api_key.age;
+        owner = "root";
+        mode = "0400";
+      };
     };
   };
 }
