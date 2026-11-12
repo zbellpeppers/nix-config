@@ -10,7 +10,7 @@
 # How to update to a new Goose release:
 #   1. Bump `version` in goose-cli.nix (goose-desktop inherits it).
 #   2. Set `hash` (src) and `cargoHash` to "" , then build:
-#        nix build --impure --expr '(import ./overlays/default.nix-test).goose-cli'
+#        nix build --impure --expr '(pkgs.callPackage ./modules/goose/goose-cli.nix { })'
 #      and copy the "got: sha256-..." values back in.
 #      (src hash is the recursive hash of the unpacked tree, NOT the tarball hash.)
 #   3. If ui/pnpm-lock.yaml changed, repeat the same for `pnpmDeps.hash` in
@@ -20,11 +20,12 @@
 #      --replace-fail strings), crates/goose/acp-schema.json & acp-meta.json
 #      paths, and electron-forge / @electron/packager patch targets in
 #      buildPhase.
-final: prev:
+
+{ pkgs, ... }:
 let
-  goose-cli = prev.callPackage ./goose-cli.nix { };
+  goose-cli = pkgs.callPackage ./goose-cli.nix { };
+  goose-desktop = pkgs.callPackage ./goose-desktop.nix { inherit goose-cli; };
 in
 {
-  inherit goose-cli;
-  goose-desktop = prev.callPackage ./goose-desktop.nix { inherit goose-cli; };
+  environment.systemPackages = [ goose-cli goose-desktop ];
 }

@@ -161,10 +161,6 @@
     firecrawl-mcp
     codebase-memory-mcp
     mcp-server-time
-
-    # Harness
-    goose-desktop
-    goose-cli
   ];
 
   services = {

@@ -68,12 +68,12 @@ in
     desktop = "cosmic";
 
     overlays = [
-      (import ../overlays/goose.nix)
       (import ../overlays/path-of-building.nix)
       (import ../overlays/rust-app-deps.nix)
     ];
 
     modules = [
+      ../modules/goose
       inputs.nur.modules.nixos.default
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak
