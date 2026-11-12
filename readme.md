@@ -2,10 +2,16 @@ Greetings friends. This is my NixOS config and the explanation behind it. I util
 
 Lets break down each section!
 
-1. **desktop-envs:** This folder holds the various desktop environments. It currently contains two:
-   - **`plasma`** — my daily driver. This sets up Plasma 6 with SDDM (using a custom "monochrome" theme) and gets the desktop fully running.
+1. **desktop-envs:** This central folder holds the desktop environment configs, shared by both the NixOS and home-manager sides. Each desktop has two files:
+   - **`default.nix`** — the home-manager side (packages, tweaks).
+   - **`nixos.nix`** — the NixOS side (display manager, desktop manager, services).
+
+     Currently contains two:
+
+   - **`plasma`** — my daily driver. `nixos.nix` sets up Plasma 6 with SDDM (using a custom "monochrome" theme). `default.nix` imports `desktop-entries/` and has KDE-specific packages. The user's `plasma-manager.nix` dump (with their actual KDE config) lives in `home-manager/king/` and is conditionally imported only when `desktop = "plasma"`.
    - **`cosmic`** — a work-in-progress setup for the COSMIC desktop (System76's Rust-based desktop). It's intentionally minimal; it just gets COSMIC up and running via a `nixos-rebuild boot`.
-     Each host in `hosts/` declares which desktop it uses (via the `desktop` field in `mkHost`). Note there is no GNOME/pantheon/elementary config here anymore — it's just plasma and cosmic.
+
+     Each host in `hosts/` declares which desktop it uses (via the `desktop` field in `mkHost`). The wiring in `hosts/default.nix` pulls both sides from `desktop-envs/${desktop}/` — no per-host or per-user desktop directories needed. To add a new desktop, create a new subfolder with `default.nix` + `nixos.nix` and set `desktop` on the host.
 
 2. **home-manager:** Here we have the shared + host-specific home-manager setups.
    - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.).
@@ -13,7 +19,7 @@ Lets break down each section!
      Note: this will NOT enable the home-manager commands. You don't run `home-manager switch` to update home-manager — it's managed through `nixos-rebuild` instead. I built two near-identical PCs so I didn't need to delegate a separate section per host.
      **Zed round-trip:** the `json-to-nix` binary (built from `modules/json-to-nix/`, also available via `nix run .#json-to-nix`) converts Zed's JSON settings into valid Nix. If you change a Zed setting in the editor, run the new JSON through it and update `common/zed-editor/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). It takes a path argument, or — run bare — pops a file-picker dialog (kdialog) to select any `.json` file; with no GUI it falls back to a prompt, then to `~/.config/zed/settings.json`. The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
 
-3. **hosts:** This defines the system(s) via a customized function `mkHost` in `hosts/default.nix`. Currently there is only **one** host defined: **`king`** (my PC, user `zachary`, desktop `plasma`). Each host declares its `hostname`, `username`, and `desktop`, plus any overlays and extra modules. You can build with:
+3. **hosts:** This defines the system(s) via a customized function `mkHost` in `hosts/default.nix`. Currently there is only **one** host defined: **`king`** (my PC, user `zachary`, desktop `cosmic`). Each host declares its `hostname`, `username`, and `desktop`, plus any overlays and extra modules. You can build with:
    - `sudo nixos-rebuild switch --flake .#king`
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
@@ -35,7 +41,7 @@ Lets break down each section!
 8. **flake.nix & scripts:** `flake.nix` is intentionally minimal — it just wires up the inputs (nixpkgs [nixos-unstable], home-manager, plasma-manager, zen-browser, nix-index-database, nix-flatpak, NUR, globalprotect-openconnect, and ragenix) and delegates the heavy lifting to `hosts/default.nix` via `nixosConfigurations = import ./hosts {...}`. So it **does** work with the hosts — you build/run through `.#king`. The `globalprotect-openconnect` input provides a GlobalProtect VPN client (enabled as a system program), and `ragenix` handles the age secrets above.
    Each script in the repo root and what it does:
    1. **`rebuild.zsh`** — my rebuild script (a plain zsh script; migrated from the old xonsh version). It's the main way I apply changes. Workflow: it makes a safety backup of your current `/etc/nixos`, copies your repo's config into `/etc/nixos`, then runs `nixos-rebuild` (`boot`, `switch`, or `test`). If the rebuild fails it restores the backup. On success it syncs `flake.lock` back into the repo and optionally commits/pushes to git. Zsh aliases: `nrt` (test), `nrs` (switch), `nrb` (boot), `upflake` (runs `nix flake update`), and more.
-   2. **`plasma-update.zsh`** — dumps your active Plasma 6 config with `plasma-manager --dump`, formats the contents into valid Nix, then overwrites `home-manager/king/desktop-envs/plasma/plasma-manager.nix` with them. Run it via the `upplasma` alias. You need to do this whenever you change a Plasma setting, because the next `nixos-rebuild` would otherwise overwrite your plasma settings with the stale dump. Your settings won't immediately reflect the change, but will on your next reboot or log-out / log-in.
+   2. **`plasma-update.zsh`** — dumps your active Plasma 6 config with `plasma-manager --dump`, formats the contents into valid Nix, then overwrites `home-manager/king/plasma-manager.nix` with them. Run it via the `upplasma` alias. You need to do this whenever you change a Plasma setting, because the next `nixos-rebuild` would otherwise overwrite your plasma settings with the stale dump. Your settings won't immediately reflect the change, but will on your next reboot or log-out / log-in.
 
 9. **hosts/king/ai:** My AI/agents setup. It sets `kernel.yama.ptrace_scope = 0` (necessary for game access permissions), and imports `agent_packages.nix` — a separate package file for agents to add packages they're missing to (verified in nixpkgs before adding, kept tidy). On top of that it adds:
    - **AI CLI tools:** `whichllm`, `huggingface-cli`, `llama-cpp-vulkan`, `git-xet`

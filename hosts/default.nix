@@ -47,16 +47,16 @@ let
             users.${username} = {
               imports = [
                 ../home-manager/${hostname}
-                ../home-manager/${hostname}/${desktop}
-              ];
+              ]
+              ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop};
             };
             extraSpecialArgs = {
-              inherit inputs;
+              inherit inputs desktop;
             };
           };
         }
       ]
-      ++ nixpkgs.lib.optional (desktop != null) ../hosts/${hostname}/${desktop}
+      ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/nixos.nix
       ++ modules;
     };
 in
