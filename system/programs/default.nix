@@ -3,8 +3,8 @@
     nh.enable = true;
     kdeconnect.enable = true;
     xwayland.enable = true;
-    nix-index-database.comma.enable = true;
     bash.enable = true;
+    zsh.enable = true;
 
     obs-studio = {
       enable = true;

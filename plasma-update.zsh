@@ -7,7 +7,8 @@
 # KDE configuration as a Nix attribute set. That output is wrapped in the
 # module header and written to home-manager/king/desktop-envs/plasma/plasma-manager.nix.
 
-plasma_conf="$HOME/nix-config/home-manager/king/desktop-envs/plasma/plasma-manager.nix"
+typeset -g user=$(hostname)
+plasma_conf="$HOME/nix-config/home-manager/$user/plasma/plasma-manager.nix"
 
 print "Dumping plasma configuration file"
 dumped_conf=$(nix run github:nix-community/plasma-manager)

@@ -20,6 +20,7 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
+    brave-origin
 
     # Media
     vlc
