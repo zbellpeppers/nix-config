@@ -4,29 +4,19 @@
   ...
 }:
 let
-  inherit (inputs)
-    home-manager
-    nix-flatpak
-    nix-index-database
-    nur
-    plasma-manager
-    zen-browser
-    globalprotect-openconnect
-    ragenix
-    ;
-
-  # Flake inputs exposed by name to all modules
+  # Flake inputs exposed by name to all modules.
+  # Single source of truth: keys here must match `inputs.<name>` from flake.nix,
+  # and module references below go through this attrset.
   flakeInputs = {
-    inherit
-      home-manager
-      nix-flatpak
-      nix-index-database
-      nur
-      plasma-manager
-      zen-browser
-      globalprotect-openconnect
-      ragenix
-      ;
+    home-manager = inputs.home-manager;
+    nix-flatpak = inputs.nix-flatpak;
+    nix-index-database = inputs.nix-index-database;
+    nur = inputs.nur;
+    plasma-manager = inputs.plasma-manager;
+    zen-browser = inputs.zen-browser;
+    globalprotect-openconnect = inputs.globalprotect-openconnect;
+    ragenix = inputs.ragenix;
+    cosmic-nightlight = inputs.cosmic-nightlight;
   };
 
   mkHost =
@@ -70,7 +60,12 @@ let
             useGlobalPkgs = true;
             useUserPackages = true;
             backupFileExtension = "bak";
-            users.${username} = import ../home-manager/${hostname};
+            users.${username} = {
+              imports = [
+                ../home-manager/${hostname}
+                ../home-manager/${hostname}/desktop-envs/${desktop}
+              ];
+            };
             extraSpecialArgs = {
               inherit inputs;
             }
@@ -95,17 +90,18 @@ in
     ];
 
     modules = [
-      nur.modules.nixos.default
-      home-manager.nixosModules.home-manager
-      nix-index-database.nixosModules.nix-index
-      nix-flatpak.nixosModules.nix-flatpak
-      ragenix.nixosModules.default
+      flakeInputs.nur.modules.nixos.default
+      flakeInputs.home-manager.nixosModules.home-manager
+      flakeInputs.nix-index-database.nixosModules.nix-index
+      flakeInputs.nix-flatpak.nixosModules.nix-flatpak
+      flakeInputs.ragenix.nixosModules.default
+      flakeInputs.cosmic-nightlight.nixosModules.default
       {
         environment.systemPackages = [
-          ragenix.packages.x86_64-linux.default
+          flakeInputs.ragenix.packages.x86_64-linux.default
         ];
       }
-      globalprotect-openconnect.nixosModules.default
+      flakeInputs.globalprotect-openconnect.nixosModules.default
       {
         programs.globalprotect-openconnect.enable = true;
       }

@@ -35,13 +35,19 @@
     globalprotect-openconnect.url = "github:yuezk/GlobalProtect-openconnect";
 
     ragenix.url = "github:yaxitech/ragenix";
+
+    cosmic-nightlight.url = "github:cosmic-nightlight/cosmic-nightlight/v0.6.1";
   };
 
   outputs =
     { nixpkgs, ... }@inputs:
     {
       nixosConfigurations = import ./hosts { inherit inputs nixpkgs; };
-      packages.x86_64-linux."json-to-nix" = import ./modules/json-to-nix/package.nix { pkgs = nixpkgs.legacyPackages.x86_64-linux; };
-    packages.x86_64-linux."toml-to-nix" = import ./modules/toml-to-nix/package.nix { pkgs = nixpkgs.legacyPackages.x86_64-linux; };
+      packages.x86_64-linux."json-to-nix" = import ./modules/json-to-nix/package.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+      packages.x86_64-linux."toml-to-nix" = import ./modules/toml-to-nix/package.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
     };
 }
