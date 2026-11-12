@@ -47,6 +47,8 @@
         "/var/lib/vllm-cache:/root/.cache/vllm"
         "/var/lib/triton-cache:/root/.triton"
         "/var/lib/aiter-cache:/root/.aiter"
+        # Chat template (bind-mount the host file into the container)
+        "/home/zachary/Downloads/qwen-fixed-v22.5.jinja:/opt/qwen-fixed.jinja"
       ];
 
       environment = {
