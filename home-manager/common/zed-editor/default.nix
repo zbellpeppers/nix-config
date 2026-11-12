@@ -4,19 +4,31 @@ let
     if [ -f /run/agenix/github_access_token ]; then
       export GITHUB_PERSONAL_ACCESS_TOKEN="$(tr -d '\n' < /run/agenix/github_access_token)"
     fi
-    exec ${pkgs.zed-editor}/bin/zeditor "$@"
+    exec zeditor "$@"
   '';
 in
 {
-  xdg.desktopEntries."Zed" = {
+  xdg.desktopEntries."dev.zed.Zed" = {
     name = "Zed";
-    icon = "zed";
+    genericName = "Text Editor";
     comment = "A high-performance, multiplayer code editor.";
-    exec = "${launchZed} %F";
+    exec = "${launchZed} %U";
+    icon = "zed";
     categories = [
+      "Utility"
       "TextEditor"
       "Development"
+      "IDE"
     ];
+    mimeType = [
+      "text/plain"
+      "application/x-zerosize"
+      "x-scheme-handler/zed"
+    ];
+    actions.NewWorkspace = {
+      name = "Open a new workspace";
+      exec = "${launchZed} --new %U";
+    };
   };
   programs.zed-editor = {
     defaultEditor = true;
@@ -97,13 +109,6 @@ in
         "mcp-server-github" = {
           enabled = true;
           remote = false;
-        };
-        Fetch = {
-          args = [ ];
-          command = "mcp-server-fetch";
-          enabled = true;
-          remote = false;
-          timeout = 300;
         };
         "mcp-nixos" = {
           args = [ ];
