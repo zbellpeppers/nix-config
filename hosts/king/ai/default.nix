@@ -157,7 +157,7 @@
 
   services = {
     llama-swap = {
-      enable = true;
+      enable = false;
       listenAddress = "0.0.0.0";
       openFirewall = true;
       validateConfigFile = true;
