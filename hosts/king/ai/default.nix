@@ -11,7 +11,7 @@
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-vulkan
+    llama-cpp-rocm
     git-xet
 
     # Tools for running MCP Servers
@@ -47,23 +47,18 @@
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-draft-model /var/lib/llama-models/Qwen3.8-27B-DFlash-bootstrap-Q8_0.gguf --spec-type draft-dflash --spec-draft-n-max 3 --spec-draft-n-min 0 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-draft-model /var/lib/llama-models/Qwen3.8-27B-DFlash-bootstrap-Q8_0.gguf --spec-type draft-dflash --spec-draft-n-max 3 --spec-draft-n-min 0 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
             name = "Qwen";
             ttl = 300;
           };
           "Qwopus" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Qwopus3.8-27B-Coder-Flash-Q4_K_M.gguf --spec-draft-model /var/lib/llama-models/Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash --spec-draft-n-max 7 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Qwopus3.8-27B-Coder-Flash-Q4_K_M.gguf --spec-draft-model /var/lib/llama-models/Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash --spec-draft-n-max 7 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
             name = "Qwopus";
             ttl = 300;
           };
           "Ornith" = {
             cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-draft-model /var/lib/llama-models/Ornith-1.5-35B-A3B-DFlash2-draft-jzinno-F16.gguf --spec-type draft-dflash --spec-draft-n-max 4 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
             name = "Ornith";
-            ttl = 300;
-          };
-          "Flint" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/flint.MXFP4_MOE.gguf --spec-draft-model /var/lib/llama-models/Flint-DFlash2-BF16.gguf --spec-type draft-dflash --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
-            name = "Flint";
             ttl = 300;
           };
         };
