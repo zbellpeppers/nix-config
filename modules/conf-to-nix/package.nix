@@ -3,7 +3,7 @@ let
   lib = pkgs.lib;
 in
 pkgs.python3Packages.buildPythonApplication {
-  pname = "toml-to-nix";
+  pname = "conf-to-nix";
   version = "1.0.0";
   src = ./.;
   format = "python";
@@ -15,9 +15,9 @@ pkgs.python3Packages.buildPythonApplication {
     wheel
   ];
   meta = {
-    description = "Convert TOML settings files to Nix syntax";
+    description = "Convert JSON or TOML settings files to Nix syntax";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;
-    mainProgram = "toml-to-nix";
+    mainProgram = "conf-to-nix";
   };
 }
