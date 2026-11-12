@@ -30,7 +30,6 @@
     protonmail-desktop
 
     # Office Apps
-    kdePackages.skanpage
     proton-vpn
     onlyoffice-desktopeditors
     anki-bin
@@ -56,7 +55,6 @@
     proton-authenticator
     copyq
     proton-pass
-    kdePackages.yakuake
     trilium-desktop
 
     # Torrenting

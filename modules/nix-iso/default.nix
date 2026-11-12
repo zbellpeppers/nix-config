@@ -61,7 +61,6 @@ in
     # Additional useful tools
     git
     neofetch
-    kdePackages.kate # KDE text editor
   ];
 
   # Ensure BTRFS support is enabled

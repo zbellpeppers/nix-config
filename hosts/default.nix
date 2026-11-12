@@ -82,7 +82,7 @@ in
   king = mkHost {
     hostname = "king";
     username = "zachary";
-    desktop = "plasma";
+    desktop = "cosmic";
 
     overlays = [
       (import ../overlays/goose.nix)

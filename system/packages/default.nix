@@ -50,11 +50,6 @@
     jq
 
     # GUI Tools
-    kdePackages.partitionmanager
-    kdePackages.kjournald
-    kdePackages.kclock
-    kdePackages.kdialog
-    kdePackages.kompare
     mission-center
 
     # Server tools
