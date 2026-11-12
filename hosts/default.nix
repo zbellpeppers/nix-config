@@ -17,7 +17,7 @@ let
       inherit system;
 
       specialArgs = {
-        inherit inputs;
+        inherit inputs desktop;
       };
 
       modules = [

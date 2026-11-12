@@ -1,4 +1,4 @@
-{ ... }: {
+{ desktop, ... }: {
   services.flatpak = {
     update.auto = {
       enable = true;
@@ -12,6 +12,7 @@
       "com.rustdesk.RustDesk"
       "org.prismlauncher.PrismLauncher"
       "com.usebottles.bottles"
-    ];
+    ]
+    ++ (if desktop == "cosmic" then [ "dev.edfloreshz.CosmicTweaks" ] else [ ]);
   };
 }
