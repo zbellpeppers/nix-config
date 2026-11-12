@@ -38,7 +38,7 @@ in
     desktopManager.plasma6.enableQt5Integration = true;
   };
 
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = [
     monochrome-sddm-theme
   ];
 }
