@@ -20,6 +20,8 @@
 #   5. On failure: restores /etc/nixos from the backup and exits 1.
 
 # --- Config ---
+set -o pipefail
+
 typeset -g nix_etc="/etc/nixos"
 typeset -g nix_home="$HOME/nix-config"
 
@@ -49,8 +51,8 @@ git_action_helper() {
     print "Beginning git actions."
     cd "$nix_home" || return 1
     git add .
-    git commit -m "$commit_msg"
-    git push
+    git commit -m "$commit_msg" || { print "⚠️  Nothing to commit (no changes staged)."; return 0; }
+    git push || print "⚠️  Push failed — committed locally, not pushed. Check the remote and retry."
 }
 
 # --- Main ---
@@ -86,7 +88,11 @@ main() {
     backup_helper "$nix_etc/" "$temp_build/"
 
     print "Copying new config to /etc/nixos..."
-    backup_helper "$nix_home/" "$nix_etc/"
+    # Only deploy what Nix needs; exclude repo junk (VCS, index, local dirs).
+    sudo rsync -a --delete \
+        --exclude .git --exclude .codebase-memory \
+        --exclude projects --exclude archive --exclude result \
+        "$nix_home/" "$nix_etc/"
 
     print "Capturing current system packages."
     local old_sys
