@@ -4,7 +4,10 @@
 
     autosuggestion = {
       enable = true;
-      strategy = [ "completion" ];
+      strategy = [
+        "history"
+        "completion"
+      ];
     };
 
     history = {
