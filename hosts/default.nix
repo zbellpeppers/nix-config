@@ -70,6 +70,7 @@ in
     overlays = [
       (import ../overlays/goose.nix)
       (import ../overlays/path-of-building.nix)
+      (import ../overlays/rust-app-deps.nix)
     ];
 
     modules = [
