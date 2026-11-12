@@ -83,7 +83,9 @@
       # Everything after the image in the original docker run command
       cmd = [
         "--model"
-        "slybase/Swift-1.5-Qwen3.8-27B-heretic-MXFP4-GPTQ"
+        "bouroo/Qwopus3.8-27B-Coder-Flash-MXFP4-CT"
+        "--served-model-name"
+        "radiance"
         "--max-model-len"
         "262144"
         "--gpu-memory-utilization"
