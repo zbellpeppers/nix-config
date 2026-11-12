@@ -80,60 +80,9 @@
         RADIANCE_ADAPTIVE_WIDTH = "perseq";
       };
 
-      # Everything after the image in the original docker run command
-      cmd = [
-        "--model"
-        "bouroo/Qwopus3.8-27B-Coder-Flash-MXFP4-CT"
-        "--served-model-name"
-        "radiance"
-        "--max-model-len"
-        "262144"
-        "--gpu-memory-utilization"
-        "0.85"
-        "--kv-cache-dtype"
-        "fp8"
-        "--mamba-ssm-cache-dtype"
-        "bfloat16"
-        "--speculative-config.method"
-        "dflash"
-        "--speculative-config.model"
-        "syvai/Qwen3.8-27B-DFlash2-W4A16"
-        "--speculative-config.num_speculative_tokens"
-        "7"
-        "--speculative-config.draft_sample_method"
-        "greedy"
-        "--speculative-config.attention_backend"
-        "TRITON_ATTN"
-        "--attention-backend"
-        "R4D_HYBRID"
-        "--max-num-seqs"
-        "8"
-        "--max-num-batched-tokens"
-        "2048"
-        "--compilation-config.cudagraph_mode"
-        "FULL_DECODE_ONLY"
-        "--compilation-config.cudagraph_capture_sizes"
-        "[8,16,24,32,40,48,56,64]"
-        "--enable-prefix-caching"
-        "--no-async-scheduling"
-        "--skip-mm-profiling"
-        "--enable-mm-embeds"
-        "--limit-mm-per-prompt.image"
-        "0"
-        "--limit-mm-per-prompt.video"
-        "0"
-        "--enable-auto-tool-choice"
-        "--tool-call-parser"
-        "qwen3_xml"
-        "--reasoning-parser"
-        "qwen3"
-        "--chat-template"
-        "/opt/qwen-fixed.jinja"
-        "--default-chat-template-kwargs"
-        "{\"reasoning_effort\": \"medium\"}"
-        "--override-generation-config"
-        "{\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0.0, \"presence_penalty\": 0.0}"
-      ];
+      # Commands live in ./vllm_cmds.nix — one named list per model.
+      # Switch models by changing the attribute below, e.g. .swift-heretic:
+      cmd = (import ./vllm_cmds.nix).qwopus;
 
       # Pull once at runtime; auto-start at boot (both are the defaults,
       # stated for clarity)
