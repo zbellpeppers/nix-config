@@ -47,7 +47,7 @@
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/qwen3.8-27b-mxwave-h64-mxfp4.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on";
             name = "Qwen";
             ttl = 300;
           };
