@@ -219,25 +219,25 @@
       kwin.view_zoom_in = "Meta++";
       kwin.view_zoom_out = "Meta+-";
       "kwin/$InverseAction"."Cycle Overview Opposite" = "Cycle Overview";
-      "kwin/$InverseAction"."Decrease Opacity" = "Increase Opacity";
-      "kwin/$InverseAction".MoveZoomDown = "MoveZoomUp";
-      "kwin/$InverseAction".MoveZoomLeft = "MoveZoomRight";
-      "kwin/$InverseAction"."Switch One Desktop Up" = "Switch One Desktop Down";
-      "kwin/$InverseAction"."Switch One Desktop to the Left" = "Switch One Desktop to the Right";
+      "kwin/$InverseAction"."Increase Opacity" = "Decrease Opacity";
+      "kwin/$InverseAction".MoveZoomRight = "MoveZoomLeft";
+      "kwin/$InverseAction".MoveZoomUp = "MoveZoomDown";
+      "kwin/$InverseAction"."Switch One Desktop Down" = "Switch One Desktop Up";
+      "kwin/$InverseAction"."Switch One Desktop to the Right" = "Switch One Desktop to the Left";
+      "kwin/$InverseAction"."Switch Window Down" = "Switch Window Up";
       "kwin/$InverseAction"."Switch Window Left" = "Switch Window Right";
-      "kwin/$InverseAction"."Switch Window Up" = "Switch Window Down";
-      "kwin/$InverseAction"."Switch to Next Screen" = "Switch to Previous Screen";
       "kwin/$InverseAction"."Switch to Previous Desktop" = "Switch to Next Desktop";
+      "kwin/$InverseAction"."Switch to Previous Screen" = "Switch to Next Screen";
       "kwin/$InverseAction"."Switch to Screen Below" = "Switch to Screen Above";
       "kwin/$InverseAction"."Switch to Screen to the Right" = "Switch to Screen to the Left";
       "kwin/$InverseAction"."Walk Through Windows" = "Walk Through Windows (Reverse)";
       "kwin/$InverseAction"."Walk Through Windows Alternative (Reverse)" =
         "Walk Through Windows Alternative";
-      "kwin/$InverseAction"."Walk Through Windows of Current Application (Reverse)" =
-        "Walk Through Windows of Current Application";
+      "kwin/$InverseAction"."Walk Through Windows of Current Application" =
+        "Walk Through Windows of Current Application (Reverse)";
       "kwin/$InverseAction"."Walk Through Windows of Current Application Alternative" =
         "Walk Through Windows of Current Application Alternative (Reverse)";
-      "kwin/$InverseAction"."Window Grow Vertical" = "Window Shrink Vertical";
+      "kwin/$InverseAction"."Window Grow Horizontal" = "Window Shrink Horizontal";
       "kwin/$InverseAction"."Window One Desktop Up" = "Window One Desktop Down";
       "kwin/$InverseAction"."Window One Desktop to the Right" = "Window One Desktop to the Left";
       "kwin/$InverseAction"."Window One Screen Down" = "Window One Screen Up";
@@ -245,10 +245,10 @@
       "kwin/$InverseAction"."Window Pack Right" = "Window Pack Left";
       "kwin/$InverseAction"."Window Pack Up" = "Window Pack Down";
       "kwin/$InverseAction"."Window Raise" = "Window Lower";
-      "kwin/$InverseAction"."Window Shrink Horizontal" = "Window Grow Horizontal";
-      "kwin/$InverseAction"."Window to Next Desktop" = "Window to Previous Desktop";
-      "kwin/$InverseAction"."Window to Next Screen" = "Window to Previous Screen";
-      "kwin/$InverseAction".view_zoom_out = "view_zoom_in";
+      "kwin/$InverseAction"."Window Shrink Vertical" = "Window Grow Vertical";
+      "kwin/$InverseAction"."Window to Previous Desktop" = "Window to Next Desktop";
+      "kwin/$InverseAction"."Window to Previous Screen" = "Window to Next Screen";
+      "kwin/$InverseAction".view_zoom_in = "view_zoom_out";
       mediacontrol.mediavolumedown = [ ];
       mediacontrol.mediavolumeup = [ ];
       mediacontrol.nextmedia = "Media Next";
@@ -380,7 +380,6 @@
       kdeglobals.KDE.ShowDeleteCommand = false;
       kdeglobals.KDE.contrast = 4;
       kdeglobals.KDE.frameContrast = 0.2;
-      kdeglobals.KDE.widgetStyle = "Breeze";
       kdeglobals."KFileDialog Settings"."Allow Expansion" = false;
       kdeglobals."KFileDialog Settings"."Automatically select filename extension" = true;
       kdeglobals."KFileDialog Settings"."Breadcrumb Navigation" = true;
@@ -461,11 +460,11 @@
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13"."[Tiling][d25b7117-cea6-4134-a15b-6d32f80ee72b][]" =
         "";
-      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13"."\x5bTiling\x5d\x5bd25b7117-cea6-4134-a15b-6d32f80ee72b\x5d\x5b\x5d" =
-        "";
       kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".padding = 4;
       kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}";
+      kwinrc."Tiling/c8ff2fd5-a94f-5fe9-94b7-f971efb89d13".x5bTilingx5dx5bd25b7117-cea6-4134-a15b-6d32f80ee72bx5dx5bx5d =
+        "";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/097a6db8-c39d-4f4e-a7e8-364b2feeb3d2".tiles =
         "{\"layoutDirection\":\"horizontal\",\"tiles\":x5b{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}x5d}";
       kwinrc."Tiling/d25b7117-cea6-4134-a15b-6d32f80ee72b/0f0b04cd-f5c1-43e7-b520-0fbbca1ecfdd".tiles =
@@ -533,7 +532,7 @@
       plasmaparc.General.AudioFeedback = false;
       plasmaparc.General.RaiseMaximumVolume = true;
       plasmaparc.General.VolumeStep = 2;
-      plasmarc.Theme.name = "Aritim-Dark-Flat-Blur";
+      plasmarc.Theme.name = "Aritim-Dark-Flat-Solid";
       plasmarc.Wallpapers.usersWallpapers = "";
       spectaclerc.General.autoSaveImage = true;
       spectaclerc.General.clipboardGroup = "PostScreenshotCopyImage";
