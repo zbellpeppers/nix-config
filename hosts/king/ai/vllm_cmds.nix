@@ -80,7 +80,7 @@ in
     "--attention-backend"
     "R4D"
     "--speculative-config"
-    "{\"method\": mtp, \"num_speculative_tokens\": 4, \"disable_padded_drafter_batch\": true}"
+    "{\"method\": mtp, \"num_speculative_tokens\": 4}"
     "--tool-call-parser"
     "qwen3_coder"
     "--override-generation-config"
