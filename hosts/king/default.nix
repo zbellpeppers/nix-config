@@ -34,6 +34,7 @@
       "render"
       "input"
       "uinput"
+      "docker"
     ];
   };
 
