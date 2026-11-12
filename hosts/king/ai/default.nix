@@ -47,12 +47,12 @@
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Qwen3.8-27B-TurboFCFusion-735-882-Here-Uncen-NEO-CODER-MAX-LOW-MTP-Q6_K.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
             name = "Qwen";
             ttl = 300;
           };
           "Ornith" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 262144 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on";
+            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/llama-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-draft-model /var/lib/llama-models/Ornith-1.5-35B-A3B-DFlash2-draft-jzinno-F16.gguf --spec-type draft-dflash --spec-draft-n-max 4 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0";
             name = "Ornith";
             ttl = 300;
           };
