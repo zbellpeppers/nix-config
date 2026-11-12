@@ -68,7 +68,6 @@ in
     desktop = "cosmic";
 
     overlays = [
-      (import ../overlays/path-of-building.nix)
       (import ../overlays/rust-app-deps.nix)
     ];
 

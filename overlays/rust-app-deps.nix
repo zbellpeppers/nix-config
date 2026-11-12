@@ -14,4 +14,5 @@ in
 {
   cosmic-ext-applet-weather = override prev.cosmic-ext-applet-weather;
   cosmic-ext-applet-minimon = override prev.cosmic-ext-applet-minimon;
+  rusty-path-of-building = override prev.rusty-path-of-building;
 }
