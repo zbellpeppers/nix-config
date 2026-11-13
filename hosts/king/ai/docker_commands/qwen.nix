@@ -3,7 +3,7 @@
 [
   # The .rad container, mounted read-only at /models (see RADIANCE_MODELS).
   "--model"
-  "/models/qwen3.8-27b-mxfp4.rad"
+  "/models/qwen3.8-27b-exl3-v2-6.50bpw.rad"
 
   # Set discoverable model name
   "--served-model-name"
@@ -28,7 +28,7 @@
   "--tp"
   "1"
   "--max-num-seqs"
-  "2"
+  "1"
   "--max-model-len"
   "196608"
   "--kv-cache-dtype"

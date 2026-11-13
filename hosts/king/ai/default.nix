@@ -98,7 +98,7 @@ in
       };
 
       # model specific commands
-      cmd = sageCmd;
+      cmd = qwenCmd;
     };
   };
 
