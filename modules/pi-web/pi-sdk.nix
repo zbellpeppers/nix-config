@@ -34,11 +34,11 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-sdk";
-  version = "1.5.0";
+  version = "1.5.2";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-${finalAttrs.version}.tgz";
-    hash = "sha256-W/tmhIpMS4HGN86NITa+AZRbcKrI6FVrCRywIkGzhd8=";
+    hash = "sha256-aRveGGJztFfZ0cQdD9R7V4U7XoXe0a3Rofa3jmbCYfQ=";
   };
 
   # The npm-deps prefetcher requires a lock file; the tarball ships none.
@@ -55,7 +55,7 @@ buildNpmPackage (finalAttrs: {
 
   dontNpmBuild = true;
 
-  npmDepsHash = "sha256-sCdBtAvaG9mzlEgG+LacGca7O3cr3bjoaLFNcHf2J98=";
+  npmDepsHash = "sha256-p5mNw6h1D8hdliKgbRE9K8oxaxxoY6Hv1jtZtJSj4JA=";
 
   nativeBuildInputs = [
     node-gyp

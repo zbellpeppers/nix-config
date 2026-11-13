@@ -34,11 +34,11 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
-  version = "1.202611.2";
+  version = "1.202611.3";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@jmfederico/pi-web/-/pi-web-${finalAttrs.version}.tgz";
-    hash = "sha256-we9zjZOX+2Rf+U2+J1U+1kBE9XqpQvtJ6sGklZXLnJc=";
+    hash = "sha256-fngEKh74tG/WABhYPUCxKEm04cQuH0HxX+sy6alLOi4=";
   };
 
   # Runtime deps only; the tarball is prebuilt so devDeps are irrelevant.
@@ -58,7 +58,7 @@ buildNpmPackage (finalAttrs: {
   # dist/ is already built in the published tarball; nothing to compile.
   dontNpmBuild = true;
 
-  npmDepsHash = "sha256-o57Al0sIQsXygrN/hQ2H+ZNhcfyY5/C6DIyIx+NTDYo=";
+  npmDepsHash = "sha256-He4BXgJdgf38TJjyBye53gCy79hQk0ZlsPMjeW/J2bE=";
 
   nativeBuildInputs = [
     makeWrapper
