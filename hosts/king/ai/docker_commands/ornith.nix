@@ -50,11 +50,11 @@
 
   # Sampling as ornith-1.5-35b-a3b.yaml.
   "--temp"
-  "1.0"
+  "0.6"
   "--top-p"
   "0.95"
   "--top-k"
   "20"
   "--presence-penalty"
-  "1.5"
+  "0"
 ]
