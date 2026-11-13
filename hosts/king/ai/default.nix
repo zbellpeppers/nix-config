@@ -100,7 +100,7 @@ in
       };
 
       # model specific commands
-      cmd = qwen_witcherCmd;
+      cmd = qwenCmd;
     };
   };
 

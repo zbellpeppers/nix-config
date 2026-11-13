@@ -28,7 +28,7 @@
   "--tp"
   "1"
   "--max-num-seqs"
-  "8"
+  "2"
   "--max-model-len"
   "262144"
   "--kv-cache-dtype"
