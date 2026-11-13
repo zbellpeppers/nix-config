@@ -32,11 +32,9 @@
   "--max-model-len"
   "262144"
   "--kv-cache-dtype"
-  "fp8"
-  # f16 recurrent state halves the per-seq state pool (2.32 -> 1.16 GiB);
-  # needed to fit 262K context within the 28 GiB cap.
-  "--state-cache-dtype"
-  "f16"
+  "bf16"
+
+  # Allocate gpu vram for gaming
   "--gpu-headroom-mib"
   "4096"
 
