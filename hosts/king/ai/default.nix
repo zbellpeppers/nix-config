@@ -26,7 +26,7 @@ in
     # The module defaults to podman; pin to the docker daemon.
     backend = "docker";
 
-    containers.vllm = {
+    containers.radiance = {
       # The published radiance image (or a locally-built radiance:latest).
       image = "stilldeadcode/radiance:latest";
 
