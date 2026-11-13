@@ -15,6 +15,12 @@ in
     "kernel.yama.ptrace_scope" = 0;
   };
 
+  # Allow external connections to 8000 / radiance
+  networking = {
+    firewall = {
+      allowedTCPPorts = [ 8000 ];
+    };
+  };
   # Separate package file for agents to add packages they're missing to
   imports = [ ./agent_packages.nix ];
 
