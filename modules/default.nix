@@ -13,6 +13,7 @@
 # add one line here. No call sites need to know about the relative path.
 {
   goose = import ./goose;
+  pi-web = import ./pi-web;
   conf-to-nix = import ./conf-to-nix;
   dwarftherapist = import ./dwarftherapist;
   exiled-exchange = import ./exiled-exchange;

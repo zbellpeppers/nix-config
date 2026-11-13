@@ -1,6 +1,13 @@
-{ lib, ... }:
+{ config, lib, ... }:
 {
   services = {
+    # Web UI for the pi coding agent. Loopback-only; reach it over
+    # Tailscale or an SSH tunnel. Runs as a user service so it reads
+    # ~/.pi/agent (sessions, models, MCP config).
+    pi-web = {
+      enable = true;
+      basePaths = [ config.users.users.zachary.home ];
+    };
     # syncthing = {
     #   enable = true;
     #   openDefaultPorts = true;

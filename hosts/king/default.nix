@@ -12,6 +12,7 @@
     ./secrets
     ./services
     modules.conf-to-nix
+    modules.pi-web
   ];
 
   environment.pathsToLink = [ "/share/zsh" ];
