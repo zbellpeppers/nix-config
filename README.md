@@ -24,8 +24,7 @@ Lets break down each section!
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
 
-4. **modules:** This is where my custom NixOS modules live. There are currently **six**:
-   - **`nix-iso`** — generates a customizable NixOS installation ISO, so you can specify the keyboard layout, timezone/location, etc. before the ISO is built (saves fiddling with keyboard settings or a blue-light filter post-install).
+4. **modules:** This is where my custom NixOS modules live. There are currently **five** (one, `nix-iso`, was moved to `archive/`):
    - **`conf-to-nix`** — a small Python tool (built via `buildPythonApplication`, also available via `nix run .#conf-to-nix`) that converts a JSON or TOML settings file (e.g. Zed's `settings.json`) into valid Nix syntax, preserving key order, and auto-detecting the format when the extension is missing. Installed as a system package (see the Zed round-trip note in section 2).
    - **`goose`** — self-maintained definitions for `goose-cli` (Rust) and `goose-desktop` (Electron) at v1.59.0, kept ahead of the nixpkgs versions so version bumps don't depend on nixpkgs. It builds both via `pkgs.callPackage` and installs them into `environment.systemPackages`. The files are `goose-cli.nix` and `goose-desktop.nix` in this module directory.
      _To bump to a new Goose release:_
@@ -46,9 +45,8 @@ Lets break down each section!
      Hash semantics on this nixpkgs: `fetchFromGitHub` uses fetchzip, so `hash` is the RECURSIVE hash of the unpacked tree (`nix hash path <dir>`), NOT the tarball sha256. `cargoHash` is the recursive hash of the vendored crates staging dir. Both "got:" values come from a failed build — just use them.
    - **`dwarftherapist`**, **`exiled-exchange`** (Exiled Exchange 2), and **`scalpel`** — these are [AppImage](https://appimage.org/) wrappers (`appimageTools.wrapType2`) for desktop apps that aren't in `nixpkgs`. They let me bundle a specific AppImage version as a proper system package.
 
-5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **two** overlays:
-   - **`path-of-building.nix`** — adds build inputs (aws-lc, zstd) to `rusty-path-of-building`.
-   - **`rust-app-deps.nix`** — adds shared Rust build dependencies for other apps.
+5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **one** overlay:
+   - **`rust-app-deps.nix`** — adds shared Rust build dependencies for other apps (this also absorbed `path-of-building.nix`, which merged in with the rust dependency fixes).
      When things break or fail to build, I usually find an existing fix and add/adjust an overlay for it. (Note: `goose` was moved out of here into a module — see section 4.)
 
 6. **secrets:** Secrets are handled with **age**. `secrets/secrets.nix` declares which public keys are allowed to decrypt each secret (e.g. `syncthing_pass.age` is decryptable by my user key). The encrypted `.age` files live alongside and are decrypted at build time. This follows the agenix-style age approach, and I now use **ragenix** (the Rust rewrite) as a flake input with its NixOS module enabled.
