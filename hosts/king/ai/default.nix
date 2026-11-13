@@ -56,6 +56,7 @@ in
       # The .rad containers, mounted read-only at /models.
       volumes = [
         "/home/zachary/projects/rad-models:/models:ro"
+        "/home/zachary/projects/ai-chat-templates/default.jinja:/opt/default.jinja:ro"
       ];
 
       # API key (radiance reads it from the env var named by --api-key-env).

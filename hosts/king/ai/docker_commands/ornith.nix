@@ -57,4 +57,8 @@
   "20"
   "--presence-penalty"
   "1.5"
+
+  # Default chat template
+  "--chat-template"
+  "/opt/default.jinja"
 ]
