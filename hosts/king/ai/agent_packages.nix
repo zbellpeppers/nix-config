@@ -41,5 +41,6 @@
     rclone # cloud storage sync
     dust # disk usage summary (modern ncdu-style)
     vips # fast image processing for large images
+    xxd
   ];
 }

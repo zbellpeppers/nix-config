@@ -38,7 +38,7 @@
   "--max-num-seqs"
   "8"
   "--max-model-len"
-  "262144"
+  "196608"
   "--kv-cache-dtype"
   "fp8"
 
