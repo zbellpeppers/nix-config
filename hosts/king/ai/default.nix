@@ -40,9 +40,9 @@ in
       ];
       extraOptions = [
         "--group-add"
-        "26"   # video
+        "26" # video
         "--group-add"
-        "303"  # render
+        "303" # render
         "--security-opt"
         "seccomp=unconfined"
         "--ipc"

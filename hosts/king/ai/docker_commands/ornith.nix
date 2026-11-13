@@ -5,7 +5,7 @@
 # oci-containers module passes it to `docker run`.
 #
 #   --model /models/ornith-1.5-35b-a3b-w4a8.rad
-#   --host 0.0.0.0 --port ${PORT:-8000} --api-key-env UbFKC3yznFnrsxBuWBFsePEdv3eq6cJ6
+#   --host 0.0.0.0 --port ${PORT:-8000} --api-key-env VLLM_API_KEY
 #   --tp 1 --max-num-seqs 8 --max-model-len 262144 --kv-cache-dtype fp8
 #   --num-speculative-tokens 3 --max-num-batched-tokens 2048
 #   --temp 1.0 --top-p 0.95 --top-k 20 --presence-penalty 1.5
@@ -23,9 +23,10 @@
 
   # --api-key-env names the environment variable that holds the API key.
   # The key itself is injected via the container environment (not the
-  # command line), so it can't be read from `ps`.
+  # command line), so it can't be read from `ps`. The env file
+  # (radiance_api_key) defines VLLM_API_KEY; radiance reads it from there.
   "--api-key-env"
-  "UbFKC3yznFnrsxBuWBFsePEdv3eq6cJ6"
+  "VLLM_API_KEY"
 
   # Single-card, 20 GiB (runs on one GPU).
   "--tp"
