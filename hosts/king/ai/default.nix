@@ -125,6 +125,7 @@ in
     firecrawl-mcp
     codebase-memory-mcp
     mcp-server-time
+    mcp-server-memory
 
     # AI Harness
     pi-coding-agent
