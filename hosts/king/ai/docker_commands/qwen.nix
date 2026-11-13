@@ -3,7 +3,7 @@
 [
   # The .rad container, mounted read-only at /models (see RADIANCE_MODELS).
   "--model"
-  "/models/qwen3.8-27b-exl3-v2-6.50bpw.rad"
+  "/models/qwen3.8-27b-iq5r-v4.rad"
 
   # Set discoverable model name
   "--served-model-name"
@@ -28,7 +28,7 @@
   "--tp"
   "1"
   "--max-num-seqs"
-  "1"
+  "2"
   "--max-model-len"
   "196608"
   "--kv-cache-dtype"
@@ -37,12 +37,10 @@
   # needed to fit long context within the 28 GiB cap.
   "--state-cache-dtype"
   "f16"
-  # Token embedding (2.37 GiB) resident in VRAM instead of being streamed
-  # over PCIe on every decode step; the saved bandwidth is the point.
-  "--embedding-placement"
-  "vram"
+
+  # Reserve 3 GiB vram for gaming
   "--gpu-headroom-mib"
-  "4096"
+  "3072"
 
   # Disallow video / image sending. Allocates more to kvcache
   "--mm-max-patches"
