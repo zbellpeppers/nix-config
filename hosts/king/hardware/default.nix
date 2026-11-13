@@ -121,6 +121,7 @@
   # networking.interfaces.enp12s0u5.useDHCP = lib.mkDefault true;
 
   # Hardware config
+  powerManagement.cpuFreqGovernor = "performance";
   services.lact.enable = true;
   hardware = {
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

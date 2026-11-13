@@ -6,7 +6,7 @@
 let
   # radiance command lists live in ./docker_commands/ — one file per model.
   # ornith.nix is the radiance-ornith-1.5-35b-a3b-w4a8 set.
-  ornithCmd = import ./docker_commands/ornith.nix;
+  # ornithCmd = import ./docker_commands/ornith.nix;
   qwenCmd = import ./docker_commands/qwen.nix;
 in
 {
@@ -54,24 +54,6 @@ in
         "--ipc"
         "host"
 
-        # Checks for the named variable as a env and replaces it
-        "--api-key-env"
-        "VLLM_API_KEY"
-
-        # Override default chat template with mine
-        "--override-chat-template"
-        "/chat-templates/default.jinja"
-
-        # Set discoverable model name
-        "--served-model-name"
-        "radiance"
-
-        # Bind to all interfaces on the host-mapped port.
-        "--host"
-        "0.0.0.0"
-        "--port"
-        "8000"
-
         # --- docker-compose common.yaml equivalents with NO native NixOS option ---
         #   init: true
         "--init"
@@ -81,10 +63,6 @@ in
         #   ulimits: { memlock: -1 }
         "--ulimit"
         "memlock=-1" # ROCm/nccl + large model mmaps can hit RLIMIT_MEMLOCK.
-
-        #   network_mode: host  (see comment on this block above)
-        "--network"
-        "host"
 
         #   stop_grace_period: 60s  — let the server flush / release cards on SIGTERM before
         #   systemd force-kills (the module has no native grace-period field).
@@ -108,6 +86,7 @@ in
         RENDER_GID = "303";
         VIDEO_GID = "26";
         RADIANCE_GPU = "0";
+        ROCR_VISIBLE_DEVICES = "0";
       };
 
       # model specific commands
