@@ -38,5 +38,5 @@
   "--state-cache-dtype"
   "f16"
   "--gpu-headroom-mib"
-  "3584"
+  "4096"
 ]
