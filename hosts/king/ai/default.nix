@@ -5,9 +5,9 @@
 }:
 let
   # radiance command lists live in ./docker_commands/ — one file per model.
-  # ornith.nix is the radiance-ornith-1.5-35b-a3b-w4a8 set.
-  # ornithCmd = import ./docker_commands/ornith.nix;
-  qwenCmd = import ./docker_commands/qwen.nix;
+  ornithCmd = import ./docker_commands/ornith.nix;
+  # qwenCmd = import ./docker_commands/qwen.nix;
+  # gemmaCmd = import ./docker_commands/gemma.nix;
 in
 {
   # Necessary for game access permissions
@@ -92,7 +92,7 @@ in
       };
 
       # model specific commands
-      cmd = qwenCmd;
+      cmd = ornithCmd;
     };
   };
 
