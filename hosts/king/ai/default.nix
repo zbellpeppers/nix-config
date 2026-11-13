@@ -5,10 +5,11 @@
 }:
 let
   # radiance command lists live in ./docker_commands/ — one file per model.
-  # ornithCmd = import ./docker_commands/ornith.nix;
+  ornithCmd = import ./docker_commands/ornith.nix;
   ornith_witcherCmd = import ./docker_commands/ornith_witcher.nix;
-  # qwenCmd = import ./docker_commands/qwen.nix;
-  # gemmaCmd = import ./docker_commands/gemma.nix;
+  qwenCmd = import ./docker_commands/qwen.nix;
+  qwen_witcherCmd = import ./docker_commands/qwen_witcher.nix;
+
 in
 {
   # Necessary for game access permissions
@@ -99,7 +100,7 @@ in
       };
 
       # model specific commands
-      cmd = ornith_witcherCmd;
+      cmd = qwen_witcherCmd;
     };
   };
 
