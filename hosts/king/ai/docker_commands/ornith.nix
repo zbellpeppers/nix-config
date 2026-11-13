@@ -59,6 +59,6 @@
   "1.5"
 
   # Default chat template
-  "--chat-template"
-  "/opt/default.jinja"
+  # "--chat-template"
+  # "/models/default.jinja"
 ]
