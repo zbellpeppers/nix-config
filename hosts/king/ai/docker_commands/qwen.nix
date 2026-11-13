@@ -30,13 +30,17 @@
   "--max-num-seqs"
   "2"
   "--max-model-len"
-  "262144"
+  "196608"
   "--kv-cache-dtype"
   "fp8"
   # f16 recurrent state halves the per-seq state pool (2.32 -> 1.16 GiB);
-  # needed to fit 262K context within the 28 GiB cap.
+  # needed to fit long context within the 28 GiB cap.
   "--state-cache-dtype"
   "f16"
+  # Token embedding (2.37 GiB) resident in VRAM instead of being streamed
+  # over PCIe on every decode step; the saved bandwidth is the point.
+  "--embedding-placement"
+  "vram"
   "--gpu-headroom-mib"
   "4096"
 

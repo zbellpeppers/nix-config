@@ -30,9 +30,13 @@
   "--max-num-seqs"
   "8"
   "--max-model-len"
-  "262144"
+  "196608"
   "--kv-cache-dtype"
-  "bf16"
+  "fp8"
+  # Token embedding (2.37 GiB) resident in VRAM instead of being streamed
+  # over PCIe on every decode step.
+  "--embedding-placement"
+  "vram"
 
   # Allocate gpu vram for gaming
   "--gpu-headroom-mib"
