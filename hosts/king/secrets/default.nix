@@ -12,6 +12,11 @@
         owner = "root";
         mode = "0400";
       };
+      radiance_api_key = {
+        file = ../../../secrets/radiance_api_key.age;
+        owner = "root";
+        mode = "0400";
+      };
     };
   };
 }

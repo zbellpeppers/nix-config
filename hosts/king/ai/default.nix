@@ -3,6 +3,11 @@
   pkgs,
   ...
 }:
+let
+  # radiance command lists live in ./docker_commands/ — one file per model.
+  # ornith.nix is the radiance-ornith-1.5-35b-a3b-w4a8 set.
+  ornithCmd = import ./docker_commands/ornith.nix;
+in
 {
   # Necessary for game access permissions
   boot.kernel.sysctl = {
@@ -22,67 +27,59 @@
     backend = "docker";
 
     containers.vllm = {
-      image = "ghcr.io/slybase/vllm-sly-radiance:1.11.0-rocm10.1";
+      # The published radiance image (or a locally-built radiance:latest).
+      image = "stilldeadcode/radiance:latest";
 
-      # AMD GPU (ROCm): device nodes; group-add has no dedicated option,
-      # 44 = video, 109 = render on this system
+      containerName = "radiance-ornith-1.5-35b-a3b-w4a8";
+
+      # AMD GPU (ROCm): device nodes. The user/group a single-card model runs
+      # under is controlled by the RADIANCE_UID/GID/RENDER_GID/VIDEO_GID env
+      # vars; --group-add pins the host GPU device groups (100 = video, 303 =
+      # render on this system).
       devices = [
         "/dev/kfd:/dev/kfd"
         "/dev/dri:/dev/dri"
       ];
       extraOptions = [
         "--group-add"
-        "44"
+        "100"
         "--group-add"
-        "109"
+        "303"
         "--security-opt"
         "seccomp=unconfined"
         "--ipc"
         "host"
       ];
 
-      # Note: published ports bypass the NixOS firewall (0.0.0.0, as in the
-      # original command). Bind to 127.0.0.1:8000:8000 to keep it local.
+      # Bind the host port (PORT) to the container. 0.0.0.0 as in the
+      # compose file; every non-health request requires the bearer key.
       ports = [ "8000:8000" ];
 
+      # The .rad containers, mounted read-only at /models.
       volumes = [
-        "/home/zachary/.cache/huggingface:/root/.cache/huggingface"
-        # Named docker volumes replaced with host dirs (docker creates them
-        # on first start):
-        "/var/lib/vllm-cache:/root/.cache/vllm"
-        "/var/lib/triton-cache:/root/.triton"
-        "/var/lib/aiter-cache:/root/.aiter"
-        # Chat template (bind-mount the host file into the container)
-        "/home/zachary/Downloads/qwen-fixed-v22.5.jinja:/opt/qwen-fixed.jinja"
+        "/home/zachary/projects/rad-models:/models:ro"
       ];
 
-      # API key (vLLM reads VLLM_API_KEY from env). Passed via --env-file so the
-      # secret is read at runtime, not baked into the Nix build / repo.
+      # API key (radiance reads it from the env var named by --api-key-env).
+      # Passed via --env-file so the secret is read at runtime, not baked into
+      # the Nix build / repo.
       environmentFiles = [
-        config.age.secrets.vllm_api_key.path
+        config.age.secrets.radiance_api_key.path
       ];
 
       environment = {
-        HIP_VISIBLE_DEVICES = "0";
-        GPU_MAX_HW_QUEUES = "2";
-        RADIANCE_MXFP4 = "1";
-        RADIANCE_MXFP4_W4A8 = "1";
-        RADIANCE_MXFP4_W4A8_MIN_M = "0";
-        RADIANCE_MXFP4_DECODE_MAX_M = "128";
-        RADIANCE_MXFP4_A_TILED_MIN_M = "513";
-        RADIANCE_MXFP4_WPERM = "1";
-        RADIANCE_LMHEAD_INT4 = "1";
-        RADIANCE_FUSED_NORM_QUANT = "1";
-        RADIANCE_KV_GROUP_SIZE = "8";
-        RADIANCE_EMBED_INT8 = "1";
-        RADIANCE_EMBED_BITS = "4";
-        RADIANCE_MXFP4_WIDE_MAX_M = "192";
-        RADIANCE_ADAPTIVE_WIDTH = "perseq";
+        RADIANCE_UID = "1000";
+        RADIANCE_GID = "100";
+        RENDER_GID = "303";
+        VIDEO_GID = "26";
+        RADIANCE_GPU = "0";
+        # Uncomment and point at the host seccomp profile to confine:
+        # RADIANCE_SECCOMP = "/srv/radiance/deploy/compose/seccomp-radiance.json";
       };
 
-      # Commands live in ./vllm_cmds.nix — one named list per model.
-      # Switch models by changing the attribute below, e.g. .swift-heretic:
-      cmd = (import ./vllm_cmds.nix).qwopus;
+      # radiance commands (ornith-1.5-35b-a3b-w4a8) live in
+      # ./docker_commands/ornith.nix.
+      cmd = ornithCmd;
 
       # Pull once at runtime; auto-start at boot (both are the defaults,
       # stated for clarity)
@@ -127,9 +124,9 @@
       #!/usr/bin/env bash
       set -uo pipefail
 
-      UNIT="docker-vllm"
+      UNIT="docker-radiance"
       HEALTH_URL="http://127.0.0.1:8000/health"
-      STATE_DIR="/var/lib/vllm-healthcheck"
+      STATE_DIR="/var/lib/radiance-healthcheck"
       STATE_FILE="$STATE_DIR/fail_count"
       THRESHOLD=8   # ~8 minutes of sustained failure before restarting
 
