@@ -51,7 +51,6 @@
     envExtra = ''
       export EDITOR="zeditor"
       export VISUAL="zeditor"
-      export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
       export PATH="/home/zachary/.local/bin:/home/zachary/go/bin:/home/zachary/.cargo/bin:$PATH"
     '';
 
