@@ -12,6 +12,9 @@
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
+    # Troubleshooting
+    lazyjournal
+
     # Remote Access
     dbeaver-bin
 
