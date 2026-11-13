@@ -58,6 +58,8 @@
   "--presence-penalty"
   "1.5"
 
+  "--override-chat-template"
+  "/models/default.jinja"
   # Default chat template
   # "--chat-template"
   # "/models/default.jinja"
