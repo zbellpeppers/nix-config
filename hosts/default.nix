@@ -79,7 +79,6 @@ in
     ];
 
     extraModules = [
-      modules.goose
       inputs.nur.modules.nixos.default
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak

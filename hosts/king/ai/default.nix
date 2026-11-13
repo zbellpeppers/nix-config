@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  modules,
   ...
 }:
 let
@@ -10,6 +11,10 @@ let
   sageCmd = import ./docker_commands/sage.nix;
 in
 {
+  imports = [
+    modules.goose
+    ./agent_packages.nix # Separate file for packages agents are missing
+  ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {
     "kernel.yama.ptrace_scope" = 0;
@@ -21,8 +26,6 @@ in
       allowedTCPPorts = [ 8000 ];
     };
   };
-  # Separate package file for agents to add packages they're missing to
-  imports = [ ./agent_packages.nix ];
 
   # Declarative Docker containers — each entry becomes a systemd service
   # (unit "docker-<name>" by default) that runs `docker run` on the image.
@@ -124,6 +127,6 @@ in
     mcp-server-time
 
     # AI Harness
-    lmstudio-bionic
+    pi-coding-agent
   ];
 }
