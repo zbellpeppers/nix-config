@@ -47,4 +47,8 @@
   # Disallow video / image sending. Allocates more to kvcache
   "--mm-max-patches"
   "0"
+
+  # Lossy but speeds up prefill time - great for long contexts
+  "--attn-prefill-fp8"
+  "both"
 ]

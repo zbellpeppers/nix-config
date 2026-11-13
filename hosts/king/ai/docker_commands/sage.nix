@@ -50,7 +50,7 @@
   "auto"
 
   "--max-num-batched-tokens"
-  "2048"
+  "4096"
 
   # Default chat template settings
   "--temp"
@@ -61,4 +61,8 @@
   "20"
   "--presence-penalty"
   "1.0"
+
+  # Lossy but speeds up prefill time - great for long contexts
+  "--attn-prefill-fp8"
+  "both"
 ]
