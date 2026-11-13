@@ -30,7 +30,7 @@ in
     containers.radiance = {
       # The published radiance image (or a locally-built radiance:latest).
       image = "stilldeadcode/radiance:latest";
-
+      serviceName = "radiance";
       # AMD GPU (ROCm): device nodes. The user/group a single-card model runs
       # under is controlled by the RADIANCE_UID/GID/RENDER_GID/VIDEO_GID env
       # vars; --group-add pins the host GPU device groups (26 = video, 303 =

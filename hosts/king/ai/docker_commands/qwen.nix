@@ -10,8 +10,8 @@
   "radiance"
 
   # Checks for the named variable as a env and replaces it
-  # "--api-key-env"
-  # "VLLM_API_KEY"
+  "--api-key-env"
+  "VLLM_API_KEY"
 
   # Override default chat template with mine
   "--override-chat-template"
