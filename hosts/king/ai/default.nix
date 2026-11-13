@@ -122,5 +122,8 @@ in
     firecrawl-mcp
     codebase-memory-mcp
     mcp-server-time
+
+    # AI Harness
+    lmstudio-bionic
   ];
 }
