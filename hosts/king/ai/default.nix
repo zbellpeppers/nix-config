@@ -54,6 +54,8 @@ in
         "--ipc"
         "host"
 
+        "--network=host"
+
         # --- docker-compose common.yaml equivalents with NO native NixOS option ---
         #   init: true
         "--init"
