@@ -15,6 +15,10 @@
   "--model"
   "/models/ornith-1.5-35b-a3b-w4a8.rad"
 
+  # Set discoverable model name
+  "--served-model-name"
+  "radiance"
+
   # Bind to all interfaces on the host-mapped port.
   "--host"
   "0.0.0.0"
