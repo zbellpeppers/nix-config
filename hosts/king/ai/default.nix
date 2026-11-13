@@ -7,6 +7,7 @@ let
   # radiance command lists live in ./docker_commands/ — one file per model.
   # ornith.nix is the radiance-ornith-1.5-35b-a3b-w4a8 set.
   ornithCmd = import ./docker_commands/ornith.nix;
+  qwenCmd = import ./docker_commands/qwen.nix;
 in
 {
   # Necessary for game access permissions
@@ -38,6 +39,11 @@ in
         "/dev/kfd:/dev/kfd"
         "/dev/dri:/dev/dri"
       ];
+      # Host networking (compose `network_mode: host`). Replaces the published ports
+      # mapping. With host mode Docker's `-p` is redundant and conflicts, so the container
+      # binds every host interface directly, IPv4 *and* IPv6, no NAT between it and a
+      # reverse proxy; 0.0.0.0 as in the compose file. Every non-health request still
+      # requires the bearer key. Each --option below mirrors a common.yaml setting.
       extraOptions = [
         "--group-add"
         "26" # video
@@ -47,20 +53,51 @@ in
         "seccomp=unconfined"
         "--ipc"
         "host"
+
+        # Checks for the named variable as a env and replaces it
+        "--api-key-env"
+        "VLLM_API_KEY"
+
+        # Override default chat template with mine
+        "--override-chat-template"
+        "/chat-templates/default.jinja"
+
+        # Set discoverable model name
+        "--served-model-name"
+        "radiance"
+
+        # Bind to all interfaces on the host-mapped port.
+        "--host"
+        "0.0.0.0"
+        "--port"
+        "8000"
+
+        # --- docker-compose common.yaml equivalents with NO native NixOS option ---
+        #   init: true
+        "--init"
+        # PID-1 reaping + clean SIGTERM delivery; the radiance
+        # server finishes its in-flight step on shutdown instead
+        # of being killed mid-generation.
+        #   ulimits: { memlock: -1 }
+        "--ulimit"
+        "memlock=-1" # ROCm/nccl + large model mmaps can hit RLIMIT_MEMLOCK.
+
+        #   network_mode: host  (see comment on this block above)
+        "--network"
+        "host"
+
+        #   stop_grace_period: 60s  — let the server flush / release cards on SIGTERM before
+        #   systemd force-kills (the module has no native grace-period field).
+        "--stop-timeout"
+        "30"
       ];
 
-      # Bind the host port (PORT) to the container. 0.0.0.0 as in the
-      # compose file; every non-health request requires the bearer key.
-      ports = [ "8000:8000" ];
-
-      # The .rad containers, mounted read-only at /models.
       volumes = [
         "/home/zachary/projects/rad-models:/models:ro"
+        "/home/zachary/projects/ai-chat-templates:/chat-templates:ro"
       ];
 
-      # API key (radiance reads it from the env var named by --api-key-env).
-      # Passed via --env-file so the secret is read at runtime, not baked into
-      # the Nix build / repo.
+      # API key passed to radiance - read at runtime
       environmentFiles = [
         config.age.secrets.radiance_api_key.path
       ];
@@ -73,14 +110,8 @@ in
         RADIANCE_GPU = "0";
       };
 
-      # radiance commands (ornith-1.5-35b-a3b-w4a8) live in
-      # ./docker_commands/ornith.nix.
-      cmd = ornithCmd;
-
-      # Pull once at runtime; auto-start at boot (both are the defaults,
-      # stated for clarity)
-      pull = "missing";
-      autoStart = true;
+      # model specific commands
+      cmd = qwenCmd;
     };
   };
 
