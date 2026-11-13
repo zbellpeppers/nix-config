@@ -39,4 +39,8 @@
   "f16"
   "--gpu-headroom-mib"
   "4096"
+
+  # Disallow video / image sending. Allocates more to kvcache
+  "--mm-max-patches"
+  "0"
 ]
