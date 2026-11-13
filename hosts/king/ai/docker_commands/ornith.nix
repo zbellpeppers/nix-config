@@ -60,5 +60,5 @@
   "--top-k"
   "20"
   "--presence-penalty"
-  "0.2" # Adjusted up from 0 as ornith was getting stuck in repeating cycles
+  "0.4" # Adjusted up from 0.2 as ornith was getting stuck in repeating cycles
 ]

@@ -7,7 +7,7 @@ let
   # radiance command lists live in ./docker_commands/ — one file per model.
   ornithCmd = import ./docker_commands/ornith.nix;
   qwenCmd = import ./docker_commands/qwen.nix;
-
+  sageCmd = import ./docker_commands/sage.nix;
 in
 {
   # Necessary for game access permissions
@@ -98,7 +98,7 @@ in
       };
 
       # model specific commands
-      cmd = ornithCmd;
+      cmd = sageCmd;
     };
   };
 
