@@ -32,7 +32,7 @@ in
 
       # AMD GPU (ROCm): device nodes. The user/group a single-card model runs
       # under is controlled by the RADIANCE_UID/GID/RENDER_GID/VIDEO_GID env
-      # vars; --group-add pins the host GPU device groups (100 = video, 303 =
+      # vars; --group-add pins the host GPU device groups (26 = video, 303 =
       # render on this system).
       devices = [
         "/dev/kfd:/dev/kfd"
@@ -40,9 +40,9 @@ in
       ];
       extraOptions = [
         "--group-add"
-        "100"
+        "26"   # video
         "--group-add"
-        "303"
+        "303"  # render
         "--security-opt"
         "seccomp=unconfined"
         "--ipc"
