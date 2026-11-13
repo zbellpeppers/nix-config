@@ -8,6 +8,7 @@ in
 {
   "github_access_token.age".publicKeys = [ zachary ];
   "vllm_api_key.age".publicKeys = [ zachary ];
+  "radiance_api_key.age".publicKeys = [ zachary ];
   # "syncthing_pass.age".publicKeys = [ zachary ];
   # "secret2.age".publicKeys = users ++ systems;
 }
