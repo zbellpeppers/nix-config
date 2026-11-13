@@ -30,8 +30,6 @@ in
       # The published radiance image (or a locally-built radiance:latest).
       image = "stilldeadcode/radiance:latest";
 
-      containerName = "radiance-ornith-1.5-35b-a3b-w4a8";
-
       # AMD GPU (ROCm): device nodes. The user/group a single-card model runs
       # under is controlled by the RADIANCE_UID/GID/RENDER_GID/VIDEO_GID env
       # vars; --group-add pins the host GPU device groups (100 = video, 303 =
@@ -73,8 +71,6 @@ in
         RENDER_GID = "303";
         VIDEO_GID = "26";
         RADIANCE_GPU = "0";
-        # Uncomment and point at the host seccomp profile to confine:
-        # RADIANCE_SECCOMP = "/srv/radiance/deploy/compose/seccomp-radiance.json";
       };
 
       # radiance commands (ornith-1.5-35b-a3b-w4a8) live in
