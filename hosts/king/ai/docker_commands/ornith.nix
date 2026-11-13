@@ -61,8 +61,4 @@
   "20"
   "--presence-penalty"
   "0.4" # Adjusted up from 0.2 as ornith was getting stuck in repeating cycles
-
-  # Lossy but speeds up prefill time - great for long contexts
-  "--attn-prefill-fp8"
-  "both"
 ]

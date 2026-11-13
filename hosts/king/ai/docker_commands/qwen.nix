@@ -48,7 +48,7 @@
   "--mm-max-patches"
   "0"
 
-  # Lossy but speeds up prefill time - great for long contexts
-  "--attn-prefill-fp8"
-  "both"
+  # Set to increase prefill speed
+  "--max-num-batched-tokens"
+  "4096"
 ]
