@@ -5,7 +5,8 @@
 }:
 let
   # radiance command lists live in ./docker_commands/ — one file per model.
-  ornithCmd = import ./docker_commands/ornith.nix;
+  # ornithCmd = import ./docker_commands/ornith.nix;
+  ornith_witcherCmd = import ./docker_commands/ornith_witcher.nix;
   # qwenCmd = import ./docker_commands/qwen.nix;
   # gemmaCmd = import ./docker_commands/gemma.nix;
 in
@@ -98,7 +99,7 @@ in
       };
 
       # model specific commands
-      cmd = ornithCmd;
+      cmd = ornith_witcherCmd;
     };
   };
 
