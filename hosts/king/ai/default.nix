@@ -83,7 +83,7 @@ in
 
       volumes = [
         "/home/zachary/projects/radiance/models:/models:ro"
-        "/home/zachary/projects/radiance/chat-templates:/chat-templates:ro"
+        "/home/zachary/projects/radiance/templates:/chat-templates:ro"
       ];
 
       # API key passed to radiance - read at runtime
