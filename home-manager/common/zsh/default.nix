@@ -49,8 +49,8 @@
 
     # Environment (from the "Enviorment" section of rc.xsh)
     envExtra = ''
-      export EDITOR="zeditor"
-      export VISUAL="zeditor"
+      export EDITOR="hx"
+      export VISUAL="hx"
       export PATH="/home/zachary/.local/bin:/home/zachary/go/bin:/home/zachary/.cargo/bin:$PATH"
     '';
 
@@ -130,7 +130,7 @@
 
       # Config / workflow (migrated from the xonsh meta-aliases to zsh)
       # 'config' now opens the zsh Nix module; 'reload' restarts the shell.
-      config = "zeditor ~/nix-config/home-manager/common/zsh/default.nix";
+      config = "hx ~/nix-config/home-manager/common/zsh/default.nix";
       reload = "exec zsh";
 
       # Gaming

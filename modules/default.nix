@@ -14,6 +14,7 @@
 {
   goose = import ./goose;
   pi-web = import ./pi-web;
+  drm-colortemp = import ./drm-colortemp;
   conf-to-nix = import ./conf-to-nix;
   dwarftherapist = import ./dwarftherapist;
   exiled-exchange = import ./exiled-exchange;

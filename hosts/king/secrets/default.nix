@@ -17,6 +17,11 @@
         owner = "root";
         mode = "0400";
       };
+      firecrawl_api_key = {
+        file = ../../../secrets/firecrawl_api_key.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

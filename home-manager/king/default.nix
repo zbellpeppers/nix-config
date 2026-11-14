@@ -7,6 +7,7 @@
   imports = [
     ../common
     ./git
+    ./mcp.nix
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma-manager.nix

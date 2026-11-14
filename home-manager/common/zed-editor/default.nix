@@ -1,35 +1,4 @@
-{ pkgs, ... }:
-let
-  launchZed = pkgs.writeShellScript "launch-zed" ''
-    if [ -f /run/agenix/github_access_token ]; then
-      export GITHUB_PERSONAL_ACCESS_TOKEN="$(tr -d '\n' < /run/agenix/github_access_token)"
-    fi
-    exec zeditor "$@"
-  '';
-in
-{
-  xdg.desktopEntries."dev.zed.Zed" = {
-    name = "Zed";
-    genericName = "Text Editor";
-    comment = "A high-performance, multiplayer code editor.";
-    exec = "${launchZed} %U";
-    icon = "zed";
-    categories = [
-      "Utility"
-      "TextEditor"
-      "Development"
-      "IDE"
-    ];
-    mimeType = [
-      "text/plain"
-      "application/x-zerosize"
-      "x-scheme-handler/zed"
-    ];
-    actions.NewWorkspace = {
-      name = "Open a new workspace";
-      exec = "${launchZed} --new %U";
-    };
-  };
+{ ... }: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -48,6 +17,7 @@ in
       "git-firefly"
     ];
     mutableUserSettings = true;
+    enableMcpIntegration = true;
     userSettings = {
       agent = {
         auto_compact = {
@@ -105,34 +75,6 @@ in
       };
       colorize_brackets = true;
       completion_menu_item_kind = "symbol";
-      context_servers = {
-        "mcp-server-github" = {
-          enabled = true;
-          remote = false;
-        };
-        "mcp-nixos" = {
-          args = [ ];
-          command = "mcp-nixos";
-          enabled = true;
-          remote = false;
-        };
-        "mcp-searxng" = {
-          args = [ ];
-          command = "mcp-searxng";
-          enabled = true;
-          env = {
-            SEARXNG_URL = "https://searxng.bpf.onl";
-          };
-          remote = false;
-        };
-        "mcp-server-filesystem" = {
-          args = [ ];
-          command = "mcp-server-filesystem";
-          enabled = true;
-          remote = false;
-          timeout = 60;
-        };
-      };
       cursor_shape = "bar";
       edit_predictions = {
         allow_data_collection = "no";
