@@ -9,7 +9,7 @@
       "ntfs"
       "nfs"
     ];
-    kernelPackages = pkgs.linuxPackages_zen;
+    kernelPackages = pkgs.linuxPackages_latest;
     # Enables r8125 Realtek Ethernet Driver
     extraModulePackages = [ config.boot.kernelPackages.r8125 ];
     blacklistedKernelModules = [ "r8169" ];
