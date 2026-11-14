@@ -67,5 +67,8 @@
     python313Packages.python-lsp-server
     hx-lsp
     glib
+    cargo
+    rustc
+
   ];
 }
