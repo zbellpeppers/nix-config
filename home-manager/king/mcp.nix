@@ -67,6 +67,13 @@ in
       command = lib.getExe pkgs.mcp-server-time;
       description = "Current time and timezone conversion queries";
     };
+    docker = {
+      # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile).
+      # Absolute store path so this works regardless of the spawning PATH.
+      command = "${pkgs.nodejs}/bin/npx";
+      args = [ "-y" "@hypnosis/docker-mcp-server" ];
+      description = "Docker container, image, and log management via the user-mode socket";
+    };
     memory = {
       command = lib.getExe pkgs.mcp-server-memory;
       env = {
