@@ -1,7 +1,6 @@
 { ... }: {
   imports = [
     ./audio
-    ./environment
     ./fonts
     ./network
     ./nix

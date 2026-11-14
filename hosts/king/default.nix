@@ -3,6 +3,7 @@
     ./ai
     ./boot
     ./docker
+    ./environment
     ./flatpak
     ./gaming
     ./hardware
@@ -12,7 +13,6 @@
     ./secrets
     ./services
     modules.conf-to-nix
-    modules.pi-web
   ];
 
   environment.pathsToLink = [ "/share/zsh" ];

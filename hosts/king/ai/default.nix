@@ -13,6 +13,7 @@ in
 {
   imports = [
     modules.goose
+    modules.pi-web
     ./agent_packages.nix # Separate file for packages agents are missing
   ];
   # Necessary for game access permissions
