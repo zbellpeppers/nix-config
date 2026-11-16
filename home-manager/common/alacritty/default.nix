@@ -28,7 +28,7 @@
         thickness = 0.2;
       };
       terminal = {
-        shell = "${pkgs.zsh}/bin/zsh";
+        shell = "${pkgs.nushell}/bin/nu";
       };
     };
   };
