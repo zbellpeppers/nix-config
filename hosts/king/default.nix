@@ -22,8 +22,7 @@
   users.users.zachary = {
     isNormalUser = true;
     description = "Zachary Bell Peppers";
-    # Login shell is bash; it execs zellij (~/.bashrc, see
-    # home-manager/common/bash), and zellij opens xonsh panes (default_shell).
+    uid = 1000;
     shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
@@ -45,6 +44,7 @@
   users.users.queen = {
     isNormalUser = true;
     description = "Queen";
+    uid = 1001;
     shell = pkgs.bash;
     extraGroups = [ "networkmanager" ];
     openssh.authorizedKeys.keys = [
