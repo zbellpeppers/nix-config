@@ -41,7 +41,7 @@ build_command() {
 backup_helper() {
     local source="$1"
     local dest="$2"
-    echo "↔️Syncing $source TO $dest"
+    echo " Syncing $source TO $dest"
     sudo rsync -a --delete "$source" "$dest"
 }
 
@@ -50,8 +50,8 @@ git_action_helper() {
     echo "Beginning git actions."
     cd "$nix_home" || return 1
     git add .
-    git commit -m "$commit_msg" || { echo "⚠️  Nothing to commit (no changes staged)."; return 0; }
-    git push || echo "⚠️  Push failed — committed locally, not pushed. Check the remote and retry."
+    git commit -m "$commit_msg" || { echo "  Nothing to commit (no changes staged)."; return 0; }
+    git push || echo "  Push failed — committed locally, not pushed. Check the remote and retry."
 }
 
 # --- Main ---
@@ -83,7 +83,7 @@ main() {
     # Clean up the temp backup on exit: chown back to the user, then remove.
     trap 'sudo chown -R "$user" "$temp_build" 2>/dev/null; rm -rf "$temp_build" 2>/dev/null' EXIT
 
-    echo "Creating safety backup of system state to $temp_build..."
+    echo "󰁯 Creating safety backup of system state to $temp_build..."
     backup_helper "$nix_etc/" "$temp_build/"
 
     echo "Copying new config to /etc/nixos..."
@@ -101,11 +101,11 @@ main() {
 
     if build_command "$command" "${flags[@]}"; then
         echo ""
-        echo "✅Rebuild SUCCESSFUL!"
+        echo " Rebuild SUCCESSFUL!"
         echo ""
 
         # Sync flake.lock back in case of any flake changes
-        echo "🔒Updating flake.lock in home directory..."
+        echo "󰌾 Updating flake.lock in home directory..."
         sudo rsync -a "$nix_etc/flake.lock" "$nix_home/"
         sudo chown -R "$user":users "$nix_home/flake.lock"
 
@@ -135,8 +135,8 @@ main() {
         fi
     else
         echo ""
-        echo "Rebuild FAILED: nixos-rebuild indicated a build failure. Please check your terminal."
-        echo "Restoring original system state from backup..."
+        echo " Rebuild FAILED: nixos-rebuild indicated a build failure. Please check your terminal."
+        echo "󰁯 Restoring original system state from backup..."
         backup_helper "$temp_build/" "$nix_etc/"
         exit 1
     fi
