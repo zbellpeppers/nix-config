@@ -30,7 +30,7 @@ in
       listenAddress = "0.0.0.0";
       openFirewall = true;
       validateConfigFile = true;
-      port = 9931;
+      port = 8080;
       settings = {
         unloadTimeout = 30;
         globalConcurrencyLimit = 2;
