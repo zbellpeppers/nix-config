@@ -22,7 +22,9 @@
   users.users.zachary = {
     isNormalUser = true;
     description = "Zachary Bell Peppers";
-    shell = pkgs.zsh;
+    # Login shell is bash; it execs zellij (~/.bashrc, see
+    # home-manager/common/bash), and zellij opens xonsh panes (default_shell).
+    shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
       "wheel"

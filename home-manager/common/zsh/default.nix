@@ -158,15 +158,16 @@
       ll = "eza -l --color=always --group-directories-first --icons=always";
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
-      # NixOS (rebuild wrapper migrated from xonsh to zsh)
-      nrt = "~/nix-config/rebuild.zsh test";
-      nrs = "~/nix-config/rebuild.zsh switch";
-      nrb = "~/nix-config/rebuild.zsh boot";
-      nrbd = "~/nix-config/rebuild.zsh dry-build";
-      nrba = "~/nix-config/rebuild.zsh dry-activate";
-      nrbr = "~/nix-config/rebuild.zsh dry-run";
+      # NixOS (rebuild wrappers live at the repo root as .xsh, with
+      # shebangs + exec bits, so they run from any shell)
+      nrt = "~/nix-config/rebuild.xsh test";
+      nrs = "~/nix-config/rebuild.xsh switch";
+      nrb = "~/nix-config/rebuild.xsh boot";
+      nrbd = "~/nix-config/rebuild.xsh dry-build";
+      nrba = "~/nix-config/rebuild.xsh dry-activate";
+      nrbr = "~/nix-config/rebuild.xsh dry-run";
       upflake = "cd ~/nix-config && nix flake update";
-      upplasma = "~/nix-config/plasma-update.zsh";
+      upplasma = "~/nix-config/plasma-update.xsh";
     };
   };
 }
