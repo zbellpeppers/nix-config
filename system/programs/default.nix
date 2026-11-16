@@ -1,4 +1,8 @@
-{ pkgs, ... }: {
+{
+  pkgs,
+  ...
+}:
+{
   programs = {
     nh.enable = true;
     kdeconnect.enable = true;
@@ -6,8 +10,6 @@
     bash.enable = true;
     zsh.enable = true;
 
-    # xonsh runs inside zellij (login shell is bash, which execs zellij);
-    # vox and friends come from nixpkgs' xonsh.xontribs.
     xonsh = {
       enable = true;
       bashCompletion.enable = true;

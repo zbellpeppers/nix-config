@@ -4,6 +4,7 @@
     ./bash
     ./alacritty
     ./helix
+    ./nushell
     ./starship
     ./tealdeer
     ./yazi

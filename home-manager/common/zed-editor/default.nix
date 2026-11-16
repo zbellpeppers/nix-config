@@ -13,8 +13,8 @@
       "golangci-lint"
       "ansible"
       "r"
-      "mojo"
       "git-firefly"
+      "nu"
     ];
     mutableUserSettings = true;
     enableMcpIntegration = true;

@@ -9,7 +9,6 @@
     nix-prefetch-git
     nix-prefetch-github
     nix-doc
-    alejandra
     nvd
     manix
     nix-init
@@ -48,16 +47,13 @@
     nettools
     bluetui
     jq
+    dep-tree
 
     # GUI Tools
     mission-center
 
     # Server tools
     nss_latest
-
-    # Emulation
-    wine64
-    winetricks
 
     # Programming
     harper
