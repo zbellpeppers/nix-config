@@ -42,22 +42,22 @@ in
           "Qwen" = {
             cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Swift-1.5-Qwen3.8-27B-MXFP4-C-outQ4_K.gguf --spec-draft-model /var/lib/llama-models/Qwen3.8-27B-DFlash-bootstrap-Q8_0.gguf --spec-type draft-dflash --spec-draft-n-max 3 --spec-draft-n-min 0 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0 --jinja";
             name = "Qwen";
-            ttl = 300;
+            ttl = 600;
           };
           "Qwopus" = {
             cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Jackrong_Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --chat-template-file /var/lib/ai-chat-templates/default.jinja";
             name = "Qwopus";
-            ttl = 300;
+            ttl = 600;
           };
-          "Ornith" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Ornith-1.5-35B-A3B-MXFP4.gguf --spec-draft-model /var/lib/llama-models/Ornith-1.5-35B-A3B-DFlash2-draft-jzinno-F16.gguf --spec-type draft-dflash --spec-draft-n-max 4 --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0 --jinja";
-            name = "Ornith";
-            ttl = 300;
+          "Tiel" = {
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
+            name = "Tiel";
+            ttl = 600;
           };
           "Flint" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/flint-Q4_0_ROCMFP4_Q8ATTN.gguf --ctx-size 262144 --cache-type-k q4_0 --cache-type-v q4_0 --flash-attn on --jinja --temp 1.0 --top-p 0.95 --top-k 20";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Flint-APEX-Quality.gguf --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Flint";
-            ttl = 300;
+            ttl = 600;
           };
         };
       };

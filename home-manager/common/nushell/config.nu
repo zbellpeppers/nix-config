@@ -137,12 +137,12 @@ def _nixos-only [name: string] {
 # ---------------------------------------------------------------------------
 # NixOS: config/rebuild helpers (short names + in-body OS guard)
 # The rebuild scripts live at the repo root with shebangs + exec bits, so they
-# run from any shell. We call the .zsh versions for now; rebuild.nu /
-# plasma-update.nu will replace them later.
+# run from any shell. rebuild.nu is the active implementation (rebuild.zsh /
+# rebuild.xsh kept for reference); plasma-update.nu will replace .zsh later.
 # ---------------------------------------------------------------------------
-# Runs ~/nix-config/rebuild.zsh <args...> (the guard is applied by the caller).
+# Runs ~/nix-config/rebuild.nu <args...> (the guard is applied by the caller).
 def _rebuild [...args: string] {
-  let s = $os_repo + "/rebuild.zsh"
+  let s = $os_repo + "/rebuild.nu"
   ^$s ...$args
 }
 def nrt  [] { if (_nixos-only "nrt")  { return }; _rebuild test }
