@@ -2,7 +2,6 @@
   programs.zellij = {
     enable = true;
     enableBashIntegration = true;
-    enableZshIntegration = true;
   };
   # Kdl files are extremely tedious to translate. This is much simpler and easier to maintain.
   xdg.configFile."zellij/layouts/default.kdl".text = ''

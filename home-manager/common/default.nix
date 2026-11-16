@@ -10,8 +10,6 @@
     ./yazi
     ./zed-editor
     ./zellij
-    ./xonsh
-    ./zsh
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
