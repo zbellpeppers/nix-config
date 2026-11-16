@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  modules,
   ...
 }:
 let
@@ -11,6 +12,7 @@ let
 in
 {
   imports = [
+    modules.goose
     ./agent_packages.nix # Separate file for packages agents are missing
   ];
   # Necessary for game access permissions
@@ -43,7 +45,7 @@ in
             ttl = 300;
           };
           "Qwopus" = {
-            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Jackrong_Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type mtp --spec-draft-n-max 3 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --chat-template-file /var/lib/ai-chat-templates/default.jinja";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Jackrong_Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --chat-template-file /var/lib/ai-chat-templates/default.jinja";
             name = "Qwopus";
             ttl = 300;
           };
@@ -86,7 +88,5 @@ in
 
     # AI Harness
     pi-coding-agent
-    goose-cli
-    goose-desktop
   ];
 }
