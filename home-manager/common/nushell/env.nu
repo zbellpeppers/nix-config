@@ -10,10 +10,7 @@ $env.EDITOR = "hx"
 $env.VISUAL = "hx"
 
 # Docker over the user socket
-# (xonsh: $DOCKER_HOST = "unix://" + $XDG_RUNTIME_DIR + "/docker.sock")
-if $env.XDG_RUNTIME_DIR? != null {
-  $env.DOCKER_HOST = $"unix://($env.XDG_RUNTIME_DIR)/docker.sock"
-}
+$env.DOCKER_HOST = "unix:///run/user/1000/docker.sock"
 
 # Extra PATH entries
 # (xonsh: $PATH.append(...) for .local/bin, go/bin, .cargo/bin)

@@ -32,7 +32,7 @@
   "--max-model-len"
   "196608"
   "--kv-cache-dtype"
-  "fp8"
+  "i8"
   # f16 recurrent state halves the per-seq state pool (2.32 -> 1.16 GiB);
   # needed to fit long context within the 28 GiB cap.
   "--state-cache-dtype"
@@ -40,13 +40,9 @@
 
   # Reserve 3 GiB vram for gaming
   "--gpu-headroom-mib"
-  "3072"
+  "4096"
 
   # Disallow video / image sending. Allocates more to kvcache
   "--mm-max-patches"
   "0"
-
-  # Set to increase prefill speed
-  "--max-num-batched-tokens"
-  "4096"
 ]

@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  modules,
   ...
 }:
 let
@@ -38,6 +37,7 @@ in
     containers.radiance = {
       # The published radiance image (or a locally-built radiance:latest).
       image = "stilldeadcode/radiance:latest";
+      pull = "always";
       serviceName = "radiance";
       # AMD GPU (ROCm): device nodes. The user/group a single-card model runs
       # under is controlled by the RADIANCE_UID/GID/RENDER_GID/VIDEO_GID env
