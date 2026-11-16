@@ -65,6 +65,7 @@
     glib
     cargo
     rustc
+    nushell
 
   ];
 }
