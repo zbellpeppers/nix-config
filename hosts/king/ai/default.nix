@@ -12,8 +12,6 @@ let
 in
 {
   imports = [
-    modules.goose
-    modules.pi-web
     ./agent_packages.nix # Separate file for packages agents are missing
   ];
   # Necessary for game access permissions
@@ -102,7 +100,7 @@ in
       };
 
       # model specific commands
-      cmd = qwenCmd;
+      cmd = sageCmd;
     };
   };
 
@@ -130,5 +128,7 @@ in
 
     # AI Harness
     pi-coding-agent
+    goose-cli
+    goose-desktop
   ];
 }

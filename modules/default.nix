@@ -12,8 +12,6 @@
 # To add a new module/package: create modules/<name>/default.nix, then
 # add one line here. No call sites need to know about the relative path.
 {
-  goose = import ./goose;
-  pi-web = import ./pi-web;
   drm-colortemp = import ./drm-colortemp;
   conf-to-nix = import ./conf-to-nix;
   dwarftherapist = import ./dwarftherapist;
