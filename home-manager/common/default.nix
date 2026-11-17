@@ -8,7 +8,7 @@
     ./starship
     ./tealdeer
     ./yazi
-    ./zed-editor
+    ./zed
     ./zellij
   ];
   home.enableNixpkgsReleaseCheck = true;

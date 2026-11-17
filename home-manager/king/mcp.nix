@@ -8,7 +8,9 @@
 #
 # Field mapping to pi:
 #   command/args/env/url  — supported natively by pi
-#   description/exposure  — freeform, passed through (pi-specific extras)
+#   description/exposure/ — freeform, passed through (pi-specific extras).
+#   toolExposure          — per-tool exposure override; keys are exact server
+#                           tool names (or * patterns), wins over server-level.
 #
 # Commands reference pkgs.* rather than /run/current-system paths so this
 # survives a wipe-and-reinstall (the old hand-maintained mcp.json did not).
@@ -49,6 +51,10 @@ in
     "mcp-nixos" = {
       command = lib.getExe pkgs.mcp-nixos;
       exposure = "direct";
+      # Version history is a rare query; keep it out of every prompt.
+      toolExposure = {
+        nix_versions = "codemode";
+      };
       description = "Query NixOS system configuration, services, and options";
     };
     context7 = {
@@ -91,6 +97,11 @@ in
     searxng = {
       command = lib.getExe pkgs.mcp-searxng;
       exposure = "direct";
+      # Core search + URL read are direct; the meta tools are rarely needed.
+      toolExposure = {
+        searxng_search_suggestions = "codemode";
+        searxng_instance_info = "codemode";
+      };
       env = {
         SEARXNG_URL = "https://searxng.bpf.onl";
       };
@@ -99,6 +110,18 @@ in
     github = {
       command = lib.getExe pkgs.github-mcp-server;
       args = [ "stdio" ];
+      # 46 tools: too many to declare in every prompt. deferred = reachable
+      # via tool_search (auto-activated by pi) and from codemode; the
+      # read-loop tools are pinned direct so common queries skip the
+      # discovery round-trip.
+      exposure = "deferred";
+      toolExposure = {
+        search_repositories = "direct";
+        search_issues = "direct";
+        search_pull_requests = "direct";
+        issue_read = "direct";
+        pull_request_read = "direct";
+      };
       env = {
         GITHUB_PERSONAL_ACCESS_TOKEN.file = "/run/agenix/github_access_token";
       };

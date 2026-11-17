@@ -9,8 +9,8 @@
 $env.EDITOR = "hx"
 $env.VISUAL = "hx"
 
-# Docker over the user socket
-$env.DOCKER_HOST = "unix:///run/user/1000/docker.sock"
+# # Docker over the user socket
+# $env.DOCKER_HOST = "unix:///run/user/1000/docker.sock"
 
 # Extra PATH entries
 # (xonsh: $PATH.append(...) for .local/bin, go/bin, .cargo/bin)
