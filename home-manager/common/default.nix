@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
   imports = [
-    ./bash
     ./alacritty
     ./helix
     ./nushell
