@@ -40,22 +40,22 @@ in
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf --chat-template-file /var/lib/ai-chat-templates/default_latest.jinja --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf --chat-template-file /var/lib/ai-chat-templates/default.jinja --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Qwen";
             ttl = 600;
           };
           "Qwopus" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Jackrong_Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --chat-template-file /var/lib/ai-chat-templates/default.jinja";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Jackrong_Qwopus3.8-27B-Coder-Flash-Q5_K_M.gguf --spec-type draft-mtp --spec-draft-n-max 3 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --chat-template-file /var/lib/ai-chat-templates/default.jinja";
             name = "Qwopus";
             ttl = 600;
           };
           "Tiel" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf --spec-type draft-mtp --spec-draft-n-max 1 --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Tiel";
             ttl = 600;
           };
           "Flint" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Flint-APEX-Quality.gguf --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Flint-APEX-Quality.gguf --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Flint";
             ttl = 600;
           };
@@ -68,7 +68,7 @@ in
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-rocm
+    llama-cpp-vulkan
     git-xet
 
     # Tools for running MCP Servers
