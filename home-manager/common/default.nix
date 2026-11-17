@@ -5,7 +5,7 @@
     ./helix
     ./nushell
     ./starship
-    ./tealdeer
+    ./xonsh
     ./yazi
     ./zed
     ./zellij
