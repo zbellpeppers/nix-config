@@ -4,6 +4,7 @@ import re
 
 xontrib load vox
 xontrib load jedi
+xontrib load direnv
 
 def get_os_id():
 	with open('/etc/os-release') as file:
@@ -50,7 +51,6 @@ aliases['extract'] = _extract
 def _checkport(args):
 	port = str(args[0])
 	has_ss = bool(shutil.which("ss"))
-	has_lsof = bool(shutil.which("lsof"))
 	if not has_ss and not has_lsof:
 		print("Please install ss or lsof to use this function")
 		return
