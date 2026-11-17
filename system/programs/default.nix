@@ -12,11 +12,9 @@
 
     xonsh = {
       enable = true;
-      bashCompletion.enable = true;
       extraPackages = with pkgs; [
         xonsh.xontribs.xontrib-vox
         xonsh.xontribs.xontrib-jedi
-        xonsh.xontribs.xontrib-fish-completer
       ];
     };
 
