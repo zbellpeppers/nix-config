@@ -36,8 +36,6 @@ in
         port = 8080;
         models-dir = "/var/lib/ai-models";
         models-max = 1;
-        chat-template = "/var/lib/ai-chat-templates/default_latest.jinja";
-        alias = "llama";
         ctx-size = 196608;
         reasoning-effort = "xhigh";
       };
