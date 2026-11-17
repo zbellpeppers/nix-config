@@ -1,4 +1,4 @@
-{ ... }: {
+{ pkgs, ... }: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -18,5 +18,11 @@
     ];
     mutableUserSettings = true;
     enableMcpIntegration = true;
+    extraPackages =  with pkgs; [
+      nixd
+      nil
+      nushell
+      nu-lint
+    ];
   };
 }
