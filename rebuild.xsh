@@ -1,37 +1,30 @@
 #!/usr/bin/env nix-shell
 #!nix-shell -i xonsh -p xonsh
-
-import os
 import os.path
+import os
+import tempfile
 import sys
 
 git_commands = ["boot", "switch"]
-diff_commands = ["boot", "switch", "test"]
+nix_etc = "/etc/nixos"
 nix_home = os.path.join($HOME, "nix-config")
-nix_host = "king"
 
+def build_command(command, *flags):
+    cd @(nix_etc)
+    sudo rm -rf ./.git
+    sudo rm -rf ./.gitignore
+    sudo nixos-rebuild @(command) @(flags)
+
+def backup_helper(source, dest):
+    print(f"↔️Syncing {source} TO {dest}")
+    sudo rsync -a --delete @(source) @(dest)
 
 def git_action_helper(commit_msg):
     print("Beginning git actions.")
     cd @(nix_home)
     git add .
     git commit -m @(commit_msg)
-    rc = $?.returncode
-    if rc != 0:
-        print("  Nothing to commit (no changes staged).")
-        return
     git push
-    rc = $?.returncode
-    if rc != 0:
-        print("  Push failed — committed locally, not pushed. Check the remote and retry.")
-
-
-def get_current_system(command):
-    if command == "boot":
-        # nixos-rebuild boot stages the next system here
-        return `readlink -f /nix/var/nix/profiles/next-system`.strip()
-    return `readlink -f /run/current-system`.strip()
-
 
 def main(*args):
     if not args:
@@ -42,37 +35,43 @@ def main(*args):
         flags = args[1:]
 
     do_git = command in git_commands
-    do_diff = command in diff_commands
+    user = os.getlogin()
 
-    old_sys = get_current_system(command)
+    # Main rebuild
+    with tempfile.TemporaryDirectory() as temp_build:
+        print(f"Creating safety backup of system state to {temp_build}...")
+        backup_helper(source=nix_etc + "/", dest=temp_build + "/")
 
-    flags_str = " ".join(flags)
-    print(f"Attempting rebuild: nixos-rebuild {command} --flake {nix_home}#{nix_host} {flags_str}".rstrip())
+        print("Copying new config to /etc/nixos...")
+        backup_helper(source=nix_home + "/", dest=nix_etc + "/")
 
-    try:
-        sudo nixos-rebuild @(command) --flake @(nix_home)@("#")@(nix_host) *flags
-        rc = $?.returncode
-        if rc != 0:
-            raise SystemExit(1)
+        print(f"Attempting rebuild with command: {command} {flags}")
 
-        print("\n✔ Rebuild SUCCESSFUL!\n")
+        try:
+            build_command(command, *flags)
+            print("\n✅Rebuild SUCCESSFUL!\n")
 
-        if do_git:
-            message = input("Please input your commit message: ")
-            if message.strip():
-                git_action_helper(message)
-            else:
-                print("No commit message provided. Skipping Git Actions")
+            # Syncing flake.lock back in case of any flake changes
+            print("🔒Updating flake.lock in home directory...")
+            sudo rsync -a @(nix_etc + "/flake.lock") @(nix_home + "/")
+            sudo chown -R @(user):users @(nix_home + "/flake.lock")
 
-        if do_diff:
-            current_sys = get_current_system(command)
-            if current_sys and current_sys != old_sys:
-                nvd diff @(old_sys) @(current_sys)
+            if do_git:
+                message = input("Please input your commit message: ")
+                if message.strip():
+                    git_action_helper(message)
+                else:
+                    print("No commit message provided. Skipping Git Actions")
 
-    except SystemExit:
-        print("\n✘ Rebuild FAILED. Check the output above for details.\n")
-        sys.exit(1)
+        except Exception as e:
+            print(f"\nRebuild FAILED: {e}\n")
+            print("Restoring original system state from backup...")
+            backup_helper(source=temp_build + "/", dest=nix_etc + "/")
+            sys.exit(1)
 
+        finally:
+            sudo chown -R @(user) @(temp_build)
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    args = sys.argv[1:]
+    main(*args)

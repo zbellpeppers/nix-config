@@ -15,6 +15,7 @@
       extraPackages = with pkgs; [
         xonsh.xontribs.xontrib-vox
         xonsh.xontribs.xontrib-jedi
+        xonsh.xontribs.xonsh-direnv
       ];
     };
 
