@@ -27,8 +27,23 @@ in
     };
   };
   services = {
-    llama-swap = {
+    llama-cpp = {
       enable = true;
+      package = pkgs.llama-cpp-rocm;
+      openFirewall = true;
+      settings = {
+        host = "0.0.0.0";
+        port = 8080;
+        model = "/var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf";
+        chat-template = "/var/lib/ai-chat-templates/default_latest.jinja";
+        alias = "llama";
+        ctx-size = 196608;
+        reasoning-effort = "xhigh";
+      };
+    };
+
+    llama-swap = {
+      enable = false;
       listenAddress = "0.0.0.0";
       openFirewall = true;
       validateConfigFile = true;
@@ -68,7 +83,7 @@ in
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-vulkan
+    llama-cpp-rocm
     git-xet
 
     # Tools for running MCP Servers

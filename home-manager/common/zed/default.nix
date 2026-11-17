@@ -15,6 +15,7 @@
       "r"
       "git-firefly"
       "nu"
+      "jinja2"
     ];
     mutableUserSettings = true;
     enableMcpIntegration = true;
