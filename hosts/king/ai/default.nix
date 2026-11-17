@@ -34,7 +34,8 @@ in
       settings = {
         host = "0.0.0.0";
         port = 8080;
-        model = "/var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf";
+        models-dir = "/var/lib/ai-models";
+        models-max = 1;
         chat-template = "/var/lib/ai-chat-templates/default_latest.jinja";
         alias = "llama";
         ctx-size = 196608;
