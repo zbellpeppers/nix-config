@@ -20,15 +20,9 @@ in
     "kernel.yama.ptrace_scope" = 0;
   };
 
-  # Allow external connections to 8000 / radiance
-  networking = {
-    firewall = {
-      allowedTCPPorts = [ 8000 ];
-    };
-  };
   services = {
     llama-swap = {
-      enable = true;
+      enable = false;
       listenAddress = "0.0.0.0";
       openFirewall = true;
       validateConfigFile = true;
@@ -40,7 +34,7 @@ in
         sendLoadingState = true;
         models = {
           "Qwen" = {
-            cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf --chat-template-file /var/lib/ai-chat-templates/default.jinja --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
+            cmd = "${pkgs.llama-cpp-vulkan}/bin/llama-server --port \${PORT} --model /var/lib/ai-models/Swift-1.5-Qwen3.8-27B-Q5_K_M.gguf --chat-template-file /var/lib/ai-chat-templates/default.jinja --ctx-size 196608 --cache-type-k q8_0 --cache-type-v q8_0";
             name = "Qwen";
             ttl = 600;
           };
