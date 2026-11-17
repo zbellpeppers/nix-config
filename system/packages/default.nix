@@ -66,6 +66,6 @@
     cargo
     rustc
     nushell
-
+    python313Packages.numpy
   ];
 }

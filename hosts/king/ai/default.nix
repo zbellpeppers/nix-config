@@ -5,7 +5,9 @@
 }:
 {
   imports = [
+    # AI Harness
     modules.goose
+
     ./agent_packages.nix
   ];
   # Necessary for game access permissions
@@ -34,5 +36,8 @@
     codebase-memory-mcp
     mcp-server-time
     mcp-server-memory
+
+    # AI Harness
+    opencode-desktop
   ];
 }
