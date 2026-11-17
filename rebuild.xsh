@@ -1,5 +1,5 @@
-#!/usr/bin/env nix-shell
-#!nix-shell -i xonsh -p xonsh
+#!/usr/bin/env xonsh
+
 import os.path
 import os
 import tempfile
@@ -11,13 +11,11 @@ nix_home = os.path.join($HOME, "nix-config")
 
 def build_command(command, *flags):
     cd @(nix_etc)
-    sudo rm -rf ./.git
-    sudo rm -rf ./.gitignore
     sudo nixos-rebuild @(command) @(flags)
 
 def backup_helper(source, dest):
     print(f"↔️Syncing {source} TO {dest}")
-    sudo rsync -a --delete @(source) @(dest)
+    sudo rsync -a --delete --exclude '.git*' @(source) @(dest)
 
 def git_action_helper(commit_msg):
     print("Beginning git actions.")
