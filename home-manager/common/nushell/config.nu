@@ -142,7 +142,7 @@ def _nixos-only [name: string] {
 # ---------------------------------------------------------------------------
 # Runs ~/nix-config/rebuild.nu <args...> (the guard is applied by the caller).
 def _rebuild [...args: string] {
-  let s = $os_repo + "/rebuild.bash"
+  let s = $os_repo + "/rebuild.nu"
   ^$s ...$args
 }
 def nrt  [] { if (_nixos-only "nrt")  { return }; _rebuild test }
