@@ -1,10 +1,10 @@
 { pkgs, ... }:
 {
   imports = [
-    ./alacritty
     ./helix
     ./nushell
     ./starship
+    ./wezterm
     ./xonsh
     ./yazi
     ./zed

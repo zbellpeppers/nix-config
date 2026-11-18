@@ -337,7 +337,7 @@
       plasmashell."switch to next activity" = [ ];
       plasmashell."switch to previous activity" = [ ];
       plasmashell."toggle do not disturb" = [ ];
-      "services/Alacritty.desktop"._launch = "Ctrl+Alt+S";
+      "services/wezterm-gui.desktop"._launch = "Ctrl+Alt+S";
       "services/org.kde.spectacle.desktop"._launch = [
         "Meta+J"
         "Meta+Shift+S"
