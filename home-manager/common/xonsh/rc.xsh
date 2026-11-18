@@ -81,7 +81,6 @@ $XONTRIB_JEDI_FUZZY = True
 ## Enviorment
 $EDITOR = "hx"
 $VISUAL = "hx"
-$DOCKER_HOST = "unix://" + $XDG_RUNTIME_DIR + "/docker.sock"
 for path in [
 	"/home/zachary/.local/bin",
 	"/home/zachary/go/bin",
