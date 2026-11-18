@@ -83,7 +83,6 @@ in
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak
       inputs.ragenix.nixosModules.default
-      inputs.cosmic-nightlight.nixosModules.default
       {
         environment.systemPackages = [
           inputs.ragenix.packages.x86_64-linux.default

@@ -13,5 +13,4 @@
     # LUT on every VT switch while the compositor releases DRM master.
     drm-colortemp.enable = true;
   };
-  programs.cosmic-nightlight.enable = true;
 }

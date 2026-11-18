@@ -31,7 +31,10 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
-    cosmic-nightlight.url = "github:cosmic-nightlight/cosmic-nightlight/v0.6.1";
+    nixos-update-notifier = {
+      url = "github:stuckj/nixos-update-notifier";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
