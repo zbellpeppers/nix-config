@@ -38,6 +38,6 @@
     mcp-server-memory
 
     # AI Harness
-    opencode-desktop
+    pi-coding-agent
   ];
 }
