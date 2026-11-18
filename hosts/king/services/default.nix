@@ -24,6 +24,15 @@
         };
       };
     };
+
+    rsshub = {
+      enable = true;
+    };
+
+    miniflux = {
+      enable = true;
+      adminCredentialsFile = config.age.secrets.miniflux_admin.path;
+    };
   };
   # Prevent keyd from starting on boot
   systemd.services.keyd.wantedBy = lib.mkForce [ ];

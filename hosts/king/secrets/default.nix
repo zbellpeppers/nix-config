@@ -22,6 +22,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      miniflux_admin = {
+        file = ../../../secrets/miniflux_admin.age;
+        owner = "root";
+        mode = "0400";
+      };
     };
   };
 }
