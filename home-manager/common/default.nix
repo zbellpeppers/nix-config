@@ -9,6 +9,7 @@
     ./yazi
     ./zed
     ./zellij
+    ./zsh
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
