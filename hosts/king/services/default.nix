@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ lib, ... }:
 {
   services = {
     # syncthing = {
@@ -23,15 +23,6 @@
           };
         };
       };
-    };
-
-    rsshub = {
-      enable = true;
-    };
-
-    miniflux = {
-      enable = true;
-      adminCredentialsFile = config.age.secrets.miniflux_admin.path;
     };
   };
   # Prevent keyd from starting on boot
