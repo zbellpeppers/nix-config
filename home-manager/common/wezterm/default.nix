@@ -9,8 +9,13 @@
       window_close_confirmation = "NeverPrompt";
     };
     extraConfig = ''
-      config:add_hook(wezterm.Event.WindowConfig, function(window)
-        window:ui_maximize()
+      local maximized = {}
+      wezterm.on('window-focus-changed', function(window, pane)
+        local id = window:window_id()
+        if not maximized[id] then
+          maximized[id] = true
+          window:maximize()
+        end
       end)
     '';
   };
