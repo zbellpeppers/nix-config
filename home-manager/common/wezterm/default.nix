@@ -8,5 +8,10 @@
       default_prog = [ "${pkgs.zellij}/bin/zellij" ];
       window_close_confirmation = "NeverPrompt";
     };
+    extraConfig = ''
+      config:add_hook(wezterm.Event.WindowConfig, function(window)
+        window:ui_maximize()
+      end)
+    '';
   };
 }
