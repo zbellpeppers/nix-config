@@ -55,7 +55,7 @@ let
               imports = [
                 ../home-manager/${hostname}
               ]
-              ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop};
+              ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
             extraSpecialArgs = {
               inherit inputs desktop hostname;
@@ -63,7 +63,7 @@ let
           };
         }
       ]
-      ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/nixos.nix
+      ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/host.nix
       ++ extraModules;
     };
 in
