@@ -29,6 +29,7 @@
       localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
       extraCompatPackages = with pkgs; [
         proton-ge-bin
+        proton-cachyos-bin
       ];
       gamescopeSession = {
         enable = true;
