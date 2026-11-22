@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ./alacritty
     ./helix
     ./nushell
     ./starship
