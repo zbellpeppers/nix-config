@@ -53,6 +53,7 @@ let
             backupFileExtension = "bak";
             users.${username} = {
               imports = [
+                inputs.openclaw.homeManagerModules.openclaw
                 ../home-manager/${hostname}
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
@@ -76,6 +77,7 @@ in
 
     overlays = [
       (import ../overlays/rust-app-deps.nix)
+      inputs.openclaw.overlays.default
     ];
 
     extraModules = [
