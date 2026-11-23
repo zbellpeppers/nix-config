@@ -24,8 +24,6 @@
     description = "Zachary Bell Peppers";
     uid = 1000;
     shell = pkgs.bash;
-    # Keep user services (openclaw-gateway) running 24/7, not just while logged in
-    linger = true;
     extraGroups = [
       "networkmanager"
       "wheel"

@@ -35,11 +35,6 @@
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # OpenClaw (AI assistant gateway) — Nix packaging. Kept unpinned-relative
-    # (no follows) so its own nixpkgs/tools pins stay intact; its overlay is
-    # applied to our nixpkgs below.
-    openclaw.url = "github:openclaw/nix-openclaw";
   };
 
   outputs =
