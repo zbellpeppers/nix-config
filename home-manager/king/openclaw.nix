@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, nixosConfig, ... }:
 
 {
   programs.openclaw = {
@@ -18,12 +18,17 @@
     # (pre-locked in the overlay — no hashes to manage)
     runtimePlugins = [ "discord" ];
 
+    # goplaces is default-enabled by nix-openclaw; its bundled flake contains a
+    # mutable path lock that this Nix version rejects, and we have no Google
+    # Places keys anyway. Disable it.
+    bundledPlugins.goplaces.enable = false;
+
     # Values that point to files are read into the environment at runtime,
     # so no plaintext secrets ever land in the Nix store or in git.
     environment = {
-      OPENCLAW_GATEWAY_TOKEN = config.age.secrets.openclaw_gateway_token.path;
-      DISCORD_BOT_TOKEN = config.age.secrets.openclaw_discord_bot_token.path;
-      RADIANCE_API_KEY = config.age.secrets.openclaw_radiance_api_key.path;
+      OPENCLAW_GATEWAY_TOKEN = nixosConfig.age.secrets.openclaw_gateway_token.path;
+      DISCORD_BOT_TOKEN = nixosConfig.age.secrets.openclaw_discord_bot_token.path;
+      RADIANCE_API_KEY = nixosConfig.age.secrets.openclaw_radiance_api_key.path;
     };
 
     config = {
