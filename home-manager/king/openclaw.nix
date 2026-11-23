@@ -1,4 +1,9 @@
-{ config, pkgs, nixosConfig, ... }:
+{
+  config,
+  pkgs,
+  nixosConfig,
+  ...
+}:
 
 {
   # Note: no `home.packages = [ pkgs.openclaw ]` here — the nix-openclaw
@@ -27,7 +32,9 @@
     # goplaces is default-enabled by nix-openclaw; its bundled flake contains a
     # mutable path lock that this Nix version rejects, and we have no Google
     # Places keys anyway. Disable it.
-    bundledPlugins.goplaces.enable = false;
+    bundledPlugins = {
+      goplaces.enable = false;
+    };
 
     # Values that point to files are read into the environment at runtime,
     # so no plaintext secrets ever land in the Nix store or in git.
@@ -38,7 +45,7 @@
     };
 
     config = {
-      # gateway.mode = "local" is the nix-openclaw default
+      gateway.mode = "local";
 
       # Local model: Radiance gateway (OpenAI-compatible), model id "radiance"
       # (Qwen 3.8 27B IQ5R, max-model-len 196608) on port 8000 (host network).
@@ -61,7 +68,12 @@
               name = "Radiance (Qwen 3.8 27B IQ5R)";
               reasoning = false;
               input = [ "text" ];
-              cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
+              cost = {
+                input = 0;
+                output = 0;
+                cacheRead = 0;
+                cacheWrite = 0;
+              };
               contextWindow = 196608;
               maxTokens = 8192;
             }
