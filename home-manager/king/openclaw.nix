@@ -1,6 +1,8 @@
-{ config, nixosConfig, ... }:
+{ config, pkgs, nixosConfig, ... }:
 
 {
+  # `openclaw` CLI for pairing / debugging (gateway runs as its own user service)
+  home.packages = [ pkgs.openclaw ];
   programs.openclaw = {
     enable = true;
 
