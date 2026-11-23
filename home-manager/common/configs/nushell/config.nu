@@ -137,10 +137,14 @@ def _nixos-only [name: string] {
 # ---------------------------------------------------------------------------
 # NixOS: config/rebuild helpers (short names + in-body OS guard)
 # The rebuild scripts live at the repo root with shebangs + exec bits, so they
-# run from any shell. rebuild.nu is the active implementation (rebuild.zsh /
-# rebuild.xsh kept for reference); plasma-update.nu will replace .zsh later.
+# run from any shell. rebuild.xsh is the active implementation on purpose:
+# it rsyncs the working tree to /etc/nixos, so new/untracked files work
+# without git add. (rebuild.bash points nixos-rebuild at the flake checkout,
+# which only sees committed content, and additionally does git commit+push.)
+# plasma-update.bash is the current Plasma dumper (migrated from
+# plasma-update.zsh).
 # ---------------------------------------------------------------------------
-# Runs ~/nix-config/rebuild.nu <args...> (the guard is applied by the caller).
+# Runs ~/nix-config/rebuild.xsh <args...> (the guard is applied by the caller).
 def _rebuild [...args: string] {
   let s = $os_repo + "/rebuild.xsh"
   ^$s ...$args
@@ -159,7 +163,7 @@ def upflake [] {
 }
 def upplasma [] {
   if (_nixos-only "upplasma") { return }
-  let s = $os_repo + "/plasma-update.zsh"
+  let s = $os_repo + "/plasma-update.bash"
   ^$s
 }
 
@@ -227,10 +231,10 @@ alias fgrep = fgrep --color=auto
 alias egrep = egrep --color=auto
 alias hw = lshw -short
 alias ports = ss -tulanp
-alias reboot = systemctl reboot
-alias shutdown = systemctl shutdown
-alias poweroff = systemctl poweroff
-alias halt = systemctl halt
+alias reboot = sudo systemctl reboot
+alias shutdown = sudo systemctl poweroff
+alias poweroff = sudo systemctl poweroff
+alias halt = sudo systemctl halt
 
 # Systemd
 alias scstat = sudo systemctl status

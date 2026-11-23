@@ -8,7 +8,12 @@
     flakePath = "/home/zachary/nix-config";
     hostAttr = "king";
 
-    interval = 21600; # seconds (6h)
+    # Only check for nixos unstable updates
+    updateInputs = [
+      "nixpkgs"
+    ];
+
+    interval = 10800; # seconds (3h)
     notify = true;
   };
 }

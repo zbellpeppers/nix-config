@@ -1,16 +1,8 @@
 { pkgs, ... }:
 {
   imports = [
-    ./alacritty
-    ./helix
-    ./nushell
-    ./starship
-    ./wezterm
-    ./xonsh
-    ./yazi
-    ./zed
-    ./zellij
-    ./zsh
+    ./configs
+    ./services
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [

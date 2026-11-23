@@ -8,7 +8,6 @@
     ../common
     ./git
     ./mcp.nix
-    ./services
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma
