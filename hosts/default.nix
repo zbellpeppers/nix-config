@@ -54,7 +54,6 @@ let
             users.${username} = {
               imports = [
                 ../home-manager/${hostname}
-                inputs.cosmic-manager.homeManagerModules.cosmic-manager
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };

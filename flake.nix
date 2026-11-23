@@ -35,14 +35,6 @@
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    cosmic-manager = {
-      url = "github:HeitorAugustoLN/cosmic-manager";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-      };
-    };
   };
 
   outputs =
