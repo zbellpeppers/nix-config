@@ -2,10 +2,12 @@
 
 import os.path
 import os
+import subprocess
 import tempfile
 import sys
 
 git_commands = ["boot", "switch"]
+diff_commands = ["boot", "switch", "test"]
 nix_etc = "/etc/nixos"
 nix_home = os.path.join($HOME, "nix-config")
 
@@ -16,6 +18,22 @@ def build_command(command, *flags):
 def backup_helper(source, dest):
     print(f"↔️Syncing {source} TO {dest}")
     sudo rsync -a --delete --exclude '.git*' @(source) @(dest)
+
+def get_current_system(command):
+    # nixos-rebuild boot stages the next system here until reboot
+    target = "/nix/var/nix/profiles/next-system" if command == "boot" else "/run/current-system"
+    try:
+        result = subprocess.run(["readlink", "-f", target], capture_output=True, text=True)
+        return result.stdout.strip()
+    except Exception:
+        return ""
+
+def nvd_diff_helper(old_sys, new_sys):
+    print(f"📊 Diffing system changes: {old_sys} → {new_sys}")
+    try:
+        nvd diff @(old_sys) @(new_sys)
+    except Exception as e:
+        print(f"⚠️  nvd diff failed (rebuild already succeeded): {e}")
 
 def git_action_helper(commit_msg):
     print("Beginning git actions.")
@@ -33,7 +51,9 @@ def main(*args):
         flags = args[1:]
 
     do_git = command in git_commands
+    do_diff = command in diff_commands
     user = os.getlogin()
+    old_sys = get_current_system(command)
 
     # Main rebuild
     with tempfile.TemporaryDirectory() as temp_build:
@@ -60,6 +80,11 @@ def main(*args):
                     git_action_helper(message)
                 else:
                     print("No commit message provided. Skipping Git Actions")
+
+            if do_diff:
+                current_sys = get_current_system(command)
+                if current_sys and current_sys != old_sys:
+                    nvd_diff_helper(old_sys, current_sys)
 
         except Exception as e:
             print(f"\nRebuild FAILED: {e}\n")
