@@ -154,7 +154,8 @@ def nrbr [] { if (_nixos-only "nrbr") { return }; _rebuild dry-run }
 def upflake [] {
   if (_nixos-only "upflake") { return }
   # Runs `nix flake update` against the repo without changing your shell cwd.
-  ^nix -C $os_repo flake update
+  # (nix has no -C/--cwd flag; --flake selects the flake to operate on)
+  ^nix flake update --flake $os_repo
 }
 def upplasma [] {
   if (_nixos-only "upplasma") { return }
