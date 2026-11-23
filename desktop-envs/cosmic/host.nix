@@ -1,4 +1,4 @@
-{ modules, ... }:
+{ modules, pkgs, ... }:
 {
   # Fixed warm color temperature workaround (declares services.drm-colortemp).
   imports = [ modules."drm-colortemp" ];
@@ -13,4 +13,10 @@
     # LUT on every VT switch while the compositor releases DRM master.
     drm-colortemp.enable = true;
   };
+
+  environment.systemPackages = with pkgs; [
+    simple-scan
+    cosmic-ext-applet-weather
+    cosmic-ext-applet-minimon
+  ];
 }
