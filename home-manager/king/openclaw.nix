@@ -1,8 +1,12 @@
 { config, pkgs, nixosConfig, ... }:
 
 {
-  # `openclaw` CLI for pairing / debugging (gateway runs as its own user service)
-  home.packages = [ pkgs.openclaw ];
+  # Note: no `home.packages = [ pkgs.openclaw ]` here — the nix-openclaw
+  # homeManagerModule already installs the CLI (batteries-included variant).
+  # programs.git is enabled, so it wraps `openclaw` with the bundled toolchain
+  # minus git; adding plain `pkgs.openclaw` (which bundles git too) produces a
+  # second `openclaw-<version>` store path and breaks the home-manager buildEnv
+  # with a conflicting-subpath error on `bin/openclaw`.
   programs.openclaw = {
     enable = true;
 
