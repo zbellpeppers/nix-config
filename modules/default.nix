@@ -17,5 +17,4 @@
   dwarftherapist = import ./dwarftherapist;
   exiled-exchange = import ./exiled-exchange;
   scalpel = import ./scalpel;
-  goose = import ./goose;
 }

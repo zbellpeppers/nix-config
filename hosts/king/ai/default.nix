@@ -5,9 +5,6 @@
 }:
 {
   imports = [
-    # AI Harness
-    modules.goose
-
     ./agent_packages.nix
   ];
   # Necessary for game access permissions
@@ -39,5 +36,7 @@
 
     # AI Harness
     pi-coding-agent
+    goose-cli
+    goose-desktop
   ];
 }
