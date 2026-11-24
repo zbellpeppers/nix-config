@@ -26,9 +26,14 @@
 
     ## Settings (xonsh rc.xsh "Xonsh settings" section)
     shopts = {
-      core.autocd = true;          # xonsh: $AUTO_CD
+      core.autocd = true; # xonsh: $AUTO_CD
       history.ignore_dupes = true; # xonsh: $HISTCONTROL = {"ignoredups"}
-      line.auto_suggest = true;    # xonsh: $AUTO_SUGGEST_IN_COMPLETIONS
+      line.auto_suggest = true; # xonsh: $AUTO_SUGGEST_IN_COMPLETIONS
+      # The shed HM module defaults this to true (shed's own default is false).
+      # With the statline on, the line editor reserves the bottom two rows for
+      # the (empty) status line and fills every row between the prompt and it
+      # with dim vim-style `~` characters. Off = plain blank rows.
+      statline.enable = false;
     };
 
     ## Aliases (xonsh aliases.xsh, nixos host set)
