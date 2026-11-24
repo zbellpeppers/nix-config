@@ -54,6 +54,7 @@ let
             users.${username} = {
               imports = [
                 ../home-manager/${hostname}
+                inputs.shed.homeModules.shed
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -76,6 +77,7 @@ in
 
     overlays = [
       (import ../overlays/rust-app-deps.nix)
+      inputs.shed.overlays.default
     ];
 
     extraModules = [
@@ -92,6 +94,7 @@ in
       {
         programs.globalprotect-openconnect.enable = true;
       }
+      inputs.shed.nixosModules.shed
     ];
   };
 }

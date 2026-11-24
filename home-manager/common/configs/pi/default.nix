@@ -1,5 +1,7 @@
 { ... }: {
   programs.pi-coding-agent = {
+    enable = true;
+
     models = {
       providers = {
         radiance = {
@@ -21,7 +23,7 @@
     settings = {
       # Model and Thinking
       defaultProvider = "radiance";
-      defaultModels = "radiance";
+      defaultModel = "radiance";
       defaultThinkingLevel = "xhigh";
 
       # Tools
@@ -38,6 +40,9 @@
       # Resources
       packages = [
         "npm:pi-open-tui"
+      ];
+      extensions = [
+        "pi-open-tui"
       ];
     };
   };

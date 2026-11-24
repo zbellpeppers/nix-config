@@ -4,6 +4,7 @@
     ./helix
     ./nushell
     ./pi
+    ./shed
     ./starship
     ./xonsh
     ./yazi
