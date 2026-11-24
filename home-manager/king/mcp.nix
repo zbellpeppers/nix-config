@@ -77,7 +77,10 @@ in
       # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile).
       # Absolute store path so this works regardless of the spawning PATH.
       command = "${pkgs.nodejs}/bin/npx";
-      args = [ "-y" "@hypnosis/docker-mcp-server" ];
+      args = [
+        "-y"
+        "@hypnosis/docker-mcp-server"
+      ];
       description = "Docker container, image, and log management via the user-mode socket";
     };
     memory = {
