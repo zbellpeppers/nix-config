@@ -144,6 +144,12 @@
         light = "One Light";
         mode = "system";
       };
+      # Per-theme syntax overrides (1.29 schema: keyed by exact theme name,
+      # value is a style object). Brighter comments for readability.
+      theme_overrides = {
+        "One Dark Pro".syntax.comment.color = "#8b949e";
+        "One Light".syntax.comment.color = "#6b7280";
+      };
       ui_font_size = 16.0;
       use_smartcase_search = true;
       wrap_guides = [

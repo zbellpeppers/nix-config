@@ -31,7 +31,6 @@
     proton-vpn
     onlyoffice-desktopeditors
     anki-bin
-    stirling-pdf
 
     # Spell Checks and Dictionaries
     aspell

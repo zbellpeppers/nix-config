@@ -83,20 +83,6 @@ in
       ];
       description = "Docker container, image, and log management via the user-mode socket";
     };
-    memory = {
-      command = lib.getExe pkgs.mcp-server-memory;
-      env = {
-        MEMORY_FILE_PATH = "~/nix-config/memory.jsonl";
-      };
-      description = "Knowledge-graph-based memory for facts and context";
-    };
-    firecrawl = {
-      command = lib.getExe pkgs.firecrawl-mcp;
-      env = {
-        FIRECRAWL_API_KEY.file = "/run/agenix/firecrawl_api_key";
-      };
-      description = "Web scraping, search, and extraction via Firecrawl";
-    };
     searxng = {
       command = lib.getExe pkgs.mcp-searxng;
       exposure = "direct";

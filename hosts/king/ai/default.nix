@@ -28,10 +28,7 @@
     github-mcp-server
     context7-mcp
     playwright-mcp
-    firecrawl-mcp
-    codebase-memory-mcp
     mcp-server-time
-    mcp-server-memory
 
     # AI Harness
     pi-coding-agent

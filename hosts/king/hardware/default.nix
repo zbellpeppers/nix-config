@@ -61,16 +61,6 @@
     ];
   };
 
-  fileSystems."/home/zachary/Games" = {
-    device = "/dev/disk/by-label/NIX-ROOT";
-    fsType = "btrfs";
-    options = [
-      "subvol=@games"
-      "compress=lzo"
-      "noatime"
-    ];
-  };
-
   fileSystems."/boot" = {
     device = "/dev/disk/by-label/NIX-BOOT";
     fsType = "vfat";
