@@ -4,7 +4,7 @@
 }:
 {
   imports = [
-    ./agent_packages.nix
+    # ./agent_packages.nix
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {
@@ -15,7 +15,6 @@
     # AI CLI Tools
     whichllm
     huggingface-cli
-    llama-cpp-rocm
     git-xet
 
     # Tools for running MCP Servers
@@ -27,12 +26,10 @@
     mcp-searxng
     github-mcp-server
     context7-mcp
-    playwright-mcp
     mcp-server-time
 
     # AI Harness
     pi-coding-agent
-    goose-cli
-    goose-desktop
+    nur.repos.mattrobenolt.qmd # Needed for pi-memory
   ];
 }

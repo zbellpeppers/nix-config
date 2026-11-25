@@ -61,10 +61,6 @@ in
       command = lib.getExe pkgs.context7-mcp;
       description = "Fetch up-to-date documentation for libraries and frameworks";
     };
-    playwright = {
-      command = lib.getExe pkgs.playwright-mcp;
-      description = "Browser automation and web page interaction via Playwright";
-    };
     "codebase-memory" = {
       command = lib.getExe pkgs.codebase-memory-mcp;
       description = "Persistent memory and code graph analysis for codebases";

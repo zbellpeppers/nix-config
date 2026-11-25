@@ -5,15 +5,39 @@ import os
 import subprocess
 import tempfile
 import sys
+import threading
 
 git_commands = ["boot", "switch"]
 diff_commands = ["boot", "switch", "test"]
 nix_etc = "/etc/nixos"
 nix_home = os.path.join($HOME, "nix-config")
 
+def _heartbeat(stop_event):
+    # Print active nix build processes every 30s so long silent buildPhases
+    # (e.g. qmd's node `source build`) don't look like a hung rebuild.
+    while not stop_event.wait(30):
+        try:
+            out = subprocess.run(
+                ["ps", "-eo", "etime,pcpu,args"],
+                capture_output=True, text=True, timeout=5,
+            ).stdout
+        except Exception:
+            continue
+        lines = [l for l in out.splitlines() if "nixbld" in l]
+        if lines:
+            print("\n⏳ " + "  |  ".join(l.strip()[:120] for l in lines[:3]), flush=True)
+        else:
+            print("\n⏳ no active nixbld builders (evaluating, copying, or waiting)", flush=True)
+
 def build_command(command, *flags):
     cd @(nix_etc)
-    sudo nixos-rebuild @(command) @(flags)
+    stop = threading.Event()
+    t = threading.Thread(target=_heartbeat, args=(stop,), daemon=True)
+    t.start()
+    try:
+        sudo nixos-rebuild @(command) @(flags)
+    finally:
+        stop.set()
 
 def backup_helper(source, dest):
     print(f"↔️Syncing {source} TO {dest}")

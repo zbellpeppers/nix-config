@@ -40,9 +40,15 @@
       # Resources
       packages = [
         "npm:pi-open-tui"
+        "npm:billion-context"
+        "npm:pi-subagents"
+        "npm:pi-memory"
       ];
       extensions = [
         "pi-open-tui"
+        "billion-context"
+        "pi-subagents"
+        "pi-memory"
       ];
     };
   };
