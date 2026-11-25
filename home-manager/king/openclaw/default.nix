@@ -34,6 +34,12 @@
     # to keep evaluation offline/self-contained.
     bundledPlugins.goplaces.enable = false;
 
+    # Runtime plugins: JS plugin roots loaded by the gateway, installed from the
+    # pinned npm catalog by Nix (no npm CLI at build time).
+    # searxng: registers SearXNG as the built-in web_search provider, pointed at
+    # the same self-hosted instance the searxng MCP server uses.
+    runtimePlugins = [ "searxng" ];
+
     # Workspace bootstrap files: copied into ~/.openclaw/workspace/ on each
     # activation. Setting these forces agents.defaults.skipBootstrap = true, so
     # OpenClaw no longer seeds its own templates — these are the source of truth
@@ -94,6 +100,14 @@
 
       # Default model for all agents: <provider>/<model> = radiance/radiance.
       agents.defaults.model = "radiance/radiance";
+
+      # searxng runtime plugin: built-in web search against our own instance.
+      plugins.entries.searxng.config = {
+        webSearch = {
+          baseUrl = "https://searxng.bpf.onl";
+          language = "en";
+        };
+      };
 
       mcp.servers = {
         "mcp-nixos" = {
