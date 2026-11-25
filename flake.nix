@@ -37,12 +37,6 @@
     };
 
     shed.url = "github:km-clay/shed";
-
-    openclaw = {
-      url = "github:openclaw/nix-openclaw/v2026.11.6";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
   };
 
   outputs =
