@@ -34,7 +34,6 @@
       # the (empty) status line and fills every row between the prompt and it
       # with dim vim-style `~` characters. Off = plain blank rows.
       statline.enable = false;
-      prompt.expand_aliases = false;
     };
 
     ## Aliases (xonsh aliases.xsh, nixos host set)
@@ -102,12 +101,12 @@
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
       # NixOS (aliases.xsh "OS Specific -> Nixos")
-      nrt = "/home/zachary/nix-config/rebuild.xsh test";
-      nrs = "/home/zachary/nix-config/rebuild.xsh switch";
-      nrb = "/home/zachary/nix-config/rebuild.xsh boot";
-      nrbd = "/home/zachary/nix-config/rebuild.xsh dry-build";
-      nrba = "/home/zachary/nix-config/rebuild.xsh dry-activate";
-      nrbr = "/home/zachary/nix-config/rebuild.xsh dry-run";
+      nrt = "/home/zachary/nix-config/rebuild.sh test";
+      nrs = "/home/zachary/nix-config/rebuild.sh switch";
+      nrb = "/home/zachary/nix-config/rebuild.sh boot";
+      nrbd = "/home/zachary/nix-config/rebuild.sh dry-build";
+      nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
+      nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
       # The xonsh alias pointed at plasma-update.xsh, which doesn't exist;
       # the repo only has plasma-update.bash.

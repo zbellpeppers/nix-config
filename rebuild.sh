@@ -91,6 +91,12 @@ main() {
     }
     trap cleanup EXIT
 
+    # Rolling backup of shed shell history (command history AND the
+    # show_welcome flag live in this one SQLite DB), taken before anything
+    # is touched. Restore: cp ~/.local/state/shed-backups/shed_hist.db ~/.local/state/shed/
+    mkdir -p "$HOME/.local/state/shed-backups"
+    cp -a "$HOME/.local/state/shed/shed_hist.db" "$HOME/.local/state/shed-backups/shed_hist.db" 2>/dev/null || true
+
     echo "Creating safety backup of system state to $temp_build..."
     backup_helper "$nix_etc/" "$temp_build/"
 
