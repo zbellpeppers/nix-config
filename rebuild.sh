@@ -110,8 +110,10 @@ main() {
     hb=$!
 
     if sudo nixos-rebuild "$rebuild_cmd" "$@"; then
+        # No `wait $hb`: shed blocks until the heartbeat's in-flight `sleep 30`
+        # child exits (up to 30s of dead air after every rebuild). The kill is
+        # enough; the zombie is reaped at script exit (same as in cleanup).
         kill "$hb" 2>/dev/null
-        wait "$hb" 2>/dev/null
         hb=""
         echo
         echo "✅Rebuild SUCCESSFUL!"
@@ -143,7 +145,7 @@ main() {
     else
         rc=$?
         kill "$hb" 2>/dev/null
-        wait "$hb" 2>/dev/null
+        hb=""
         echo
         echo "Rebuild FAILED (exit $rc)"
         echo "Restoring original system state from backup..."
