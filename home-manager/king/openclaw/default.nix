@@ -12,6 +12,8 @@
 # module imported below; this file only fills in values.
 {
   inputs,
+  lib,
+  pkgs,
   ...
 }:
 {
@@ -37,11 +39,11 @@
     # OpenClaw no longer seeds its own templates — these are the source of truth
     # (edit them here, not in ~/.openclaw).
     workspace.bootstrapFiles = {
-      agents   = ./workspace/AGENTS.md;
-      soul     = ./workspace/SOUL.md;
+      agents = ./workspace/AGENTS.md;
+      soul = ./workspace/SOUL.md;
       identity = ./workspace/IDENTITY.md;
-      user     = ./workspace/USER.md;
-      tools    = ./workspace/TOOLS.md;
+      user = ./workspace/USER.md;
+      tools = ./workspace/TOOLS.md;
     };
 
     # Provider key + gateway token: ragenix secrets decrypt to /run/agenix/<name>,
@@ -51,6 +53,7 @@
     environment = {
       RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
       OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
+      GITHUB_PERSONAL_ACCESS_TOKEN = "/run/agenix/github_access_token";
     };
 
     config = {
@@ -84,12 +87,44 @@
           {
             id = "radiance";
             name = "radiance";
+            contextWindow = 262144;
           }
         ];
       };
 
       # Default model for all agents: <provider>/<model> = radiance/radiance.
       agents.defaults.model = "radiance/radiance";
+
+      mcp.servers = {
+        "mcp-nixos" = {
+          command = lib.getExe pkgs.mcp-nixos;
+          enabled = true;
+        };
+        context7 = {
+          command = lib.getExe pkgs.context7-mcp;
+          enabled = true;
+        };
+        docker = {
+          command = "${pkgs.nodejs}/bin/npx";
+          args = [
+            "-y"
+            "@hypnosis/docker-mcp-server"
+          ];
+          enabled = true;
+        };
+        searxng = {
+          command = lib.getExe pkgs.mcp-searxng;
+          env = {
+            SEARXNG_URL = "https://searxng.bpf.onl";
+          };
+          enabled = true;
+        };
+        github = {
+          command = lib.getExe pkgs.github-mcp-server;
+          args = [ "stdio" ];
+          enabled = true;
+        };
+      };
     };
   };
 
