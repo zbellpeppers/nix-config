@@ -34,6 +34,7 @@
       # the (empty) status line and fills every row between the prompt and it
       # with dim vim-style `~` characters. Off = plain blank rows.
       statline.enable = false;
+      prompt.expand_aliases = false;
     };
 
     ## Aliases (xonsh aliases.xsh, nixos host set)
