@@ -27,11 +27,17 @@
       };
     };
 
-    # SearXNG web search (self-hosted, key-free). Nix loads the plugin root
-    # and wires it into OpenClaw's plugins.load.paths; the provider selection
-    # and base URL below configure it. OpenClaw runs with OPENCLAW_NIX_MODE=1,
-    # so the `openclaw plugins install` CLI is not available.
-    runtimePlugins = [ "searxng" ];
+    # Runtime plugins Nix packages and loads via plugins.load.paths.
+    # OpenClaw runs with OPENCLAW_NIX_MODE=1, so the `openclaw plugins install`
+    # CLI is not available.
+    runtimePlugins = [
+      # SearXNG web search (self-hosted, key-free).
+      "searxng"
+      # exec-output compaction: keeps large nix-build/switch logs small.
+      "tokenjuice"
+      # Read-only diff viewer for agents.
+      "diffs"
+    ];
 
     # Secrets (file-backed values are read at gateway startup by the wrapper).
     # The gateway auth token MUST come from an age-backed file (never inline in
@@ -101,14 +107,20 @@
         };
       };
 
-      tools.web.search = {
-        provider = "searxng";
+      tools = {
+        web.search = {
+          maxResults = 10;
+          timeoutSeconds = 60;
+          provider = "searxng";
+        };
       };
 
-      plugins.entries.searxng.config.webSearch = {
-        baseUrl = "https://searxng.bpf.onl";
-        categories = "general";
-        language = "en";
+      plugins.entries = {
+        searxng.config.webSearch = {
+          baseUrl = "https://searxng.bpf.onl";
+          categories = "general";
+          language = "en";
+        };
       };
 
       agents = {
