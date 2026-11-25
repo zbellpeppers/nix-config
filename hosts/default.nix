@@ -78,6 +78,7 @@ in
     overlays = [
       (import ../overlays/rust-app-deps.nix)
       inputs.shed.overlays.default
+      inputs.openclaw.overlays.default
     ];
 
     extraModules = [

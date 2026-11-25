@@ -24,6 +24,12 @@
         owner = "zachary";
         mode = "0400";
       };
+      # Gateway auth token for the openclaw-gateway systemd user service.
+      openclaw-gateway-token = {
+        file = ../../../secrets/openclaw-gateway-token.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

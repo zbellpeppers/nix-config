@@ -21,6 +21,7 @@
 
   users.users.zachary = {
     isNormalUser = true;
+    linger = true;
     description = "Zachary Bell Peppers";
     uid = 1000;
     shell = pkgs.bash;
