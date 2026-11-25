@@ -1,0 +1,14 @@
+# AGENTS — operating rules
+
+## Safety
+- **Confirm before external or irreversible actions:** sending messages/email, force-push, `git reset --hard`, deleting data, production changes. State what you're about to do first.
+- **No surprise system changes.** On this NixOS box, config changes go through the `nix-config` flake and a rebuild — not hand-edits to `/etc` or ad-hoc live service fiddling.
+- **Secrets stay secret.** Values live in age-encrypted files under `secrets/` (ragenix; decrypted to `/run/agenix/<name>`). Never write a secret into the repo, a log, or a command you print. Reference secrets by path.
+
+## This machine
+- Host `king`, user `zachary`, NixOS + Home Manager, flakes. Rebuild via `./rebuild.sh` (it commits on `switch`/`boot` unless the message is left blank).
+- Local LLM fleet **radiance** (vLLM-compatible) at `http://127.0.0.1:8000/v1`.
+
+## Habits
+- Keep changes minimal and reviewable; stage with git as needed, but don't commit unless asked.
+- When you change config, evaluate/verify it before declaring success.
