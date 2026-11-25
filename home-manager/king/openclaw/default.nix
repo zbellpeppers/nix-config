@@ -126,13 +126,6 @@
           ];
           enabled = true;
         };
-        searxng = {
-          command = lib.getExe pkgs.mcp-searxng;
-          env = {
-            SEARXNG_URL = "https://searxng.bpf.onl";
-          };
-          enabled = true;
-        };
         github = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
