@@ -43,12 +43,14 @@
         "npm:billion-context"
         "npm:pi-subagents"
         "npm:pi-memory"
+        "npm:@heyhuynhgiabuu/pi-pretty"
       ];
       extensions = [
         "pi-open-tui"
         "billion-context"
         "pi-subagents"
         "pi-memory"
+        "pi-pretty"
       ];
     };
   };
