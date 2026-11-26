@@ -5,30 +5,28 @@
   ...
 }:
 let
-  # oc-rebuild: passwordless, *non-activating* rebuild entry point for the
-  # OpenClaw agent. Only the build/dry-run subcommands are allowed;
-  # switch/boot stay human-only via ./rebuild.sh. A bare invocation also
-  # refuses (rebuild.sh defaults a missing subcommand to switch).
-  rebuildExe = pkgs.writeShellScriptBin "oc-rebuild" ''
-    case "$1" in
-      test|build|dry-build|dry-activate) : ;;
-      *)
-        echo "oc-rebuild: only test/build/dry-build/dry-activate are allowed (switch/boot are human-only)." >&2
-        exit 2
-        ;;
-    esac
-    exec ${pkgs.bash}/bin/bash /home/zachary/nix-config/rebuild.sh "$@"
+  # openclaw-rebuild: the OpenClaw agent's rebuild entry point.
+  #
+  # Near carbon-copy of rebuild.sh (backup/restore, heartbeat, nvd diff,
+  # flake.lock sync) with three deltas, enforced by the script itself:
+  #   * only test/build/dry-build/dry-activate are accepted — switch/boot
+  #     stay human-only via ./rebuild.sh
+  #   * runs as ROOT via the single NOPASSWD rule below, so it makes no
+  #     nested sudo calls (rsync/nixos-rebuild/chown just run as root)
+  #   * no git add/commit/push stage (that belongs to switch/boot)
+  openclawRebuildExe = pkgs.writeShellScriptBin "openclaw-rebuild" ''
+    exec ${pkgs.bash}/bin/bash /home/zachary/nix-config/openclaw-rebuild.sh "$@"
   '';
 in
 {
-  environment.systemPackages = [ rebuildExe ];
+  environment.systemPackages = [ openclawRebuildExe ];
 
   security.sudo.extraRules = [
     {
       users = [ "zachary" ];
       commands = [
         {
-          command = lib.getExe rebuildExe;
+          command = lib.getExe openclawRebuildExe;
           options = [ "NOPASSWD" ];
         }
       ];
