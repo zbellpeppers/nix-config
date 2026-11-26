@@ -5,7 +5,18 @@
   ...
 }:
 let
+  # oc-rebuild: passwordless, *non-activating* rebuild entry point for the
+  # OpenClaw agent. Only the build/dry-run subcommands are allowed;
+  # switch/boot stay human-only via ./rebuild.sh. A bare invocation also
+  # refuses (rebuild.sh defaults a missing subcommand to switch).
   rebuildExe = pkgs.writeShellScriptBin "oc-rebuild" ''
+    case "$1" in
+      test|build|dry-build|dry-activate) : ;;
+      *)
+        echo "oc-rebuild: only test/build/dry-build/dry-activate are allowed (switch/boot are human-only)." >&2
+        exit 2
+        ;;
+    esac
     exec ${pkgs.bash}/bin/bash /home/zachary/nix-config/rebuild.sh "$@"
   '';
 in
