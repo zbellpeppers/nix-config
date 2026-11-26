@@ -1,15 +1,34 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  # king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4fc2aQSV/Uwq1/cvswakzC/XZ03XXH6W8FXPTG2ckD";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOy3yImBLDVLmm8ht4Sq/nsFsONUM9ca5zKz8Jek/foj";
   # systems = [ king ];
-in {
-  "github_access_token.age".publicKeys = [zachary];
-  "vllm_api_key.age".publicKeys = [zachary];
-  "radiance_api_key.age".publicKeys = [zachary];
-  "firecrawl_api_key.age".publicKeys = [zachary];
-  "miniflux_admin.age".publicKeys = [zachary];
-  "openclaw_gateway_token.age".publicKeys = [zachary];
+in
+{
+  "github_access_token.age".publicKeys = [
+    zachary
+    king
+  ];
+  "vllm_api_key.age".publicKeys = [
+    zachary
+    king
+  ];
+  "radiance_api_key.age".publicKeys = [
+    zachary
+    king
+  ];
+  "firecrawl_api_key.age".publicKeys = [
+    zachary
+    king
+  ];
+  "miniflux_admin.age".publicKeys = [
+    zachary
+    king
+  ];
+  "openclaw_gateway_token.age".publicKeys = [
+    zachary
+    king
+  ];
   # "syncthing_pass.age".publicKeys = [ zachary ];
   # "secret2.age".publicKeys = users ++ systems;
 }
