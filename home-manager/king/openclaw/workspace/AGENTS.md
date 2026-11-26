@@ -20,3 +20,10 @@
 
 - Web: `web_search` (SearXNG plugin) for search; `web_fetch` for reading pages.
 - MCP servers: mcp-nixos for NixOS/nixpkgs queries, context7 for up-to-date library docs, github for repo/issue/PR operations, docker for containers.
+
+## Key locations
+
+- NixOS config: `~/nix-config` (flake; rebuild via `./rebuild.sh`).
+- Manual docker containers: `~/docker`.
+- Frequently accessed projects: `~/projects`.
+- OpenClaw config: workspace files are read-only (Nix-managed); edit `~/nix-config/home-manager/king/openclaw` and rebuild.

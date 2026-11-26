@@ -1,7 +1,6 @@
 { inputs, pkgs, ... }:
 {
   nix = {
-    package = pkgs.lix;
     settings = {
       # Automatically reuse same links for multiple packages
       auto-optimise-store = true;
@@ -13,7 +12,6 @@
       # Enables Flakes and other experimental commands
       experimental-features = [
         "flakes"
-        "lix-custom-sub-commands"
         "nix-command"
       ];
 

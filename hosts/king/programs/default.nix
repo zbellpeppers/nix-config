@@ -1,9 +1,28 @@
 {
   options,
   pkgs,
+  lib,
   ...
 }:
+let
+  rebuildExe = pkgs.writeShellScriptBin "oc-rebuild" ''
+    exec ${pkgs.bash}/bin/bash /home/zachary/nix-config/rebuild.sh "$@"
+  '';
+in
 {
+  environment.systemPackages = [ rebuildExe ];
+
+  security.sudo.extraRules = [
+    {
+      users = [ "zachary" ];
+      commands = [
+        {
+          command = lib.getExe rebuildExe;
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
   programs = {
     ydotool.enable = true;
     nix-ld = {
