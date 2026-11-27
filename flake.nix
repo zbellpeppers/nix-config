@@ -41,9 +41,6 @@
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Pinned to the release the box runs; bump deliberately.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.4";
   };
 
   outputs =
