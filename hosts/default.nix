@@ -93,6 +93,7 @@ in
       {
         programs.globalprotect-openconnect.enable = true;
       }
+      inputs.hermes-agent.nixosModules.default
     ];
   };
 }

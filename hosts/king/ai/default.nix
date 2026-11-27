@@ -6,6 +6,7 @@
 {
   imports = [
     ./agent_packages.nix
+    ./hermes
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {

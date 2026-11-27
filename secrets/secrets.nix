@@ -20,6 +20,10 @@ in {
     zachary
     king
   ];
+  "radiance_api_env.age".publicKeys = [
+    zachary
+    king
+  ];
   # "syncthing_pass.age".publicKeys = [ zachary ];
   # "secret2.age".publicKeys = users ++ systems;
 }

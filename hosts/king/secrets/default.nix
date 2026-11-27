@@ -27,6 +27,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      radiance_api_env = {
+        file = ../../../secrets/radiance_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
