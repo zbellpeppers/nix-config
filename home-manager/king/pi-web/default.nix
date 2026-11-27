@@ -35,6 +35,12 @@ let
         pkgs.bash
       ]
     }:/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin"
+    # Local-network-only reverse proxy (pi.bpf.onl) — exact Host-header
+    # allow-list entry. PI_WEB_ALLOWED_HOSTS entries are normalized to
+    # bare hostname (port stripped, lowercased, trailing dot stripped), so
+    # no scheme or port. localhost/.localhost/IP access is already allowed
+    # automatically, so this entry only adds the proxy hostname.
+    "PI_WEB_ALLOWED_HOSTS=pi.bpf.onl"
   ];
 in
 {
