@@ -1,8 +1,8 @@
 { ... }: {
   imports = [
     ./alacritty
-    ./helix
     ./fish
+    ./helix
     ./starship
     ./yazi
     ./zed

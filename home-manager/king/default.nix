@@ -9,6 +9,7 @@
     ./git
     ./mcp.nix
     ./openclaw
+    ./pi
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma

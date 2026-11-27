@@ -36,6 +36,10 @@
           sha256 = "sha256-xIQ3jLOVIA3qtmRlKC9+UcsNXVJ9FesHNlFJBkqRnmo=";
         };
       }
+      {
+        name = "pisces";
+        src = pkgs.fishPlugins.pisces;
+      }
     ];
     ## Aliases (xonsh aliases.xsh, nixos host set)
     shellAliases = {
