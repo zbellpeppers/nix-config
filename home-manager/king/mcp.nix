@@ -1,50 +1,17 @@
-# Declarative MCP servers, shared between the home-manager `programs.mcp`
-# module (writes ~/.config/mcp/mcp.json for clients like zed) and pi (which
-# only reads ~/.pi/agent/mcp.json).
+# Declarative MCP servers for the home-manager `programs.mcp` module
+# (writes ~/.config/mcp/mcp.json for clients like zed).
 #
-# `programs.mcp.servers` is the single source of truth. The home-manager
-# module renders the XDG file for its supported clients; the `home.file`
-# below renders pi's file from the same attrset. Add/edit a server once.
-#
-# Field mapping to pi:
-#   command/args/env/url  — supported natively by pi
-#   description/exposure/ — freeform, passed through (pi-specific extras).
-#   toolExposure          — per-tool exposure override; keys are exact server
-#                           tool names (or * patterns), wins over server-level.
-#
-# Commands reference pkgs.* rather than /run/current-system paths so this
-# survives a wipe-and-reinstall (the old hand-maintained mcp.json did not).
-#
-# The attrset was bootstrapped from the live ~/.pi/agent/mcp.json with
-# `conf-to-nix` (modules/conf-to-nix); keep the two in sync by regenerating
-# it after any manual change.
+# pi no longer consumes this attrset: its ~/.pi/agent/mcp.json is
+# hand-maintained at home-manager/king/pi/mcp.json (installed via
+# home.file by home-manager/king/pi/default.nix). The two can drift —
+# sync manually.
 
 {
-  config,
   lib,
   pkgs,
   ...
 }:
-let
-  cfg = config.programs.mcp.servers;
-
-  # pi tolerates unknown fields and derives the transport (stdio vs http)
-  # from `command` vs `url` itself, so no `type` synthesis is needed.
-  # Env vars given as `{ file = ...; }` file refs (e.g. age secrets) are
-  # turned into a wrapper script that cats the file into the environment
-  # before exec'ing the server — the same treatment home-manager's client
-  # integrations apply, since pi's `env` values must be plain strings.
-  piServers = lib.mapAttrs (
-    name: server:
-    lib.hm.mcp.transformMcpServer {
-      inherit server;
-      extraTransforms = [ (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; }) ];
-    }
-  ) cfg;
-in
 {
-  # Writes ~/.config/mcp/mcp.json (for clients like zed) in addition to the
-  # pi file rendered below.
   programs.mcp.enable = true;
 
   programs.mcp.servers = {
@@ -113,12 +80,4 @@ in
       description = "GitHub repository, issue, PR, and code operations";
     };
   };
-
-  # pi reads user-level servers from ~/.pi/agent/mcp.json only. Render it
-  # from the shared attrset so pi tracks programs.mcp.servers exactly.
-  # NOTE: home.file keys are relative to ~/.local/share, so the ".pi" key
-  # (leading dot) is what places this under ~/.pi/.
-  home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
-    builtins.toJSON { mcpServers = piServers; }
-  );
 }

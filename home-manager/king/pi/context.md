@@ -7,15 +7,17 @@
 
 - Personal flake monorepo: hosts/king = system, home-manager/king = user, modules/ + overlays/ shared.
 - Secrets via ragenix (identical to agenix syntactically): read from /run/agenix/, never commit values.
-- Rebuilds: `sudo /etc/pi-rebuild <test|build|dry-build|dry-activate>` (passwordless via its own sudoers rule; switch/boot are human-only via ./rebuild.fish) — ask before using.
+- Agent rebuilds: `sudo /etc/pi-rebuild <build|dry-build|test|dry-activate>` (passwordless). build/dry-build are inert validation; test/dry-activate touch the running system — ask first.
+- Human activation: ./rebuild.fish (nrs/nrt/nrb) — it commits+pushes itself on switch/boot, so don't nudge git commits.
 
 # Working agreements
 
 - Be concise; token efficiency matters. Don't ask what the repo or environment already answers.
-- Always confirm before sudo, rebuilds, or other system-wide changes.
-- Commits: descriptive one-line messages, no body.
+- `sudo /etc/pi-rebuild …` is pre-authorized; any other sudo or system-wide change: confirm first.
+- Commits (when I commit): descriptive one-line messages, no body.
 
 # Extensions
 
 - pi-memory (memory_*): persist durable facts/preferences. pi-subagents: parallel/isolated work.
 - billion-context (compress/decompress): long-session context. context-mode (ctx_*): keep large output out of chat.
+- ask_user_question: ask structured questions on ambiguous requirements instead of guessing. todo: track multi-step work so progress is visible.
