@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    # ./agent_packages.nix
+    ./agent_packages.nix
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {

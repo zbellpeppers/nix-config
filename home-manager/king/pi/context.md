@@ -9,6 +9,7 @@
 - Secrets via ragenix (identical to agenix syntactically): read from /run/agenix/, never commit values.
 - Agent rebuilds: `sudo /etc/pi-rebuild <build|dry-build|test|dry-activate>` (passwordless). build/dry-build are inert validation; test/dry-activate touch the running system — ask first.
 - Human activation: ./rebuild.fish (nrs/nrt/nrb) — it commits+pushes itself on switch/boot, so don't nudge git commits.
+- Nixos hashes are easiest to find my attempting build and utilizing given hash from build log
 
 # Working agreements
 

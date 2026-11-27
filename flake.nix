@@ -47,5 +47,13 @@
     { nixpkgs, ... }@inputs:
     {
       nixosConfigurations = import ./hosts { inherit inputs nixpkgs; };
+
+      # Self-maintained packages (see modules/). Also built via the system
+      # config; exposed here for standalone building/updating:
+      #   nix build .#packages.x86_64-linux.pi-web
+      # (@agegr/pi-web — mainline pi-web, https://github.com/agegr/pi-web)
+      packages.x86_64-linux = {
+        pi-web = nixpkgs.legacyPackages.x86_64-linux.callPackage ./modules/pi-web/pi-web.nix { };
+      };
     };
 }

@@ -10,6 +10,7 @@
     ./mcp.nix
     ./openclaw
     ./pi
+    ./pi-web
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma
