@@ -7,6 +7,7 @@
   imports = [
     ../common
     ./git
+    ./hermes
     ./mcp.nix
     ./openclaw
     ./pi

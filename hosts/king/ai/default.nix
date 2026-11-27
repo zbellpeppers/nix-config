@@ -6,7 +6,6 @@
 {
   imports = [
     ./agent_packages.nix
-    ./hermes
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {
@@ -31,6 +30,7 @@
     mcp-server-time
     fff-mcp
     mcp-server-git
+    mcp-server-fetch
   ];
   # oci-container for the radiance vLLM engine:
   # https://codeberg.org/StillDeadcode/radiance
