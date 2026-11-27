@@ -2,9 +2,8 @@
   imports = [
     ./alacritty
     ./helix
+    ./fish
     ./nushell
-    ./pi
-    ./shed
     ./starship
     ./xonsh
     ./yazi

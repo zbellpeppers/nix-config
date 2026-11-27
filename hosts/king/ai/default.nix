@@ -29,9 +29,5 @@
     mcp-server-time
     fff-mcp
     mcp-server-git
-
-    # AI Harness
-    pi-coding-agent
-    nur.repos.mattrobenolt.qmd # Needed for pi-memory
   ];
 }

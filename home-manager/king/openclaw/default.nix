@@ -33,6 +33,11 @@
 
       # tokenjuice: prebuilt nix-openclaw catalog plugin package
       tokenJuicePlugin = inputs.nix-openclaw.packages.x86_64-linux.openclaw-runtime-plugin-tokenjuice;
+
+      # deep-research: hand-packaged ClawHub legacy-zip plugin (see deep-research.nix).
+      deepResearchPlugin = pkgs.callPackage ./plugins/deep-research.nix {
+        openclawPackage = inputs.nix-openclaw.packages.x86_64-linux.openclaw-gateway;
+      };
     in
     {
       enable = true;
@@ -61,6 +66,9 @@
       #                     runtimePluginSources (real runtime dep, no shipped
       #                     lockfile), so it is hand-packaged in lossless-claw.nix
       #                     (pinned npm tarballs + OpenClaw peer link).
+      #   * deep-research — ClawHub legacy-zip artifact (no npm-pack/lockfile),
+      #                     so also hand-packaged in deep-research.nix (pinned zip
+      #                     + typebox dep + OpenClaw peer link).
 
       # Workspace bootstrap files: copied into ~/.openclaw/workspace/ on each
       # activation. Setting these forces agents.defaults.skipBootstrap = true, so
@@ -103,7 +111,7 @@
         };
 
         # Default model for all agents: <provider>/<model> = radiance/radiance.
-        agents.defaults.model = "radiance/radiance";
+        agents.defaults.model = "radiance/inkling";
 
         # Local vLLM (OpenAI-compatible chat completions).
         models.providers = {
@@ -117,9 +125,14 @@
             };
             models = [
               {
-                id = "radiance";
-                name = "vLLM - Radiance";
+                id = "inkling";
+                name = "Inkling-2-Mini";
                 contextWindow = 262144;
+              }
+              {
+                id = "qwen";
+                name = "Qwen3.8-27B";
+                contextWindow = 196608;
               }
             ];
           };
@@ -131,6 +144,7 @@
             losslessClawPlugin
             searxngPlugin
             tokenJuicePlugin
+            deepResearchPlugin
           ];
           # lossless-claw registers the contextEngine; select it explicitly.
           entries.lossless-claw.enabled = true;
@@ -146,6 +160,9 @@
 
           # tokenjuice runtime plugin: compacts exec and bash tool results that can be quite noisy in context
           entries.tokenjuice.enabled = true;
+
+          # deep-research: local research state, source capture, synthesis tools.
+          entries.deep-research.enabled = true;
         };
 
         mcp.servers = {

@@ -16,6 +16,7 @@
       "git-firefly"
       "nu"
       "jinja2"
+      "fish"
     ];
     mutableUserSettings = true;
     enableMcpIntegration = true;
@@ -52,6 +53,7 @@
         r = true;
         "rainbow-csv" = true;
         nu = true;
+        fish = true;
       };
       auto_update = false;
       base_keymap = "VSCode";

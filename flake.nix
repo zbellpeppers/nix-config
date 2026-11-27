@@ -41,8 +41,6 @@
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    shed.url = "github:km-clay/shed";
   };
 
   outputs =
