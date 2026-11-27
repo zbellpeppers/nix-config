@@ -56,21 +56,21 @@
         "npm:pi-open-tui"
         "npm:billion-context"
         "npm:pi-subagents"
-        "npm:pi-memory"
         "npm:@heyhuynhgiabuu/pi-pretty"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
         "npm:context-mode"
+        "npm:pi-hermes-memory"
       ];
       extensions = [
         "pi-open-tui"
         "billion-context"
         "pi-subagents"
-        "pi-memory"
         "pi-pretty"
         "rpiv-ask-user-question"
         "rpiv-todo"
         "context-mode"
+        "npm:pi-hermes-memory"
       ];
     };
   };
@@ -93,14 +93,12 @@
         "context7" = {
           command = lib.getExe pkgs.context7-mcp;
           description = "Fetch up-to-date documentation for libraries and frameworks";
+          exposure = "direct";
         };
         "codebase-memory" = {
           command = lib.getExe pkgs.codebase-memory-mcp;
           description = "Persistent memory and code graph analysis for codebases";
-        };
-        "time" = {
-          command = lib.getExe pkgs.mcp-server-time;
-          description = "Current time and timezone conversion queries";
+          exposure = "codemode";
         };
         "docker" = {
           # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile).
