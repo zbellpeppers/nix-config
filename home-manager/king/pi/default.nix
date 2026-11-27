@@ -4,6 +4,7 @@
   ];
   programs.pi-coding-agent = {
     enable = true;
+    context = ./context.md;
 
     models = {
       providers = {

@@ -33,12 +33,36 @@ let
       exec /run/current-system/sw/bin/openclaw-rebuild "$@"
     '';
   };
+
+  # pi-rebuild: the pi agent's rebuild entry point.
+  #
+  # Fish port of openclaw-rebuild.sh with the same contract: only
+  # test/build/dry-build/dry-activate, runs as ROOT via the NOPASSWD rule
+  # below, no git commit stage.
+  piRebuildExe = pkgs.writeShellScriptBin "pi-rebuild" ''
+    exec ${pkgs.fish}/bin/fish /home/zachary/nix-config/pi-rebuild.fish "$@"
+  '';
+
+  # Stable wrapper at /etc/pi-rebuild (same rationale as /etc/openclaw-rebuild).
+  piRebuildWrapper = pkgs.writeTextFile {
+    name = "pi-rebuild-wrapper";
+    destination = "/pi-rebuild";
+    text = ''
+      #!${pkgs.fish}/bin/fish
+      exec /run/current-system/sw/bin/pi-rebuild $argv
+    '';
+  };
 in
 {
-  environment.systemPackages = [ openclawRebuildExe ];
+  environment.systemPackages = [ openclawRebuildExe piRebuildExe ];
 
   environment.etc."openclaw-rebuild" = {
     source = "${openclawRebuildWrapper}/openclaw-rebuild";
+    mode = "0755";
+  };
+
+  environment.etc."pi-rebuild" = {
+    source = "${piRebuildWrapper}/pi-rebuild";
     mode = "0755";
   };
 
@@ -48,6 +72,15 @@ in
       commands = [
         {
           command = "/etc/openclaw-rebuild";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+    {
+      users = [ "zachary" ];
+      commands = [
+        {
+          command = "/etc/pi-rebuild";
           options = [ "NOPASSWD" ];
         }
       ];
