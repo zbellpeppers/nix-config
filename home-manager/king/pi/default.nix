@@ -51,6 +51,9 @@
         "npm:pi-subagents"
         "npm:pi-memory"
         "npm:@heyhuynhgiabuu/pi-pretty"
+        "npm:@juicesharp/rpiv-ask-user-question"
+        "npm:@juicesharp/rpiv-todo"
+        "npm:context-mode"
       ];
       extensions = [
         "pi-open-tui"
@@ -58,6 +61,9 @@
         "pi-subagents"
         "pi-memory"
         "pi-pretty"
+        "rpiv-ask-user-question"
+        "rpiv-todo"
+        "context-mode"
       ];
     };
   };
