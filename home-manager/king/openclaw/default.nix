@@ -30,6 +30,9 @@
       };
       # searxng: prebuilt nix-openclaw catalog plugin package.
       searxngPlugin = inputs.nix-openclaw.packages.x86_64-linux.openclaw-runtime-plugin-searxng;
+
+      # tokenjuice: prebuilt nix-openclaw catalog plugin package
+      tokenJuicePlugin = inputs.nix-openclaw.packages.x86_64-linux.openclaw-runtime-plugin-tokenjuice;
     in
     {
       enable = true;
@@ -126,6 +129,7 @@
           load.paths = map toString [
             losslessClawPlugin
             searxngPlugin
+            tokenJuicePlugin
           ];
           # lossless-claw registers the contextEngine; select it explicitly.
           entries.lossless-claw.enabled = true;
@@ -138,6 +142,9 @@
               language = "en";
             };
           };
+
+          # tokenjuice runtime plugin: compacts exec and bash tool results that can be quite noisy in context
+          entries.tokenjuice.enabled = true;
         };
 
         mcp.servers = {
