@@ -27,6 +27,15 @@
         name = "bass";
         src = pkgs.fishPlugins.bass;
       }
+      {
+        name = "virtualfish";
+        src = pkgs.fetchFromGitHub {
+          owner = "justinmayer";
+          repo = "virtualfish";
+          rev = "2.5.9";
+          sha256 = "sha256-xIQ3jLOVIA3qtmRlKC9+UcsNXVJ9FesHNlFJBkqRnmo=";
+        };
+      }
     ];
     ## Aliases (xonsh aliases.xsh, nixos host set)
     shellAliases = {
@@ -93,12 +102,12 @@
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
       # NixOS (aliases.xsh "OS Specific -> Nixos")
-      nrt = "/home/zachary/nix-config/rebuild.sh test";
-      nrs = "/home/zachary/nix-config/rebuild.sh switch";
-      nrb = "/home/zachary/nix-config/rebuild.sh boot";
-      nrbd = "/home/zachary/nix-config/rebuild.sh dry-build";
-      nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
-      nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
+      nrt = "/home/zachary/nix-config/rebuild.fish test";
+      nrs = "/home/zachary/nix-config/rebuild.fish switch";
+      nrb = "/home/zachary/nix-config/rebuild.fish boot";
+      nrbd = "/home/zachary/nix-config/rebuild.fish dry-build";
+      nrba = "/home/zachary/nix-config/rebuild.fish dry-activate";
+      nrbr = "/home/zachary/nix-config/rebuild.fish dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
       upplasma = "/home/zachary/nix-config/plasma-update.bash";
     };
@@ -194,6 +203,9 @@
 
   programs = {
     starship.enableFishIntegration = true;
-    zoxide.enableFishIntegration = true;
+    zoxide = {
+      enable = true;
+      enableFishIntegration = true;
+    };
   };
 }
