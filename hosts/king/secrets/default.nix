@@ -32,6 +32,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      hindsight_api_env = {
+        file = ../../../secrets/hindsight_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

@@ -42,7 +42,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent";
+    # Pinned to the release the Hindsight plugin is compatible with (all of
+    # its hermes_cli imports verified present at this tag).
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.4";
   };
 
   outputs =
