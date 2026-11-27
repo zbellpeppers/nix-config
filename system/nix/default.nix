@@ -11,8 +11,10 @@
 
       # Enables Flakes and other experimental commands
       experimental-features = [
+        "blake3-hashes"
         "flakes"
         "nix-command"
+        "recursive-nix"
       ];
 
       # Set parallel http connections

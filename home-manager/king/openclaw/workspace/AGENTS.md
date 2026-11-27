@@ -27,3 +27,7 @@
 - Manual docker containers: `~/docker`.
 - Frequently accessed projects: `~/projects`.
 - OpenClaw config: workspace files are read-only (Nix-managed); edit `~/nix-config/home-manager/king/openclaw` and rebuild.
+
+## Sub-agents
+
+Spawn sub-agents (`sessions_spawn`, `runtime="subagent"`) for bounded, independent tasks with their own deliverable — a research report, a bounded file audit, a parallel look — that would otherwise bloat the current turn or duplicate work. Default to a hidden child (omit `visible`); use `context: "fork"` when the child needs the parent transcript, `context: "isolated"` when it should start clean. `subagents`/`agents_wait` to list/wait. Don't spawn a sub-agent just to read one README — that's usually more expensive than reading it directly.

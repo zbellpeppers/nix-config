@@ -54,6 +54,7 @@
       #   * searxng       — nix-openclaw catalog plugin (SearXNG as the built-in
       #                     web_search provider, same self-hosted instance the
       #                     searxng MCP server uses)
+      #   * tokenjuice    — nix-openclaw catalog plugin (compacts noisy tool results)
       #   * lossless-claw — @martian-engineering/lossless-claw (LCM: lossless
       #                     context management / compaction). NOT in the
       #                     nix-openclaw catalog and un-buildable via
