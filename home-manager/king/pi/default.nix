@@ -15,6 +15,10 @@
           baseUrl = "http://127.0.0.1:8000/v1";
           models = [
             {
+              id = "qwen";
+              contextWindow = 200000;
+            }
+            {
               id = "inkling";
               contextWindow = 262144;
             }
