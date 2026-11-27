@@ -25,7 +25,7 @@
     let
       # lossless-claw: pinned npm tarballs + typebox dep + OpenClaw peer link.
       # Built against the same gateway package the module uses.
-      losslessClawPlugin = pkgs.callPackage ./lossless-claw.nix {
+      losslessClawPlugin = pkgs.callPackage ./plugins/lossless-claw.nix {
         openclawPackage = inputs.nix-openclaw.packages.x86_64-linux.openclaw-gateway;
       };
       # searxng: prebuilt nix-openclaw catalog plugin package.
@@ -98,59 +98,45 @@
           };
         };
 
-        # Local vLLM (OpenAI-compatible chat completions).
-        models.providers.radiance = {
-          api = "openai-completions";
-          baseUrl = "http://127.0.0.1:8000/v1";
-          apiKey = {
-            source = "env";
-            provider = "default";
-            id = "RADIANCE_API_KEY";
-          };
-          models = [
-            {
-              id = "radiance";
-              name = "radiance";
-              contextWindow = 262144;
-            }
-          ];
-        };
-
-        # Context-engine + web-search plugins loaded from Nix-built package paths.
-        plugins.load.paths = map toString [
-          losslessClawPlugin
-          searxngPlugin
-        ];
-        # lossless-claw registers the contextEngine; select it explicitly.
-        plugins.entries.lossless-claw.enabled = true;
-        plugins.slots.contextEngine = "lossless-claw";
-
-        # Local llama.cpp (Vulkan) server — same OpenAI-compatible API shape as
-        # radiance. Service is OFF by default (hosts/king/ai) to avoid VRAM OOM;
-        # enable it there when testing. Select with `llama-cpp/llama-cpp`.
-        models.providers.llamaCpp = {
-          api = "openai-completions";
-          baseUrl = "http://127.0.0.1:9931/v1";
-          request = {
-            allowPrivateNetwork = true;
-          };
-          models = [
-            {
-              id = "inkling";
-              name = "Inkling-2-Mini";
-              contextWindow = 262144;
-            }
-          ];
-        };
-
         # Default model for all agents: <provider>/<model> = radiance/radiance.
         agents.defaults.model = "radiance/radiance";
 
-        # searxng runtime plugin: built-in web search against our own instance.
-        plugins.entries.searxng.config = {
-          webSearch = {
-            baseUrl = "https://searxng.bpf.onl";
-            language = "en";
+        # Local vLLM (OpenAI-compatible chat completions).
+        models.providers = {
+          radiance = {
+            api = "openai-completions";
+            baseUrl = "http://127.0.0.1:8000/v1";
+            apiKey = {
+              source = "env";
+              provider = "default";
+              id = "RADIANCE_API_KEY";
+            };
+            models = [
+              {
+                id = "radiance";
+                name = "vLLM - Radiance";
+                contextWindow = 262144;
+              }
+            ];
+          };
+        };
+
+        # Context-engine + web-search plugins loaded from Nix-built package paths.
+        plugins = {
+          load.paths = map toString [
+            losslessClawPlugin
+            searxngPlugin
+          ];
+          # lossless-claw registers the contextEngine; select it explicitly.
+          entries.lossless-claw.enabled = true;
+          slots.contextEngine = "lossless-claw";
+
+          # searxng runtime plugin: built-in web search against our own instance.
+          entries.searxng.config = {
+            webSearch = {
+              baseUrl = "https://searxng.bpf.onl";
+              language = "en";
+            };
           };
         };
 
