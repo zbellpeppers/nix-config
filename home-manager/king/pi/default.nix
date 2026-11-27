@@ -59,6 +59,8 @@
         "npm:@heyhuynhgiabuu/pi-pretty"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
+        "npm:@juicesharp/rpiv-workflow"
+        "npm:@juicesharp/rpiv-btw"
         "npm:context-mode"
         "npm:pi-hermes-memory"
       ];
@@ -69,6 +71,8 @@
         "pi-pretty"
         "rpiv-ask-user-question"
         "rpiv-todo"
+        "rpiv-workflow"
+        "rpiv-btw"
         "context-mode"
         "npm:pi-hermes-memory"
       ];
