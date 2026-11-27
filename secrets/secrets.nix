@@ -9,19 +9,7 @@ in
     zachary
     king
   ];
-  "vllm_api_key.age".publicKeys = [
-    zachary
-    king
-  ];
   "radiance_api_key.age".publicKeys = [
-    zachary
-    king
-  ];
-  "firecrawl_api_key.age".publicKeys = [
-    zachary
-    king
-  ];
-  "miniflux_admin.age".publicKeys = [
     zachary
     king
   ];
