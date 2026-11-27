@@ -43,7 +43,7 @@
     user = "1000:100";
     cmd = [
       "--config"
-      "/etc/radiance/fleet.yaml"
+      "/etc/radiance/rad_fleet.yaml"
     ];
     # Not secret; same as the compose file's ROCR_VISIBLE_DEVICES.
     environment = {
@@ -57,7 +57,7 @@
     log-driver = "json-file";
     volumes = [
       "/var/lib/ai-models:/models:ro"
-      "/home/zachary/nix-config/hosts/king/ai/radiance/fleet.yaml:/etc/radiance/fleet.yaml:ro"
+      "/home/zachary/nix-config/hosts/king/ai/radiance/rad_fleet.yaml:/etc/radiance/rad_fleet.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
     ];

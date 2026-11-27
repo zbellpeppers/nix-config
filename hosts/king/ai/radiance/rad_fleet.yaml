@@ -1,10 +1,3 @@
-# fleet.yaml
-# server:
-#   host: "0.0.0.0"
-#   port: 8000
-#   api-key-env: RADIANCE_API_KEY
-
-# cards: all
 memory:
   gpu-headroom-mib: 3072 # per card, as before
   queue-reserve: 2 # hardware queues each card keeps ready; each costs ~41 MiB of the card
