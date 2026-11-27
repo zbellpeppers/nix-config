@@ -169,6 +169,15 @@
             args = [ "stdio" ];
             enabled = true;
           };
+          "fff-mcp" = {
+            command = lib.getExe pkgs.fff-mcp;
+            args = [ "/home/zachary/nix-config" ];
+            enabled = true;
+          };
+          "mcp-server-git" = {
+            command = lib.getExe pkgs.mcp-server-git;
+            enabled = true;
+          };
         };
       };
     };

@@ -19,7 +19,7 @@
 ## Tool Usage
 
 - Web: `web_search` (SearXNG plugin) for search; `web_fetch` for reading pages.
-- MCP servers: mcp-nixos for NixOS/nixpkgs queries, context7 for up-to-date library docs, github for repo/issue/PR operations, docker for containers.
+- MCP servers: mcp-nixos for NixOS/nixpkgs queries, context7 for up-to-date library docs, github for repo/issue/PR operations, docker for containers, fff-mcp for fast file search in nix-config, mcp-server-git for git repo operations.
 
 ## Key locations
 

@@ -27,6 +27,8 @@
     github-mcp-server
     context7-mcp
     mcp-server-time
+    fff-mcp
+    mcp-server-git
 
     # AI Harness
     pi-coding-agent
