@@ -17,16 +17,37 @@ let
   openclawRebuildExe = pkgs.writeShellScriptBin "openclaw-rebuild" ''
     exec ${pkgs.bash}/bin/bash /home/zachary/nix-config/openclaw-rebuild.sh "$@"
   '';
+
+  # Stable wrapper at /etc/openclaw-rebuild. The sudoers rule matches this
+  # literal path, not the store-path symlink, so the rule survives rebuilds
+  # (the store path changes every rebuild). The wrapper resolves the live
+  # current-system target via the standard /run/current-system symlink.
+  openclawRebuildWrapper = pkgs.writeTextFile {
+    name = "openclaw-rebuild-wrapper";
+    destination = "/openclaw-rebuild";
+    text = ''
+      #!${pkgs.bash}/bin/bash
+      # Stable sudoers-matched entry point. Resolves the live current-system
+      # target — the store path changes every rebuild, so pinning it would
+      # make the sudoers rule stale.
+      exec /run/current-system/sw/bin/openclaw-rebuild "$@"
+    '';
+  };
 in
 {
   environment.systemPackages = [ openclawRebuildExe ];
+
+  environment.etc."openclaw-rebuild" = {
+    source = "${openclawRebuildWrapper}/openclaw-rebuild";
+    mode = "0755";
+  };
 
   security.sudo.extraRules = [
     {
       users = [ "zachary" ];
       commands = [
         {
-          command = lib.getExe openclawRebuildExe;
+          command = "/etc/openclaw-rebuild";
           options = [ "NOPASSWD" ];
         }
       ];
@@ -39,9 +60,9 @@ in
       libraries =
         options.programs.nix-ld.libraries.default
         ++ (with pkgs; [
-          glib # libglib-2.0.so.0, libgthread-2.0.so.0
-          libGL # libGL.so.1
-          mesa # additional GL libs
+          glib
+          libGL
+          mesa
           python313Packages.numpy
         ]);
     };

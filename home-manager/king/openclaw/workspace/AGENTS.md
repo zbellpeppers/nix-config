@@ -23,7 +23,7 @@
 
 ## Key locations
 
-- NixOS config: `~/nix-config` (flake). I may only run `openclaw-rebuild test|build|dry-build|dry-activate` (build/dry-run; no activation); `switch`/`boot` are human-only via `./rebuild.sh`.
+- NixOS config: `~/nix-config` (flake). I may only run `openclaw-rebuild test|build|dry-build|dry-activate` (build/dry-run; no activation); `switch`/`boot` are human-only via `./rebuild.sh`. Invoke it as `sudo /etc/openclaw-rebuild …` — the stable wrapper at `/etc/openclaw-rebuild` matches the sudoers rule across rebuilds (the store path changes every rebuild, so pinning it would make the rule stale).
 - Manual docker containers: `~/docker`.
 - Frequently accessed projects: `~/projects`.
 - OpenClaw config: workspace files are read-only (Nix-managed); edit `~/nix-config/home-manager/king/openclaw` and rebuild.

@@ -21,119 +21,164 @@
     inputs.nix-openclaw.homeManagerModules.openclaw
   ];
 
-  programs.openclaw = {
-    enable = true;
+  programs.openclaw =
+    let
+      # lossless-claw: pinned npm tarballs + typebox dep + OpenClaw peer link.
+      # Built against the same gateway package the module uses.
+      losslessClawPlugin = pkgs.callPackage ./lossless-claw.nix {
+        openclawPackage = inputs.nix-openclaw.packages.x86_64-linux.openclaw-gateway;
+      };
+      # searxng: prebuilt nix-openclaw catalog plugin package.
+      searxngPlugin = inputs.nix-openclaw.packages.x86_64-linux.openclaw-runtime-plugin-searxng;
+    in
+    {
+      enable = true;
 
-    # systemd user service (default on Linux); kept explicit for clarity.
-    systemd.enable = true;
+      # systemd user service (default on Linux); kept explicit for clarity.
+      systemd.enable = true;
 
-    # goplaces is the only bundled plugin that is enabled by default. Its source
-    # is a flake (github:openclaw/nix-openclaw-tools?dir=tools/goplaces) that the
-    # module resolves with builtins.getFlake, which tries to fetch + lock a flake
-    # that isn't an input here and fails the build. We don't use it, so disable it
-    # to keep evaluation offline/self-contained.
-    bundledPlugins.goplaces.enable = false;
+      # goplaces is the only bundled plugin that is enabled by default. Its source
+      # is a flake (github:openclaw/nix-openclaw-tools?dir=tools/goplaces) that the
+      # module resolves with builtins.getFlake, which tries to fetch + lock a flake
+      # that isn't an input here and fails the build. We don't use it, so disable it
+      # to keep evaluation offline/self-contained.
+      bundledPlugins.goplaces.enable = false;
 
-    # Runtime plugins: JS plugin roots loaded by the gateway, installed from the
-    # pinned npm catalog by Nix (no npm CLI at build time).
-    # searxng: registers SearXNG as the built-in web_search provider, pointed at
-    # the same self-hosted instance the searxng MCP server uses.
-    runtimePlugins = [ "searxng" ];
+      # Runtime plugins: none through the nix-openclaw catalog path. The module
+      # forbids mixing runtimePlugins with raw config.plugins.load.paths, and
+      # lossless-claw (see plugins.load.paths below) needs that raw path — so
+      # searxng moves there too. Both are Nix-built package paths:
+      #   * searxng       — nix-openclaw catalog plugin (SearXNG as the built-in
+      #                     web_search provider, same self-hosted instance the
+      #                     searxng MCP server uses)
+      #   * lossless-claw — @martian-engineering/lossless-claw (LCM: lossless
+      #                     context management / compaction). NOT in the
+      #                     nix-openclaw catalog and un-buildable via
+      #                     runtimePluginSources (real runtime dep, no shipped
+      #                     lockfile), so it is hand-packaged in lossless-claw.nix
+      #                     (pinned npm tarballs + OpenClaw peer link).
 
-    # Workspace bootstrap files: copied into ~/.openclaw/workspace/ on each
-    # activation. Setting these forces agents.defaults.skipBootstrap = true, so
-    # OpenClaw no longer seeds its own templates — these are the source of truth
-    # (edit them here, not in ~/.openclaw).
-    workspace.bootstrapFiles = {
-      agents = ./workspace/AGENTS.md;
-      soul = ./workspace/SOUL.md;
-      identity = ./workspace/IDENTITY.md;
-      user = ./workspace/USER.md;
-      tools = ./workspace/TOOLS.md;
-    };
+      # Workspace bootstrap files: copied into ~/.openclaw/workspace/ on each
+      # activation. Setting these forces agents.defaults.skipBootstrap = true, so
+      # OpenClaw no longer seeds its own templates — these are the source of truth
+      # (edit them here, not in ~/.openclaw).
+      workspace.bootstrapFiles = {
+        agents = ./workspace/AGENTS.md;
+        soul = ./workspace/SOUL.md;
+        identity = ./workspace/IDENTITY.md;
+        user = ./workspace/USER.md;
+        tools = ./workspace/TOOLS.md;
+      };
 
-    # Provider key + gateway token: ragenix secrets decrypt to /run/agenix/<name>,
-    # owned by zachary (0400). ragenix is a *system* module, so we reference the
-    # literal path (not config.age.*). nix-openclaw reads file-valued env vars at
-    # startup, so each becomes the raw secret content in the gateway env.
-    environment = {
-      RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
-      OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
-      GITHUB_PERSONAL_ACCESS_TOKEN = "/run/agenix/github_access_token";
-    };
+      # Provider key + gateway token: ragenix secrets decrypt to /run/agenix/<name>,
+      # owned by zachary (0400). ragenix is a *system* module, so we reference the
+      # literal path (not config.age.*). nix-openclaw reads file-valued env vars at
+      # startup, so each becomes the raw secret content in the gateway env.
+      environment = {
+        RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
+        OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
+        GITHUB_PERSONAL_ACCESS_TOKEN = "/run/agenix/github_access_token";
+      };
 
-    config = {
-      gateway = {
-        mode = "local";
-        # Listen on the LAN so the dashboard is reachable from other devices,
-        # secured by the token below.
-        bind = "lan";
-        auth = {
-          mode = "token";
-          # Token comes from the age secret via the env var above — never plaintext
-          # (this repo is public).
-          token = {
+      config = {
+        gateway = {
+          mode = "local";
+          # Listen on the LAN so the dashboard is reachable from other devices,
+          # secured by the token below.
+          bind = "lan";
+          auth = {
+            mode = "token";
+            # Token comes from the age secret via the env var above — never plaintext
+            # (this repo is public).
+            token = {
+              source = "env";
+              provider = "default";
+              id = "OPENCLAW_GATEWAY_TOKEN";
+            };
+          };
+        };
+
+        # Local vLLM (OpenAI-compatible chat completions).
+        models.providers.radiance = {
+          api = "openai-completions";
+          baseUrl = "http://127.0.0.1:8000/v1";
+          apiKey = {
             source = "env";
             provider = "default";
-            id = "OPENCLAW_GATEWAY_TOKEN";
+            id = "RADIANCE_API_KEY";
+          };
+          models = [
+            {
+              id = "radiance";
+              name = "radiance";
+              contextWindow = 262144;
+            }
+          ];
+        };
+
+        # Context-engine + web-search plugins loaded from Nix-built package paths.
+        plugins.load.paths = map toString [
+          losslessClawPlugin
+          searxngPlugin
+        ];
+        # lossless-claw registers the contextEngine; select it explicitly.
+        plugins.entries.lossless-claw.enabled = true;
+        plugins.slots.contextEngine = "lossless-claw";
+
+        # Local llama.cpp (Vulkan) server — same OpenAI-compatible API shape as
+        # radiance. Service is OFF by default (hosts/king/ai) to avoid VRAM OOM;
+        # enable it there when testing. Select with `llama-cpp/llama-cpp`.
+        models.providers.llamaCpp = {
+          api = "openai-completions";
+          baseUrl = "http://127.0.0.1:9931/v1";
+          request = {
+            allowPrivateNetwork = true;
+          };
+          models = [
+            {
+              id = "inkling";
+              name = "Inkling-2-Mini";
+              contextWindow = 262144;
+            }
+          ];
+        };
+
+        # Default model for all agents: <provider>/<model> = radiance/radiance.
+        agents.defaults.model = "radiance/radiance";
+
+        # searxng runtime plugin: built-in web search against our own instance.
+        plugins.entries.searxng.config = {
+          webSearch = {
+            baseUrl = "https://searxng.bpf.onl";
+            language = "en";
+          };
+        };
+
+        mcp.servers = {
+          "mcp-nixos" = {
+            command = lib.getExe pkgs.mcp-nixos;
+            enabled = true;
+          };
+          context7 = {
+            command = lib.getExe pkgs.context7-mcp;
+            enabled = true;
+          };
+          docker = {
+            command = "${pkgs.nodejs}/bin/npx";
+            args = [
+              "-y"
+              "@hypnosis/docker-mcp-server"
+            ];
+            enabled = true;
+          };
+          github = {
+            command = lib.getExe pkgs.github-mcp-server;
+            args = [ "stdio" ];
+            enabled = true;
           };
         };
       };
-
-      # Local vLLM (OpenAI-compatible chat completions).
-      models.providers.radiance = {
-        api = "openai-completions";
-        baseUrl = "http://127.0.0.1:8000/v1";
-        apiKey = {
-          source = "env";
-          provider = "default";
-          id = "RADIANCE_API_KEY";
-        };
-        models = [
-          {
-            id = "radiance";
-            name = "radiance";
-            contextWindow = 262144;
-          }
-        ];
-      };
-
-      # Default model for all agents: <provider>/<model> = radiance/radiance.
-      agents.defaults.model = "radiance/radiance";
-
-      # searxng runtime plugin: built-in web search against our own instance.
-      plugins.entries.searxng.config = {
-        webSearch = {
-          baseUrl = "https://searxng.bpf.onl";
-          language = "en";
-        };
-      };
-
-      mcp.servers = {
-        "mcp-nixos" = {
-          command = lib.getExe pkgs.mcp-nixos;
-          enabled = true;
-        };
-        context7 = {
-          command = lib.getExe pkgs.context7-mcp;
-          enabled = true;
-        };
-        docker = {
-          command = "${pkgs.nodejs}/bin/npx";
-          args = [
-            "-y"
-            "@hypnosis/docker-mcp-server"
-          ];
-          enabled = true;
-        };
-        github = {
-          command = lib.getExe pkgs.github-mcp-server;
-          args = [ "stdio" ];
-          enabled = true;
-        };
-      };
     };
-  };
 
   # nix-openclaw writes only the [Unit]/[Service] sections of the gateway unit,
   # so it is installed but NOT enabled (no [Install] section → no
