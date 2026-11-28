@@ -10,22 +10,6 @@ in
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
-    # extensions = [
-    #   "nix"
-    #   "dockerfile"
-    #   "material-icon-theme"
-    #   "one-dark-pro"
-    #   "harper"
-    #   "colored-zed-icons-theme"
-    #   "rainbow-csv"
-    #   "golangci-lint"
-    #   "ansible"
-    #   "r"
-    #   "git-firefly"
-    #   "nu"
-    #   "jinja2"
-    #   "fish"
-    # ];
     mutableUserSettings = true;
     enableMcpIntegration = true;
     userSettings = {
@@ -112,9 +96,6 @@ in
         };
       };
       lsp = {
-        "xonsh-lsp" = {
-          command = [ "xonsh-lsp" ];
-        };
         nil = {
           flake = {
             autoArchive = true;
@@ -183,8 +164,8 @@ in
   # Local (non-marketplace) extension: xonsh language support, installed
   # declaratively via nix-zed-extensions. Zed only loads extensions found in
   # $XDG_DATA_HOME/zed/extensions/installed/ (it scans that directory and
-  # maintains index.json itself); buildZedExtension compiles the pinned
-  # tree-sitter grammar to wasm, bundles it, and links the result there.
+  # maintains index.json itself); buildZedRustExtension compiles the wasm extension
+  # (language + grammar + xonsh-lsp language-server wiring) to wasm, bundles it, and links the result there.
   programs.zed-editor-extensions = {
     enable = true;
     packages = with pkgs.zed-extensions; [
@@ -193,6 +174,7 @@ in
       material-icon-theme
       one-dark-pro
       toml
+      dockerfile
     ];
   };
 }

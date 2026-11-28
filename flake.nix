@@ -63,10 +63,13 @@
       # the zed-extensions flake's legacyPackages deliberately does not carry)
       packages.x86_64-linux = {
         pi-web = nixpkgs.legacyPackages.x86_64-linux.callPackage ./modules/pi-web/pi-web.nix { };
-        zed-xonsh = (import nixpkgs {
-          system = "x86_64-linux";
-          overlays = [ inputs.zed-extensions.overlays.default ];
-        }).callPackage ./modules/zed-xonsh/zed-xonsh.nix { };
+        zed-xonsh =
+          (import nixpkgs {
+            system = "x86_64-linux";
+            overlays = [ inputs.zed-extensions.overlays.default ];
+          }).callPackage
+            ./modules/zed-xonsh/zed-xonsh.nix
+            { };
         xonsh-lsp = nixpkgs.legacyPackages.x86_64-linux.callPackage ./modules/xonsh-lsp/xonsh-lsp.nix { };
       };
     };

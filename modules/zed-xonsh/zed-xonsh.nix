@@ -1,13 +1,15 @@
 {
-  buildZedExtension,
+  buildZedRustExtension,
   buildZedGrammar,
   fetchFromGitHub,
 }:
 
-buildZedExtension {
+buildZedRustExtension {
   name = "xonsh";
-  version = "0.1.0";
+  version = "0.2.0";
   src = ./extensions/xonsh;
+
+  cargoHash = "sha256-04EMIT1z8AQhmwTAJD/mQBTJbZgLQ2giCKINxKTDb1A=";
 
   grammars = [
     (buildZedGrammar (finalAttrs: {
