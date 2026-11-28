@@ -4,6 +4,7 @@
     ./helix
     ./shed
     ./starship
+    ./wezterm
     ./yazi
     ./zed
     ./zellij

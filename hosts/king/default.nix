@@ -71,7 +71,7 @@
     # Set default terminal editor to helix
     variables = {
       EDITOR = "hx";
-      VISUAL = "hx";
+      VISUAL = "zeditor";
     };
   };
 

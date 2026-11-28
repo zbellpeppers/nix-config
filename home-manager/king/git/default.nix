@@ -14,7 +14,6 @@
         st = "status";
         unstage = "reset HEAD --";
         last = "log -1 HEAD";
-        visual = "!gitk";
       };
       gpg = {
         format = "openpgp";

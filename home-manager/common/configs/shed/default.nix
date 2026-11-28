@@ -8,7 +8,7 @@
     ## Environment (xonsh rc.xsh "Enviorment" section)
     environmentVars = {
       EDITOR = "hx";
-      VISUAL = "hx";
+      VISUAL = "zeditor";
     };
 
     ## Settings (xonsh rc.xsh "Xonsh settings" section)
