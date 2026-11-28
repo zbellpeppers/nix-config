@@ -1,6 +1,7 @@
 {
   desktop,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -15,4 +16,7 @@
     ./plasma
   ];
   home.stateVersion = "26.05";
+  home.packages = with pkgs; [
+    opencode
+  ];
 }
