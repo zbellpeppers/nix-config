@@ -80,7 +80,7 @@ in {
       };
       model = {
         provider = "custom";
-        default = "qwen";
+        default = "inkling";
       };
       # Web search via SearXNG (search-only backend; web_extract falls back
       # to the keyless free-tier ring unless an extract provider key is added).
@@ -182,7 +182,7 @@ in {
       Environment = [
         "HINDSIGHT_API_RERANKER_PROVIDER=rrf"
         "HINDSIGHT_API_LLM_PROVIDER=openai"
-        "HINDSIGHT_API_LLM_MODEL=qwen"
+        "HINDSIGHT_API_LLM_MODEL=inkling"
         "HINDSIGHT_API_LLM_BASE_URL=http://127.0.0.1:8000/v1"
         "HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai"
         "HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=gemma2"
