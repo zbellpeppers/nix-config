@@ -19,7 +19,7 @@
           models = [
             {
               id = "qwen";
-              contextWindow = 262144;
+              contextWindow = 200000;
             }
             {
               id = "inkling";
@@ -33,7 +33,7 @@
     settings = {
       # Model and Thinking
       defaultProvider = "radiance";
-      defaultModel = "qwen";
+      defaultModel = "inkling";
 
       # Tools
       defaultTools = [

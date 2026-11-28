@@ -7,7 +7,7 @@ models:
   inkling:
     model: /models/inkling-2-mini-iq4r-v4.rad
     tp: 1
-    max-num-seqs: 4
+    max-num-seqs: 2
     max-model-len: 200000
     kv-cache-dtype: i8
     mm-max-patches: 0
@@ -18,7 +18,7 @@ models:
     model: /models/swift15-27b-w4a16.rad
     override-chat-template: /chat-templates/default.jinja
     tp: 1
-    max-num-seqs: 4
+    max-num-seqs: 2
     max-model-len: 200000
     kv-cache-dtype: i8
     mm-max-patches: 0
