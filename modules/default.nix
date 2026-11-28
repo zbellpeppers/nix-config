@@ -12,8 +12,9 @@
 # To add a new module/package: create modules/<name>/default.nix, then
 # add one line here. No call sites need to know about the relative path.
 {
-  drm-colortemp = import ./drm-colortemp;
+  alma = import ./alma;
   conf-to-nix = import ./conf-to-nix;
+  drm-colortemp = import ./drm-colortemp;
   exiled-exchange = import ./exiled-exchange;
   scalpel = import ./scalpel;
 }

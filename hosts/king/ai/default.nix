@@ -32,12 +32,9 @@
     mcp-server-git
     mcp-server-fetch
   ];
+
   # oci-container for the radiance vLLM engine:
   # https://codeberg.org/StillDeadcode/radiance
-  # Runs the fleet server as a systemd-managed docker container (docker-radiance.service).
-  # The API key enters via environmentFiles (the radiance_oci_env age secret), never on the CLI.
-  # seccomp=unconfined because dockerd's default profile refuses io_uring and the NUMA calls the
-  # ROCm runtime needs (see the compose file's seccomp-radiance.json).
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
     image = "stilldeadcode/radiance:latest";
