@@ -6,10 +6,11 @@
 # nix-config repo (~/nix-config)
 
 - Personal flake monorepo: hosts/king = system, home-manager/king = user, modules/ + overlays/ shared.
+- Shell is unified on shed (login shell + all root-level scripts use #!/usr/bin/env shed). Don't introduce fish/xonsh/bash scripts.
 - Secrets via ragenix (identical to agenix syntactically): read from /run/agenix/, never commit values.
 - Agent rebuilds: `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|test|dry-activate>` (passwordless). build/dry-build are inert validation; test/dry-activate touch the running system — ask first.
 - Human activation: ./rebuild.sh (nrs/nrt/nrb) — it commits+pushes itself on switch/boot, so don't nudge git commits.
-- Nixos hashes are easiest to find my attempting build and utilizing given hash from build log
+- Nixos hashes are easiest to find by attempting a build and using the hash given in the build log
 
 # sudo quirk (important)
 
@@ -19,12 +20,6 @@
 
 # Working agreements
 
-- Be concise; token efficiency matters. Don't ask what the repo or environment already answers.
+- Don't ask what the repo or environment already answers.
 - `/run/wrappers/bin/sudo /etc/agent-nix-rebuild …` is pre-authorized; any other sudo or system-wide change: confirm first.
 - Commits (when I commit): descriptive one-line messages, no body.
-
-# Extensions
-
-- pi-hermes-memory (memory_*): persist durable facts/preferences. pi-subagents: parallel/isolated work.
-- ponytail: lazy senior dev mode (ponytail skills).
-- ask_user_question: ask structured questions on ambiguous requirements instead of guessing. todo: track multi-step work so progress is visible.

@@ -92,9 +92,7 @@
       nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
       nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
-      # The xonsh alias pointed at plasma-update.xsh, which doesn't exist;
-      # the repo only has plasma-update.bash.
-      upplasma = "/home/zachary/nix-config/plasma-update.bash";
+      upplasma = "/home/zachary/nix-config/plasma-update.sh";
     };
 
     ## Functions (xonsh rc.xsh _extract / _checkport, ported to POSIX)

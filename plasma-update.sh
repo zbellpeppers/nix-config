@@ -1,14 +1,14 @@
-#!/usr/bin/env bash
+#!/usr/bin/env shed
 #
-# plasma-update.bash — re-dump the current Plasma/KDE config into the Nix module
-# (migrated from plasma-update.zsh)
+# plasma-update.sh — re-dump the current Plasma/KDE config into the Nix module
+# (migrated from plasma-update.zsh, then plasma-update.bash)
 #
 # Runs `nix run github:nix-community/plasma-manager`, which prints the current
 # KDE configuration as a Nix attribute set. That output is wrapped in the
 # module header and written to home-manager/$user/plasma-manager.nix.
 
 user=$(hostname)
-plasma_conf="$HOME/nix-config/home-manager/$user/plasma-manager.nix"
+plasma_conf="$HOME/nix-config/home-manager/$user/plasma/plasma-manager.nix"
 
 echo "Dumping plasma configuration file"
 dumped_conf=$(nix run github:nix-community/plasma-manager)
