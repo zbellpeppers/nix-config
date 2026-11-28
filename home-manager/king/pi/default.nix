@@ -55,7 +55,6 @@
         "npm:@juicesharp/rpiv-todo"
         "npm:@juicesharp/rpiv-workflow"
         "npm:@juicesharp/rpiv-btw"
-        "npm:context-mode"
         "npm:pi-hermes-memory"
         "npm:@dietrichgebert/ponytail"
       ];
@@ -67,7 +66,6 @@
         "rpiv-todo"
         "rpiv-workflow"
         "rpiv-btw"
-        "context-mode"
         "pi-hermes-memory"
         "ponytail"
       ];
