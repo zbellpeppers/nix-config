@@ -42,8 +42,6 @@
     };
 
     shed.url = "github:km-clay/shed";
-
-    nix-openclaw.url = "github:openclaw/nix-openclaw";
   };
 
   outputs =

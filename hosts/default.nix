@@ -55,7 +55,6 @@ let
               imports = [
                 ../home-manager/${hostname}
                 inputs.shed.homeModules.shed
-                inputs.nix-openclaw.homeManagerModules.openclaw
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -81,7 +80,6 @@ in
       (import ../overlays/rust-app-deps.nix)
       inputs.zed-extensions.overlays.default
       inputs.shed.overlays.default
-      inputs.nix-openclaw.overlays.default
     ];
 
     extraModules = [
