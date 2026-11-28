@@ -3,7 +3,7 @@ name = "Xonsh"
 version = "0.1.0"
 schema_version = 2
 description = "Xonsh language support (syntax highlighting, folding, injection of embedded Python/shell)"
-authors = [{ name = "Zachary" }]
+authors = ["Zachary"]
 repository = "https://github.com/FoamScience/tree-sitter-xonsh"
 
 [grammars.xonsh]

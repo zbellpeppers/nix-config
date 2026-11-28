@@ -1,24 +1,27 @@
-{ pkgs, ... }: {
+{
+  pkgs,
+  ...
+}:
+{
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
-    package = pkgs.zed-editor-fhs;
-    extensions = [
-      "nix"
-      "dockerfile"
-      "material-icon-theme"
-      "one-dark-pro"
-      "harper"
-      "colored-zed-icons-theme"
-      "rainbow-csv"
-      "golangci-lint"
-      "ansible"
-      "r"
-      "git-firefly"
-      "nu"
-      "jinja2"
-      "fish"
-    ];
+    # extensions = [
+    #   "nix"
+    #   "dockerfile"
+    #   "material-icon-theme"
+    #   "one-dark-pro"
+    #   "harper"
+    #   "colored-zed-icons-theme"
+    #   "rainbow-csv"
+    #   "golangci-lint"
+    #   "ansible"
+    #   "r"
+    #   "git-firefly"
+    #   "nu"
+    #   "jinja2"
+    #   "fish"
+    # ];
     mutableUserSettings = true;
     enableMcpIntegration = true;
     userSettings = {
@@ -102,6 +105,11 @@
         };
       };
       lsp = {
+        nil = {
+          flake = {
+            autoArchive = true;
+          };
+        };
         nixd = {
           settings = {
             formatting = {
@@ -162,12 +170,18 @@
     };
   };
 
-  # Local (non-marketplace) extension: xonsh language support. Zed loads any
-  # directory under $XDG_CONFIG_HOME/zed/extensions/ on startup and builds the
-  # tree-sitter grammar itself from the repository/rev pinned in
-  # extension.toml — no marketplace install needed.
-  home.file."$XDG_CONFIG_HOME/zed/extensions/xonsh" = {
-    source = ./extensions/xonsh;
-    recursive = true;
+  # Local (non-marketplace) extension: xonsh language support, installed
+  # declaratively via nix-zed-extensions. Zed only loads extensions found in
+  # $XDG_DATA_HOME/zed/extensions/installed/ (it scans that directory and
+  # maintains index.json itself); buildZedExtension compiles the pinned
+  # tree-sitter grammar to wasm, bundles it, and links the result there.
+  programs.zed-editor-extensions = {
+    enable = true;
+    packages = with pkgs.zed-extensions; [
+      (pkgs.callPackage ../../../../modules/zed-xonsh/zed-xonsh.nix { })
+      nix
+      material-icon-theme
+      one-dark-pro
+    ];
   };
 }

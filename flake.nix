@@ -41,6 +41,11 @@
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    zed-extensions = {
+      url = "github:SwornSystems/nix-zed-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -52,8 +57,16 @@
       # config; exposed here for standalone building/updating:
       #   nix build .#packages.x86_64-linux.pi-web
       # (@agegr/pi-web — mainline pi-web, https://github.com/agegr/pi-web)
+      #   nix build .#packages.x86_64-linux.zed-xonsh
+      # (local Zed extension, tree-sitter xonsh grammar compiled to wasm via
+      # nix-zed-extensions; needs pkgs with the zed-extensions overlay, which
+      # the zed-extensions flake's legacyPackages deliberately does not carry)
       packages.x86_64-linux = {
         pi-web = nixpkgs.legacyPackages.x86_64-linux.callPackage ./modules/pi-web/pi-web.nix { };
+        zed-xonsh = (import nixpkgs {
+          system = "x86_64-linux";
+          overlays = [ inputs.zed-extensions.overlays.default ];
+        }).callPackage ./modules/zed-xonsh/zed-xonsh.nix { };
       };
     };
 }
