@@ -2,7 +2,7 @@
   programs.wezterm = {
     enable = true;
     settings = {
-      color_scheme = "One Dark (Gogh)";      window_background_opacity = 0.9;
+      color_scheme = "Kanagawa (Gogh)";      window_background_opacity = 0.9;
       scrollback_lines = 25000;
       font =
         lib.generators.mkLuaInline ''
