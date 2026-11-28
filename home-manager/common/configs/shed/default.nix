@@ -2,19 +2,6 @@
 {
   # shed (https://github.com/km-clay/shed) — a modern POSIX shell with a
   # modal line editor, SQLite history, autocmds, and a starship-able prompt.
-  #
-  # This is a port of the xonsh config (home-manager/common/configs/xonsh/,
-  # rc.xsh + aliases.xsh). The `programs.shed.*` options are defined by the
-  # shed flake's home-manager module (imported in hosts/default.nix) and
-  # rendered into ~/.config/shed/shedrc.
-  #
-  # Dropped from the xonsh config (no shed equivalent):
-  #   - xontrib load vox / jedi / direnv   (Python completions & dir envs)
-  #   - $COMPLETIONS_CONFIRM               (shed: tab inserts, Enter runs)
-  #   - $XONSH_AUTOPAIR, $XONSH_SHOW_TRACEBACK
-  #   - $XONSH_HISTORY_BACKEND = sqlite    (shed history is SQLite natively)
-  #   - $OS detection + darwin aliases     (NixOS host only, per request)
-  #   - confal                             (aliases now live in default.nix)
   programs.shed = {
     enable = true;
 
@@ -26,14 +13,11 @@
 
     ## Settings (xonsh rc.xsh "Xonsh settings" section)
     shopts = {
-      core.autocd = true; # xonsh: $AUTO_CD
-      history.ignore_dupes = true; # xonsh: $HISTCONTROL = {"ignoredups"}
-      line.auto_suggest = true; # xonsh: $AUTO_SUGGEST_IN_COMPLETIONS
-      # The shed HM module defaults this to true (shed's own default is false).
-      # With the statline on, the line editor reserves the bottom two rows for
-      # the (empty) status line and fills every row between the prompt and it
-      # with dim vim-style `~` characters. Off = plain blank rows.
-      statline.enable = false;
+      core.autocd = true;
+      history.ignore_dupes = true;
+      line.auto_suggest = true;
+      statline.enable = false; # Remove all rows starting with ~ in terminal
+      prompt.expand_aliases = false; # Stop aliases from being expanded into their full command
     };
 
     ## Aliases (xonsh aliases.xsh, nixos host set)
@@ -181,6 +165,17 @@
 
     ## PATH additions + starship prompt (xonsh rc.xsh)
     extraPreConfig = ''
+      # NixOS puts /run/wrappers/bin FIRST in PATH so setuid wrappers
+      # (sudo, su) resolve before the store binary, which Nix refuses to
+      # make setuid and so is unusable. shed does not source /etc/profile,
+      # so the wrappers dir must be added here — same effect as
+      # `export PATH="/run/wrappers/bin:$PATH"` in /etc/set-environment.
+      case ":$PATH:" in
+        *":/run/wrappers/bin:"*) ;;
+        *) PATH="/run/wrappers/bin:$PATH" ;;
+      esac
+      export PATH
+
       # xonsh rc.xsh: $PATH.append(...) for each of these
       for _p in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin"; do
         case ":$PATH:" in
