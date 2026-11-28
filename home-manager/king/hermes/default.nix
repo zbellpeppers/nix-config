@@ -85,13 +85,15 @@ in {
       # Web search via SearXNG (search-only backend; web_extract falls back
       # to the keyless free-tier ring unless an extract provider key is added).
       web.search_backend = "searxng";
-      # Hindsight as the memory provider; the built-in markdown stores are
-      # turned off so the model uses one memory system instead of split
-      # attention between two.
+      # Hindsight as the memory provider. memory_enabled / user_profile_enabled
+      # gate Hermes' built-in flat-file stores (MEMORY.md / USER.md), per the
+      # plugin README's "Disabling Hermes' built-in memory" section: both
+      # false removes the built-in memory tool entirely, leaving hindsight as
+      # the only memory system.
       memory = {
         provider = "hindsight";
-        memory_enabled = true;
-        user_profile_enabled = true;
+        memory_enabled = false;
+        user_profile_enabled = false;
       };
     };
 
