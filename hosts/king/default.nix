@@ -13,7 +13,6 @@
     ./secrets
     ./services
     modules.conf-to-nix
-    modules.xonsh-lsp
   ];
 
   environment.pathsToLink = [ "/share/zsh" ];

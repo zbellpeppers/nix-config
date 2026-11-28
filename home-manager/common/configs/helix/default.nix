@@ -2,49 +2,7 @@
   pkgs,
   lib,
   ...
-}:
-let
-  # Xonsh isn't in this nixpkgs' grammar set, so build it with the generic
-  # tree-sitter grammar builder (compiles the pre-generated src/parser.c).
-  tree-sitter-xonsh = pkgs.tree-sitter.buildGrammar {
-    language = "xonsh";
-    version = "0.2.3";
-    src = pkgs.fetchFromGitHub {
-      owner = "FoamScience";
-      repo = "tree-sitter-xonsh";
-      rev = "956a48a6c2a5644ccdb274d918355718b1ea41b5";
-      hash = "sha256-Wb/kTKRD/pU0KbjsMbdjFZtKwwCfxjDe1VhsQFMqc58=";
-    };
-  };
-
-  # Helix resolves grammars/queries via a priority list of runtime dirs
-  # (helix-loader::prioritize_runtime_dirs). ~/.config/helix/runtime is
-  # searched BEFORE the package's HELIX_RUNTIME, so only the xonsh files come
-  # from here; every other grammar falls through to the package. The layout is
-  # grammars/<name>.so + queries/<name>/*.scm.
-  #
-  # The queries come from the vendored xonsh-queries/ dir, NOT straight from
-  # the grammar source: upstream targets Neovim and uses predicates Helix
-  # rejects (#lua-match?, and its `(#set! "priority" N))` wrapper form). Helix
-  # fails to compile the WHOLE query file on any unknown predicate, which
-  # silently kills all highlighting, so the vendored copies have those
-  # stripped (see the `)\)` -> `)` unwrapping; Helix keeps its own
-  # `#set! injection.language` predicates intact).
-  xonsh-runtime = pkgs.runCommand "helix-xonsh-runtime" { } ''
-    mkdir -p $out/grammars $out/queries/xonsh
-    install -D ${tree-sitter-xonsh}/parser $out/grammars/xonsh.so
-    cp ${./xonsh-queries}/*.scm $out/queries/xonsh/
-  '';
-in
-{
-  # Xonsh grammar + queries, injected ahead of the package runtime (see
-  # xonsh-runtime above). recursive=false -> a symlink, so the whole dir is
-  # one store path and the package's other grammars/queries are untouched.
-  home.file.".config/helix/runtime" = {
-    source = xonsh-runtime;
-    recursive = false;
-  };
-
+}: {
   programs.helix = {
     enable = true;
 
@@ -86,7 +44,6 @@ in
           "systemd"
           "toml"
           "xml"
-          "xonsh"
         ];
       };
       language = [
@@ -113,25 +70,6 @@ in
             "py"
           ];
           auto-format = true;
-        }
-        {
-          name = "xonsh";
-          scope = "source.xonsh";
-          file-types = [
-            "xsh"
-            "xonsh"
-            "xonshrc"
-          ];
-          # No .xsh formatter in nixpkgs; leave formatting to manual runs.
-          auto-format = false;
-          # Helix >= 25.11: renamed from root-markers to roots
-          roots = [
-            ".git"
-            "pyproject.toml"
-          ];
-          language-servers = [
-            "xonsh-lsp"
-          ];
         }
         {
           name = "toml";
@@ -180,12 +118,6 @@ in
         };
         nixd = {
           command = "nixd";
-        };
-        # xonsh-lsp (PyPI, run via uvx) —
-        # https://github.com/FoamScience/xonsh-language-server
-        xonsh-lsp = {
-          command = "${pkgs.uv}/bin/uvx";
-          args = [ "xonsh-lsp" ];
         };
       };
     };

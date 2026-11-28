@@ -1,12 +1,7 @@
 {
   pkgs,
   ...
-}:
-let
-  # Self-maintained Zed packages (see modules/).
-  zed-xonsh = pkgs.callPackage ../../../../modules/zed-xonsh/zed-xonsh.nix { };
-in
-{
+}: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -91,9 +86,6 @@ in
           };
           show_completion_documentation = true;
         };
-        Xonsh = {
-          language_servers = [ "xonsh-lsp" ];
-        };
       };
       lsp = {
         nil = {
@@ -161,15 +153,13 @@ in
     };
   };
 
-  # Local (non-marketplace) extension: xonsh language support, installed
-  # declaratively via nix-zed-extensions. Zed only loads extensions found in
+  # Local (non-marketplace) extensions, installed declaratively via
+  # nix-zed-extensions. Zed only loads extensions found in
   # $XDG_DATA_HOME/zed/extensions/installed/ (it scans that directory and
-  # maintains index.json itself); buildZedRustExtension compiles the wasm extension
-  # (language + grammar + xonsh-lsp language-server wiring) to wasm, bundles it, and links the result there.
+  # maintains index.json itself).
   programs.zed-editor-extensions = {
     enable = true;
     packages = with pkgs.zed-extensions; [
-      zed-xonsh
       nix
       material-icon-theme
       one-dark-pro
