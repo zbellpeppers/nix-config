@@ -90,8 +90,8 @@ in {
       # attention between two.
       memory = {
         provider = "hindsight";
-        memory_enabled = false;
-        user_profile_enabled = false;
+        memory_enabled = true;
+        user_profile_enabled = true;
       };
     };
 
