@@ -1,10 +1,5 @@
 { lib, ... }:
 {
-  imports = [
-    # Hindsight long-term memory (PostgreSQL + pgvector + hindsight-api);
-    # lives with the hermes home module for co-location.
-    ../../../home-manager/king/hermes/hindsight.nix
-  ];
   services = {
     # syncthing = {
     #   enable = true;

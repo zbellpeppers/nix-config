@@ -15,8 +15,6 @@
     modules.conf-to-nix
   ];
 
-  environment.pathsToLink = [ "/share/zsh" ];
-
   networking.hostName = "king";
 
   users.users.zachary = {
