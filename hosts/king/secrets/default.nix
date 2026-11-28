@@ -27,6 +27,19 @@
         owner = "zachary";
         mode = "0400";
       };
+      # Postgres role password for the hindsight DB. Owned by postgres (not
+      # zachary) so only the postgres user can read it; the
+      # hindsight-pg-password oneshot applies it at activation.
+      postgres_vector_password = {
+        file = ../../../secrets/postgres_vector_password.age;
+        owner = "postgres";
+        mode = "0400";
+      };
+      hindsight_api_env = {
+        file = ../../../secrets/hindsight_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

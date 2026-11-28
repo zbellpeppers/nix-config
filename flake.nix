@@ -42,6 +42,8 @@
     };
 
     shed.url = "github:km-clay/shed";
+
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
   };
 
   outputs =

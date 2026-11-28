@@ -23,6 +23,10 @@ models:
     kv-cache-dtype: i8
     mm-max-patches: 0
 
+  gemma2:
+    model: /models/embeddinggemma2-bf16.rad
+    tp: 1
+
 scheduler:
   load-timeout: 120s # a request waits this long for its model, then 503
   drain-timeout: 30s # a model being evicted gets this long to finish its requests
