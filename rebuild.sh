@@ -6,7 +6,8 @@
 # - boot/switch: git add/commit/push after success (commit message prompted)
 # - boot/switch/test: nvd diff of old vs new system after success
 # - on failure: restores /etc/nixos from the pre-rebuild backup
-# - while the build runs, prints a heartbeat of active nixbld builders every 30s
+# - --log-format bar-with-logs streams build output live, so silent buildPhases
+#   (e.g. qmd's node `source build`) don't look like a hung rebuild
 
 set -u
 
@@ -50,22 +51,6 @@ git_action_helper() {
     git push
 }
 
-# Prints active nix build processes every 30s so long silent buildPhases
-# (e.g. qmd's node `source build`) don't look like a hung rebuild.
-heartbeat() {
-    while true; do
-        sleep 30
-        builders="$(ps -eo etime,pcpu,args 2>/dev/null | grep nixbld | grep -v grep)"
-        if [ -n "$builders" ]; then
-            echo
-            echo "⏳ $(echo "$builders" | head -3 | cut -c1-120 | sed 's/^/  /')"
-        else
-            echo
-            echo "⏳ no active nixbld builders (evaluating, copying, or waiting)"
-        fi
-    done
-}
-
 main() {
     rebuild_cmd="switch"
     if [ $# -gt 0 ]; then
@@ -82,9 +67,7 @@ main() {
     old_sys="$(get_current_system "$rebuild_cmd")"
 
     temp_build="$(mktemp -d)"
-    hb=""
     cleanup() {
-        [ -n "$hb" ] && kill "$hb" 2>/dev/null
         # backup_helper copied as root, so chown back before removing
         sudo chown -R "$user" "$temp_build" 2>/dev/null
         rm -rf "$temp_build"
@@ -106,13 +89,8 @@ main() {
     echo "Attempting rebuild with command: $rebuild_cmd $*"
 
     cd "$nix_etc" || exit 1
-    heartbeat &
-    hb=$!
 
-    if sudo nixos-rebuild "$rebuild_cmd" "$@"; then
-        kill "$hb" 2>/dev/null
-        wait "$hb" 2>/dev/null
-        hb=""
+    if sudo nixos-rebuild "$rebuild_cmd" "$@" --log-format bar-with-logs; then
         echo
         echo "✅Rebuild SUCCESSFUL!"
 
@@ -142,8 +120,6 @@ main() {
         fi
     else
         rc=$?
-        kill "$hb" 2>/dev/null
-        wait "$hb" 2>/dev/null
         echo
         echo "Rebuild FAILED (exit $rc)"
         echo "Restoring original system state from backup..."
