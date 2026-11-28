@@ -5,30 +5,30 @@
   ...
 }:
 let
-  # pi-rebuild: the pi agent's rebuild entry point.
+  # agent-nix-rebuild: the pi agent's rebuild entry point.
   #
-  # Port of the human-only rebuild driver with the same contract: only
+  # Shed port of the human-only rebuild driver with the same contract: only
   # test/build/dry-build/dry-activate, runs as ROOT via the NOPASSWD rule
   # below, no git commit stage.
-  piRebuildExe = pkgs.writeShellScriptBin "pi-rebuild" ''
-    exec ${pkgs.fish}/bin/fish /home/zachary/nix-config/pi-rebuild.fish "$@"
+  agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
+    exec ${pkgs.shed}/bin/shed /home/zachary/nix-config/agent-nix-rebuild.sh "$@"
   '';
 
-  # Stable wrapper at /etc/pi-rebuild.
-  piRebuildWrapper = pkgs.writeTextFile {
-    name = "pi-rebuild-wrapper";
-    destination = "/pi-rebuild";
+  # Stable wrapper at /etc/agent-nix-rebuild.
+  agentNixRebuildWrapper = pkgs.writeTextFile {
+    name = "agent-nix-rebuild-wrapper";
+    destination = "/agent-nix-rebuild";
     text = ''
-      #!${pkgs.fish}/bin/fish
-      exec /run/current-system/sw/bin/pi-rebuild $argv
+      #!${pkgs.shed}/bin/shed
+      exec /run/current-system/sw/bin/agent-nix-rebuild "$@"
     '';
   };
 in
 {
-  environment.systemPackages = [ piRebuildExe ];
+  environment.systemPackages = [ agentNixRebuildExe ];
 
-  environment.etc."pi-rebuild" = {
-    source = "${piRebuildWrapper}/pi-rebuild";
+  environment.etc."agent-nix-rebuild" = {
+    source = "${agentNixRebuildWrapper}/agent-nix-rebuild";
     mode = "0755";
   };
 
@@ -37,7 +37,7 @@ in
       users = [ "zachary" ];
       commands = [
         {
-          command = "/etc/pi-rebuild";
+          command = "/etc/agent-nix-rebuild";
           options = [ "NOPASSWD" ];
         }
       ];
