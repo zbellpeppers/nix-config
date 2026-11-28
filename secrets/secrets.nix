@@ -20,11 +20,7 @@ in {
     zachary
     king
   ];
-  "postgres_vector_password.age".publicKeys = [
-    zachary
-    king
-  ];
-  "hindsight_api_env.age".publicKeys = [
+  "openclaw_gateway_token.age".publicKeys = [
     zachary
     king
   ];

@@ -27,6 +27,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      openclaw_gateway_token = {
+        file = ../../../secrets/openclaw_gateway_token.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
