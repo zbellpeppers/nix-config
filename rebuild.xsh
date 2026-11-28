@@ -35,7 +35,7 @@ def build_command(command, *flags):
     t = threading.Thread(target=_heartbeat, args=(stop,), daemon=True)
     t.start()
     try:
-        sudo nixos-rebuild @(command) @(flags)
+        sudo nixos-rebuild @(command) @(flags) --log-format bar-with-logs
     finally:
         stop.set()
 

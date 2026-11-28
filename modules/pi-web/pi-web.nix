@@ -20,21 +20,22 @@
 #   5. Watch for: bin/ launcher changes, dependency churn (npmDepsHash),
 #      and the .next build dir (must stay in the tarball).
 
-{ lib
-, buildNpmPackage
-, fetchurl
-, nodejs
-, python3
-, pkg-config
+{
+  lib,
+  buildNpmPackage,
+  fetchurl,
+  nodejs,
+  python3,
+  pkg-config,
 }:
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
-  version = "0.19.0";
+  version = "0.20.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@agegr/pi-web/-/pi-web-${finalAttrs.version}.tgz";
-    sha256 = "f3058bfafa763970079d5e7338b8ce327a5c2aaa666164e8671fb246674490ed";
+    sha256 = "sha256-MKp8wDaaP3b/+gOUiy9Jqzja2ahJDJ6sDakhfoMW9XI=";
   };
 
   # The tarball ships prebuilt .next/; running `next build` would need the
@@ -60,7 +61,10 @@ buildNpmPackage (finalAttrs: {
   '';
 
   # node-pty is a dependency with a native build (node-gyp).
-  nativeBuildInputs = [ python3 pkg-config ];
+  nativeBuildInputs = [
+    python3
+    pkg-config
+  ];
 
   # Fresh preview-mode secrets baked into the installed .next/. The npm
   # tarball ships .next/prerender-manifest.json with build-time preview
@@ -89,7 +93,7 @@ buildNpmPackage (finalAttrs: {
     '
   '';
 
-  npmDepsHash = "sha256-dXgeTSTX8nwEHA53sS41SuP6sIUdEbmTvmJOn3g2ydk=";
+  npmDepsHash = "sha256-t4CnB7B/3g8Bx1bqKcMRgZr3Xp9KmbjqENRg4x4ksAA=";
 
   meta = {
     description = "Web UI for the pi coding agent";

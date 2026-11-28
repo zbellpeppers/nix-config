@@ -1,0 +1,11 @@
+id = "xonsh"
+name = "Xonsh"
+version = "0.1.0"
+schema_version = 2
+description = "Xonsh language support (syntax highlighting, folding, injection of embedded Python/shell)"
+authors = [{ name = "Zachary" }]
+repository = "https://github.com/FoamScience/tree-sitter-xonsh"
+
+[grammars.xonsh]
+repository = "https://github.com/FoamScience/tree-sitter-xonsh"
+rev = "956a48a6c2a5644ccdb274d918355718b1ea41b5"

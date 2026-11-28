@@ -1,7 +1,8 @@
-{ ... }: {
+{ pkgs, ... }: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
+    package = pkgs.zed-editor-fhs;
     extensions = [
       "nix"
       "dockerfile"
@@ -159,5 +160,14 @@
         120
       ];
     };
+  };
+
+  # Local (non-marketplace) extension: xonsh language support. Zed loads any
+  # directory under $XDG_CONFIG_HOME/zed/extensions/ on startup and builds the
+  # tree-sitter grammar itself from the repository/rev pinned in
+  # extension.toml — no marketplace install needed.
+  home.file."$XDG_CONFIG_HOME/zed/extensions/xonsh" = {
+    source = ./extensions/xonsh;
+    recursive = true;
   };
 }
