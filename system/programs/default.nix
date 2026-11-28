@@ -7,7 +7,6 @@
     kdeconnect.enable = true;
     xwayland.enable = true;
     bash.enable = true;
-    zsh.enable = true;
 
     xonsh = {
       enable = true;

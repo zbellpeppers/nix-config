@@ -2,6 +2,10 @@
   pkgs,
   ...
 }:
+let
+  # Self-maintained Zed packages (see modules/).
+  zed-xonsh = pkgs.callPackage ../../../../modules/zed-xonsh/zed-xonsh.nix { };
+in
 {
   programs.zed-editor = {
     defaultEditor = true;
@@ -103,8 +107,14 @@
           };
           show_completion_documentation = true;
         };
+        Xonsh = {
+          language_servers = [ "xonsh-lsp" ];
+        };
       };
       lsp = {
+        "xonsh-lsp" = {
+          command = [ "xonsh-lsp" ];
+        };
         nil = {
           flake = {
             autoArchive = true;
@@ -178,10 +188,11 @@
   programs.zed-editor-extensions = {
     enable = true;
     packages = with pkgs.zed-extensions; [
-      (pkgs.callPackage ../../../../modules/zed-xonsh/zed-xonsh.nix { })
+      zed-xonsh
       nix
       material-icon-theme
       one-dark-pro
+      toml
     ];
   };
 }

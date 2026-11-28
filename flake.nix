@@ -67,6 +67,7 @@
           system = "x86_64-linux";
           overlays = [ inputs.zed-extensions.overlays.default ];
         }).callPackage ./modules/zed-xonsh/zed-xonsh.nix { };
+        xonsh-lsp = nixpkgs.legacyPackages.x86_64-linux.callPackage ./modules/xonsh-lsp/xonsh-lsp.nix { };
       };
     };
 }

@@ -2,7 +2,6 @@
   buildZedExtension,
   buildZedGrammar,
   fetchFromGitHub,
-  lib,
 }:
 
 buildZedExtension {

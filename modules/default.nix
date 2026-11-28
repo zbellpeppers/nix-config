@@ -17,4 +17,5 @@
   dwarftherapist = import ./dwarftherapist;
   exiled-exchange = import ./exiled-exchange;
   scalpel = import ./scalpel;
+  xonsh-lsp = import ./xonsh-lsp;
 }
