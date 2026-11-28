@@ -4,28 +4,21 @@
     nixfmt-rs
     nixd
     nil
-    dconf2nix
     nix-prefetch
     nix-prefetch-git
     nix-prefetch-github
-    nix-doc
     nvd
-    manix
-    nix-init
     any-nix-shell
 
     # CLI Tools
     wget
     pciutils
     p7zip
-    ddcutil
     unrar
-    appimage-run
     efibootmgr
     eza
     bat
     hwinfo
-    tealdeer
     grc
     age
     ethtool
@@ -43,29 +36,19 @@
     wl-clipboard-rs
     wl-clip-persist
     fd
-    sqlite
     nettools
-    bluetui
     jq
     dep-tree
 
     # GUI Tools
     mission-center
 
-    # Server tools
-    nss_latest
-
     # Programming
     harper
     go
     gotools
-    gopls
-    python313Packages.python-lsp-server
     hx-lsp
     glib
-    cargo
-    rustc
     nushell
-    python313Packages.numpy
   ];
 }

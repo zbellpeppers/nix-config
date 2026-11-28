@@ -4,7 +4,6 @@
 }:
 {
   programs = {
-    nh.enable = true;
     kdeconnect.enable = true;
     xwayland.enable = true;
     bash.enable = true;
