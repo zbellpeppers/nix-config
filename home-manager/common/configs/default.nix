@@ -1,10 +1,10 @@
 { ... }: {
   imports = [
     ./alacritty
+    ./foot
     ./helix
     ./shed
     ./starship
-    ./wezterm
     ./yazi
     ./zed
     ./zellij
