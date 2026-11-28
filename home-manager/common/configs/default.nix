@@ -2,6 +2,7 @@
   imports = [
     ./alacritty
     ./helix
+    ./shed
     ./starship
     ./xonsh
     ./yazi

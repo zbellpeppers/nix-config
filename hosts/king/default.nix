@@ -24,7 +24,7 @@
     isNormalUser = true;
     description = "Zachary Bell Peppers";
     uid = 1000;
-    shell = pkgs.bash;
+    shell = pkgs.shed;
     extraGroups = [
       "networkmanager"
       "wheel"

@@ -49,7 +49,6 @@
       # Resources
       packages = [
         "npm:pi-open-tui"
-        "npm:billion-context"
         "npm:pi-subagents"
         "npm:@heyhuynhgiabuu/pi-pretty"
         "npm:@juicesharp/rpiv-ask-user-question"
@@ -58,10 +57,10 @@
         "npm:@juicesharp/rpiv-btw"
         "npm:context-mode"
         "npm:pi-hermes-memory"
+        "npm:@dietrichgebert/ponytail"
       ];
       extensions = [
         "pi-open-tui"
-        "billion-context"
         "pi-subagents"
         "pi-pretty"
         "rpiv-ask-user-question"
@@ -69,7 +68,8 @@
         "rpiv-workflow"
         "rpiv-btw"
         "context-mode"
-        "npm:pi-hermes-memory"
+        "pi-hermes-memory"
+        "ponytail"
       ];
     };
   };
