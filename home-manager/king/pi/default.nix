@@ -4,11 +4,6 @@
   ...
 }:
 {
-  home.packages = with pkgs; [
-    # Dependency of pi-memory
-    nur.repos.mattrobenolt.qmd
-  ];
-
   programs.pi-coding-agent = {
     enable = true;
     context = ./context.md;

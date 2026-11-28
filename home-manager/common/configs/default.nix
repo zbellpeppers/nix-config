@@ -1,7 +1,6 @@
 { ... }: {
   imports = [
     ./alacritty
-    ./fish
     ./helix
     ./starship
     ./xonsh

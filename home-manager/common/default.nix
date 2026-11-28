@@ -17,11 +17,6 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
-    brave-origin
-
-    # Media
-    vlc
-    gimp
 
     # Communication
     goofcord
@@ -32,18 +27,12 @@
     onlyoffice-desktopeditors
     anki-bin
 
-    # Spell Checks and Dictionaries
-    aspell
-    aspellDicts.en
-
     # Programming
     gcc
     python313
     python313Packages.pip
     python313Packages.pynput
     lazydocker
-    harper
-    mojo-bin
 
     # General Apps
     speedcrunch

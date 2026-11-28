@@ -49,14 +49,9 @@ in
     enable = true;
 
     extraPackages = with pkgs; [
-      rust-analyzer
-      ruff
-      lua-language-server
-      jdt-language-server
       gopls
       ansible-lint
       taplo
-      docker-compose-language-service
     ];
 
     ignores = [

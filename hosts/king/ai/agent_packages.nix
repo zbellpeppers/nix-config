@@ -12,7 +12,6 @@
     unzip
     pandoc # document conversion (md, docx, pdf, ...)
     ffmpeg # audio/video processing
-    imagemagick # image processing
     yt-dlp # media/web downloads
     delta # syntax-highlighted git pager
     tesseract # OCR
