@@ -33,16 +33,21 @@
     };
 
     settings = {
+      display = {
+        skin = "dark-kanagawa";
+      };
       # Enable Hermes webapp
       webapp = {
         enabled = true;
         host = "127.0.0.1";
         port = 9120;
       };
+
       memory = {
         enabled = true;
         user_profile_enabled = true;
       };
+
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
       providers.radiance = {
         base_url = "http://127.0.0.1:8000/v1";
@@ -54,9 +59,12 @@
         provider = "radiance";
         default = "inkling";
       };
+
       # Web search via SearXNG (search-only backend; web_extract falls back
       # to the keyless free-tier ring unless an extract provider key is added).
       web.search_backend = "searxng";
+
+      # Disable metrics
       telemetry = {
         shared_metrics = {
           enabled = false;
