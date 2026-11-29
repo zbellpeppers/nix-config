@@ -192,6 +192,23 @@ in
     desktop.enable = true;
   };
 
+  # Hindsight env for the gateway unit. The gateway is a systemd --user
+  # service: it never sources ~/.hermes/.env (and home.sessionVariables
+  # would not help either — those only apply to login shells). The unit
+  # gets the non-secret values inline and the secret file via
+  # EnvironmentFile=. HINDSIGHT_API_KEY stays unset: local_embedded mode
+  # never uses the cloud key.
+  systemd.user.services.hermes-agent = {
+    Service = {
+      Environment = [
+        "HINDSIGHT_MODE=local_embedded"
+        "HINDSIGHT_API_LLM_BASE_URL=http://127.0.0.1:8000/v1"
+        "HINDSIGHT_API_RERANKER_PROVIDER=rrf"
+      ];
+      EnvironmentFile = "/run/agenix/hindsight_api_env";
+    };
+  };
+
   # Hindsight as a plain-named plugin symlink (see hindsightPlugin above):
   # memory.provider is resolved by directory name, and the module's
   # activation only prunes nix-managed-* links, so this survives.
