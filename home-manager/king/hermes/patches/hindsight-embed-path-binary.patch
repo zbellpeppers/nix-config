@@ -1,0 +1,50 @@
+--- a/hindsight_embed/daemon_embed_manager.py
++++ b/hindsight_embed/daemon_embed_manager.py
+@@ -10,6 +10,7 @@
+ import os
+ import platform
+ import re
++import shutil
+ import signal
+ import socket
+ import struct
+@@ -165,14 +166,20 @@
+ 
+     True for every uv-launched form — the ``uvx hindsight-api@<version>`` fallback and the
+     monorepo ``uv run --project <api-slim> ... hindsight-api`` dev command — because uv resolves
+-    an environment of its own, usually on a different Python than the caller. False for the
+-    installed-binary paths, which are a single executable from an environment we already share.
++    an environment of its own, usually on a different Python than the caller. Also True for a
++    ``hindsight-api`` resolved via PATH (``_find_api_command`` returns a bare basename) — e.g. the
++    nixpkgs ``hindsight-api-slim`` package, whose wrapper script execs a self-contained interpreter
++    with its own site-packages, so the caller's PYTHONPATH must not leak into the child. False for
++    the installed-binary paths, which are a single executable from an environment we already share.
+ 
+     Matched on the basename, not the literal string: the sibling candidate paths in
+     ``_find_api_command`` are returned resolved (``[str(candidate)]``), so a future change that
+-    resolves the launcher the same way must not silently stop scrubbing the env.
++    resolves the launcher the same way must not silently stop scrubbing the env. The bare-basename
++    case stays distinguished: it is the PATH lookup, never a same-venv install.
+     """
+-    return Path(cmd[0]).stem in {"uv", "uvx"}
++    if Path(cmd[0]).stem in {"uv", "uvx"}:
++        return True
++    return len(Path(cmd[0]).parts) == 1 and Path(cmd[0]).stem == "hindsight-api"
+ 
+ 
+ def _strip_parent_interpreter_env(env: dict[str, str]) -> dict[str, str]:
+@@ -605,6 +612,14 @@
+                 # uvx" fallback intentionally applies only to the sysconfig-scripts
+                 # path above (standard venv installs), not to a --target bundle.
+                 return [str(candidate)]
++
++        # Package-manager-installed binary resolved via PATH: e.g. the nixpkgs
++        # hindsight-api-slim package, which is self-contained with its own
++        # interpreter and site-packages (no uvx fetch, no ML-dependency gate).
++        # Returned as a bare basename so ``_runs_a_foreign_interpreter`` can tell
++        # it apart from a same-venv install.
++        if shutil.which(binary_name) is not None:
++            return [binary_name]
+ 
+         # Fall back to uvx for the installed version (resolved by the caller).
+         return ["uvx", f"hindsight-api@{api_version}"]

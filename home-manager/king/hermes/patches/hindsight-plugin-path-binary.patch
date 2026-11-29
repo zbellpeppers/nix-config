@@ -1,0 +1,24 @@
+--- a/embedded.py
++++ b/embedded.py
+@@ -242,12 +242,17 @@
+     False means the daemon manager falls back to ``uvx hindsight-api@<version>``, which downloads
+     the server before it can boot — the case worth warning the user about. Checks the same
+     scripts directory the manager prefers (``_find_api_command`` reads the sysconfig scripts path),
+-    plus the interpreter's own directory for layouts where they differ. A ``pip install --target``
+-    bundle is not covered, so such a user may see the notice and then no download; that way round
+-    is harmless, while missing the notice is the stall this exists to explain.
++    plus the interpreter's own directory for layouts where they differ, and PATH overall (e.g. the
++    nixpkgs hindsight-api-slim package, which the manager resolves via ``shutil.which``). A
++    ``pip install --target`` bundle is not covered by the scripts-dir check, so such a user may see
++    the notice and then no download; that way round is harmless, while missing the notice is the
++    stall this exists to explain.
+     """
+     candidates = {sysconfig.get_path("scripts"), str(Path(sys.executable).parent)}
+-    return any(shutil.which("hindsight-api", path=path) for path in candidates if path)
++    return (
++        any(shutil.which("hindsight-api", path=path) for path in candidates if path)
++        or shutil.which("hindsight-api") is not None
++    )
+ 
+ 
+ def _start_daemon(config: dict[str, str], profile: str) -> str:
