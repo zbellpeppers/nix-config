@@ -8,6 +8,7 @@
   imports = [
     ../common
     ./git
+    ./goose
     ./mcp.nix
     ./pi
     ./pi-web

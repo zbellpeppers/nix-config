@@ -1,0 +1,1 @@
+Memory: before answering anything about the user, their projects, their preferences, or recurring workflows, first check built-in memory (retrieve_memories) and use it. When you learn a durable preference, command, convention, or project fact, save it with remember_memory; if a similar entry already exists, reference it instead of creating a duplicate.
