@@ -5,7 +5,9 @@
 #     stay human-only via ./rebuild.sh
 #   * runs as ROOT via the single NOPASSWD sudoers rule for
 #     /etc/agent-nix-rebuild, so there are no nested sudo calls at all
-#   * no git add/commit/push stage (that belongs to switch/boot)
+#   * no git commit/push stage (that belongs to switch/boot); inert
+#     commands (build/dry-build/dry-activate) only mark untracked files
+#     intent-to-add, so the flake at $nix_home sees them
 #
 # On failure it restores /etc/nixos from the pre-rebuild backup.
 
@@ -26,6 +28,16 @@ case "$rebuild_cmd" in
     ;;
 esac
 shift
+
+# Untracked files (e.g. a new skill dir) are invisible to flake evaluation
+# from a git repo. Mark them intent-to-add — index-only, nothing staged,
+# no commits — so `nix eval`/`nix build .#...` from $nix_home work.
+# `test` stays strict, matching human nrt: an activated generation only
+# ever contains committed content.
+if [ "$rebuild_cmd" != "test" ]; then
+  runuser -u "$owner" -- git -C "$nix_home" add -N . \
+    || echo "⚠️  git add -N . failed (continuing)"
+fi
 
 get_current_system() {
   readlink -f /run/current-system 2>/dev/null

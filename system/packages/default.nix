@@ -39,5 +39,6 @@
     go
     gotools
     glib
+    mojo-bin
   ];
 }
