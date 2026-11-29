@@ -32,6 +32,13 @@
         owner = "zachary";
         mode = "0400";
       };
+      # Env file for the hindsight plugin: HINDSIGHT_LLM_API_KEY=<radiance key>.
+      # Encrypted with ragenix for zachary + king (see secrets/secrets.nix).
+      hindsight_api_env = {
+        file = ../../../secrets/hindsight_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

@@ -18,6 +18,9 @@
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
+      # Hindsight local_embedded LLM key (same radiance key, renamed for the
+      # plugin: HINDSIGHT_LLM_API_KEY).
+      "/run/agenix/hindsight_api_env"
     ];
 
     # Mutable agent workspace — deliberately NOT in this repo. documents/
@@ -31,6 +34,11 @@
     environment = {
       # Self-hosted SearXNG (same instance pi's mcp-searxng uses).
       SEARXNG_URL = "https://searxng.bpf.onl";
+      # Hindsight local_embedded: run the daemon against the radiance vLLM
+      # fleet. HINDSIGHT_MODE only applies until `hermes memory setup`
+      # writes config.json (the wizard sets mode/llm_provider/llm_model).
+      HINDSIGHT_MODE = "local_embedded";
+      HINDSIGHT_API_LLM_BASE_URL = "http://127.0.0.1:8000/v1";
     };
 
     settings = {
@@ -45,8 +53,11 @@
       };
 
       memory = {
-        enabled = true;
-        user_profile_enabled = true;
+        # Hindsight is the memory provider; built-in flat-file stores off so
+        # the model doesn't split between them (flip back to true to restore).
+        enabled = false;
+        user_profile_enabled = false;
+        provider = "hindsight";
       };
 
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
@@ -81,9 +92,18 @@
           "security-guidance"
           "advanced-delegation"
           "tokenjuice"
+          "hindsight"
         ];
       };
     };
+
+    # Binaries the hindsight plugin needs on the gateway's PATH: the
+    # hindsight CLI, and hindsight-api-slim (mainProgram `hindsight-api`) so
+    # local_embedded uses the store daemon instead of a uvx runtime fetch.
+    extraPackages = [
+      pkgs.hindsight-cli
+      pkgs.hindsight-api-slim
+    ];
 
     # External plugins via the module's declarative path — each is a source
     # tree (plugin.yaml + __init__.py at its root) that activation symlinks
@@ -116,6 +136,20 @@
             hash = "sha256-bgSHBxqGCapKdEq3rJ7fMaSJ0e6Uj1QpLQg70FPZGwo=";
           }
         }/src/python/tokenjuice_integrations/. $out/
+      '')
+      # Hindsight — long-term memory provider (Vectorize). Pinned to the
+      # commit in NousResearch/hermes-agent plugin-catalog/hindsight.yaml
+      # (v2.0.0), same source `hermes plugins install hindsight` would fetch.
+      (pkgs.runCommand "hindsight" { } ''
+        mkdir -p $out
+        cp -r ${
+          pkgs.fetchFromGitHub {
+            owner = "vectorize-io";
+            repo = "hindsight";
+            rev = "0aca9f80ec87237756c445ac27bf9e5affdc67fe";
+            hash = "sha256-7eG12P7synJxuxZ4Dg/resCmoM+mLFcGiKjnOwOuCYQ=";
+          }
+        }/hindsight-integrations/hermes/. $out/
       '')
     ];
 
