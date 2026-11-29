@@ -94,16 +94,26 @@
     };
   };
 
-  # hermes CLI on the user PATH + HERMES_HOME for shells, sharing state with
+  # Hermes CLI on the user PATH + HERMES_HOME for shells, sharing state with
   # the gateway user service (~/.hermes).
   programs.hermes-agent.enable = true;
 
-  # Custom skins: every .yaml in this directory is placed into
-  # ~/.hermes/skins/<name>.yaml (hermes reads custom skins from there).
-  home.file = lib.mapAttrs'
-    (name: _: lib.nameValuePair ".hermes/skins/${name}"
-      { source = ./skins + "/${name}"; })
-    (lib.filterAttrs
-      (name: type: type == "regular" && lib.hasSuffix ".yaml" name)
-      (builtins.readDir ./skins));
+  # Custom skills and skins. Every directory in ./skills/ and every .yaml in
+  # ./skins/ is placed into ~/.hermes/skills/<name>/ and ~/.hermes/skins/<name>
+  # respectively (hermes reads both at startup). Skill directories are
+  # symlinked into the store — they are read-only, so don't let the agent edit
+  # them in place; edit the repo copy instead.
+  home.file =
+    (lib.mapAttrs'
+      (name: _: lib.nameValuePair ".hermes/skills/${name}"
+        { source = ./skills + "/${name}"; })
+      (lib.filterAttrs
+        (name: type: type == "directory")
+        (builtins.readDir ./skills)))
+    // (lib.mapAttrs'
+      (name: _: lib.nameValuePair ".hermes/skins/${name}"
+        { source = ./skins + "/${name}"; })
+      (lib.filterAttrs
+        (name: type: type == "regular" && lib.hasSuffix ".yaml" name)
+        (builtins.readDir ./skins)));
 }
