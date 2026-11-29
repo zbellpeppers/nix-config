@@ -5,11 +5,11 @@
 }:
 let
   pname = "scalpel";
-  version = "1.0.5";
+  version = "1.0.6";
 
   src = fetchurl {
     url = "https://github.com/scalpelpoe/scalpel/releases/download/v${version}/Scalpel.AppImage";
-    hash = "sha256-rluRhBthCcfAuPIvcZMRm86Tyf3GOYR+blfaT2dxQx0=";
+    hash = "sha256-YfCvWCrwOWCYmcXGEraleF/QNoOEsZqg70vtjspQPVQ=";
   };
 
   appimageContents = appimageTools.extract { inherit pname version src; };

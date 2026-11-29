@@ -77,7 +77,7 @@ in
     desktop = "cosmic";
 
     overlays = [
-      (import ../overlays/rust-app-deps.nix)
+      # (import ../overlays/rust-app-deps.nix)
       inputs.zed-extensions.overlays.default
       inputs.shed.overlays.default
     ];
