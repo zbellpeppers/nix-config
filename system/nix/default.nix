@@ -4,6 +4,10 @@
     package = pkgs.lixPackageSets.stable.lix;
 
     settings = {
+      # Allow the nixpkgs 27.05 internals' `or`-as-identifier usage (lib/trivial.nix,
+      # lib/default.nix, lib/options.nix) — Lix 2.95 deprecates it; user code is clean.
+      deprecated-features = [ "or-as-identifier" ];
+
       # Automatically reuse same links for multiple packages
       auto-optimise-store = true;
 
