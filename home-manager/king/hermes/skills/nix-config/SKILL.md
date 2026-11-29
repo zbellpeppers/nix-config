@@ -1,9 +1,19 @@
 ---
 name: nix-config
-description: Conventions and commands for the nix-config flake (king) - repo layout, agent rebuilds, ragenix secrets, shed scripting. Use whenever editing anything under ~/nix-config.
+description: "Use when editing the nix-config flake."
+author: "Zachary Bell Peppers"
+version: "1"
+metadata:
+  hermes:
+    tags: [nix, nixos, home-manager, flake]
+    related_skills: [ponytail]
 ---
 
 # nix-config repo workflow
+
+## When to Use
+
+Any time you edit, debug, or validate anything under `~/nix-config` — the repo layout, rebuilds, secrets, shell conventions.
 
 Personal flake monorepo at `~/nix-config`.
 
@@ -26,6 +36,28 @@ Personal flake monorepo at `~/nix-config`.
 - Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
+
+## Hermes
+
+Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
+`default.nix` — module block (service, settings, MCP servers, documents);
+`docs/AGENTS.md` — project context installed into the workspace;
+`skins/*.yaml` — custom skins, symlinked into `~/.hermes/skins/` by the same module;
+`skills/*/SKILL.md` — custom skills, symlinked into `~/.hermes/skills/<name>/`.
+
+- Custom skills/skins are read from the store at activation and are read-only —
+  edit the repo copy, never the live symlink.
+- New skill/skin: create the directory under `skills/` or add the `.yaml` under
+  `skins/`, then `git add` the new entry — a flake can't see untracked files, so
+  the whole evaluation fails until it's tracked. The live copy only refreshes
+  on rebuild; an in-flight session keeps its loaded copy until `/new`.
+- `services.hermes-agent.documents` installs workspace files (AGENTS.md);
+  `hermesHomeFiles` would be the right option for HERMES_HOME files — check
+  whether the module supports the shape you want before hand-rolling
+  `home.file` (current setup uses `home.file` + directory-driven `mapAttrs`,
+  same pattern as skins).
+- Smoke test after a rebuild: `readlink -f ~/.hermes/skills/<name>` points at the
+  store, and the live `SKILL.md` matches the repo copy.
 
 ## Conventions
 
