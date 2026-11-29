@@ -14,7 +14,6 @@ models:
     num-speculative-tokens: 7
     draft-window: adaptive
     reasoning-effort: xhigh
-    ttl: 15m
 
   qwen:
     model: /models/swift15-27b-w4a16.rad
@@ -25,7 +24,6 @@ models:
     kv-cache-dtype: i8
     mm-max-patches: 0
     reasoning-effort: xhigh
-    ttl: 15m
 
   gemma2:
     model: /models/embeddinggemma2-bf16.rad
@@ -35,12 +33,12 @@ models:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
     tp: 1
     kv-cache-dtype: i8
+    max-num-seqs: 2
     max-model-len: 262144
     mm-max-patches: 0
     num-speculative-tokens: auto
     draft-window: adaptive
     draft-coupling: on
-    ttl: 15m
 
 scheduler:
   load-timeout: 120s # a request waits this long for its model, then 503
