@@ -8,6 +8,7 @@
     ../common
     ./git
     ./goose
+    ./hermes
     ./mcp.nix
     ./pi
     ./pi-web

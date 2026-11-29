@@ -55,6 +55,7 @@ let
               imports = [
                 ../home-manager/${hostname}
                 inputs.shed.homeModules.shed
+                inputs.hermes-agent.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -106,6 +107,7 @@ in
         programs.globalprotect-openconnect.enable = true;
       }
       inputs.shed.nixosModules.shed
+      inputs.hermes-agent.nixosModules.default
     ];
   };
 }

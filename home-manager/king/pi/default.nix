@@ -56,7 +56,6 @@
         "npm:@juicesharp/rpiv-workflow"
         "npm:@juicesharp/rpiv-btw"
         "npm:pi-hermes-memory"
-        "npm:@dietrichgebert/ponytail"
       ];
       extensions = [
         "pi-open-tui"
@@ -67,7 +66,6 @@
         "rpiv-workflow"
         "rpiv-btw"
         "pi-hermes-memory"
-        "ponytail"
       ];
     };
   };
