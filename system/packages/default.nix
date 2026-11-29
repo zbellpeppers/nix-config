@@ -3,7 +3,6 @@
     # Nix specific tooling
     nixfmt-rs
     nixd
-    nil
     nvd
 
     # CLI Tools
