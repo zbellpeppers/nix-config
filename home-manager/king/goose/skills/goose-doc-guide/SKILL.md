@@ -35,8 +35,23 @@ Prefer the `goosedocs` extension when it is active:
 Without the extension, read the doc map from
 `<docs-root>/goose-docs-map.md` and fetch pages from that root.
 
+Context7 (complementary, discovery only — when active):
+
+- `query-docs` with library ID `/websites/goose-docs_ai` — fast topical
+  search over the official docs; result snippets include source URLs that
+  name the exact pages. `/aaif-goose/goose` indexes the repo docs more
+  broadly (source-level detail) if needed.
+- Context7 serves indexed snapshots that can lag the live docs, and returns
+  snippets rather than full pages. Use it only to locate relevant pages —
+  then read the page itself from `<docs-root>` (via goosedocs or a direct
+  fetch) before citing or verifying against it.
+
 ## Steps (COMPLETE ALL BEFORE RESPONDING)
 1. **Read official docs**
+   - (Optional discovery) If Context7 is active, run `query-docs` with
+     library ID `/websites/goose-docs_ai` for the user's topic first; the
+     source URLs in its results name the relevant pages and can be fetched
+     directly from `<docs-root>` alongside the doc-map flow below.
    - Read the doc map from `<docs-root>/goose-docs-map.md`
    - Search the doc map for pages relevant to the user's topic and get the
      paths for these pages

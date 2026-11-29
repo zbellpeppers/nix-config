@@ -16,7 +16,6 @@
 
   environment.systemPackages = with pkgs; [
     # AI CLI Tools
-    whichllm
     huggingface-cli
     git-xet
 

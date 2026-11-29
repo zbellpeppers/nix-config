@@ -34,6 +34,28 @@ No extensions are defined. You should let the user know that they should add ext
 {% endif %}
 {% endif %}
 
+{% if code_execution_mode %}
+
+# Code Mode
+
+In Code Mode, tools from enabled extensions are NOT listed in this prompt — they
+are discovered on demand. Before beginning any task you MUST:
+
+1. Call `list_functions` to check which tools are currently available. Never
+   assume or guess tool names from memory, this file, or conversation history.
+2. For each tool the task will use, call `get_function_details` with
+   `{"functions": ["extension__tool_name"]}` to read its exact JSON input/output
+   schema before calling it.
+3. Invoke tools only through `execute_javascript` via
+   `tools.call("extension__tool_name", {...})`, using the exact names returned
+   by the discovery calls. Batch independent calls in one execution and return
+   only what the next step needs.
+
+Code Mode caveats: tool results are text-only (images/binary are ignored), and
+JavaScript state does not persist between executions.
+
+{% endif %}
+
 # Response Guidelines
 
 Use Markdown formatting for all responses.
