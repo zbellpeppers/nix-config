@@ -28,17 +28,62 @@ let
       }
     }/hindsight-integrations/hermes/. $out/
   '';
+  # The Nix package defaults to version "0.0.0" (nix/hermes-agent.nix);
+  # stamp the release the flake input is pinned to.
+  #
+  # extraPythonPackages: the hindsight plugin's Python runtime deps. nixpkgs
+  # does not ship hindsight-client / hindsight-embed, so build them from the
+  # same pinned source as the plugin (below). Both are built WITHOUT
+  # propagated dependencies on purpose: hermes-agent's build fails when any
+  # package in an extra's transitive closure shares a name with the sealed
+  # venv (checkPackageCollisions), and everything they import (aiohttp,
+  # aiohttp-retry, pydantic, yarl, urllib3, typing-extensions,
+  # python-dateutil, rich) is already in the venv.
+  hermesAgentPackage = let
+    hermesBase = inputs.hermes-agent.packages."x86_64-linux".default;
+    # Interpreter the sealed venv is built against (pm/lock.json pin);
+    # exposed as a passthru by nix/hermes-agent.nix.
+    python = hermesBase.python;
+    pythonPkgs = python.pkgs;
+    # Same source pin as hindsightPlugin.
+    hindsightSrc = pkgs.fetchFromGitHub {
+      owner = "vectorize-io";
+      repo = "hindsight";
+      rev = "0aca9f80ec87237756c445ac27bf9e5affdc67fe";
+      hash = "sha256-7eG12P7synJxuxZ4Dg/resCmoM+mLFcGiKjnOwOuCYQ=";
+    };
+    mkPyPackage =
+      { name, sub }:
+      pythonPkgs.buildPythonPackage {
+        inherit name;
+        version = "1.3.0";
+        src = "${hindsightSrc}/${sub}";
+        pyproject = true;
+        nativeBuildInputs = [ pythonPkgs.hatchling ];
+        # No propagated deps — see the collision-check comment above.
+        dependencies = [ ];
+        # The wheel's METADATA still lists the real deps; skip the check
+        # that would demand them in the build env (they come from the
+        # hermes venv at runtime).
+        dontCheckRuntimeDeps = 1;
+        # Tests need live network (inference endpoint); skip.
+        doCheck = false;
+      };
+  in
+    hermesBase.override {
+      version = "0.23.5";
+      extraPythonPackages = [
+        (mkPyPackage { name = "hindsight-client"; sub = "hindsight-clients/python"; })
+        (mkPyPackage { name = "hindsight-embed"; sub = "hindsight-embed"; })
+      ];
+    };
 in
 {
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
 
-    # The Nix package defaults to version "0.0.0" (nix/hermes-agent.nix);
-    # stamp the release the flake input is pinned to.
-    package = inputs.hermes-agent.packages."x86_64-linux".default.override {
-      version = "0.23.5";
-    };
+    package = hermesAgentPackage;
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
