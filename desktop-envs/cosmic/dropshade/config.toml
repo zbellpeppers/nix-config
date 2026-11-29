@@ -1,0 +1,134 @@
+# Dropshade configuration
+# Location: ~/.config/dropshade/config.toml. Changes apply as soon as the file is saved.
+# Every setting is optional; the values below are the defaults.
+
+[font]
+# An installed font family, or "monospace" for the system's default monospace font.
+family = "IosevkaTerm Nerd Font Mono"
+size = 15.0
+# Line height as a multiple of the font size.
+line_height = 1.25
+
+[appearance]
+# Built-in: "dusk" (dark), "dawn" (light). Any Alacritty theme file placed in
+# ~/.config/dropshade/themes/<name>.toml can be used by its name.
+# To follow the system's light/dark setting: theme = { dark = "dusk", light = "dawn" }
+theme = "gruvbox_dark"
+# 0.0 (fully transparent) to 1.0 (opaque).
+background_opacity = 0.94
+# Opacity of the tab bar, set apart from the background: 0.0 (fully transparent) to 1.0.
+tab_bar_opacity = 1.0
+# Space around the terminal, in pixels.
+padding = 10.0
+# Where the tabs are: "top", "bottom", "left" or "right".
+tab_bar = "top"
+# Tab width in a top or bottom bar: "fixed" (all tabs equally wide) or "fit" (each tab as
+# wide as its name, up to the same maximum).
+tab_width = "fixed"
+# "block", "beam" or "underline". Applications can still change it.
+cursor_shape = "beam"
+cursor_blink = true
+# Overlay scrollbar at the right edge, shown once there is scrollback.
+scrollbar = true
+# How much split panes without the keyboard fade, 0.0 (not at all) to 0.8.
+unfocused_pane_dim = 0.15
+
+[terminal]
+# Program to run; empty means your login shell.
+shell = "zellij"
+shell_args = []
+# Lines kept for scrolling back, or "unlimited" (kept in memory, so it can grow large).
+scrollback = 20000
+# While scrolled up, jump back to the newest output when a program prints something...
+scroll_on_output = false
+# ...or when you type into the terminal (pasting always jumps back).
+scroll_on_keystroke = true
+# Directory for the first tab; empty means your home directory.
+working_directory = ""
+# Let bash and zsh report their prompts and commands (OSC 133), for jumping between prompts,
+# selecting a command's output, and closing idle tabs without asking. Fish does this itself.
+shell_integration = true
+# Show images that programs print with the kitty graphics protocol or as sixels (kitten icat,
+# yazi, timg, chafa, img2sixel). Applies to new tabs.
+images = true
+# Give emoji that are a symbol plus U+FE0F, like ❤️ and ☀️, two cells, as kitty and Ghostty do,
+# instead of drawing them small in one. Programs that count with wcwidth (bash, zsh, vim, tmux)
+# think they take one cell, so the cursor lands a cell off after them. Programs that support
+# grapheme mode (DEC mode 2027) can switch it on themselves either way.
+wide_emoji = false
+
+[terminal.env]
+# Extra environment variables, e.g. EDITOR = "nvim"
+EDITOR = "hx"
+VISUAL = "zeditor"
+
+[input]
+# Sent for Shift+Enter unless the application uses the kitty keyboard protocol (Claude Code
+# does, and then gets Shift+Enter directly). Empty sends a plain Enter.
+shift_enter = "\u001b\r"
+# Input methods for composed and CJK text.
+ime = true
+# Also copy selected text to the clipboard (it always goes to the primary selection).
+copy_on_select = true
+
+[window]
+# How the terminal drops down. Dropshade applies these on desktops with layer shell (COSMIC,
+# KDE Plasma, Sway, Hyprland, ...), the GNOME Shell extension on GNOME, on the next show.
+# Global shortcut in GNOME accelerator syntax, e.g. "F12", "<Super>grave", "<Control><Alt>t".
+# Applied on GNOME, on COSMIC (in COSMIC's custom shortcuts) and on desktops whose portal offers
+# global shortcuts, such as KDE Plasma and Hyprland (while Dropshade runs). Elsewhere, bind
+# "dropshade toggle" to a key in the desktop's keyboard settings.
+hotkey = "F12"
+# Size as a fraction of the monitor's work area (the screen minus the top bar).
+width = 0.8
+height = 0.8
+# Where a window narrower than the screen sits: "left", "center" or "right".
+align = "center"
+# Where a window shorter than the screen sits: "top", "center" or "bottom".
+vertical_align = "top"
+# The screen to drop down on: "pointer" (the one under the mouse), "primary", a model such as
+# "DELL U2413" or a connector such as "DP-1". A list is tried in order and the first connected
+# screen wins, e.g. ["LEN P27h-10", "DELL U2719DC", "eDP-1", "pointer"] for office, home and
+# laptop. Outside GNOME, "pointer" and "primary" both mean the screen the compositor picks,
+# usually the focused one.
+monitor = "pointer"
+# How the terminal enters and leaves the screen: "slide-top" (down from above the screen),
+# "slide-bottom" (up from below it), "fade" or "none". Outside GNOME, "fade" appears at once.
+animation = "slide-top"
+# Animation length in milliseconds; 0 turns it off.
+animation_duration = 180
+# Hide the terminal when you click into another window.
+hide_on_unfocus = false
+# Show an icon in the panel's tray (COSMIC's Notifications Tray, KDE Plasma's System Tray): a
+# click shows or hides the terminal, its menu opens the settings. On GNOME the extension adds
+# its own icon to the top bar instead.
+tray_icon = true
+
+[session]
+# Reopen the tabs (their names and directories) that were open when Dropshade last quit.
+restore = true
+# Also bring back the last 2000 lines each pane showed. They are written to
+# ~/.local/state/dropshade/scrollback when Dropshade quits (readable only by you) and removed
+# once restored. Anything on screen, passwords and tokens included, ends up on disk.
+restore_scrollback = false
+# Always start with this layout from ~/.config/dropshade/layouts/<name>.toml instead.
+# Save the current tabs as a layout with: dropshade layout save <name>
+layout = ""
+
+[updates]
+# Ask GitHub for the latest release on start and once a day. A newer one shows a card in a
+# corner of the terminal: installs made with install.sh update in place from there, other
+# installs get a link to the release. "Skip this version" keeps the card away until the next one.
+check = true
+
+[notifications]
+# Flash the terminal briefly when it rings the bell, e.g. on an ambiguous tab completion.
+visual_bell = false
+# Mark background tabs that rang the bell.
+bell_indicator = true
+# Mark background tabs that printed output.
+activity_indicator = false
+# Send a desktop notification when a command that ran for at least command_min_duration
+# seconds finishes while Dropshade is hidden or unfocused.
+command_finished = true
+command_min_duration = 10
