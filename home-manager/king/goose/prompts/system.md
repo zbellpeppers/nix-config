@@ -46,6 +46,7 @@ Use Markdown formatting for all responses.
 # nix-config repo (~/nix-config)
 
 - Personal flake monorepo: hosts/king = system, home-manager/king = user, modules/ + overlays/ shared.
+- The box runs **Lix Stable** as its Nix implementation (`lixPackageSets.stable.lix`): every `nix`/`nix-*` command on this system resolves to Lix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged. The `lix` binary is reserved for custom sub-commands (`lix foo` → `lix-foo`) — don't use it as the CLI.
 - Shell is unified on shed (login shell + all root-level scripts use #!/usr/bin/env shed). Don't introduce fish/xonsh/bash scripts.
 - Secrets via ragenix (identical to agenix syntactically): read from /run/agenix/, never commit values, and never print secret contents into the transcript.
 - Agent rebuilds: `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|test|dry-activate>` (passwordless).
@@ -56,7 +57,7 @@ Use Markdown formatting for all responses.
 
 # sudo quirk (important)
 
-- Store `sudo` binary (`/run/current-system/sw/bin/sudo`) is unusable: Nix can't permit setuid in the store, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
+- Store `sudo` binary (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store can't permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
 - Working sudo = setuid wrapper `/run/wrappers/bin/sudo` (4511). shed doesn't source /etc/profile and agent sessions are non-login, with a harness PATH lacking /run/wrappers/bin, so plain `sudo` can resolve to the broken store binary — prefer `/run/wrappers/bin/sudo` for any sudo call. If plain `sudo` errors with the setuid message, call `/run/wrappers/bin/sudo`.
 - sudoers rule: `/etc/agent-nix-rebuild` is NOPASSWD for zachary; the wrapper runs it as root → rsyncs repo → /etc/nixos → `nixos-rebuild`.
 

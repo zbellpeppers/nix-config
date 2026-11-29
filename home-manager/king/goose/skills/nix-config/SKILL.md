@@ -7,6 +7,8 @@ description: Conventions and commands for the nix-config flake (king) - repo lay
 
 Personal flake monorepo at `~/nix-config`.
 
+**Lix:** this box runs **Lix 2.95.4** as its Nix implementation (via `lixPackageSets.stable.lix`). Every `nix`/`nix-*` command on this system resolves to Lix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged. The `lix` binary is reserved for custom sub-commands (`lix foo` → `lix-foo`) — don't use it as the CLI.
+
 ## Layout
 
 - `hosts/king/` — NixOS system config for `king` (NixOS x86_64-linux)
@@ -29,7 +31,7 @@ Personal flake monorepo at `~/nix-config`.
 
 - Shell is unified on **shed**: login shell and all root-level scripts use `#!/usr/bin/env shed`. Don't introduce fish/xonsh/bash scripts.
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
-- The store `sudo` binary is broken (Nix can't permit setuid in the store); always use the setuid wrapper `/run/wrappers/bin/sudo`.
+- The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 
 ## Validation

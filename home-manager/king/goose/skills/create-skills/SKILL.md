@@ -76,9 +76,9 @@ docs root in a vendored copy.
 
 - New skill dirs are untracked until committed. The agent rebuild wrapper
   rsyncs the working tree to `/etc/nixos`, so dry-build/test work even
-  pre-commit. A bare `nix eval` from the repo, however, needs the files at
-  least intent-to-add (`git add -N .`) — the rebuild script does that for
-  non-test commands automatically.
+  pre-commit. A bare `nix eval` (Lix-backed on this box) from the repo,
+  however, needs the files at least intent-to-add (`git add -N .`) — the
+  rebuild script does that for non-test commands automatically.
 - `builtins.readDir` only sees *direct* subdirectories of `skills/` — no
   nested skill folders.
 - Duplicate names across directories do not error: the first directory in
