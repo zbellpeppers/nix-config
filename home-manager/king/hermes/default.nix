@@ -39,6 +39,7 @@
       # writes config.json (the wizard sets mode/llm_provider/llm_model).
       HINDSIGHT_MODE = "local_embedded";
       HINDSIGHT_API_LLM_BASE_URL = "http://127.0.0.1:8000/v1";
+      HINDSIGHT_API_RERANKER_PROVIDER = "rrf";
     };
 
     settings = {
