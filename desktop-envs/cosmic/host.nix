@@ -18,5 +18,6 @@
     simple-scan
     cosmic-ext-applet-weather
     cosmic-ext-applet-minimon
+    cosmic-ext-ctl
   ];
 }

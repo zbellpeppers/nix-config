@@ -1,7 +1,8 @@
 {
   pkgs,
   ...
-}: {
+}:
+{
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -56,8 +57,8 @@
       edit_predictions = {
         allow_data_collection = "no";
         open_ai_compatible_api = {
-          api_url = "http://localhost:9931/v1/completions";
-          model = "Ornith";
+          api_url = "http://localhost:8000/v1/completions";
+          model = "inkling";
         };
         provider = "open_ai_compatible_api";
       };
@@ -88,22 +89,34 @@
         };
       };
       lsp = {
-        nil = {
-          flake = {
-            autoArchive = true;
-          };
-        };
+        # nil = {
+        #   settings = {
+        #     nix = {
+        #       maxMemoryMB = 3072;
+        #       flake = {
+        #         autoArchive = true;
+        #       };
+        #     };
+        #     nil = {
+        #       formatting = {
+        #         command = [ "nixfmt" ];
+        #       };
+        #     };
+        #   };
+        # };
         nixd = {
           settings = {
-            formatting = {
-              command = [ "nixfmt" ];
-            };
-            options = {
-              "home-manager" = {
-                expr = "(builtins.getFlake \"/home/zachary/nix-config\").nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+            nix = {
+              formatting = {
+                command = [ "nixfmt" ];
               };
-              nixos = {
-                expr = "(builtins.getFlake \"/home/zachary/nix-config\").nixosConfigurations.king.options";
+              options = {
+                "home-manager" = {
+                  expr = "(builtins.getFlake \"/home/zachary/nix-config\").nixosConfigurations.king.options.home-manager.users.type.getSubOptions []";
+                };
+                nixos = {
+                  expr = "(builtins.getFlake \"/home/zachary/nix-config\").nixosConfigurations.king.options";
+                };
               };
             };
           };

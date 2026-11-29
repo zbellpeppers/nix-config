@@ -13,6 +13,7 @@ models:
     mm-max-patches: 0
     num-speculative-tokens: 7
     draft-window: adaptive
+    reasoning-effort: xhigh
 
   qwen:
     model: /models/swift15-27b-w4a16.rad
@@ -22,6 +23,7 @@ models:
     max-model-len: 200000
     kv-cache-dtype: i8
     mm-max-patches: 0
+    reasoning-effort: xhigh
 
   gemma2:
     model: /models/embeddinggemma2-bf16.rad
