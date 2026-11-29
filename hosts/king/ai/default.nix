@@ -1,11 +1,13 @@
 {
   pkgs,
   config,
+  modules,
   ...
 }:
 {
   imports = [
     ./agent_packages.nix
+    modules.goose
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {
