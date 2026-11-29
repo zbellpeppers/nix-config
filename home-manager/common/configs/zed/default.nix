@@ -89,21 +89,21 @@
         };
       };
       lsp = {
-        # nil = {
-        #   settings = {
-        #     nix = {
-        #       maxMemoryMB = 3072;
-        #       flake = {
-        #         autoArchive = true;
-        #       };
-        #     };
-        #     nil = {
-        #       formatting = {
-        #         command = [ "nixfmt" ];
-        #       };
-        #     };
-        #   };
-        # };
+        nil = {
+          settings = {
+            nix = {
+              maxMemoryMB = 3072;
+              flake = {
+                autoArchive = true;
+              };
+            };
+            nil = {
+              formatting = {
+                command = [ "nixfmt" ];
+              };
+            };
+          };
+        };
         nixd = {
           settings = {
             nix = {
