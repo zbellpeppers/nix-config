@@ -5,6 +5,30 @@
   pkgs,
   ...
 }:
+let
+  # Hindsight — long-term memory provider (Vectorize). Pinned to the commit in
+  # NousResearch/hermes-agent plugin-catalog/hindsight.yaml (v2.0.0), same
+  # source `hermes plugins install hindsight` would fetch.
+  #
+  # Deliberately NOT in extraPlugins: the module force-symlinks those as
+  # nix-managed-<name>, and Hermes' memory-provider lookup
+  # (plugins/memory find_provider_dir) resolves memory.provider by directory
+  # name under $HERMES_HOME/plugins — the prefix makes it "not installed" and
+  # external memory comes up off. Placed as a plain-named symlink below
+  # instead; the module's activation only deletes nix-managed-* links, so it
+  # survives.
+  hindsightPlugin = pkgs.runCommand "hindsight" { } ''
+    mkdir -p $out
+    cp -r ${
+      pkgs.fetchFromGitHub {
+        owner = "vectorize-io";
+        repo = "hindsight";
+        rev = "0aca9f80ec87237756c445ac27bf9e5affdc67fe";
+        hash = "sha256-7eG12P7synJxuxZ4Dg/resCmoM+mLFcGiKjnOwOuCYQ=";
+      }
+    }/hindsight-integrations/hermes/. $out/
+  '';
+in
 {
   services.hermes-agent = {
     enable = true;
@@ -138,20 +162,6 @@
           }
         }/src/python/tokenjuice_integrations/. $out/
       '')
-      # Hindsight — long-term memory provider (Vectorize). Pinned to the
-      # commit in NousResearch/hermes-agent plugin-catalog/hindsight.yaml
-      # (v2.0.0), same source `hermes plugins install hindsight` would fetch.
-      (pkgs.runCommand "hindsight" { } ''
-        mkdir -p $out
-        cp -r ${
-          pkgs.fetchFromGitHub {
-            owner = "vectorize-io";
-            repo = "hindsight";
-            rev = "0aca9f80ec87237756c445ac27bf9e5affdc67fe";
-            hash = "sha256-7eG12P7synJxuxZ4Dg/resCmoM+mLFcGiKjnOwOuCYQ=";
-          }
-        }/hindsight-integrations/hermes/. $out/
-      '')
     ];
 
     # MCP servers (rendered to config.yaml mcp_servers). Tool schemas
@@ -181,6 +191,18 @@
     enable = true;
     desktop.enable = true;
   };
+
+  # Hindsight as a plain-named plugin symlink (see hindsightPlugin above):
+  # memory.provider is resolved by directory name, and the module's
+  # activation only prunes nix-managed-* links, so this survives.
+  # (home.symlink does not exist in this home-manager, hence the activation
+  # hook, which in this HM is a plain string per entry. The `zz` prefix
+  # makes it sort after the writeBoundary block, where side-effecting
+  # scripts belong; `run` respects DRY_RUN; ln -sfn is idempotent.)
+  home.activation.zzLinkHindsightPlugin = ''
+    run mkdir -p ${config.home.homeDirectory}/.hermes/plugins
+    run ln -sfn ${hindsightPlugin} ${config.home.homeDirectory}/.hermes/plugins/hindsight
+  '';
 
   # Custom skills and skins. Every directory in ./skills/ and every .yaml in
   # ./skins/ is placed into ~/.hermes/skills/<name>/ and ~/.hermes/skins/<name>
