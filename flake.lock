@@ -385,6 +385,27 @@
         "type": "github"
       }
     },
+    "nix-zed-extensions": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1796043631,
+        "narHash": "sha256-HcgReIvrlM84O5DfWLQVha55drwyF8EOKJkBzcA/n3k=",
+        "owner": "SwornSystems",
+        "repo": "nix-zed-extensions",
+        "rev": "1c5404a07ff65784b256943acba7bf3e81a177b4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SwornSystems",
+        "repo": "nix-zed-extensions",
+        "type": "github"
+      }
+    },
     "nixos-update-notifier": {
       "inputs": {
         "nixpkgs": [
@@ -600,7 +621,7 @@
         "crane": "crane",
         "flake-utils": "flake-utils_2",
         "nixpkgs": "nixpkgs_5",
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1761832913,
@@ -623,6 +644,7 @@
         "home-manager": "home-manager_2",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-flatpak": "nix-flatpak",
+        "nix-zed-extensions": "nix-zed-extensions",
         "nixos-update-notifier": "nixos-update-notifier",
         "nixpkgs": "nixpkgs_4",
         "nur": "nur",
@@ -670,6 +692,27 @@
       }
     },
     "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-zed-extensions",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1788077403,
+        "narHash": "sha256-c20YZQKzQ27qC6Wh729fWRTpI7oV4+7Ur4icKssD4Wc=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "89e26eeaafa88a2ede4778734acc794ff0299beb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "ragenix",

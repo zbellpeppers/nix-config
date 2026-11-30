@@ -81,7 +81,7 @@ in
       # nix-zed-extensions builder functions (buildZedExtension / buildZedGrammar)
       (import (inputs.nix-zed-extensions + "/overlays"))
       # xonsh: Zed extension + xonsh-lsp (built with the builder functions above)
-      (import ../overlays/xonsh)
+      (import ../overlays/xonsh.nix)
     ];
 
     extraModules = [
