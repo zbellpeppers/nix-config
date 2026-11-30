@@ -17,7 +17,6 @@
 #      Cargo.lock from the new tag's root.
 #   3. All deps are crates.io (no git deps in Cargo.lock), so the lockfile
 #      pins everything.
-
 {
   lib,
   fetchFromGitHub,
@@ -29,16 +28,15 @@
   freetype,
   vulkan-loader,
 }:
-
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "dropshade";
-  version = "0.14.4";
+  version = "0.14.5";
 
   src = fetchFromGitHub {
     owner = "samuelba";
     repo = "dropshade";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-bURY+y8hCkfBZajXZO/c+evB7VU0rRWqkesWqsoZOsE=";
+    hash = "sha256-hTxiJklnbYA70wBg4E+4qscWWWxOLVl6NsAvAVxpA6c=";
   };
 
   # Lockfile is checked in next to this file (copied from the v0.14.4 tag):
