@@ -79,7 +79,7 @@ in
 
       sessions = {
         auto_prune = true;
-        retention_days = 90;   # only ENDED sessions; open/pinned are never touched
+        retention_days = 90; # only ENDED sessions; open/pinned are never touched
       };
 
       # Enable Hermes webapp
@@ -94,11 +94,11 @@ in
       memory = {
         memory_enabled = true;
         user_profile_enabled = true;
-        memory_char_limit = 2640;  ## ~800 tokens
-        user_char_limit = 1620;  ## ~500 tokens
+        memory_char_limit = 2640; # # ~800 tokens
+        user_char_limit = 1620; # # ~500 tokens
         # Periodic memory nudge: remind the agent to consider saving memories
         # every N user turns. Set to 0 to disable. Only active when memory is enabled.
-        nudge_interval = 10;  ## Nudge every 10 user turns (0 = disabled)
+        nudge_interval = 10; # # Nudge every 10 user turns (0 = disabled)
       };
 
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
@@ -231,6 +231,8 @@ in
     )
     // {
       # The bundled hermes-lcm skill that ships with the LCM-X plugin.
-      ".hermes/skills/hermes-lcm" = { source = "${lcmXPlugin}/skills/hermes-lcm"; };
+      ".hermes/skills/hermes-lcm" = {
+        source = "${lcmXPlugin}/skills/hermes-lcm";
+      };
     };
 }
