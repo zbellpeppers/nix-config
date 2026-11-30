@@ -3,7 +3,7 @@ import shutil
 import re
 
 xontrib load vox
-xontrib load fish_completer
+xontrib load jedi
 xontrib load direnv
 
 def get_os_id():
@@ -77,6 +77,7 @@ $XONSH_HISTORY_BACKEND = 'sqlite'
 
 # Jedi settings
 $XONTRIB_JEDI_FUZZY = True
+$XONTRIB_JEDI_CASE_SENSITIVE = True
 
 ## Enviorment
 $EDITOR = "hx"
