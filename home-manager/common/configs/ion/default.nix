@@ -1,0 +1,5 @@
+{ ... }: {
+  programs.ion = {
+    enable = true;
+  };
+}
