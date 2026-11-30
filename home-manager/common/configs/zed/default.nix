@@ -1,9 +1,5 @@
-{ ... }:
+{ pkgs, lib, ... }:
 {
-  imports = [
-    inputs.nix-zed-extensions.homeManagerModules.default
-  ];
-
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
