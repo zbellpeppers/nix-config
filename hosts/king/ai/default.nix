@@ -49,6 +49,7 @@
       "--config"
       "/etc/radiance/rad_fleet.yaml"
     ];
+    ports = [ "0.0.0.0:8000:8000" ];
     # Not secret; same as the compose file's ROCR_VISIBLE_DEVICES.
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
