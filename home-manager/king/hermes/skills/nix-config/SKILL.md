@@ -6,7 +6,7 @@ version: "1"
 metadata:
   hermes:
     tags: [nix, nixos, home-manager, flake]
-    related_skills: [ponytail, create-hermes-skills]
+    related_skills: [coding, create-hermes-skills]
 ---
 
 # nix-config repo workflow

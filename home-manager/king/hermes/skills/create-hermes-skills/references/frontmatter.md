@@ -20,7 +20,7 @@ metadata:
 - Quote the description — it contains a period and often commas; unquoted is a YAML error.
 - `description` is the index line: one sentence, trigger first, ends with a period, and never repeat the category name (the index shows it beside the name). Anything longer than 60 chars gets clipped.
 - `related_skills` entries must be real skill names — a dead pointer makes the index lie.
-- `argument-hint` and `license` are optional, as they are in ponytail (`argument-hint: "[lite|full|ultra|off]"`, `license: MIT`).
+- `argument-hint` and `license` are optional, as they are in coding (`argument-hint: "[lite|full|ultra|off]"`, `license: MIT`).
 - Frontmatter that passes this shape lints clean: `lint warnings` from skill_manage (missing version/author/metadata/section) mean the skill is incomplete.
 
 ## Body shape

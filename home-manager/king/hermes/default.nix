@@ -92,6 +92,7 @@ in
       updates.check = false;
 
       memory = {
+        provider = "built-in";
         memory_enabled = true;
         user_profile_enabled = true;
         memory_char_limit = 2640; # # ~800 tokens
@@ -109,7 +110,9 @@ in
         key_env = "RADIANCE_API_KEY";
       };
 
-      ageant.reasoning_effort = "xhigh";
+      agent = {
+        reasoning_effort = "xhigh";
+      };
 
       model = {
         provider = "radiance";

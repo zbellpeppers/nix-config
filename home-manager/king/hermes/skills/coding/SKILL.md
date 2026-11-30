@@ -1,5 +1,5 @@
 ---
-name: ponytail
+name: coding
 description: "Use when writing or fixing code. Smallest complete change."
 argument-hint: "[lite|full|ultra|off]"
 license: MIT
@@ -11,7 +11,7 @@ metadata:
     related_skills: [simplify-code, systematic-debugging, requesting-code-review, codebase-inspection, test-driven-development]
 ---
 
-# Ponytail
+# Coding
 
 ## When to Use
 
