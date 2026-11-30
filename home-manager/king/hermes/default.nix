@@ -6,6 +6,16 @@
   ...
 }:
 let
+  # LCM-X — lossless context management (SQLite-backed DAG context engine,
+  # hermes-lcm-x plugin / lcm-x engine). Whole source tree: plugin.yaml and
+  # __init__.py live at the repo root. Pinned to the marketplace-pinned commit.
+  lcmXPlugin = pkgs.fetchFromGitHub {
+    owner = "electricsheephq";
+    repo = "lcm-x";
+    rev = "f77d6ed98c8f2e896851b31720876e4c9d10f7b4";
+    hash = "sha256-Zm2wsVk1bGMe6Eij14i2dAwn5RtYg7P4wu4YKwiwK54=";
+  };
+
   # OpenViking — long-term memory provider (volcengine/OpenViking). The
   # hermes plugin source is a subdir of the monorepo, pinned to the same sha
   # the upstream plugin-catalog (openviking.yaml) pins.
@@ -114,7 +124,14 @@ in
           "advanced-delegation"
           "tokenjuice"
           "openviking"
+          "hermes-lcm-x"
         ];
+      };
+
+      # Lossless context management: replaces the built-in compressor with the
+      # lcm-x context engine (plugin manifest name is hermes-lcm-x).
+      context = {
+        engine = "lcm-x";
       };
     };
 
@@ -150,6 +167,9 @@ in
           }
         }/src/python/tokenjuice_integrations/. $out/
       '')
+      # LCM-X — lossless context management. Whole source tree lives at the
+      # plugin root (plugin.yaml + __init__.py), so the fetch is used as-is.
+      lcmXPlugin
     ];
 
     # MCP servers (rendered to config.yaml mcp_servers). Tool schemas
@@ -196,7 +216,11 @@ in
           builtins.readDir ./skins
         )
       )
-    );
+    )
+    // {
+      # The bundled hermes-lcm skill that ships with the LCM-X plugin.
+      ".hermes/skills/hermes-lcm" = { source = "${lcmXPlugin}/skills/hermes-lcm"; };
+    };
 
   # OpenViking as a plain-named plugin symlink (see openvikingPlugin above):
   # memory.provider is resolved by directory name, and the module's
