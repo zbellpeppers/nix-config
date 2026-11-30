@@ -2,7 +2,8 @@
   pkgs,
   lib,
   ...
-}: {
+}:
+{
   programs.helix = {
     enable = true;
 
@@ -22,10 +23,8 @@
         only = [
           "rust"
           "python"
-          "lua"
           "yaml"
           "bash"
-          "caddyfile"
           "comment"
           "csv"
           "debian"
@@ -37,13 +36,11 @@
           "javascript"
           "jq"
           "json"
-          "json-ld"
           "mojo"
           "nix"
           "r"
           "systemd"
           "toml"
-          "xml"
         ];
       };
       language = [
