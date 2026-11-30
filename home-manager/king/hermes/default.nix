@@ -68,6 +68,11 @@ in
       # an explicit endpoint (the documented default is not enough); dev-auth
       # server, so no API key.
       OPENVIKING_ENDPOINT = "http://127.0.0.1:1933";
+      # LCM-X: durable redaction of the default sensitive-pattern catalog
+      # (api keys, bearer tokens, password assignments, private keys) before
+      # storage, FTS indexing, summarization, replay and externalized payloads.
+      # Opt-in; the default sends everything to the store in plaintext.
+      LCM_SENSITIVE_PATTERNS_ENABLED = "true";
     };
 
     settings = {
@@ -99,8 +104,8 @@ in
       };
       model = {
         provider = "radiance";
-        default = "inkling";
-        reasoning = "high";
+        default = "qwen";
+        reasoning = "xhigh";
       };
 
       # Web search via SearXNG (search-only backend; web_extract falls back
