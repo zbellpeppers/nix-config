@@ -3,9 +3,9 @@
     ./alacritty
     ./foot
     ./helix
-    ./ion
     ./shed
     ./starship
+    ./xonsh
     ./yazi
     ./zed
     ./zellij
