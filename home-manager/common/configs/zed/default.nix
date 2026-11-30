@@ -4,8 +4,6 @@
     defaultEditor = true;
     enable = true;
 
-    mutableUserSettings = true;
-
     enableMcpIntegration = true;
 
     extensions = [
@@ -15,6 +13,7 @@
       "one-dark-pro"
       "toml"
       "harper"
+      "rainbow-csv"
     ];
 
     userSettings = {
