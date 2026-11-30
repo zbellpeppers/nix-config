@@ -15,30 +15,12 @@ let
     rev = "f77d6ed98c8f2e896851b31720876e4c9d10f7b4";
     hash = "sha256-Zm2wsVk1bGMe6Eij14i2dAwn5RtYg7P4wu4YKwiwK54=";
   };
-
-  # OpenViking — long-term memory provider (volcengine/OpenViking). The
-  # hermes plugin source is a subdir of the monorepo, pinned to the same sha
-  # the upstream plugin-catalog (openviking.yaml) pins.
-  #
-  # Deliberately NOT in extraPlugins: the module force-symlinks those as
-  # nix-managed-<name>, and Hermes' memory-provider lookup
-  # (plugins/memory find_provider_dir) resolves memory.provider by directory
-  # name under $HERMES_HOME/plugins — the prefix makes it "not installed".
-  # Placed as a plain-named symlink below instead; the module's activation
-  # only deletes nix-managed-* links, so it survives.
-  openvikingPlugin = pkgs.runCommand "openviking" { } ''
-    mkdir -p $out
-    cp -r ${
-      pkgs.fetchFromGitHub {
-        owner = "volcengine";
-        repo = "OpenViking";
-        rev = "e855796c83f9eb575d9b0f3082926660730f6a63";
-        hash = "sha256-TKIS84rNC4ULnxeFwMN5Q5Sb3gWPBSKVbEbFbiAe2i0=";
-      }
-    }/examples/hermes-plugin/. $out/
-  '';
 in
 {
+  imports = [
+    ./tokenjuice
+  ];
+
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
@@ -86,9 +68,7 @@ in
       LCM_EMBEDDING_MODEL = "gemma2";
       LCM_EMBEDDING_BASE_URL = "http://127.0.0.1:8000/v1";
       # Registers the /lcm slash commands. Required for the one-time
-      # non-local-provider setup (`/lcm embed warmup`, `/lcm embed
-      # backfill --apply`), which no config key can replace; also keeps
-      # /lcm status and /lcm doctor available afterwards.
+      # /lcm embed warmup
       LCM_ENABLE_SLASH_COMMAND = "1";
     };
 
@@ -112,14 +92,13 @@ in
       updates.check = false;
 
       memory = {
-        # OpenViking (self-hosted OCI container, hosts/king/ai/openviking) is
-        # the memory provider; built-in flat-file stores off so the model
-        # doesn't split between them (flip back to true to restore).
-        # NOTE: the key is `memory_enabled`, not `enabled` — tools/memory_tool.py
-        # reads memory.memory_enabled and a missing key defaults to true.
-        memory_enabled = false;
-        user_profile_enabled = false;
-        provider = "openviking";
+        memory_enabled = true;
+        user_profile_enabled = true;
+        memory_char_limit = 2640;  ## ~800 tokens
+        user_char_limit = 1620;  ## ~500 tokens
+        # Periodic memory nudge: remind the agent to consider saving memories
+        # every N user turns. Set to 0 to disable. Only active when memory is enabled.
+        nudge_interval = 10;  ## Nudge every 10 user turns (0 = disabled)
       };
 
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
@@ -134,7 +113,7 @@ in
 
       model = {
         provider = "radiance";
-        default = "qwen";
+        default = "ornith";
       };
 
       # Web search via SearXNG (search-only backend; web_extract falls back
@@ -157,7 +136,6 @@ in
           "security-guidance"
           "advanced-delegation"
           "tokenjuice"
-          "openviking"
           "hermes-lcm-x"
         ];
       };
@@ -255,16 +233,4 @@ in
       # The bundled hermes-lcm skill that ships with the LCM-X plugin.
       ".hermes/skills/hermes-lcm" = { source = "${lcmXPlugin}/skills/hermes-lcm"; };
     };
-
-  # OpenViking as a plain-named plugin symlink (see openvikingPlugin above):
-  # memory.provider is resolved by directory name, and the module's
-  # activation only prunes nix-managed-* links, so this survives.
-  # (home.symlink does not exist in this home-manager, hence the activation
-  # hook, which in this HM is a plain string per entry. The `zz` prefix
-  # makes it sort after the writeBoundary block, where side-effecting
-  # scripts belong; `run` respects DRY_RUN; ln -sfn is idempotent.)
-  home.activation.zzLinkOpenvikingPlugin = ''
-    run mkdir -p ${config.home.homeDirectory}/.hermes/plugins
-    run ln -sfn ${openvikingPlugin} ${config.home.homeDirectory}/.hermes/plugins/openviking
-  '';
 }

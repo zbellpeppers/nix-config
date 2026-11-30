@@ -19,6 +19,6 @@
 
 {
   services.hermes-agent.extraPackages = [
-    (pkgs.callPackage ../../../modules/tokenjuice { })
+    (pkgs.callPackage ../../../../modules/tokenjuice { })
   ];
 }

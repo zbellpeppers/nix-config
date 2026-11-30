@@ -7,8 +7,6 @@
 {
   imports = [
     ./agent_packages.nix
-    ./openviking/openviking.nix
-    modules.goose
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {
