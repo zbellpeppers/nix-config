@@ -17,7 +17,7 @@ Any time you edit, debug, or validate anything under `~/nix-config` — the repo
 
 Personal flake monorepo at `~/nix-config`.
 
-**Lix:** this box runs **Lix Stable** as its Nix implementation (via `lixPackageSets.stable.lix`). Every `nix`/`nix-*` command on this system resolves to Lix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged. The `lix` binary is reserved for custom sub-commands (`lix foo` → `lix-foo`) — don't use it as the CLI.
+**Nix:** this box runs **Nix** as its Nix implementation. Every `nix`/`nix-*` command on this system resolves to Nix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged.
 
 ## Layout
 
