@@ -55,8 +55,6 @@ let
               imports = [
                 ../home-manager/${hostname}
                 inputs.hermes-agent.homeManagerModules.default
-                # provides programs.zed-editor-extensions (installs nix-built Zed extensions)
-                inputs.nix-zed-extensions.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -80,10 +78,6 @@ in
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
-      # nix-zed-extensions builder functions (buildZedExtension / buildZedGrammar)
-      (import (inputs.nix-zed-extensions + "/overlays"))
-      # xonsh: Zed extension + xonsh-lsp (built with the builder functions above)
-      (import ../overlays/xonsh.nix)
     ];
 
     extraModules = [
