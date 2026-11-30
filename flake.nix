@@ -36,11 +36,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     shed.url = "github:km-clay/shed";
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";

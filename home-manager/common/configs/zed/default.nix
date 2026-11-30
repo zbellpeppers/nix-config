@@ -1,13 +1,21 @@
-{
-  pkgs,
-  ...
-}:
+{ ... }:
 {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
+
     mutableUserSettings = true;
+
     enableMcpIntegration = true;
+
+    extensions = [
+      "nix"
+      "dockerfile"
+      "material-icon-theme"
+      "one-dark-pro"
+      "toml"
+    ];
+
     userSettings = {
       diff_view_style = "unified";
       agent = {
@@ -164,20 +172,5 @@
         120
       ];
     };
-  };
-
-  # Local (non-marketplace) extensions, installed declaratively via
-  # nix-zed-extensions. Zed only loads extensions found in
-  # $XDG_DATA_HOME/zed/extensions/installed/ (it scans that directory and
-  # maintains index.json itself).
-  programs.zed-editor-extensions = {
-    enable = true;
-    packages = with pkgs.zed-extensions; [
-      nix
-      material-icon-theme
-      one-dark-pro
-      toml
-      dockerfile
-    ];
   };
 }

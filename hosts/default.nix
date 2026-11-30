@@ -62,7 +62,6 @@ let
             extraSpecialArgs = {
               inherit inputs desktop hostname;
             };
-            sharedModules = [ inputs.zed-extensions.homeManagerModules.default ];
           };
         }
       ]
@@ -79,7 +78,6 @@ in
 
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
-      inputs.zed-extensions.overlays.default
       inputs.shed.overlays.default
       inputs.nix-cachyos-kernel.overlays.pinned
     ];
