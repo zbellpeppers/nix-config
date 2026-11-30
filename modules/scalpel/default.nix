@@ -1,3 +1,13 @@
+# scalpel (https://github.com/scalpelpoe/scalpel) — Path of Exile's First
+# Fourth-Party Tool.
+#
+# How to update:
+#   1. Bump `version`.
+#   2. Run modules/scalpel/update-hashes.sh — fetches the AppImage hash
+#      (nix-prefetch-url, no build) and writes it back.
+#   3. Watch for: desktop file / icon paths in extraInstallCommands and the
+#      AppImage layout.
+
 {
   lib,
   appimageTools,

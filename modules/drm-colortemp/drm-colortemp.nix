@@ -9,12 +9,11 @@
 # to drm-colortemp, which we mirror in installPhase.
 #
 # How to update to a new release:
-#   1. Bump `version` below and set `hash` to "" (keep the "sha256-" prefix).
-#   2. Build with:
-#        nix build --impure --expr 'let f = builtins.getFlake (toString ./.); in f.nixosConfigurations.king.pkgs.callPackage ./modules/drm-colortemp/drm-colortemp.nix { }'
-#      and copy the "got: sha256-..." value back in.
-#   3. Dependencies are pinned via cargoLock (in-tree Cargo.lock), so only
-#      the src hash changes on an update.
+#   1. Bump `version` in drm-colortemp.nix below.
+#   2. Run modules/drm-colortemp/update-hashes.sh — fetches the src hash
+#      (nix-prefetch-url, no build) and writes it back.
+#   3. Dependencies are pinned via cargoLock (Cargo.lock ships in the source
+#      tarball), so only the src hash changes on an update.
 
 {
   lib,

@@ -8,10 +8,8 @@
 #
 # How to update:
 #   1. Bump `version`.
-#   2. Fetch the tarball and fill in the sha256:
-#        curl -sL https://registry.npmjs.org/tokenjuice/-/tokenjuice-<ver>.tgz | sha256sum
-#      then convert hex → base64:
-#        nix hash to-sri --type sha256 <hex>
+#   2. Run modules/tokenjuice/update-hashes.sh — fetches the tarball hash
+#      (nix-prefetch-url, no build) and writes it back.
 #   3. Watch for: bin path changes (package.json → bin), and dist/ layout
 #      changes (this wrapper points at dist/cli/main.js).
 

@@ -11,10 +11,10 @@
 # geometry settings as non-functional.
 #
 # How to update:
-#   1. Bump `version` and set `hash` to "sha256-AAAA..." (placeholder).
-#   2. Build with:
-#        nix build --impure --expr 'let f = builtins.getFlake (toString ./.); in f.nixosConfigurations.king.pkgs.callPackage ./modules/dropshade/package.nix { }'
-#      and copy the "got: sha256-..." value back in.
+#   1. Bump `version`.
+#   2. Run modules/dropshade/update-hashes.sh — fetches the src hash
+#      (nix-prefetch-url, no build), writes it back and re-copies
+#      Cargo.lock from the new tag's root.
 #   3. All deps are crates.io (no git deps in Cargo.lock), so the lockfile
 #      pins everything.
 
