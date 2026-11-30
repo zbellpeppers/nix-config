@@ -96,12 +96,20 @@ in
       display = {
         skin = "dark-kanagawa";
       };
+
+      sessions = {
+        auto_prune = true;
+        retention_days = 90;   # only ENDED sessions; open/pinned are never touched
+      };
+
       # Enable Hermes webapp
       webapp = {
         enabled = true;
         host = "127.0.0.1";
         port = 9120;
       };
+
+      updates.check = false;
 
       memory = {
         # OpenViking (self-hosted OCI container, hosts/king/ai/openviking) is
@@ -121,10 +129,12 @@ in
         # radiance_api_env secret (merged into $HERMES_HOME/.env by the module).
         key_env = "RADIANCE_API_KEY";
       };
+
+      ageant.reasoning_effort = "xhigh";
+
       model = {
         provider = "radiance";
         default = "qwen";
-        reasoning = "xhigh";
       };
 
       # Web search via SearXNG (search-only backend; web_extract falls back
