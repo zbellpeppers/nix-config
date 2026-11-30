@@ -54,7 +54,7 @@ final: prev: let
     '';
   };
 
-  xonsh = final.buildZedExtension {
+  xonsh-extension = final.buildZedExtension {
     name = "xonsh";
     version = "0.1.0";
     src = extensionSrc;
@@ -88,5 +88,5 @@ final: prev: let
   };
 in
 {
-  inherit xonshGrammar xonsh tree-sitter-xonsh xonsh-lsp;
+  inherit xonshGrammar xonsh-extension tree-sitter-xonsh xonsh-lsp;
 }

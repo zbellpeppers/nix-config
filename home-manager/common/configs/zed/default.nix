@@ -178,7 +178,7 @@
   programs.zed-editor-extensions = {
     enable = true;
     packages = [
-      pkgs.xonsh
+      pkgs.xonsh-extension
     ];
   };
 
