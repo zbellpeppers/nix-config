@@ -1,5 +1,9 @@
 { ... }:
 {
+  imports = [
+    inputs.nix-zed-extensions.homeManagerModules.default
+  ];
+
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -125,6 +129,9 @@
             };
           };
         };
+        xonsh-lsp = {
+          enabled = true;
+        };
       };
       minimap = {
         show = "always";
@@ -169,4 +176,17 @@
       ];
     };
   };
+
+  # nix-built extensions aren't in the Zed registry, so install them from the
+  # store into Zed's installed-extensions dir (not the auto_install list above).
+  programs.zed-editor-extensions = {
+    enable = true;
+    packages = [
+      pkgs.xonsh
+    ];
+  };
+
+  home.packages = [
+    pkgs.xonsh-lsp # xonsh language server; must be on PATH for Zed to launch it
+  ];
 }
