@@ -3,7 +3,6 @@
     ./alacritty
     ./foot
     ./helix
-    ./shed
     ./starship
     ./xonsh
     ./yazi

@@ -25,7 +25,7 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.sh` — human activation entrypoint
+- `rebuild.xsh` — human activation entrypoint
 
 ## Rebuilds
 
@@ -33,7 +33,7 @@ Personal flake monorepo at `~/nix-config`.
   `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|test|dry-activate>`
   - `build`, `dry-build`, `dry-activate` are inert validation — no activation
   - `test` builds and activates a new generation — ask first
-- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Human activation: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
 
@@ -61,7 +61,7 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 
 ## Conventions
 
-- Shell is unified on **shed**: login shell and all root-level scripts use `#!/usr/bin/env shed`. Don't introduce fish/xonsh/bash scripts.
+- Shell is unified on **xonsh**: login shell and all root-level scripts use `#!/usr/bin/env xonsh`. Don't introduce fish/bash scripts.
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.

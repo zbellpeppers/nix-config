@@ -54,7 +54,6 @@ let
             users.${username} = {
               imports = [
                 ../home-manager/${hostname}
-                inputs.shed.homeModules.shed
                 inputs.hermes-agent.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
@@ -78,7 +77,6 @@ in
 
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
-      inputs.shed.overlays.default
       inputs.nix-cachyos-kernel.overlays.pinned
     ];
 
@@ -96,7 +94,6 @@ in
       {
         programs.globalprotect-openconnect.enable = true;
       }
-      inputs.shed.nixosModules.shed
       inputs.hermes-agent.nixosModules.default
     ];
   };

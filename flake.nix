@@ -36,8 +36,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    shed.url = "github:km-clay/shed";
-
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
