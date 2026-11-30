@@ -51,6 +51,8 @@ in
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
+      # LCM_EMBEDDING_API_KEY for lcm-x semantic embeddings (env format).
+      "/run/agenix/lcm_api_env"
     ];
 
     # Mutable agent workspace — deliberately NOT in this repo. documents/
@@ -73,6 +75,21 @@ in
       # storage, FTS indexing, summarization, replay and externalized payloads.
       # Opt-in; the default sends everything to the store in plaintext.
       LCM_SENSITIVE_PATTERNS_ENABLED = "true";
+      # LCM-X semantic embeddings: reuse the same radiance vLLM endpoint
+      # OpenViking uses (gemma2, 768-dim) instead of a second embedding
+      # stack. Key arrives via /run/agenix/lcm_api_env above. HTTP
+      # providers count as "non-local" to lcm-x, so the explicit enable is
+      # the required consent — the endpoint is loopback-only, so nothing
+      # leaves the machine.
+      LCM_EMBEDDINGS_ENABLED = "true";
+      LCM_EMBEDDING_PROVIDER = "openai-compatible";
+      LCM_EMBEDDING_MODEL = "gemma2";
+      LCM_EMBEDDING_BASE_URL = "http://127.0.0.1:8000/v1";
+      # Registers the /lcm slash commands. Required for the one-time
+      # non-local-provider setup (`/lcm embed warmup`, `/lcm embed
+      # backfill --apply`), which no config key can replace; also keeps
+      # /lcm status and /lcm doctor available afterwards.
+      LCM_ENABLE_SLASH_COMMAND = "1";
     };
 
     settings = {
