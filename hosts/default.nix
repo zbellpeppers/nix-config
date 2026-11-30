@@ -82,14 +82,6 @@ in
       inputs.zed-extensions.overlays.default
       inputs.shed.overlays.default
       inputs.nix-cachyos-kernel.overlays.pinned
-      (final: prev: {
-        inherit (prev.lixPackageSets.stable)
-          nixpkgs-review
-          nix-eval-jobs
-          nix-fast-build
-          colmena
-          ;
-      })
     ];
 
     extraModules = [
