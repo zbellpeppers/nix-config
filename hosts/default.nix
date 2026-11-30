@@ -55,6 +55,8 @@ let
               imports = [
                 ../home-manager/${hostname}
                 inputs.hermes-agent.homeManagerModules.default
+                # provides programs.zed-editor-extensions (installs nix-built Zed extensions)
+                inputs.nix-zed-extensions.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
