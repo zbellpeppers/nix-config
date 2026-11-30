@@ -5,6 +5,29 @@
   pkgs,
   ...
 }:
+let
+  # OpenViking — long-term memory provider (volcengine/OpenViking). The
+  # hermes plugin source is a subdir of the monorepo, pinned to the same sha
+  # the upstream plugin-catalog (openviking.yaml) pins.
+  #
+  # Deliberately NOT in extraPlugins: the module force-symlinks those as
+  # nix-managed-<name>, and Hermes' memory-provider lookup
+  # (plugins/memory find_provider_dir) resolves memory.provider by directory
+  # name under $HERMES_HOME/plugins — the prefix makes it "not installed".
+  # Placed as a plain-named symlink below instead; the module's activation
+  # only deletes nix-managed-* links, so it survives.
+  openvikingPlugin = pkgs.runCommand "openviking" { } ''
+    mkdir -p $out
+    cp -r ${
+      pkgs.fetchFromGitHub {
+        owner = "volcengine";
+        repo = "OpenViking";
+        rev = "e855796c83f9eb575d9b0f3082926660730f6a63";
+        hash = "sha256-TKIS84rNC4ULnxeFwMN5Q5Sb3gWPBSKVbEbFbiAe2i0=";
+      }
+    }/examples/hermes-plugin/. $out/
+  '';
+in
 {
   services.hermes-agent = {
     enable = true;
@@ -31,6 +54,10 @@
     environment = {
       # Self-hosted SearXNG (same instance pi's mcp-searxng uses).
       SEARXNG_URL = "https://searxng.bpf.onl";
+      # OpenViking memory provider. The plugin's availability gate requires
+      # an explicit endpoint (the documented default is not enough); dev-auth
+      # server, so no API key.
+      OPENVIKING_ENDPOINT = "http://127.0.0.1:1933";
     };
 
     settings = {
@@ -45,8 +72,12 @@
       };
 
       memory = {
-        enabled = true;
-        user_profile_enabled = true;
+        # OpenViking (self-hosted OCI container, hosts/king/ai/openviking) is
+        # the memory provider; built-in flat-file stores off so the model
+        # doesn't split between them (flip back to true to restore).
+        enabled = false;
+        user_profile_enabled = false;
+        provider = "openviking";
       };
 
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
@@ -59,6 +90,7 @@
       model = {
         provider = "radiance";
         default = "inkling";
+        reasoning = "high";
       };
 
       # Web search via SearXNG (search-only backend; web_extract falls back
@@ -81,6 +113,7 @@
           "security-guidance"
           "advanced-delegation"
           "tokenjuice"
+          "openviking"
         ];
       };
     };
@@ -164,4 +197,16 @@
         )
       )
     );
+
+  # OpenViking as a plain-named plugin symlink (see openvikingPlugin above):
+  # memory.provider is resolved by directory name, and the module's
+  # activation only prunes nix-managed-* links, so this survives.
+  # (home.symlink does not exist in this home-manager, hence the activation
+  # hook, which in this HM is a plain string per entry. The `zz` prefix
+  # makes it sort after the writeBoundary block, where side-effecting
+  # scripts belong; `run` respects DRY_RUN; ln -sfn is idempotent.)
+  home.activation.zzLinkOpenvikingPlugin = ''
+    run mkdir -p ${config.home.homeDirectory}/.hermes/plugins
+    run ln -sfn ${openvikingPlugin} ${config.home.homeDirectory}/.hermes/plugins/openviking
+  '';
 }
