@@ -14,6 +14,7 @@
       "material-icon-theme"
       "one-dark-pro"
       "toml"
+      "harper"
     ];
 
     userSettings = {
@@ -36,20 +37,14 @@
       agent_servers = { };
       agent_ui_font_size = 16.0;
       auto_install_extensions = {
-        ansible = true;
-        "colored-zed-icons-theme" = true;
         dockerfile = true;
         "git-firefly" = true;
         "golangci-lint" = true;
         harper = true;
         "material-icon-theme" = true;
-        mojo = true;
         nix = true;
         "one-dark-pro" = true;
-        r = true;
         "rainbow-csv" = true;
-        nu = true;
-        fish = true;
       };
       auto_update = false;
       base_keymap = "VSCode";
