@@ -8,7 +8,7 @@
 #
 # How to update:
 #   1. Bump `version`.
-#   2. Run modules/tokenjuice/update-hashes.sh — fetches the tarball hash
+#   2. Run modules/tokenjuice/update-hashes.xsh — fetches the tarball hash
 #      (nix-prefetch-url, no build) and writes it back.
 #   3. Watch for: bin path changes (package.json → bin), and dist/ layout
 #      changes (this wrapper points at dist/cli/main.js).

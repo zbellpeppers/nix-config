@@ -12,7 +12,7 @@
 #
 # How to update:
 #   1. Bump `version`.
-#   2. Run modules/dropshade/update-hashes.sh — fetches the src hash
+#   2. Run modules/dropshade/update-hashes.xsh — fetches the src hash
 #      (nix-prefetch-url, no build), writes it back and re-copies
 #      Cargo.lock from the new tag's root.
 #   3. All deps are crates.io (no git deps in Cargo.lock), so the lockfile
