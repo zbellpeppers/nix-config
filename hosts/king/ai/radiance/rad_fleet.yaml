@@ -40,6 +40,20 @@ models:
     draft-window: adaptive
     draft-coupling: on
 
+  ornith:
+    model: /models/ornith-1.5-35b-a3b-w4a8.rad
+    tp: 1
+    kv-cache-dtype: i8
+    max-num-seqs: 4
+    max-model-len: 262144
+    max-num-batched-tokens: 2048
+    num-speculative-tokens: 3
+    mm-max-patches: 0
+    temp: 0.6
+    top-p: 0.95
+    top-k: 20
+    presence-penalty: 0.3
+
 scheduler:
   load-timeout: 120s # a request waits this long for its model, then 503
   drain-timeout: 45s # a model being evicted gets this long to finish its requests
