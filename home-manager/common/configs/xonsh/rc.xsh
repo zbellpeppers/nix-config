@@ -3,7 +3,7 @@ import shutil
 import re
 
 xontrib load vox
-xontrib load fish-completer
+xontrib load fish_completer
 xontrib load direnv
 
 def get_os_id():
