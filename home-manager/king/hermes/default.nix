@@ -90,7 +90,9 @@ in
         # OpenViking (self-hosted OCI container, hosts/king/ai/openviking) is
         # the memory provider; built-in flat-file stores off so the model
         # doesn't split between them (flip back to true to restore).
-        enabled = false;
+        # NOTE: the key is `memory_enabled`, not `enabled` — tools/memory_tool.py
+        # reads memory.memory_enabled and a missing key defaults to true.
+        memory_enabled = false;
         user_profile_enabled = false;
         provider = "openviking";
       };
