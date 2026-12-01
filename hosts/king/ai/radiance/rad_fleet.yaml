@@ -14,6 +14,8 @@ scheduler:
 
 defaults:
   ttl: 15m
+  park:
+    ram: never # unload-only: never park to RAM (docs' scalar `park: unload` does not exist)
 
 models:
   inkling:
