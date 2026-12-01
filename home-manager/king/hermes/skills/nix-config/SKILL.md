@@ -65,6 +65,7 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
+- **Searching `/nix/store`:** don't walk it — `nix-index <pattern>` (paths) and `nix-grep <pattern>` (file contents) hit a precomputed DB (`programs.nix-index.enable`) and return instantly instead of scanning ~85k paths.
 
 ## Validation
 

@@ -43,9 +43,17 @@ in
     }
   ];
   programs = {
+    # Precomputed file database for /nix/store. Lets agents search the store
+    # (nix-index / nix-grep) against a DB instead of walking ~85k paths every time.
+    nix-index.enable = true;
+
     # Fix for hermes agents using ssh
     ssh.systemd-ssh-proxy.enable = false;
+
+    # For scripting control of pc
     ydotool.enable = true;
+
+    # Library linker
     nix-ld = {
       enable = true;
       libraries =

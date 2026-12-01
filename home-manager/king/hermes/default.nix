@@ -113,8 +113,8 @@ in
         provider = "built-in";
         memory_enabled = true;
         user_profile_enabled = true;
-        memory_char_limit = 2640; # # ~800 tokens
-        user_char_limit = 1620; # # ~500 tokens
+        memory_char_limit = 2640; # ~800 tokens (increased by 20% from default)
+        user_char_limit = 1620; # ~500 tokens (increased by 20% from default)
         # Periodic memory nudge: remind the agent to consider saving memories
         # every N user turns. Set to 0 to disable. Only active when memory is enabled.
         nudge_interval = 10; # # Nudge every 10 user turns (0 = disabled)

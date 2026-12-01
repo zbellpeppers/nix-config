@@ -14,6 +14,7 @@
 - Agent rebuilds (root path): `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>` — nixos-rebuild straight from the repo (`--flake`); works only where the setuid wrapper can escalate (the user's own shell).
 - Human activation: ./rebuild.sh (nrs = switch, nrt = test, nrb = boot) — it commits and pushes itself on switch/boot, so switch/boot stay human-only.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
+- **Searching `/nix/store`:** don't walk it — `nix-index <pattern>` (paths) and `nix-grep <pattern>` (file contents) hit a precomputed DB (`programs.nix-index`) and return instantly instead of scanning ~85k paths.
 
 # Tools
 
