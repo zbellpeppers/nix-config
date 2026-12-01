@@ -146,10 +146,6 @@ in
       agent = {
         reasoning_effort = "xhigh";
         # Globally strip the built-in web toolset (web_search + web_extract)
-        # from every platform, webapp included. Web search + page reading now
-        # come from the mcp-searxng MCP server (searxng_web_search +
-        # web_url_read). Subtracted last in _select_tool_names, so it wins
-        # over any composite/platform re-enable.
         disabled_toolsets = [ "web" ];
       };
 

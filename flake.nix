@@ -38,7 +38,7 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
+    hermes-agent.url = "github:NousResearch/hermes-agent";
 
     # Lean hermes-agent wrapper (0xrsydn): stamps a real version, applies
     # carried patches, and installs only the optional dependency groups you
