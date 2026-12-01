@@ -39,10 +39,27 @@ in
     enable = true;
     gateway.enable = true;
 
-    # The Nix package defaults to version "0.0.0" (nix/hermes-agent.nix);
-    # stamp the release the flake input is pinned to.
-    package = inputs.hermes-agent.packages."x86_64-linux".default.override {
-      version = "0.23.5";
+    # Lean wrapper package: stamps the real release version from its own
+    # release.nix and installs only the optional dependency groups you list
+    # (upstream force-installs every group). Starts from upstream's `minimal`
+    # variant + the `messaging` group by default; add integrations you use via
+    # inputs.nix-hermes.lib.mkHermesAgent { inherit pkgs; dependencyGroups = [...]; }.
+    package = inputs.nix-hermes.lib.mkHermesAgent {
+      inherit pkgs;
+      dependencyGroups = [
+        "web"           # dashboard (fastapi + uvicorn); not in the minimal base
+        "mcp"           # MCP client for mcp-nixos / context7 / fetch / searxng
+        "computer-use"  # computer-use skill (same pkgs as mcp; kept as explicit alias)
+        "acp"           # agent-client-protocol; available for later editor/IDE use
+        "documents"     # docx/xlsx/pptx/pdf authoring; nix can't lazy-install
+        "documents-pdf" # pdf skill text-extract / rasterize
+        "doc-extract"   # firecrawl-anydoc converter for read_file (≠ firecrawl web group)
+        "youtube"       # youtube-content skill
+        "uvloop"        # ~2-4x uvicorn event-loop perf on x86_64
+      ];
+      ffmpeg = pkgs.ffmpeg;
+      git = pkgs.git;
+      openssh = pkgs.openssh;
     };
 
     environmentFiles = [
