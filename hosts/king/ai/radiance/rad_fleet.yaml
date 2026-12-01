@@ -40,7 +40,6 @@ models:
   gemma2:
     model: /models/embeddinggemma2-bf16.rad
     tp: 1
-    park: ram
     max-num-seqs: 4
 
   hemmingway:
