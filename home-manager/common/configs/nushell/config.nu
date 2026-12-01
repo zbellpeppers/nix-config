@@ -1,5 +1,4 @@
 # Nushell configuration
-# Ported from: xonsh rc.xsh + aliases.xsh (home-manager/common/xonsh/)
 #
 # PORTABLE by design — no Nix-specific syntax or machine-specific paths, so
 # the same two files can be copied to a non-Nix box (e.g. Debian):
@@ -15,44 +14,25 @@
 #     has no && operator: each step is captured with `| complete` and the next
 #     step runs only if the previous one's exit code was 0.
 #
-# xonsh features with no nushell equivalent (dropped, kept for reference):
-#   - xontrib load vox            (virtualenv switching; use your venv tool)
-#   - $XONSH_COLOR_STYLE          (terminal theme, set in your terminal)
-#   - $XONSH_AUTOPAIR             (auto-closing brackets)
-#   - HISTCONTROL=ignoredups      (skip duplicate history entries; the sqlite
-#                                   history backend below is the meaningful
-#                                   half, but nushell has no dup-skip option)
-#   - ls/la/ll/lt eza aliases     (use nushell's native `ls` / `ls -a` and the
-#                                   external `tree` instead — see "RTFM")
 
-# ---------------------------------------------------------------------------
-# Settings (xonsh "Xonsh settings" section, where an equivalent exists)
-# ---------------------------------------------------------------------------
-
-# $XONSH_SHOW_TRACEBACK = True — nushell always shows full stack traces.
-
-# $HISTCONTROL = {"ignoredups"} (sqlite half): keep history in a DB.
+# (sqlite half): keep history in a DB.
 $env.config.history.file_format = "sqlite"
 
-# $AUTO_CD = True — typing a bare directory name cds into it.
+# typing a bare directory name cds into it.
 $env.config.auto_cd_implicit = true
 
-# $COMPLETIONS_CONFIRM / $AUTO_SUGGEST_IN_COMPLETIONS = True — nushell already
-# inserts (not executes) on tab and shows history/completion hints, so the only
-# meaningful knob left is case-insensitive completion.
+# Suggested completions are case sensitive
 $env.config.completions.case_sensitive = false
 
 # $EDITOR / $VISUAL are set in env.nu; also use it for `buffer-editor`.
 $env.config.buffer_editor = "hx"
 
 # Cosmetic defaults.
-$env.config.show_banner = false
+$env.config.show_banner = true
 $env.config.table.mode = "rounded"
 
-# ---------------------------------------------------------------------------
-# Functions (xonsh rc.xsh: _extract, _checkport)
-# ---------------------------------------------------------------------------
-
+# Functions
+#
 # extract: pick the right tool for an archive by extension.
 def "extract" [filename?: string] {
   if $filename == null {
@@ -101,7 +81,6 @@ def "checkport" [port: int] {
 
 # ---------------------------------------------------------------------------
 # OS detection (runtime, so this file stays copy-able to non-Nix machines)
-# (xonsh: $OS = get_os_id() reading /etc/os-release)
 # ---------------------------------------------------------------------------
 let os_line = (
   try {
@@ -139,8 +118,7 @@ def _nixos-only [name: string] {
 # The rebuild scripts live at the repo root with shebangs + exec bits, so they
 # run from any shell. rebuild.sh rsyncs the working tree to /etc/nixos, so
 # new/untracked files work without git add.
-# plasma-update.sh is the current Plasma dumper (migrated from
-# plasma-update.zsh, then plasma-update.bash).
+# plasma-update.sh is the current Plasma dumper
 # ---------------------------------------------------------------------------
 # Runs ~/nix-config/rebuild.sh <args...> (the guard is applied by the caller).
 def _rebuild [...args: string] {
@@ -181,27 +159,9 @@ def nuenv [] {
 }
 
 # Reload: replace this process with a fresh nu that re-loads env.nu + config.nu
-# (xonsh: reload = source rc.xsh — can't source config.nu from itself).
 def reload [] { exec nu }
 
-# ---------------------------------------------------------------------------
-# Machine-specific: Necesse server launcher (guarded inside the def, no-op
-# elsewhere — nushell can't conditionally define commands, so the check lives
-# in the body rather than an `if` around the def).
-# ---------------------------------------------------------------------------
-let necesse = $"($env.HOME)/.steam/debian-installation/steamapps/common/Necesse Dedicated Server/StartServer-nogui.sh"
-let necesse_exists = try { $necesse | path exists } catch { false }
-def necesse_up [] {
-  if not $necesse_exists {
-    print "Necesse server launcher not found on this machine"
-    return
-  }
-  ^$necesse
-}
-
-# ---------------------------------------------------------------------------
-# Multi-step commands (xonsh used && — nushell has none, so use `| complete`)
-# ---------------------------------------------------------------------------
+# Multi-step commands
 def remountnfs [] {
   let r = (^sudo umount /mnt/nfs | complete)
   if $r.exit_code == 0 { ^sudo mount -av } else { print $"umount failed (exit ($r.exit_code)), not remounting" }
@@ -218,9 +178,7 @@ def dockupdate [] {
   docker compose up -d
 }
 
-# ---------------------------------------------------------------------------
-# Aliases (xonsh aliases.xsh)
-# ---------------------------------------------------------------------------
+# Aliases
 
 # General
 alias wget = wget -c
@@ -254,16 +212,8 @@ alias uscdisable = systemctl --user disable
 alias uscreload = systemctl --user reload
 alias uscdreload = systemctl --user daemon-reload
 
-# Gaming
-alias fa = ferium add
-alias fr = ferium remove
-alias fup = ferium upgrade
-
 # Mounting
 alias mountall = sudo mount -av
-
-# Git
-alias lg = lazygit
 
 # Docker
 alias ldock = lazydocker
@@ -272,21 +222,21 @@ alias dockcrestart = docker compose restart
 
 # Debian: apt helpers (suffixed -debian for portability / autocompletion).
 # Note: these only do anything on Debian; on NixOS they'll just fail on `apt`.
-alias "refresh-debian"    = sudo apt update
-alias "update-debian"     = sudo apt update
-alias "full-upgrade-debian" = sudo apt full-upgrade
-alias "install-debian"    = sudo apt install
-alias "search-debian"     = apt search
-alias "remove-debian"     = sudo apt remove
-alias "purge-debian"      = sudo apt purge
-alias "list-debian"       = apt list --installed
-alias "info-debian"       = apt show
-alias "clean-debian"      = sudo apt auto-remove
-alias "grubup-debian"     = sudo update-grub
-alias "ratemirrors-debian" = sudo netselect-apt -t 5 -c US stable
+alias "debref"    = sudo apt update
+alias "debup"     = sudo apt update
+alias "debfup" = sudo apt full-upgrade
+alias "debin"    = sudo apt install
+alias "debse"     = apt search
+alias "debrm"     = sudo apt remove
+alias "debpurge"      = sudo apt purge
+alias "deblist"       = apt list --installed
+alias "debinfo"       = apt show
+alias "debclean"      = sudo apt auto-remove
+alias "debgrup"     = sudo update-grub
+alias "ratemirrors" = sudo netselect-apt -t 5 -c US stable
 
 # ---------------------------------------------------------------------------
-# Prompt + zoxide — LEAVE AT THE END (as in the xonsh rc).
+# Prompt + zoxide — LEAVE AT THE END
 # Official integration: save each `init` output into vendor/autoload; nushell
 # auto-loads those after config.nu. starship wants "nu", zoxide wants "nushell".
 # ---------------------------------------------------------------------------

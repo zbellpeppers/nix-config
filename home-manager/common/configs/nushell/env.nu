@@ -1,5 +1,4 @@
 # Nushell environment
-# Ported from: xonsh rc.xsh ("Enviorment" section)
 #
 # Portable: no Nix-specific paths, so this file can be copied as-is to a
 # non-Nix machine (e.g. Debian):
@@ -7,9 +6,9 @@
 
 # Editor (xonsh: $EDITOR / $VISUAL = "hx")
 $env.EDITOR = "hx"
-$env.VISUAL = "hx"
+$env.VISUAL = "zeditor"
 
-# # Docker over the user socket
+# # Utilize rootless docker
 # $env.DOCKER_HOST = "unix:///run/user/1000/docker.sock"
 
 # Extra PATH entries
@@ -19,7 +18,3 @@ $env.PATH = ([
   $"($env.HOME)/go/bin"
   $"($env.HOME)/.cargo/bin"
 ] | append $env.PATH)
-
-# Note: xonsh's $AUTO_CD is handled in config.nu via
-#   $env.config.auto_cd_implicit = true
-# (typing a bare directory name cds into it), plus zoxide's smarter `cd`.
