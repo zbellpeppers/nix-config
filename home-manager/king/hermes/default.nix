@@ -258,11 +258,8 @@ in
       "mcp-server-fetch" = {
         command = lib.getExe pkgs.mcp-server-fetch;
       };
-      # Web search + page reading via the self-hosted SearXNG instance — the
-      # single web tool, replacing the built-in web_search (SearXNG-backed) and
-      # web_extract (dead on the SearXNG backend). searxng_web_search for
-      # search, web_url_read to fetch a URL as markdown; no API keys. Same
-      # stdio server + SEARXNG_URL as the programs.mcp searxng entry in mcp.nix.
+      # Web search + page reading via the self-hosted SearXNG instance
+      # This replaces the built-in web_search and web_extract tools
       "mcp-searxng" = {
         command = lib.getExe pkgs.mcp-searxng;
         env = {
