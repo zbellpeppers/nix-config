@@ -169,6 +169,7 @@
       toml
       harper
       rainbow-csv
+      nu
     ];
   };
 }
