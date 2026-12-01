@@ -55,6 +55,7 @@ let
               imports = [
                 ../home-manager/${hostname}
                 inputs.hermes-agent.homeManagerModules.default
+                inputs.zed-extensions.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -78,6 +79,7 @@ in
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
+      inputs.zed-extensions.overlays.default
     ];
 
     extraModules = [
