@@ -46,6 +46,8 @@
     zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions";
     };
+
+    shed.url = "github:km-clay/shed";
   };
 
   outputs =

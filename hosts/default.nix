@@ -56,6 +56,7 @@ let
                 ../home-manager/${hostname}
                 inputs.hermes-agent.homeManagerModules.default
                 inputs.zed-extensions.homeManagerModules.default
+                inputs.shed.homeModules.shed
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
@@ -78,9 +79,9 @@ in
 
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
-      (import ../overlays/ion.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
+      inputs.shed.overlays.default
     ];
 
     extraModules = [
@@ -98,6 +99,7 @@ in
         programs.globalprotect-openconnect.enable = true;
       }
       inputs.nix-hermes.nixosModules.default
+      inputs.shed.nixosModules.shed
     ];
   };
 }
