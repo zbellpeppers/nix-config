@@ -27,4 +27,4 @@
 - Don't ask what this file, the repo or the environment already answer.
 - `agent-nix-rebuild <build|dry-build>` is pre-authorized; any other sudo or system-wide change: confirm first.
 - Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`).
-- Never commit, push, or activate unless asked. Commits (when I commit): descriptive one-line messages, no body.
+- NEVER commit to the repo. Stage/track changes with `git add -N .` (intent-to-add) — that alone is enough for the flake import to see new/changed files; a real commit is never needed. Deletions: `git rm`/`git rm --cached`. Push and activate still require direct instruction.

@@ -40,6 +40,7 @@ in
     # Mutable agent workspace — deliberately NOT in this repo. documents/
     # below is the source of truth; activation copies it into the workspace.
     workingDirectory = "${config.home.homeDirectory}/.hermes/workspace";
+    hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
     documents = {
       "AGENTS.md" = ./docs/AGENTS.md;
     };

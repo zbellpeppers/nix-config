@@ -30,7 +30,7 @@ To classify what a skill *is* on this box (bundled / nix-managed / local / plugi
 4. **Plugins:** skills from a plugin (`plugin:<plugin>:<name>`) may ship no on-disk `SKILL.md` — they load from the plugin manifest. A plugin that is itself nix-managed (e.g. `nix-managed-advanced-delegation`) counts as nix-managed, not local.
 
 Pitfalls:
-- **Folder ≠ `name:`.** `nix-config.bak/` declares `name: nix-config`; `hermes-agent.rollback-broken/` declares `name: hermes-agent`. Classify by the declared name or you misfile a duplicate as a distinct skill.
+- **Folder ≠ `name:`.** `hermes-agent.rollback-broken/` declares `name: hermes-agent`; a directory's name and its frontmatter `name:` can differ. Classify by the declared name or you misfile a duplicate as a distinct skill.
 - **`.bak` / duplicate dirs collide.** A stray copy that declares the same `name:` as a nix-managed skill collides with its symlink and breaks loading — see the Skills/skins gate; remove it.
 - **Epoch timestamps (`Dec 31 1969`) are not proof of nix-management.** They signal a dir unpacked from an archive/plugin, not its provenance — the symlink check is the test.
 
