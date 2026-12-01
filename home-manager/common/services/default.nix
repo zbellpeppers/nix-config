@@ -11,7 +11,6 @@
     # Only check for nixos unstable updates
     updateInputs = [
       "nixpkgs"
-      "nix-hermes"
       "nixos-update-notifier"
     ];
 

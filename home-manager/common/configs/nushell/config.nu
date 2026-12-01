@@ -13,7 +13,6 @@
 #   * Commands that used `&&` in xonsh are multi-line `def`s, because nushell
 #     has no && operator: each step is captured with `| complete` and the next
 #     step runs only if the previous one's exit code was 0.
-#
 
 # (sqlite half): keep history in a DB.
 $env.config.history.file_format = "sqlite"

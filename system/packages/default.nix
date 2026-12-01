@@ -35,6 +35,7 @@
     jq
     nushell
     nu-lint
+    mdbook
 
     # Programming
     harper
