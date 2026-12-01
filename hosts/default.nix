@@ -78,6 +78,7 @@ in
 
     overlays = [
       # (import ../overlays/rust-app-deps.nix)
+      (import ../overlays/ion.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
     ];
