@@ -31,6 +31,10 @@ Primary — `web_extract`:
 - Pages above the budget are head+tail truncated, with a footer pointing at the full text saved on disk — page through it with `read_file` (or `web_extract` with a raised `char_limit`) when you need the middle.
 - Inline images appear as `[IMAGE: alt]` placeholders; pass `char_limit` you can actually use, not a huge one.
 
+Fallback when the extract backend is SearXNG — SearXNG is search-only, so `web_extract` fails with "SearXNG is a search-only backend and cannot extract URL content". Use mcp-fetch instead (it returns markdown):
+
+- Tool: `mcp__mcp_server_fetch__fetch` (deferred — `tool_describe` then `tool_call`). Required `url`; optional `max_length` (default 5000), `start_index` to resume a truncated page, `raw: true` for unsimplified HTML, `timeout_ms` for a slow server.
+
 ## Rules
 
 - Never send authentication cookies or session tokens to external URLs.

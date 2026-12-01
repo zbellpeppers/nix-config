@@ -15,6 +15,12 @@
 - Human activation: ./rebuild.sh (nrs = switch, nrt = test, nrb = boot) — it commits and pushes itself on switch/boot, so switch/boot stay human-only.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 
+# Tools
+
+- **mcp-nixos** — an MCP server that queries live nixpkgs/NixOS data (packages, NixOS/home-manager/darwin/nixvim/nvf options, flakes, the binary cache, `/nix/store`, nix.dev, NixOS wiki, Noogle, NixHub). Your training data lags nixpkgs by months, so reach for these before guessing — prefer them over `nix search`, scraping search.nixos.org, or `gh api` against the NixOS/nixpkgs repos, and use them even when you think you already know the answer. This is the right move for any flake edit that touches option names, package attributes, channels, or cache availability.
+  - Main tool: `mcp__mcp_nixos__nix` (deferred — `tool_describe` then `tool_call`). Intents: package in channel Y → `{"action":"info","query":"X","channel":"Y"}`; search package X → `{"action":"search","query":"X"}`; NixOS options for X → `{"action":"search","query":"X","type":"options"}`; home-manager/darwin/nixvim/nvf option → `{"action":"search","query":"X","source":"home-manager"}` (swap source); programs provided by pkg X → `{"action":"search","query":"X","type":"programs"}`; binary cache for X → `{"action":"cache","query":"X"}`; current flake inputs → `{"action":"flake-inputs"}`; read/ls a `/nix/store` path → `{"action":"store","type":"read","query":"/nix/store/..."}`; docs → `source` = `nix-dev` or `wiki`.
+  - For NixOS *options* use `search` + `type=options` (not `browse` — browse walks a pre-indexed tree for home-manager/darwin/nixvim/nvf/noogle only). Package version history ("which commit shipped X?") → the separate `mcp__mcp_nixos__nix_versions`. Prompt/resource helpers: `list_prompts`/`get_prompt`, `list_resources`/`read_resource`.
+
 # sudo quirk (important)
 
 - Store `sudo` binary (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store can't permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
