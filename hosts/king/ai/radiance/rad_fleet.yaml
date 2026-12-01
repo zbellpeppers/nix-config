@@ -1,14 +1,27 @@
+cards: 0
+
 memory:
   gpu-headroom-mib: 3072 # per card, as before
   queue-reserve: 2 # hardware queues each card keeps ready; each costs ~41 MiB of the card
   disk-tier: /var/cache/radiance # prefix-cache disk tier and park files
 
+scheduler:
+  load-timeout: 120s # a request waits this long for its model, then 503
+  drain-timeout: 30s # a model being evicted gets this long to finish its requests
+  stuck-exit: 60s # a device that advances nothing this long ends the process; 0 never
+  max-in-flight: 4 # global concurrent request cap (0 = unlimited)
+  warm-up: false # fill free VRAM, then host RAM, with models at start (§8.6)
+
+defaults:
+  ttl: 15m
+  park: unload
+
 models:
   inkling:
     model: /models/inkling-2-mini-iq4r-v4.rad
     tp: 1
-    max-num-seqs: 4
     max-model-len: 262144
+    max-num-seqs: 4
     kv-cache-dtype: i8
     mm-max-patches: 0
     num-speculative-tokens: 7
@@ -28,6 +41,8 @@ models:
   gemma2:
     model: /models/embeddinggemma2-bf16.rad
     tp: 1
+    park: ram
+    max-num-seqs: 4
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
@@ -54,9 +69,3 @@ models:
     top-p: 0.95
     top-k: 20
     presence-penalty: 0.3
-
-scheduler:
-  load-timeout: 120s # a request waits this long for its model, then 503
-  drain-timeout: 45s # a model being evicted gets this long to finish its requests
-  stuck-exit: 60s # a device that advances nothing this long ends the process; 0 never
-  warm-up: false # fill free VRAM, then host RAM, with models at start (§8.6)

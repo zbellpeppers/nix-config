@@ -55,6 +55,7 @@
       "/dev/kfd:/dev/kfd"
       "/dev/dri:/dev/dri"
     ];
+    pull = "always";
     environmentFiles = [ config.age.secrets.radiance_oci_env.path ];
     log-driver = "json-file";
     volumes = [
