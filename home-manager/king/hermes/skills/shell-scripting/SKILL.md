@@ -1,12 +1,12 @@
 ---
-name: shed-shell
+name: shell-scripting
 description: "Use when writing shed scripts: POSIX base, try/defer, SQR."
 author: "Zachary Bell Peppers"
 version: "1"
 metadata:
   hermes:
     tags: [shell, shed, scripting]
-    related_skills: [coding, modern-shell-scripting]
+    related_skills: [coding]
 ---
 
 # shed Shell Scripting

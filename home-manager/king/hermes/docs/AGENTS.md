@@ -16,6 +16,15 @@
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current, no DB to keep in sync. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate** (`programs.nix-index`; `nix-index` builds the DB, `nix-locate` queries it). Both are *path* searches (not content); nix-locate's DB must be built and kept in sync with nixpkgs.
 
+# Common tools
+
+Prefer the modern, faster variants over legacy equivalents:
+
+- Content search: `rg` (ripgrep), not `grep` — parallel, respects `.gitignore`.
+- File/path lookup by name: `fd`, not `find` — e.g. `fd -H 'pattern' <dir>`.
+- Viewing files: `bat`, not `cat`; listing dirs: `eza`, not `ls` (`--tree`, git status).
+- Diffs via `delta` (e.g. `git diff | delta`); disk usage via `dust`, not `du`; JSON/YAML via `jq`/`yq`.
+
 # Working agreements
 
 - Don't ask what this file, the repo or the environment already answer.
