@@ -1,7 +1,9 @@
 { ... }: {
   programs.starship.enableIonIntegration = true;
   home.shell.enableIonIntegration = true;
-  home.file."%.config/ion/default.ion".source = ./default.ion;
+  xdg.configFile = {
+    "ion/default.ion".text = builtins.readFile ./default.ion;
+  };
   programs.ion = {
     enable = true;
     initExtra = "source /home/zachary/.config/ion/default.ion";
