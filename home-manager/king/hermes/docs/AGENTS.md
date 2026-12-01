@@ -7,7 +7,7 @@
 
 - Personal flake monorepo: hosts/king = system, home-manager/king = user, modules/ + overlays/ shared.
 - The box runs **Nix** as its Nix implementation: every `nix`/`nix-*` command resolves to Nix.
-- Shell is unified on **shed** (shebangs: `#!/usr/bin/env shed`). Don't introduce fish/bash/xonsh scripts.
+- Shell is unified on **xonsh** (shebangs: `#!/usr/bin/env xonsh`). Don't introduce fish/bash scripts.
 - Secrets via ragenix: read from /run/agenix/; never print secret contents into the transcript.
 - Agent rebuilds (default): `agent-nix-rebuild <build|dry-build>` — run as zachary, rootless. `build`/`dry-build` are inert validation — no activation, /etc/nixos untouched.
 - Agent rebuilds (root path): `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>` — only works in the user's own shell (setuid wrapper).

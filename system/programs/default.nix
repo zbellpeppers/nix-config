@@ -16,6 +16,15 @@
       ];
     };
 
+    xonsh = {
+      enable = true;
+      extraPackages = with pkgs; [
+        xonsh.xontribs.xontrib-vox
+        xonsh.xontribs.xontrib-jedi
+        xonsh.xontribs.xonsh-direnv
+      ];
+    };
+
     gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
