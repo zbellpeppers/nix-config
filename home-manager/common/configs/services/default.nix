@@ -11,9 +11,11 @@
     # Only check for nixos unstable updates
     updateInputs = [
       "nixpkgs"
+      "nix-hermes"
+      "nixos-update-notifier"
     ];
 
-    interval = 10800; # seconds (3h)
+    interval = 21600; # seconds (6h)
     notify = true;
   };
 }
