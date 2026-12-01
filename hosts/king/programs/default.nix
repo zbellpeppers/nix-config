@@ -1,7 +1,6 @@
 {
   options,
   pkgs,
-  lib,
   ...
 }:
 let
