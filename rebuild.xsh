@@ -36,11 +36,31 @@ def nvd_diff_helper(old_sys, new_sys):
         print(f"⚠️  nvd diff failed (rebuild already succeeded): {e}")
 
 def git_action_helper(commit_msg):
+    # Git housekeeping runs AFTER a successful rebuild, so it must never roll
+    # the system back. Use subprocess + check=False so a failing git command
+    # can't raise into the outer try/except that restores system state. A new
+    # branch with no upstream (or a clean tree) is expected and handled here.
     print("Beginning git actions.")
-    cd @(nix_home)
-    git add .
-    git commit -m @(commit_msg)
-    git push
+    subprocess.run(["git", "add", "."], cwd=nix_home, check=False)
+    # Commit only when there is something staged (avoid "nothing to commit").
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--quiet"],
+        cwd=nix_home, capture_output=True,
+    )
+    if staged.returncode != 0:
+        subprocess.run(
+            ["git", "commit", "-m", commit_msg],
+            cwd=nix_home, check=False,
+        )
+    # Push, creating upstream tracking for a new branch on first push. A push
+    # failure is reported but does not undo the successful rebuild.
+    try:
+        subprocess.run(
+            ["git", "push", "--set-upstream", "origin", "HEAD"],
+            cwd=nix_home, check=True,
+        )
+    except subprocess.CalledProcessError as e:
+        print(f"⚠️  git push failed (system already rebuilt; not rolling back): {e}")
 
 def main(*args):
     if not args:
