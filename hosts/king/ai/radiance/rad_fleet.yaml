@@ -14,7 +14,6 @@ scheduler:
 
 defaults:
   ttl: 15m
-  park: unload
 
 models:
   inkling:
