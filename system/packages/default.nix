@@ -40,5 +40,6 @@
     gotools
     glib
     mojo-bin
+    bash-language-server
   ];
 }

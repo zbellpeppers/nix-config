@@ -67,12 +67,12 @@ main() {
     old_sys="$(get_current_system "$rebuild_cmd")"
 
     temp_build="$(mktemp -d)"
-    cleanup() {
+    # defer fires on every exit path (success, failure, signal), LIFO
+    defer {
         # backup_helper copied as root, so chown back before removing
         sudo chown -R "$user" "$temp_build" 2>/dev/null
         rm -rf "$temp_build"
     }
-    trap cleanup EXIT
 
     # Rolling backup of shed shell history (command history AND the
     # show_welcome flag live in this one SQLite DB), taken before anything

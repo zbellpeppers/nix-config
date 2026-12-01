@@ -14,6 +14,7 @@
       "toml"
       "harper"
       "rainbow-csv"
+      "bash"
     ];
 
     userSettings = {
@@ -44,6 +45,7 @@
         nix = true;
         "one-dark-pro" = true;
         "rainbow-csv" = true;
+        "bash" = true;
       };
       auto_update = false;
       base_keymap = "VSCode";
