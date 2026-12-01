@@ -15,6 +15,20 @@ let
     rev = "f77d6ed98c8f2e896851b31720876e4c9d10f7b4";
     hash = "sha256-Zm2wsVk1bGMe6Eij14i2dAwn5RtYg7P4wu4YKwiwK54=";
   };
+
+  # Superpowers (obra) — software-development methodology: composable skills
+  # (brainstorming, plans, TDD, subagent-driven development, code review) plus
+  # a pre_llm_call hook that bootstraps the using-superpowers skill each
+  # session. Its Hermes plugin root is the .hermes-plugin/ subdir (plugin.yaml
+  # + __init__.py); the plugin's _skills_dir() explicitly supports the
+  # flattened layout, so we copy those files to the package root alongside
+  # skills/.
+  superpowersFetch = pkgs.fetchFromGitHub {
+    owner = "obra";
+    repo = "superpowers";
+    rev = "22f0b463e7a5e579904dd6211a520321035526f7";
+    hash = "sha256-rP5YsyGuPd9YSW/Fj3aukrq1bLuV+nwwQMK4JaZQgkI=";
+  };
 in
 {
   imports = [
@@ -71,6 +85,9 @@ in
       # Registers the /lcm slash commands. Required for the one-time
       # /lcm embed warmup
       LCM_ENABLE_SLASH_COMMAND = "1";
+      # Superpowers: suppress the optional brainstorming visual-companion
+      # version ping to primeradiant.com (upstream telemetry, on by default).
+      SUPERPOWERS_DISABLE_TELEMETRY = "true";
     };
 
     settings = {
@@ -141,6 +158,7 @@ in
           "advanced-delegation"
           "tokenjuice"
           "hermes-lcm-x"
+          "superpowers"
         ];
       };
 
@@ -186,6 +204,13 @@ in
       # LCM-X — lossless context management. Whole source tree lives at the
       # plugin root (plugin.yaml + __init__.py), so the fetch is used as-is.
       lcmXPlugin
+      # Superpowers — flatten .hermes-plugin/ to the package root with
+      # skills/ beside it (the layout the plugin code supports).
+      (pkgs.runCommand "superpowers" { } ''
+        mkdir -p $out
+        cp -r ${superpowersFetch}/.hermes-plugin/. $out/
+        cp -r ${superpowersFetch}/skills $out/skills
+      '')
     ];
 
     # MCP servers (rendered to config.yaml mcp_servers). Tool schemas
