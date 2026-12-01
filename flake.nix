@@ -38,10 +38,7 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
-    hermes-agent.url = "github:NousResearch/hermes-agent";
-
-    # Lean upstream package + NixOS module: stamps a real version instead of 0.0.0
-    nix-hermes.url = "github:0xrsydn/nix-hermes-agent";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
 
     zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions";

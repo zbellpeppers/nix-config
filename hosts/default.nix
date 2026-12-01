@@ -98,7 +98,7 @@ in
       {
         programs.globalprotect-openconnect.enable = true;
       }
-      inputs.nix-hermes.nixosModules.default
+      inputs.hermes-agent.nixosModules.default
       inputs.shed.nixosModules.shed
     ];
   };
