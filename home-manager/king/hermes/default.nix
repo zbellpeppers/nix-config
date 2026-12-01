@@ -61,8 +61,6 @@ in
 
     # Non-secret env vars, written to $HERMES_HOME/.env on activation.
     environment = {
-      # Self-hosted SearXNG (same instance pi's mcp-searxng uses).
-      SEARXNG_URL = "https://searxng.bpf.onl";
       # OpenViking memory provider. The plugin's availability gate requires
       # an explicit endpoint (the documented default is not enough); dev-auth
       # server, so no API key.
@@ -130,16 +128,18 @@ in
 
       agent = {
         reasoning_effort = "xhigh";
+        # Globally strip the built-in web toolset (web_search + web_extract)
+        # from every platform, webapp included. Web search + page reading now
+        # come from the mcp-searxng MCP server (searxng_web_search +
+        # web_url_read). Subtracted last in _select_tool_names, so it wins
+        # over any composite/platform re-enable.
+        disabled_toolsets = [ "web" ];
       };
 
       model = {
         provider = "radiance";
         default = "ornith";
       };
-
-      # Web search via SearXNG (search-only backend; web_extract falls back
-      # to the keyless free-tier ring unless an extract provider key is added).
-      web.search_backend = "searxng";
 
       # Disable metrics
       telemetry = {
@@ -244,6 +244,17 @@ in
       # vendor roulette.
       "mcp-server-fetch" = {
         command = lib.getExe pkgs.mcp-server-fetch;
+      };
+      # Web search + page reading via the self-hosted SearXNG instance — the
+      # single web tool, replacing the built-in web_search (SearXNG-backed) and
+      # web_extract (dead on the SearXNG backend). searxng_web_search for
+      # search, web_url_read to fetch a URL as markdown; no API keys. Same
+      # stdio server + SEARXNG_URL as the programs.mcp searxng entry in mcp.nix.
+      "mcp-searxng" = {
+        command = lib.getExe pkgs.mcp-searxng;
+        env = {
+          SEARXNG_URL = "https://searxng.bpf.onl";
+        };
       };
     };
   };
