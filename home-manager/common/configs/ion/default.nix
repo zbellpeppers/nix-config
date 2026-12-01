@@ -1,8 +1,10 @@
 { ... }: {
   programs.starship.enableIonIntegration = true;
   home.shell.enableIonIntegration = true;
+  home.file."%.config/ion/default.ion".source = ./default.ion;
   programs.ion = {
     enable = true;
+    initExtra = "source /home/zachary/.config/ion/default.ion";
     shellAliases = {
       wget = "wget -c";
       grep = "grep --color=auto";
