@@ -6,11 +6,11 @@
 let
   # agent-nix-rebuild: the pi agent's rebuild entry point.
   #
-  # shed port of the human-only rebuild driver with the same contract: only
-  # test/build/dry-build/dry-activate, runs as ROOT via the NOPASSWD rule
-  # below; switch/boot stay human-only via ./rebuild.sh, no git commit stage.
+  # xonsh port of the human-only rebuild driver with the same contract: only
+  # build/dry-build, runs as ROOT via the NOPASSWD rule below; switch/boot
+  # stay human-only via ./rebuild.xsh, no git commit stage.
   agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
-    exec ${pkgs.shed}/bin/shed /home/zachary/nix-config/agent-nix-rebuild.sh "$@"
+    exec ${pkgs.xonsh}/bin/xonsh /home/zachary/nix-config/agent-nix-rebuild.xsh "$@"
   '';
 
   # Stable wrapper at /etc/agent-nix-rebuild.
@@ -18,7 +18,7 @@ let
     name = "agent-nix-rebuild-wrapper";
     destination = "/agent-nix-rebuild";
     text = ''
-      #!${pkgs.shed}/bin/shed
+      #!${pkgs.xonsh}/bin/xonsh
       exec /run/current-system/sw/bin/agent-nix-rebuild "$@"
     '';
   };
