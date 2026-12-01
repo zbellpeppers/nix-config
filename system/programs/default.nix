@@ -8,15 +8,6 @@
     xwayland.enable = true;
     bash.enable = true;
 
-    xonsh = {
-      enable = true;
-      extraPackages = with pkgs; [
-        xonsh.xontribs.xontrib-vox
-        xonsh.xontribs.xontrib-jedi
-        xonsh.xontribs.xonsh-direnv
-      ];
-    };
-
     obs-studio = {
       enable = true;
       enableVirtualCamera = true;
