@@ -31,7 +31,7 @@ cleanup() {
 }
 defer cleanup
 
-cd "$repo"
+cd "$repo" || exit 1
 
 version="$(sed -n 's/^[[:space:]]*version = "\([^"]*\)";/\1/p' "$nix_file" | head -n1)"
 if [ -z "$version" ]; then

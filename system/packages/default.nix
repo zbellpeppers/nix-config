@@ -41,5 +41,6 @@
     glib
     mojo-bin
     bash-language-server
+    shellcheck
   ];
 }

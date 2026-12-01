@@ -14,8 +14,8 @@ Lets break down each section!
      Each host in `hosts/` declares which desktop it uses (via the `desktop` field in `mkHost`). The wiring in `hosts/default.nix` pulls both sides from `desktop-envs/${desktop}/` — no per-host or per-user desktop directories needed. To add a new desktop, create a new subfolder with `home.nix` + `host.nix` and set `desktop` on the host.
 
 2. **home-manager:** Here we have the shared + host-specific home-manager setups.
-   - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.), organized under `common/configs/` (alacritty, helix, starship, shed, xonsh, yazi, zed, zellij).
-   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `mcp.nix`, `pi`, `pi-web`, and — only when `desktop = "plasma"` — the `plasma/` folder.
+   - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.), organized under `common/configs/` (alacritty, helix, starship, shed, yazi, zed, zellij).
+   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `mcp.nix`, `pi`, and — only when `desktop = "plasma"` — the `plasma/` folder.
      Note: this will NOT enable the home-manager commands. You don't run `home-manager switch` to update home-manager — it's managed through `nixos-rebuild` instead. I built two near-identical PCs so I didn't need to delegate a separate section per host.
      **Zed round-trip:** the `conf-to-nix` binary (built from `modules/conf-to-nix/`, installed as a system package) converts a JSON _or_ TOML settings file into valid Nix. If you change a Zed setting in the editor, run the new JSON through it and update `common/configs/zed/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). It takes a path argument, or — run bare — pops a file-picker dialog (kdialog) to select any `.json`/`.toml` file (auto-detecting the format if the extension is missing); with no GUI it falls back to a prompt, then to `~/.config/zed/settings.json`. The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
 
@@ -24,14 +24,11 @@ Lets break down each section!
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, environment, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
 
-4. **modules:** This is where my custom NixOS modules and self-maintained packages live. There are currently **seven**:
+4. **modules:** This is where my custom NixOS modules and self-maintained packages live. There are currently **four**:
    - **`conf-to-nix`** — a small Python tool (built via `buildPythonApplication`) that converts a JSON or TOML settings file (e.g. Zed's `settings.json`) into valid Nix syntax, preserving key order, and auto-detecting the format when the extension is missing. Installed as a system package (see the Zed round-trip note in section 2).
    - **`drm-colortemp`** — a NixOS module + derivation for [drm-colortemp](https://github.com/jjo/drm-colortemp), DRM color temperature for COSMIC. COSMIC doesn't implement `wlr-gamma-control-unstable-v1`, so the daemon watches for VT switches (when the compositor briefly releases DRM master) and re-applies the gamma LUT, keeping a fixed warm temperature persistent across Wayland sessions. Config is written via `environment.etc` and the daemon picks up changes live on `nixos-rebuild switch`.
    - **`exiled-exchange`** (Exiled Exchange 2) and **`scalpel`** — [AppImage](https://appimage.org/) wrappers (`appimageTools.wrapType2`) for desktop apps that aren't in `nixpkgs`. They let me bundle a specific AppImage version as a proper system package.
-   - **`pi-web`** — the [pi-web](https://github.com/agegr/pi-web) web UI for the Pi coding agent, built from the published npm tarball (which already ships the prebuilt `.next/` app, so only runtime dependencies are fetched). Exposed standalone as `nix build .#packages.x86_64-linux.pi-web`.
-   - **`xonsh-lsp`** — a self-maintained xonsh language server. Exposed standalone as `nix build .#packages.x86_64-linux.xonsh-lsp`.
-   - **`zed-xonsh`** — my local Zed extension: the tree-sitter xonsh grammar compiled to wasm via nix-zed-extensions (needs `pkgs` with the zed-extensions overlay, which the zed-extensions flake's legacyPackages deliberately doesn't carry). Exposed standalone as `nix build .#packages.x86_64-linux.zed-xonsh`.
-     (Earlier modules `goose` and `dwarftherapist` were moved to `archive/` when those tools left the system.)
+      (Earlier modules `goose`, `pi-web`, and `dwarftherapist` were moved to `archive/` when those tools left the system.)
 
 5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **one** overlay:
    - **`rust-app-deps.nix`** — adds shared Rust build dependencies for other apps (this also absorbed `path-of-building.nix`, which merged in with the rust dependency fixes).

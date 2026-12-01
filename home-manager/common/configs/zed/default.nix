@@ -1,21 +1,10 @@
-{ ... }:
+{ pkgs, ... }:
 {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
 
     enableMcpIntegration = true;
-
-    extensions = [
-      "nix"
-      "dockerfile"
-      "material-icon-theme"
-      "one-dark-pro"
-      "toml"
-      "harper"
-      "rainbow-csv"
-      "bash"
-    ];
 
     userSettings = {
       diff_view_style = "unified";
@@ -36,17 +25,17 @@
       };
       agent_servers = { };
       agent_ui_font_size = 16.0;
-      auto_install_extensions = {
-        dockerfile = true;
-        "git-firefly" = true;
-        "golangci-lint" = true;
-        harper = true;
-        "material-icon-theme" = true;
-        nix = true;
-        "one-dark-pro" = true;
-        "rainbow-csv" = true;
-        "bash" = true;
-      };
+      # auto_install_extensions = {
+      #   dockerfile = true;
+      #   "git-firefly" = true;
+      #   "golangci-lint" = true;
+      #   harper = true;
+      #   "material-icon-theme" = true;
+      #   nix = true;
+      #   "one-dark-pro" = true;
+      #   "rainbow-csv" = true;
+      #   "bash" = true;
+      # };
       auto_update = false;
       base_keymap = "VSCode";
       buffer_font_family = "Iosevka Nerd Font";
@@ -168,5 +157,18 @@
         120
       ];
     };
+  };
+
+  programs.zed-editor-extensions = {
+    enable = true;
+    packages = with pkgs.zed-extensions; [
+      nix
+      dockerfile
+      material-icon-theme
+      one-dark-pro
+      toml
+      harper
+      rainbow-csv
+    ];
   };
 }

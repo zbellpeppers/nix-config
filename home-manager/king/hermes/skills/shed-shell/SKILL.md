@@ -119,6 +119,7 @@ Raw binary streams with zero fork overhead: `thru` (byte throughput with limits:
 
 ## Pitfalls
 
+- **Guard every `cd`**: `cd dir || exit 1` — a failed cd leaves the script in the wrong directory and every later relative path silently hits the wrong files.
 - **Aliases don't work in the script that defines them** (verified: `Not Found`). Use functions in scripts; aliases are an interactive feature.
 - **`defer` freezes its arguments** — the top source of "cleanup used a stale value" bugs; reach for `defer eval '...'` when the value must be live at execution.
 - **SQR depth is schema, not self-describing** — consumers must know the shape.
@@ -137,4 +138,4 @@ shed --no-rc script.sh args   # clean run: no rc-file interference
 echo $?                       # always check the exit status
 ```
 
-`--no-rc` skips shedrc/shed_profile/shedenv so the run reflects the script alone. shellcheck is not in PATH on king (as of shed 0.49.1); run the script itself, and if shellcheck is ever available, check the POSIX subset with `-s sh`.
+`--no-rc` skips shedrc/shed_profile/shedenv so the run reflects the script alone. shellcheck and bash-language-server were tried and reject shed extension syntax (`try`, `defer`, `> @var`) with false positives — the user's decision is to leave both off. Verification is running the script itself: run it, check the exit status.
