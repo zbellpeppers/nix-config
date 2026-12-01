@@ -218,8 +218,22 @@ in
     # line, not its full schemas.
     mcpServers = {
       # Query NixOS system configuration, services, and options.
+      # Shells out to local `nix` for flake-inputs / cache / store; the
+      # gateway spawns it with a narrow PATH that omits the Nix profiles,
+      # so those calls fail with "Nix is not installed or not in PATH".
+      # Point PATH at the stable profile/system bins so `nix` (and git) resolve.
+      # The wrapper cd's into the flake repo first so a pathless `flake-inputs`
+      # (which reads the CWD) resolves this repo instead of the gateway's cwd.
       "mcp-nixos" = {
-        command = lib.getExe pkgs.mcp-nixos;
+        command = let
+          wrap = pkgs.writeShellScriptBin "mcp-nixos-cwd" ''
+            cd /home/zachary/nix-config || exit 1
+            exec ${pkgs.mcp-nixos}/bin/mcp-nixos "$@"
+          '';
+        in "${wrap}/bin/mcp-nixos-cwd";
+        env = {
+          PATH = "/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/home/zachary/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/zachary/bin";
+        };
       };
       # Fetch up-to-date documentation for libraries and frameworks.
       "context7" = {
