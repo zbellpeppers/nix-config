@@ -119,6 +119,9 @@ Raw binary streams with zero fork overhead: `thru` (byte throughput with limits:
 
 ## Pitfalls
 
+- **`set -e` + `continue` in `for` loops is broken (0.49.1, verified)**: the loop dies at `done` with "Command returned non-zero exit status", even for `do true; done` with a `continue` branch. Under `set -e`, replace `continue` with an if/else whose skip branch is a `:` no-op.
+- **Functions exiting via bare `return N` report failure under `set -e` (0.49.1, verified)**: even `return 0`. Avoid status-returning helper functions under `set -e`; inline the logic or end functions in a real command.
+
 - **Guard every `cd`**: `cd dir || exit 1` — a failed cd leaves the script in the wrong directory and every later relative path silently hits the wrong files.
 - **Aliases don't work in the script that defines them** (verified: `Not Found`). Use functions in scripts; aliases are an interactive feature.
 - **`defer` freezes its arguments** — the top source of "cleanup used a stale value" bugs; reach for `defer eval '...'` when the value must be live at execution.

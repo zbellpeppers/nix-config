@@ -19,6 +19,7 @@ metadata:
 - Never print secrets. Don't inspect `/run/agenix/*`; rely on the known `radiance_api_env` pattern (`key_env: RADIANCE_API_KEY`).
 - `service restart` and activations (switch/test/boot) are human-only. In-agent validation is `agent-nix-rebuild build` (rootless toplevel `nix build`, pre-authorized); in the sandbox the setuid path cannot escalate (NoNewPrivs), so dry-activate is unavailable here — the user activates from their own shell. Never `test`/`nrs`, never `systemctl --user restart hermes-agent`.
 - Skills/skins: repo-managed under `home-manager/king/hermes/skills/`, edit the repo copy, never the live symlink; new entries need `git add` (untracked files break flake evaluation). Keep exactly one dir per skill name — an orphaned duplicate (e.g. a stray `.bak` copy) that declares the same `name:` collides with the nix-managed symlink and breaks loading; remove it.
+- **`home.activation` scripts run with the user-manager session PATH** (user profile + system profile + /usr/bin + /bin); mid-switch the system-profile part is still the *previous* generation — a package added to `environment.systemPackages` in the same switch is not present (verified: `rg: command not found` in skills-wipe mid-switch made every skill look unmanaged and `rm` started on read-only bundled skills). Use coreutils (grep/sed/find) or tools declared in `home.packages` (user-profile part of the PATH); never rely on the system profile.
 
 ## Skill provenance (king)
 

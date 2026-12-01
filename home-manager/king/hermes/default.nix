@@ -278,4 +278,13 @@ in
         source = "${lcmXPlugin}/skills/hermes-lcm";
       };
     };
+
+  # Wipe agent-created (unmanaged) skills on every switch, so nix-config stays
+  # the only durable skill source. Nix-managed skills are store symlinks and
+  # bundled skills are named in ~/.hermes/skills/.bundled_manifest; the
+  # script removes only real dirs whose declared name: is in neither, and
+  # logs each removal to the switch output.
+  home.activation.skillsWipe = ''
+    ${pkgs.writeShellScript "skills-wipe" (builtins.readFile ./skills-wipe.sh)}
+  '';
 }
