@@ -82,6 +82,7 @@ in
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
       inputs.shed.overlays.default
+      (import ../overlays/ion.nix)
     ];
 
     extraModules = [

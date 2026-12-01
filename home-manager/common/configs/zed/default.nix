@@ -170,6 +170,7 @@
       harper
       rainbow-csv
       nu
+      ion
     ];
   };
 }

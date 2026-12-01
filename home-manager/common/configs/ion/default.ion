@@ -1,0 +1,56 @@
+# Ion init additions — sourced from ~/.config/ion/initrc.
+# Functions ported from xonsh rc.xsh.
+
+## extract: extract an archive based on its extension
+fn extract filename
+    if test -e "$filename"
+        if matches $filename '\.tar\.bz2$'
+            tar xjf "$filename"
+        else if matches $filename '\.tbz2$'
+            tar xjf "$filename"
+        else if matches $filename '\.tar\.gz$'
+            tar xzf "$filename"
+        else if matches $filename '\.tgz$'
+            tar xzf "$filename"
+        else if matches $filename '\.rar$'
+            unrar x "$filename"
+        else if matches $filename '\.gz$'
+            gunzip "$filename"
+        else if matches $filename '\.tar$'
+            tar xf "$filename"
+        else if matches $filename '\.zip$'
+            unzip "$filename"
+        else if matches $filename '\.7z$'
+            7z x "$filename"
+        else
+            echo "This file was not able to be extracted"
+        end
+    else
+        echo "Error: File does not exist"
+    end
+end
+
+## checkport: report whether a TCP port is in use
+fn checkport port
+    if test -n "$(which ss)"
+        let out = $(ss -tuln)
+        if matches $out ":${port}"
+            echo "Port ${port} is TAKEN"
+        else
+            echo "Port ${port} is free to use!"
+        end
+    else
+        echo "Please install ss or lsof to use this function"
+    end
+end
+
+## Environment
+export EDITOR = "hx"
+export VISUAL = "zeditor"
+for path in [
+    "/home/zachary/.local/bin",
+    "/home/zachary/go/bin",
+    "/home/zachary/.cargo/bin"
+]:
+    export PATH = "${PATH}:${path}"
+end
