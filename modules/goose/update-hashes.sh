@@ -98,4 +98,4 @@ echo "✅ Wrote the following hashes for v$version:"
 grep -n -E 'hash *= *"' "$cli_file"
 grep -n -E 'hash *= *"' "$desktop_file"
 echo
-echo "ℹ️  Validate with: /run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate"
+echo "ℹ️  Validate with: agent-nix-rebuild build|dry-build"

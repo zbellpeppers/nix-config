@@ -30,9 +30,9 @@ Personal flake monorepo at `~/nix-config`.
 ## Rebuilds
 
 - Agent entrypoint (pre-authorized, passwordless):
-  `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|test|dry-activate>`
-  - `build`, `dry-build`, `dry-activate` are inert validation — no activation
-  - `test` builds and activates a new generation — ask first
+  `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>`
+  - `build`, `dry-build` are inert validation — no activation
+  - `test`/`dry-activate` build and/or activate a new generation — run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`), ask first
 - Human activation: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
@@ -68,4 +68,4 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 
 ## Validation
 
-Validate config changes with `dry-activate` via the agent entrypoint before calling them done.
+Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`).

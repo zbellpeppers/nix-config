@@ -11,8 +11,7 @@
 - Secrets via ragenix (identical to agenix syntactically): read from /run/agenix/, never commit values, and never print secret contents into the transcript.
 - Agent rebuilds (default): `agent-nix-rebuild <build|dry-build>` — run directly as zachary; rootless, a plain `nix build` of the system toplevel from the repo. Works in sandboxes with NoNewPrivs set.
   - `build`/`dry-build` are inert validation — no activation, /etc/nixos untouched.
-  - `dry-activate`/`test` need root (switch-to-configuration is root-only) and are refused gracefully rootless — run `nixos-rebuild <cmd> --flake ~/nix-config` in your own shell; activation stays human-only via ./rebuild.xsh.
-- Agent rebuilds (root path): `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|test|dry-activate>` — nixos-rebuild straight from the repo (`--flake`); works only where the setuid wrapper can escalate (the user's own shell).
+- Agent rebuilds (root path): `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>` — nixos-rebuild straight from the repo (`--flake`); works only where the setuid wrapper can escalate (the user's own shell).
 - Human activation: ./rebuild.xsh (nrs = switch, nrt = test, nrb = boot) — it commits and pushes itself on switch/boot, so switch/boot stay human-only.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 
@@ -27,5 +26,5 @@
 
 - Don't ask what this file, the repo or the environment already answer.
 - `agent-nix-rebuild <build|dry-build>` is pre-authorized; any other sudo or system-wide change: confirm first.
-- Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `dry-activate`/`test` run in the user's shell.
+- Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`).
 - Never commit, push, or activate unless asked. Commits (when I commit): descriptive one-line messages, no body.
