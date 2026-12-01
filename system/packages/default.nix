@@ -33,8 +33,6 @@
     wl-clip-persist
     fd
     jq
-    nushell
-    nu-lint
     mdbook
 
     # Programming
