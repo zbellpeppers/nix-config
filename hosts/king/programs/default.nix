@@ -44,6 +44,8 @@ in
     }
   ];
   programs = {
+    # Fix for hermes agents using ssh
+    ssh.systemd-ssh-proxy.enable = false;
     ydotool.enable = true;
     nix-ld = {
       enable = true;
