@@ -25,11 +25,11 @@ in
     enable = true;
     gateway.enable = true;
 
-    # The Nix package defaults to version "0.0.0" (nix/hermes-agent.nix);
-    # stamp the release the flake input is pinned to.
-    package = inputs.hermes-agent.packages."x86_64-linux".default.override {
-      version = "0.23.5";
-    };
+    # nix-hermes-agent's package stamps a real version (upstream's reports
+    # "0.0.0", which makes requires_hermes plugins refuse to load) and carries
+    # its fixes. Version follows the release its hermes-agent input pins
+    # (currently 0.23.3).
+    package = inputs.nix-hermes.packages."x86_64-linux".default;
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"

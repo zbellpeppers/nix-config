@@ -42,6 +42,7 @@ models:
 
   ornith:
     model: /models/ornith-1.5-35b-a3b-w4a8.rad
+    override-chat-template: /chat-templates/default.jinja
     tp: 1
     kv-cache-dtype: i8
     max-num-seqs: 4
