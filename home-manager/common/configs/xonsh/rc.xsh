@@ -14,7 +14,7 @@ def get_os_id():
 				return os_id.strip().strip('"')
 
 $OS = get_os_id()
-
+x = = 1
 execx($(starship init xonsh))
 
 def _extract(args):

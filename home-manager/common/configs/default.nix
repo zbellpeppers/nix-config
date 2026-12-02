@@ -5,7 +5,6 @@
     ./starship
     ./xonsh
     ./yazi
-    ./zed
     ./zellij
   ];
 }
