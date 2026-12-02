@@ -6,6 +6,7 @@ in
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
+    mutableUserSettings = true;
 
     # Puts xonsh-lsp on Zed's PATH so the extension's language server
     # is found however Zed is launched.
@@ -168,16 +169,18 @@ in
 
   programs.zed-editor-extensions = {
     enable = true;
-    packages = (with pkgs.zed-extensions; [
-      nix
-      dockerfile
-      material-icon-theme
-      one-dark-pro
-      toml
-      harper
-      rainbow-csv
-      nu
-      ion
-    ]) ++ [ xonshZed.xonshExtension ];
+    packages =
+      (with pkgs.zed-extensions; [
+        nix
+        dockerfile
+        material-icon-theme
+        one-dark-pro
+        toml
+        harper
+        rainbow-csv
+        nu
+        ion
+      ])
+      ++ [ xonshZed.xonshExtension ];
   };
 }
