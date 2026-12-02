@@ -42,13 +42,15 @@ stdenv.mkDerivation {
     mkdir -p $out/bin
     for s in xonsh-prewarmed-screen xonsh-prewarmed-tmux xonsh-prewarmed-zellij; do
       install -m 0755 "$src/$s" "$out/bin/$s"
-      # Wrap so the session managers + the script's own utils (bash/grep/awk)
-      # are hermetically on PATH. Deliberately do NOT pin `xonsh`: it is the
-      # user's shell and must resolve from their PATH to the working system
-      # install (with its xontribs). Pinning a store path rots on nixpkgs
-      # updates and silently points at a xonsh without the extraPackages.
+      # Wrap so xonsh + the session managers + the script's own utils
+      # (bash/grep/awk) are hermetically on PATH. Put the caller-supplied
+      # xonsh FIRST so the prewarmed shell sees the exact same xontribs as the
+      # interactive shell. The caller passes `pkgs.xonsh.override { inherit
+      # extraPackages; }` -- the same derivation `programs.xonsh` installs --
+      # so this moves with nixpkgs / extraPackages updates instead of rotting
+      # against the shell it launches.
       wrapProgram "$out/bin/$s" \
-        --prefix PATH : "${lib.makeBinPath [ bash coreutils gawk zellij tmux screen ]}"
+        --prefix PATH : "${xonsh}/bin:${lib.makeBinPath [ bash coreutils gawk zellij tmux screen ]}"
     done
   '';
 

@@ -1,5 +1,12 @@
 { pkgs, ... }: let
-  xonshPrewarmed = pkgs.callPackage ../../../../modules/xonsh-prewarmed/default.nix { };
+  # Build the very same xonsh that `programs.xonsh` installs (i.e. WITH the
+  # xontribs), and hand it to the prewarmed wrapper so it pins that derivation
+  # instead of resolving a bare `pkgs.xonsh` off PATH.
+  xonshXontribs = import ../../../../modules/xonsh-xontribs.nix { inherit pkgs; };
+  xonshWithXontribs = pkgs.xonsh.override { extraPackages = xonshXontribs; };
+  xonshPrewarmed = pkgs.callPackage ../../../../modules/xonsh-prewarmed/default.nix {
+    xonsh = xonshWithXontribs;
+  };
 in {
   programs.foot = {
     enable = true;
