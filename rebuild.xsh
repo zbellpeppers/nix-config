@@ -77,16 +77,6 @@ def main(*args):
 
     # Main rebuild
     with tempfile.TemporaryDirectory() as temp_build:
-        # Rolling backup of shed shell history (command history AND the
-        # show_welcome flag live in this one SQLite DB), taken before
-        # anything is touched. Restore:
-        #   cp ~/.local/state/shed-backups/shed_hist.db ~/.local/state/shed/
-        _shed_db = os.path.join(os.path.expanduser("~"), ".local", "state", "shed", "shed_hist.db")
-        _shed_backup_dir = os.path.join(os.path.expanduser("~"), ".local", "state", "shed-backups")
-        if os.path.exists(_shed_db):
-            os.makedirs(_shed_backup_dir, exist_ok=True)
-            subprocess.run(["cp", "-a", _shed_db, os.path.join(_shed_backup_dir, "shed_hist.db")], check=False)
-
         print(f"Creating safety backup of system state to {temp_build}...")
         backup_helper(source=nix_etc + "/", dest=temp_build + "/")
 

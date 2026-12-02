@@ -61,7 +61,7 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 
 ## Conventions
 
-- Shell is unified on **shed**: login shell and primary scripting language; root-level scripts use `#!/usr/bin/env shed`. Don't introduce fish/bash/xonsh scripts.
+- Shell is unified on **xonsh**: login shell and primary scripting language; root-level scripts use `#!/usr/bin/env xonsh`. Don't introduce fish/bash scripts.
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.

@@ -306,6 +306,16 @@ in
   # script removes only real dirs whose declared name: is in neither, and
   # logs each removal to the switch output.
   home.activation.skillsWipe = ''
-    ${pkgs.writeShellScript "skills-wipe" (builtins.readFile ./skills-wipe.sh)}
+    ${
+      pkgs.writeShellScript "skills-wipe" ''
+        exec ${pkgs.xonsh}/bin/xonsh ${
+          pkgs.writeTextFile {
+            name = "skills-wipe.xsh";
+            destination = "/skills-wipe.xsh";
+            text = builtins.readFile ./skills-wipe.xsh;
+          }
+        }/skills-wipe.xsh "$@"
+      ''
+    }
   '';
 }
