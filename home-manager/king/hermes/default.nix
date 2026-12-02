@@ -153,11 +153,13 @@ in
       LCM_EMBEDDING_MODEL = "qwen3-embedding";
       LCM_EMBEDDING_BASE_URL = "http://127.0.0.1:8000/v1";
       # Mnemosyne semantic embeddings: the same radiance vLLM endpoint as
-      # LCM-X (qwen3-embedding, 1024-dim). A non-OpenRouter
-      # MNEMOSYNE_EMBEDDING_API_URL routes every embedding call to that API
-      # (no local ONNX model download); the key arrives via
-      # /run/agenix/mnemosyne_api_env above.
-      MNEMOSYNE_EMBEDDING_API_URL = "http://127.0.0.1:8000/v1";
+      # LCM-X (qwen3-embedding, 1024-dim), reached through the TLS reverse
+      # proxy — the plugin refuses credentialed calls over non-HTTPS
+      # endpoints (and over redirects), so the loopback URL is unusable
+      # while a key is set. A non-OpenRouter MNEMOSYNE_EMBEDDING_API_URL
+      # routes every embedding call to that API (no local ONNX model
+      # download); the key arrives via /run/agenix/mnemosyne_api_env above.
+      MNEMOSYNE_EMBEDDING_API_URL = "https://radiance.bpf.onl/v1";
       MNEMOSYNE_EMBEDDING_MODEL = "qwen3-embedding";
       MNEMOSYNE_EMBEDDING_DIM = "1024";
       # Registers the /lcm slash commands. Required for the one-time
