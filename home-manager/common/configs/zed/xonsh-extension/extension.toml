@@ -6,7 +6,3 @@ schema_version = 1
 [grammars.xonsh]
 repository = "https://github.com/FoamScience/tree-sitter-xonsh"
 rev = "956a48a6c2a5644ccdb274d918355718b1ea41b5"
-
-[language_servers.xonsh-lsp]
-name = "xonsh-lsp"
-language = "Xonsh"

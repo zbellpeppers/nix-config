@@ -8,9 +8,6 @@ in
     enable = true;
     mutableUserSettings = true;
 
-    # xonsh-lsp on Zed's PATH so the extension's LSP is found however Zed is launched.
-    extraPackages = [ xonshZed.xonshLsp ];
-
     enableMcpIntegration = true;
 
     userSettings = {
