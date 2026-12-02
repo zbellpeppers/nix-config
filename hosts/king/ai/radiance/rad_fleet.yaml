@@ -36,13 +36,15 @@ models:
     kv-cache-dtype: i8
     mm-max-patches: 0
     reasoning-effort: xhigh
-    ram: allowed
+    park:
+      ram: allowed
 
   gemma2:
     model: /models/embeddinggemma2-bf16.rad
     tp: 1
     max-num-seqs: 2
-    ram: allowed
+    park:
+      ram: allowed
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
