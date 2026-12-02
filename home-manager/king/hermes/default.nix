@@ -200,15 +200,10 @@ in
       updates.check = false;
 
       memory = {
-        # Mnemosyne (local SQLite) is the memory provider. Built-in
-        # flat-file stores off so the model doesn't split between them
-        # (plugin README: disable to avoid duplication/token burn); flip
-        # memory_enabled/user_profile_enabled back to true to restore.
+        # Mnemosyne (local SQLite) is the memory provider.
         provider = "mnemosyne";
         memory_enabled = false;
         user_profile_enabled = false;
-        memory_char_limit = 2640; # ~800 tokens (increased by 20% from default)
-        user_char_limit = 1620; # ~500 tokens (increased by 20% from default)
         # Periodic memory nudge: remind the agent to consider saving memories
         # every N user turns. Set to 0 to disable. Only active when memory is enabled.
         nudge_interval = 10; # # Nudge every 10 user turns (0 = disabled)
@@ -217,8 +212,6 @@ in
       # Local vLLM fleet (ai/radiance): OpenAI-compatible endpoint.
       providers.radiance = {
         base_url = "http://127.0.0.1:8000/v1";
-        # Name of the env var holding the key; must match the variable in the
-        # radiance_api_env secret (merged into $HERMES_HOME/.env by the module).
         key_env = "RADIANCE_API_KEY";
       };
 
@@ -241,22 +234,14 @@ in
         };
       };
 
-      # Background self-improvement review: after turns, forks a review
-      # agent that reflects on the session and creates/updates skills and
-      # memories on its own. Off: skill creation stays an explicit,
-      # in-session action. Verified against installed 0.23.6
-      # (agent/background_review.py: _task_block reads
-      # cfg["auxiliary"]["background_review"], load_background_review_settings
-      # reads .enabled, fail-open default true) — this exact nested key is
-      # the live one; a flat/typo'd spelling is silently dropped.
+      # Disable self-improvement review as it was disregarding nix-config
       auxiliary = {
         background_review = {
           enabled = false;
         };
       };
 
-      # Plugins (opt-in). The bundled names use Hermes's plugin name; the
-      # external plugins come from extraPlugins below.
+      # Plugins (opt-in). The bundled names use Hermes's plugin name;
       plugins = {
         enabled = [
           "disk-cleanup"

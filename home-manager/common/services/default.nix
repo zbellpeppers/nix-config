@@ -12,7 +12,6 @@
     updateInputs = [
       "nixpkgs"
       "nixos-update-notifier"
-      "nix-hermes-agent"
     ];
 
     interval = 21600; # seconds (6h)
