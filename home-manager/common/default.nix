@@ -33,11 +33,6 @@
     python313Packages.pip
     python313Packages.pynput
     lazydocker
-    # In the user profile so home.activation scripts (which run with the
-    # user-profile PATH, possibly against a stale system profile mid-switch)
-    # can use it — see hermes/skills-wipe.xsh
-    ripgrep
-    rtk
 
     # General Apps
     speedcrunch

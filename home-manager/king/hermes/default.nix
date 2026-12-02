@@ -128,8 +128,19 @@ in
     # nix/python.nix.
     package = hermesBase.override {
       version = "0.23.6";
-      extraPythonPackages = [ mnemosyneMemory mnemosyneHermes ];
+      extraPythonPackages = [
+        mnemosyneMemory
+        mnemosyneHermes
+      ];
     };
+
+    # extraPackages is the one channel that reaches BOTH the user profile
+    # (home.packages) and the gateway unit's curated PATH
+    extraPackages = with pkgs; [
+      rtk
+      ripgrep
+      fd
+    ];
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
@@ -331,12 +342,14 @@ in
       # The wrapper cd's into the flake repo first so a pathless `flake-inputs`
       # (which reads the CWD) resolves this repo instead of the gateway's cwd.
       "mcp-nixos" = {
-        command = let
-          wrap = pkgs.writeShellScriptBin "mcp-nixos-cwd" ''
-            cd /home/zachary/nix-config || exit 1
-            exec ${pkgs.mcp-nixos}/bin/mcp-nixos "$@"
-          '';
-        in "${wrap}/bin/mcp-nixos-cwd";
+        command =
+          let
+            wrap = pkgs.writeShellScriptBin "mcp-nixos-cwd" ''
+              cd /home/zachary/nix-config || exit 1
+              exec ${pkgs.mcp-nixos}/bin/mcp-nixos "$@"
+            '';
+          in
+          "${wrap}/bin/mcp-nixos-cwd";
         env = {
           PATH = "/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/home/zachary/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/zachary/bin";
         };
@@ -399,17 +412,15 @@ in
   # script removes only real dirs whose declared name: is in neither, and
   # logs each removal to the switch output.
   home.activation.skillsWipe = ''
-    ${
-      pkgs.writeShellScript "skills-wipe" ''
-        exec ${pkgs.xonsh}/bin/xonsh ${
-          pkgs.writeTextFile {
-            name = "skills-wipe.xsh";
-            destination = "/skills-wipe.xsh";
-            text = builtins.readFile ./skills-wipe.xsh;
-          }
-        }/skills-wipe.xsh "$@"
-      ''
-    }
+    ${pkgs.writeShellScript "skills-wipe" ''
+      exec ${pkgs.xonsh}/bin/xonsh ${
+        pkgs.writeTextFile {
+          name = "skills-wipe.xsh";
+          destination = "/skills-wipe.xsh";
+          text = builtins.readFile ./skills-wipe.xsh;
+        }
+      }/skills-wipe.xsh "$@"
+    ''}
   '';
 
   # rtk-rewrite desktop UI (optional pane + status-bar chip). Desktop
