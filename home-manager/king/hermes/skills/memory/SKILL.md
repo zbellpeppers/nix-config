@@ -1,6 +1,6 @@
 ---
-name: mnemosyne
-description: "Use when managing Mnemosyne memory (store, recall, maintain)."
+name: memory
+description: "Use to store and recall the user's persistent memory (Mnemosyne)."
 ---
 
 # Mnemosyne memory (king)
