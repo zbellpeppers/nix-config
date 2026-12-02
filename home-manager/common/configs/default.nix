@@ -1,11 +1,11 @@
-{...}: {
+{ ... }: {
   imports = [
     ./foot
     ./helix
     ./starship
     ./xonsh
     ./yazi
-    ./zed
+    # ./zed
     ./zellij
   ];
 }
