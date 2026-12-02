@@ -1,15 +1,17 @@
-{ pkgs, ... }: {
+{ pkgs, ... }: let
+  xonshPrewarmed = pkgs.callPackage ../../../../modules/xonsh-prewarmed/default.nix { };
+in {
   programs.foot = {
     enable = true;
     settings = {
       main = {
-        shell = "${pkgs.zellij}/bin/zellij";
+        shell = "${xonshPrewarmed}/bin/xonsh-prewarmed-zellij";
         initial-window-mode = "maximized";
         # fontconfig format: family + attributes
         font = "IosevkaTerm Nerd Font Mono:size=12";
       };
       scrollback = {
-        lines = "25000";
+        lines = "20000";
       };
       # Gruvbox (foot's bundled theme: codeberg.org/dnkl/foot themes/)
       colors-dark = {
