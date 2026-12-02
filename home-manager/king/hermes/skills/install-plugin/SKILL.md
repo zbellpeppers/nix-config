@@ -58,6 +58,7 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
    };
    ```
    `mkHermesAgent`'s returned package carries a custom `override` that re-applies its finalize, so `.override { extraPythonPackages = ... }` flows into the upstream `hermes-agent.nix` kwarg (documented there: `pkgs.hermes-agent.override { extraPythonPackages = [...]; }`).
+   The same override works on the **upstream hermes-agent flake** package: `inputs.hermes-agent.packages.<sys>.default.override { extraPythonPackages = [...]; }` (documented in the header of its `nix/hermes-agent.nix`). Upstream's `packages.default` is the `full` variant (all optional groups, per `nix/packages.nix`), and the version stamp defaults to `0.0.0` — include `version = "<release>"` in the override. The venv's locked interpreter is `passthru.python` (its `pythonLock.nix` reads the repo's `pm/lock.json` → `packages.python.version` → the `pkgs.python3NN` family); build every extra with that interpreter's `pkgs`.
    Build each PyPI package with:
    ```nix
    pkgs.python3Packages.buildPythonApplication {
@@ -80,6 +81,7 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 
 ## Pitfalls
 
+- **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first mnemosyne build.
 - **Collision check:** the hermes package's `installPhase` walks the full `requiredPythonModules` closure of `extraPythonPackages` and fails the build if any dist-info name already exists in the sealed venv (e.g. `PyYAML`). Declare `propagatedBuildInputs` explicitly and omit deps the venv already has — they're present at runtime. Omitting a dep the wheel metadata declares then trips the package's own `python-runtime-deps-check-hook` — silence it with `dontCheckRuntimeDeps = true`.
 - **fetchFromGitHub hashes:** set `hash = ""`, build, take the SRI from the error; `nix-prefetch-url` output gets mangled in transcripts (truncated/wrong length).
 - `plugins.enabled` matches manifest `name:` / directory-name spellings, not the catalog id.

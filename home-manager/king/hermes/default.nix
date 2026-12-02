@@ -29,6 +29,73 @@ let
     rev = "22f0b463e7a5e579904dd6211a520321035526f7";
     hash = "sha256-rP5YsyGuPd9YSW/Fj3aukrq1bLuV+nwwQMK4JaZQgkI=";
   };
+
+  # Mnemosyne — local-first memory provider (SQLite + sqlite-vec + FTS5,
+  # episodic consolidation, temporal knowledge graph). Marketplace catalog
+  # id: mnemosyne; pinned to the marketplace-pinned commit (v0.7.7). The
+  # repo root is the `mnemosyne-memory` core package; integrations/hermes is
+  # the `mnemosyne-hermes` provider plugin.
+  #
+  # Both are pip-style packages with entry points (hermes_agent.plugins /
+  # hermes_agent.memory_providers), so they go into the sealed venv via
+  # extraPythonPackages (see `package` below) — not extraPlugins: the entry
+  # points self-register, and a memory provider is `kind: exclusive`, which
+  # activates solely via memory.provider (no plugins.enabled entry needed).
+  mnemosyneFetch = pkgs.fetchFromGitHub {
+    owner = "mnemosyne-oss";
+    repo = "mnemosyne";
+    name = "mnemosyne";
+    rev = "7106311a95683cbb908b1f4f0f9f4df034aad50b";
+    hash = "sha256-MPcFeiYgBgDiw8R9OGvVtkR06ZhqGB1oRYayVILIdPY=";
+  };
+
+  # Base hermes package (the `full` variant: upstream's complete optional
+  # dependency groups). Reused below to extract the interpreter the venv is
+  # locked to.
+  hermesBase = inputs.hermes-agent.packages."x86_64-linux".default;
+
+  # Interpreter the hermes venv is locked to (pm/lock.json -> nix/pythonLock.nix,
+  # exposed via the package passthru). The venv builder (nix/python.nix)
+  # SILENTLY drops any extraPythonPackages built for a *different* interpreter
+  # (filter on pythonModule) — so injected packages must be built with THIS
+  # interpreter. buildPythonPackage (not buildPythonApplication) is required:
+  # applications set pythonModule = false and get dropped as well.
+  hermesPython = hermesBase.passthru.python;
+  hermesPythonPackages = hermesPython.pkgs;
+
+  # PyYAML is declared in both wheels' metadata but deliberately kept OUT of
+  # propagatedBuildInputs: the sealed venv already ships it, and the venv
+  # collision check (hermes-agent.nix checkPackageCollisions) fails the
+  # build on any overlapping name in the extraPythonPackages closure.
+  # dontCheckRuntimeDeps silences the python-runtime-deps-check hook, which
+  # would otherwise demand the omitted PyYAML.
+  mnemosyneMemory = hermesPythonPackages.buildPythonPackage {
+    pname = "mnemosyne-memory";
+    version = "4.0.0";
+    src = mnemosyneFetch;
+    format = "pyproject";
+    # Build backend for the pyproject build-system (setuptools.build_meta);
+    # without it pypaBuildPhase fails with "Backend not available".
+    nativeBuildInputs = [ hermesPythonPackages.setuptools ];
+    dontCheckRuntimeDeps = true;
+    # The [embeddings] extra pulls fastembed + onnxruntime (local ONNX
+    # models). Omitted: embeddings go through the radiance vLLM
+    # OpenAI-compatible API (MNEMOSYNE_EMBEDDING_API_URL below); fastembed
+    # imports are lazy/optional.
+    propagatedBuildInputs = [ hermesPythonPackages."sqlite-vec" ];
+  };
+
+  mnemosyneHermes = hermesPythonPackages.buildPythonPackage {
+    pname = "mnemosyne-hermes";
+    version = "0.7.7";
+    src = "${mnemosyneFetch}/integrations/hermes";
+    format = "pyproject";
+    # Build backend for the pyproject build-system (setuptools.build_meta);
+    # without it pypaBuildPhase fails with "Backend not available".
+    nativeBuildInputs = [ hermesPythonPackages.setuptools ];
+    dontCheckRuntimeDeps = true;
+    propagatedBuildInputs = [ mnemosyneMemory ];
+  };
 in
 {
   imports = [
@@ -38,12 +105,25 @@ in
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
-    package = inputs.hermes-agent.packages."x86_64-linux".default.override { version = "0.23.6"; };
+    # `full` variant (upstream's complete optional dependency groups),
+    # stamped with the real release version (upstream defaults to 0.0.0) and
+    # extended with the mnemosyne memory provider: an entry-point-based
+    # plugin, self-registers in the venv (no extraPlugins directory needed).
+    # Built against the venv's locked interpreter (hermesPython above) —
+    # packages built for any other interpreter are silently dropped by
+    # nix/python.nix.
+    package = hermesBase.override {
+      version = "0.23.6";
+      extraPythonPackages = [ mnemosyneMemory mnemosyneHermes ];
+    };
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
       # LCM_EMBEDDING_API_KEY for lcm-x semantic embeddings (env format).
       "/run/agenix/lcm_api_env"
+      # MNEMOSYNE_EMBEDDING_API_KEY for mnemosyne's radiance embedding
+      # endpoint (env format).
+      "/run/agenix/mnemosyne_api_env"
     ];
 
     # Mutable agent workspace — deliberately NOT in this repo. documents/
@@ -61,16 +141,25 @@ in
       # storage, FTS indexing, summarization, replay and externalized payloads.
       # Opt-in; the default sends everything to the store in plaintext.
       LCM_SENSITIVE_PATTERNS_ENABLED = "true";
-      # LCM-X semantic embeddings: reuse the same radiance vLLM endpoint
-      # OpenViking uses (gemma2, 768-dim) instead of a second embedding
-      # stack. Key arrives via /run/agenix/lcm_api_env above. HTTP
+      # LCM-X semantic embeddings: served by the radiance vLLM endpoint
+      # (qwen3-embedding, 1024-dim) instead of a second embedding stack.
+      # Key arrives via /run/agenix/lcm_api_env above. HTTP
       # providers count as "non-local" to lcm-x, so the explicit enable is
       # the required consent — the endpoint is loopback-only, so nothing
-      # leaves the machine.
+      # leaves the machine. OpenViking keeps gemma2 (768-dim) from the same
+      # fleet.
       LCM_EMBEDDINGS_ENABLED = "true";
       LCM_EMBEDDING_PROVIDER = "openai-compatible";
-      LCM_EMBEDDING_MODEL = "gemma2";
+      LCM_EMBEDDING_MODEL = "qwen3-embedding";
       LCM_EMBEDDING_BASE_URL = "http://127.0.0.1:8000/v1";
+      # Mnemosyne semantic embeddings: the same radiance vLLM endpoint as
+      # LCM-X (qwen3-embedding, 1024-dim). A non-OpenRouter
+      # MNEMOSYNE_EMBEDDING_API_URL routes every embedding call to that API
+      # (no local ONNX model download); the key arrives via
+      # /run/agenix/mnemosyne_api_env above.
+      MNEMOSYNE_EMBEDDING_API_URL = "http://127.0.0.1:8000/v1";
+      MNEMOSYNE_EMBEDDING_MODEL = "qwen3-embedding";
+      MNEMOSYNE_EMBEDDING_DIM = "1024";
       # Registers the /lcm slash commands. Required for the one-time
       # /lcm embed warmup
       LCM_ENABLE_SLASH_COMMAND = "1";
@@ -99,9 +188,13 @@ in
       updates.check = false;
 
       memory = {
-        provider = "built-in";
-        memory_enabled = true;
-        user_profile_enabled = true;
+        # Mnemosyne (local SQLite) is the memory provider. Built-in
+        # flat-file stores off so the model doesn't split between them
+        # (plugin README: disable to avoid duplication/token burn); flip
+        # memory_enabled/user_profile_enabled back to true to restore.
+        provider = "mnemosyne";
+        memory_enabled = false;
+        user_profile_enabled = false;
         memory_char_limit = 2640; # ~800 tokens (increased by 20% from default)
         user_char_limit = 1620; # ~500 tokens (increased by 20% from default)
         # Periodic memory nudge: remind the agent to consider saving memories
