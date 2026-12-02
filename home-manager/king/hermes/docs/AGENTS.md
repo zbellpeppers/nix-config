@@ -26,7 +26,7 @@ Durable memory is **Mnemosyne** (`mnemosyne_*` tools).
 
 # Working agreements
 
-- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML.
+- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs (fallback when `vision_analyze` struggles); `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.
 - Don't ask what this file, the repo, or the environment already answer.
 - **Never `sudo` from an agent session** (NoNewPrivs blocks setuid escalation); any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
 - `agent-nix-rebuild <build|dry-build>` is pre-authorized (rootless, inert validation); validate config changes with it in-sandbox.

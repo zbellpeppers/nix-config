@@ -2,8 +2,7 @@
 # (writes ~/.config/mcp/mcp.json for clients like zed).
 #
 # pi no longer consumes this attrset: its ~/.pi/agent/mcp.json is
-# hand-maintained at home-manager/king/pi/mcp.json (installed via
-# home.file by home-manager/king/pi/default.nix). The two can drift —
+# hand-maintained (home-manager/king/pi/mcp.json) — the two can drift,
 # sync manually.
 
 {
@@ -37,8 +36,8 @@
       description = "Current time and timezone conversion queries";
     };
     docker = {
-      # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile).
-      # Absolute store path so this works regardless of the spawning PATH.
+      # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile);
+      # absolute store path so the spawning PATH doesn't matter.
       command = "${pkgs.nodejs}/bin/npx";
       args = [
         "-y"
@@ -62,9 +61,8 @@
     github = {
       command = lib.getExe pkgs.github-mcp-server;
       args = [ "stdio" ];
-      # 46 tools: too many to declare in every prompt. deferred = reachable
-      # via tool_search (auto-activated by pi) and from codemode; the
-      # read-loop tools are pinned direct so common queries skip the
+      # 46 tools — too many for every prompt: deferred (reachable via
+      # tool_search/codemode), read-loop tools pinned direct to skip the
       # discovery round-trip.
       exposure = "deferred";
       toolExposure = {

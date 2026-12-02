@@ -1,17 +1,11 @@
-# tokenjuice — token-aware output reduction for shell commands
-# (https://github.com/vincentkoc/tokenjuice, npm: tokenjuice).
+# tokenjuice CLI (https://github.com/vincentkoc/tokenjuice, npm: tokenjuice),
+# built from the published npm tarball — see modules/tokenjuice/default.nix.
 #
-# Topology:
-#   * Built from the published npm tarball — see modules/tokenjuice/default.nix.
-#   * Installed via `services.hermes-agent.extraPackages`, which the hermes
-#     module wires into BOTH the user profile (home.packages) and the gateway
-#     unit PATH. The tokenjuice plugin shells out to
-#     `tokenjuice compact-shell-result` from inside the gateway process, so
-#     the binary must be reachable from the unit's PATH, not just the shell.
-#
-# Adding it to home.packages directly would also work for shells, but the
-# unit PATH would not get it — extraPackages is the one channel that covers
-# both and keeps the CLI managed with the rest of the agent surface.
+# Installed via services.hermes-agent.extraPackages, the one channel that
+# reaches BOTH the user profile and the gateway unit PATH: the plugin shells
+# out to `tokenjuice compact-shell-result` from inside the gateway process,
+# so the binary must be on the unit's PATH (home.packages alone would miss
+# it).
 {
   pkgs,
   ...

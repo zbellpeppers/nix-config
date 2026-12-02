@@ -12,8 +12,7 @@
       };
       radiance_api_key = {
         file = ../../../secrets/radiance_api_key.age;
-        # pi (running as zachary) reads this via `!cat` in models.json,
-        # so it must be owned by the user.
+        # pi reads this via `!cat` in models.json; must be user-owned.
         owner = "zachary";
         mode = "0400";
       };
@@ -32,8 +31,8 @@
         owner = "zachary";
         mode = "0400";
       };
-      # Mnemosyne semantic embeddings: MNEMOSYNE_EMBEDDING_API_KEY in env
-      # format. Same radiance vLLM endpoint/key as lcm_api_env.
+      # Mnemosyne embeddings: MNEMOSYNE_EMBEDDING_API_KEY (env format); same
+      # radiance endpoint/key as lcm_api_env.
       mnemosyne_api_env = {
         file = ../../../secrets/mnemosyne_api_env.age;
         owner = "zachary";

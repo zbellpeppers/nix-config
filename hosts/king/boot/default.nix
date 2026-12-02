@@ -10,12 +10,11 @@
       "nfs"
     ];
     kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-zen4;
-    # Enables r8125 Realtek Ethernet Driver
+    # Realtek r8125 Ethernet driver (replaces the blacklisted r8169)
     extraModulePackages = [ config.boot.kernelPackages.r8125 ];
     blacklistedKernelModules = [ "r8169" ];
     kernelModules = [ "r8125" ];
 
-    # Boot loader Configuration
     loader = {
       efi.canTouchEfiVariables = true;
       timeout = 5;

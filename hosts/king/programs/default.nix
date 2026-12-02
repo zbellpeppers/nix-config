@@ -4,11 +4,9 @@
   ...
 }:
 let
-  # agent-nix-rebuild: the pi agent's rebuild entry point.
-  #
-  # xonsh port of the human-only rebuild driver with the same contract: only
-  # build/dry-build, runs as ROOT via the NOPASSWD rule below; switch/boot
-  # stay human-only via ./rebuild.xsh, no git commit stage.
+  # agent-nix-rebuild: the agent's rebuild entry point — build/dry-build only,
+  # runs as root via the NOPASSWD rule below; switch/boot stay human-only
+  # (./rebuild.xsh), no git commit stage.
   agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
     exec ${pkgs.xonsh}/bin/xonsh /home/zachary/nix-config/agent-nix-rebuild.xsh "$@"
   '';
@@ -43,17 +41,16 @@ in
     }
   ];
   programs = {
-    # Precomputed file database for /nix/store. Lets agents search the store
-    # (nix-index / nix-grep) against a DB instead of walking ~85k paths every time.
+    # Precomputed /nix/store file DB so agents search via nix-index/nix-grep
+    # instead of walking ~85k paths.
     nix-index.enable = true;
 
-    # Fix for hermes agents using ssh
+    # Workaround: hermes agents using ssh
     ssh.systemd-ssh-proxy.enable = false;
 
-    # For scripting control of pc
+    # PC control scripting
     ydotool.enable = true;
 
-    # Library linker
     nix-ld = {
       enable = true;
       libraries =

@@ -31,7 +31,6 @@ let
         ../hosts/${hostname}
         ../system
 
-        # Nixpkgs configuration
         {
           nixpkgs = {
             config = {
@@ -45,7 +44,6 @@ let
           };
         }
 
-        # Home-manager configuration
         {
           home-manager = {
             useGlobalPkgs = true;
@@ -70,14 +68,12 @@ let
     };
 in
 {
-  # Main rig
   king = mkHost {
     hostname = "king";
     username = "zachary";
     desktop = "cosmic";
 
     overlays = [
-      # (import ../overlays/rust-app-deps.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
       inputs.hermes-agent.overlays.default

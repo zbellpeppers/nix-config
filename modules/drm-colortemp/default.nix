@@ -1,21 +1,9 @@
-# drm-colortemp (https://github.com/jjo/drm-colortemp) — DRM color temperature
-# for COSMIC DE, as a system service.
-#
-# Workaround for COSMIC not implementing wlr-gamma-control-unstable-v1: the
-# daemon watches for VT switches (when the compositor briefly releases DRM
-# master) and re-applies the gamma LUT, so the temperature persists across
-# Wayland sessions.
-#
-# We only use it to pin a fixed warm temperature: DAY_TEMP and NIGHT_TEMP
-# are both set to `services.drm-colortemp.temperature`, so the daemon's
-# day/night scheduling is a no-op.
-#
-# The rendered /etc/default/drm-colortemp.conf is written via
-# environment.etc — edit the options, not the file. The daemon watches the
-# directory with inotify, so `nixos-rebuild switch` applies changes live.
-#
-# The derivation lives in ./drm-colortemp.nix (see its header for upgrade
-# steps).
+# drm-colortemp (https://github.com/jjo/drm-colortemp) — fixed DRM color
+# temperature for COSMIC DE (wlr-gamma-control workaround). We pin one fixed
+# temperature, so day/night scheduling is a no-op. Config is rendered via
+# environment.etc — edit the options, not the file; the daemon inotify-watches
+# the dir, so `nixos-rebuild switch` applies changes live.
+# See skill `drm-colortemp` for update steps and hardening notes.
 
 {
   config,
@@ -108,10 +96,8 @@ in
 
     environment.etc."default/drm-colortemp.conf".source = "${confFile}/drm-colortemp.conf";
 
-    # Mirrors upstream scripts/drm-colortemp.service, including the
-    # hardening. DeviceAllow=char-drm covers every /dev/dri/* (including
-    # future renderD*); the tty0/console read access is required for
-    # VT_GETSTATE (active VT detection).
+    # Mirrors upstream unit hardening; char-drm covers all /dev/dri/* (incl.
+    # future renderD*), tty0/console reads are for VT_GETSTATE.
     systemd.services.drm-colortemp = {
       description = "DRM Color Temperature Daemon";
       documentation = [ "https://github.com/jjo/drm-colortemp" ];

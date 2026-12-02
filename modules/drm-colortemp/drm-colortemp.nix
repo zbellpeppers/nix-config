@@ -1,19 +1,6 @@
-# drm-colortemp (https://github.com/jjo/drm-colortemp) — DRM color temperature
-# control for COSMIC DE.
-#
-# A workaround for COSMIC not implementing wlr-gamma-control-unstable-v1: a
-# daemon watches for VT switches (when the compositor briefly releases DRM
-# master) and re-applies the gamma LUT, so night/day temperatures stick.
-#
-# The crate is named drm-colortemp-rs; upstream packaging renames the binary
-# to drm-colortemp, which we mirror in installPhase.
-#
-# How to update to a new release:
-#   1. Bump `version` in drm-colortemp.nix below.
-#   2. Run modules/drm-colortemp/update-hashes.xsh — fetches the src hash
-#      (nix-prefetch-url, no build) and writes it back.
-#   3. Dependencies are pinned via cargoLock (Cargo.lock ships in the source
-#      tarball), so only the src hash changes on an update.
+# Package derivation for drm-colortemp (https://github.com/jjo/drm-colortemp).
+# The crate is named drm-colortemp-rs; installPhase renames the binary to
+# match upstream distro packaging. See skill `drm-colortemp` for update steps.
 
 {
   lib,
@@ -34,22 +21,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoLock = { lockFile = finalAttrs.src + "/Cargo.lock"; };
 
-  # Upstream `check()` runs `cargo test --frozen --release`; the unit tests
-  # touch the `nix` user/process APIs, so keep them off the sandbox by
-  # default. The install check below still exercises the binary.
+  # Unit tests touch the `nix` user/process APIs — keep out of the sandbox;
+  # the install check below still exercises the binary.
   doCheck = false;
 
   installPhase = ''
     runHook preInstall
 
-    # Single Rust binary; renamed to match upstream's distro packaging.
-    # The target dir has the host triple subdir (cargoBuildHook passes --target).
+    # Renamed to match upstream distro packaging; the target dir has the
+    # host-triple subdir (cargoBuildHook passes --target).
     mkdir -p $out/bin
     install -m 755 target/*/release/drm-colortemp-rs $out/bin/drm-colortemp
 
-    # Reference config (matches DEFAULT_DAEMON_CONFIG in src/main.rs). The
-    # NixOS module renders its own /etc/default/drm-colortemp.conf from
-    # options, so this copy is only for `man`-style reference.
+    # Reference config only (matches DEFAULT_DAEMON_CONFIG in src/main.rs);
+    # the NixOS module renders its own /etc/default/drm-colortemp.conf.
     install -Dm 644 drm-colortemp.conf \
       $out/share/doc/drm-colortemp/default.conf
 

@@ -32,8 +32,7 @@
     mcp-server-fetch
   ];
 
-  # oci-container for the radiance vLLM engine:
-  # https://codeberg.org/StillDeadcode/radiance
+  # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
     image = "stilldeadcode/radiance:latest";
@@ -43,7 +42,7 @@
       "/etc/radiance/rad_fleet.yaml"
     ];
     ports = [ "0.0.0.0:8000:8000" ];
-    # Not secret; same as the compose file's ROCR_VISIBLE_DEVICES.
+    # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
     };
@@ -60,33 +59,27 @@
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
     ];
+    # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
       # Server binds the host's own addresses, no NAT.
       "--network=host"
-      # Reder and video groups
+      # render (303) and video (26) groups
       "--group-add"
       "303"
       "--group-add"
       "26"
-      # The image's rootfs may not grant memlock automatically; unlimited as in
-      # the compose file's ulimits.
+      # Image rootfs may not grant memlock; unlimited, as in compose's ulimits
       "--ulimit"
       "memlock=-1"
-      # See the parity notes above.
       "--security-opt"
       "seccomp=unconfined"
-      # Compose's `init: true`.
       "--init"
-      # Compose's stop_grace_period: 60s
       "--stop-timeout"
       "60"
-      # Compose's logging options.
       "--log-opt"
       "max-size=100m"
       "--log-opt"
       "max-file=5"
-      # Compose's healthcheck mirrors the default start_period (15m) and the
-      # busybox wget check on the same port the fleet file names (8000).
       "--health-cmd"
       "busybox wget -q -O /dev/null http://127.0.0.1:8000/health"
       "--health-interval"
@@ -100,9 +93,8 @@
     ];
   };
 
-  # Standalone CPU embedding sidecar: Qwen3-Embedding-0.6B (Q8 GGUF) via
-  # llama.cpp's OpenAI-compatible API on 0.0.0.0:9931, published as
-  # https://embed.bpf.onl
+  # CPU embedding sidecar: Qwen3-Embedding-0.6B (Q8 GGUF) via llama.cpp's
+  # OpenAI-compatible API on 0.0.0.0:9931, published as https://embed.bpf.onl
   services.llama-cpp = {
     enable = true;
     openFirewall = true;

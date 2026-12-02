@@ -8,8 +8,7 @@ in
     enable = true;
     mutableUserSettings = true;
 
-    # Puts xonsh-lsp on Zed's PATH so the extension's language server
-    # is found however Zed is launched.
+    # xonsh-lsp on Zed's PATH so the extension's LSP is found however Zed is launched.
     extraPackages = [ xonshZed.xonshLsp ];
 
     enableMcpIntegration = true;
@@ -33,17 +32,6 @@ in
       };
       agent_servers = { };
       agent_ui_font_size = 16.0;
-      # auto_install_extensions = {
-      #   dockerfile = true;
-      #   "git-firefly" = true;
-      #   "golangci-lint" = true;
-      #   harper = true;
-      #   "material-icon-theme" = true;
-      #   nix = true;
-      #   "one-dark-pro" = true;
-      #   "rainbow-csv" = true;
-      #   "bash" = true;
-      # };
       auto_update = false;
       base_keymap = "VSCode";
       buffer_font_family = "Iosevka Nerd Font";
@@ -152,8 +140,7 @@ in
         light = "One Light";
         mode = "system";
       };
-      # Per-theme syntax overrides (1.29 schema: keyed by exact theme name,
-      # value is a style object). Brighter comments for readability.
+      # Per-theme syntax overrides (1.29 schema: keyed by exact theme name) — brighter comments.
       theme_overrides = {
         "One Dark Pro".syntax.comment.color = "#8b949e";
         "One Light".syntax.comment.color = "#6b7280";

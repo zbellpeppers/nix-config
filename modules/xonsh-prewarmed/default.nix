@@ -1,13 +1,8 @@
-# xonsh-prewarmed (https://github.com/anki-code/xonsh-prewarmed)
-#
-# Three bash wrappers (screen / tmux / zellij) that keep a reserved xonsh
-# session alive in the background and hand you a fresh interactive shell from
-# it, so launching xonsh lands in milliseconds instead of re-running startup.
-# Each script runs `xonsh -DXONSH_PREWARMED=1`; see XONSH_PREWARMED in the rc.
-#
-# These are static scripts with no build step; we only install them and pin the
-# tools they shell out to (xonsh + the session managers + coreutils/gawk) onto
-# their PATH so they work hermetically from the store.
+# xonsh-prewarmed (https://github.com/anki-code/xonsh-prewarmed) — three bash
+# wrappers (screen / tmux / zellij) that keep a reserved xonsh session alive
+# so launching xonsh lands in milliseconds. Static scripts, no build step; we
+# install them and pin the tools they shell out to on PATH so they work
+# hermetically from the store.
 
 {
   lib,
@@ -42,13 +37,11 @@ stdenv.mkDerivation {
     mkdir -p $out/bin
     for s in xonsh-prewarmed-screen xonsh-prewarmed-tmux xonsh-prewarmed-zellij; do
       install -m 0755 "$src/$s" "$out/bin/$s"
-      # Wrap so xonsh + the session managers + the script's own utils
-      # (bash/grep/awk) are hermetically on PATH. Put the caller-supplied
-      # xonsh FIRST so the prewarmed shell sees the exact same xontribs as the
-      # interactive shell. The caller passes `pkgs.xonsh.override { inherit
-      # extraPackages; }` -- the same derivation `programs.xonsh` installs --
-      # so this moves with nixpkgs / extraPackages updates instead of rotting
-      # against the shell it launches.
+      # Wrap so xonsh + session managers + the script's own utils
+      # (bash/grep/awk) are hermetically on PATH. The caller-supplied xonsh
+      # goes FIRST: the caller passes the same derivation `programs.xonsh`
+      # installs (overridden with extraPackages), so the prewarmed shell sees
+      # the same xontribs and moves with nixpkgs updates.
       wrapProgram "$out/bin/$s" \
         --prefix PATH : "${xonsh}/bin:${lib.makeBinPath [ bash coreutils gawk zellij tmux screen ]}"
     done

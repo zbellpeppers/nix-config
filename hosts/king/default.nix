@@ -51,7 +51,6 @@
   };
 
   services = {
-    # Set default keyboard layout
     xserver = {
       videoDrivers = [ "amdgpu" ];
       xkb = {
@@ -65,21 +64,19 @@
   };
 
   environment = {
-    # Set default terminal editor to helix
     variables = {
       EDITOR = "hx";
       VISUAL = "zeditor";
     };
   };
 
-  # Set helix to default sudoeditor
+  # Sudo: helix as editor, pwfeedback, queen's passwordless shutdown
   security.sudo.extraConfig = ''
     Defaults editor=${pkgs.helix}/bin/hx
     Defaults pwfeedback
     queen ALL=(ALL) NOPASSWD: /run/current-system/sw/bin/shutdown
   '';
 
-  # Uses local time
   time = {
     hardwareClockInLocalTime = true;
     timeZone = "America/New_York";

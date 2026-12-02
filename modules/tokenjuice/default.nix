@@ -1,17 +1,9 @@
-# tokenjuice — token-aware output reduction for shell commands
-# (https://github.com/vincentkoc/tokenjuice, npm: tokenjuice).
-#
-# The published npm tarball ships a prebuilt dist/ — no build step and no
-# runtime dependencies (every dep in package.json is a devDependency).
-# A plain wrapper over `dist/cli/main.js` is honest and avoids vendored
-# npm lock machinery for an empty dep tree; the CLI runs under nodejs.
-#
-# How to update:
-#   1. Bump `version`.
-#   2. Run modules/tokenjuice/update-hashes.xsh — fetches the tarball hash
-#      (nix-prefetch-url, no build) and writes it back.
-#   3. Watch for: bin path changes (package.json → bin), and dist/ layout
-#      changes (this wrapper points at dist/cli/main.js).
+# tokenjuice (https://github.com/vincentkoc/tokenjuice, npm) — token-aware
+# output reduction. The npm tarball ships a prebuilt dist/ with no runtime
+# deps (every dep in package.json is a devDependency), so a plain wrapper over
+# dist/cli/main.js avoids vendored npm lock machinery.
+# Update: bump `version`, then run modules/tokenjuice/update-hashes.xsh.
+# Watch for: bin path (package.json → bin) and dist/ layout changes.
 
 {
   lib,

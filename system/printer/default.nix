@@ -1,6 +1,5 @@
 { pkgs, ... }: {
-  # Needed drivers for canon laser printer
-  # (cups-filters and cups-browsed are added by the NixOS module already)
+  # Canon laser printer driver (cups-filters and cups-browsed come from the NixOS module)
   services.printing = {
     enable = true;
     drivers = [ pkgs.canon-cups-ufr2 ];
@@ -8,10 +7,8 @@
     browsed.enable = true;
   };
 
-  # DE-agnostic printer GUI (COSMIC has no built-in print panel);
-  # the CUPS web UI at http://localhost:631 works too
+  # DE-agnostic printer GUI (COSMIC has no print panel; CUPS web UI at http://localhost:631 works too)
   programs.system-config-printer.enable = true;
-  # Network discovery
   services.avahi = {
     enable = true;
     nssmdns4 = true;

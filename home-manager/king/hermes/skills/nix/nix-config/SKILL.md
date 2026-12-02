@@ -50,7 +50,9 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 - New skill/skin: create the directory under `skills/<category>/` or add the `.yaml` under
   `skins/`, then `git add` the new entry — a flake can't see untracked files, so
   the whole evaluation fails until it's tracked. The live copy only refreshes
-  on rebuild; an in-flight session keeps its loaded copy until `/new`.
+  on rebuild: after a rebuild, NEW skills appear in the live catalog
+  immediately (verified 2026-12-02, no `/new` needed); `/new` only refreshes
+  a skill's copy that a session already loaded.
 - `services.hermes-agent.documents` installs workspace files (AGENTS.md);
   `hermesHomeFiles` would be the right option for HERMES_HOME files — check
   whether the module supports the shape you want before hand-rolling
