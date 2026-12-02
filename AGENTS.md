@@ -6,7 +6,6 @@
 # nix-config repo (~/nix-config)
 
 - Personal flake monorepo: hosts/king = system, home-manager/king = user, modules/ + overlays/ shared.
-- The box runs **Nix** as its Nix implementation: every `nix`/`nix-*` command resolves to Nix.
 - Shell is unified on **xonsh** (shebangs: `#!/usr/bin/env xonsh`). Don't introduce fish/bash scripts.
 - Secrets via ragenix: read from /run/agenix/; never print secret contents into the transcript.
 - Agent rebuilds (default): `agent-nix-rebuild <build|dry-build>` — run as zachary, rootless. `build`/`dry-build` are inert validation — no activation, /etc/nixos untouched.
@@ -29,8 +28,8 @@ Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `bat` not `cat`; `e
 
 - Don't ask what this file, the repo or the environment already answer.
 - **Never call `sudo` from an agent session** (NoNewPrivs blocks setuid escalation). All rebuild/verification paths live in the `nix-verify` skill.
-- `agent-nix-rebuild <build|dry-build>` is pre-authorized; any other sudo or system-wide change: confirm first.
-- Validate config changes with `agent-nix-rebuild build` (in-sandbox); `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`).
+- `agent-nix-rebuild <build|dry-build>` is pre-authorized;
+- Validate config changes with `agent-nix-rebuild build` (in-sandbox);
 - NEVER commit to the repo. Stage with `git add -N .` (intent-to-add is enough for the flake import). Deletions: `git rm`/`git rm --cached`. Push and activate need direct instruction.
 
 ## Output style

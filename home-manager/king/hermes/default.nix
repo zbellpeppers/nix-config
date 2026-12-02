@@ -149,6 +149,7 @@ in
       # MNEMOSYNE_EMBEDDING_API_KEY for mnemosyne's radiance embedding
       # endpoint (env format).
       "/run/agenix/mnemosyne_api_env"
+      "/run/agenix/context7_api_env"
     ];
 
     # Mutable agent workspace — deliberately NOT in this repo. documents/

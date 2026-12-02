@@ -39,6 +39,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      context7_api_env = {
+        file = ../../../secrets/context7_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
