@@ -41,6 +41,20 @@ let
   # extraPythonPackages (see `package` below) — not extraPlugins: the entry
   # points self-register, and a memory provider is `kind: exclusive`, which
   # activates solely via memory.provider (no plugins.enabled entry needed).
+  # rtk-rewrite — rewrites Hermes terminal commands through the `rtk`
+  # binary (rtk-ai/rtk, from nixpkgs, on PATH) before execution, so RTK's
+  # compressed output (git status, cargo/npm test, ls, grep, ...) is what
+  # reaches the model context. Community plugin (kerrz2020): a
+  # pre_tool_call bridge to `rtk rewrite`; all rewrite logic lives in the
+  # binary. Whole source tree at the repo root (plugin.yaml + __init__.py).
+  # Pinned to the marketplace-pinned commit.
+  rtkRewriteFetch = pkgs.fetchFromGitHub {
+    owner = "kerrz2020";
+    repo = "hermes-rtk-rewrite";
+    rev = "4c5f8a5abdfd7980cba5ef02df86b8efe52c00d6";
+    hash = "sha256-WQbdijsQsWsROVDR2Npwx/IGTQdbNxO4CzNkjwpRS/k=";
+  };
+
   mnemosyneFetch = pkgs.fetchFromGitHub {
     owner = "mnemosyne-oss";
     repo = "mnemosyne";
@@ -242,6 +256,7 @@ in
           "tokenjuice"
           "hermes-lcm-x"
           "superpowers"
+          "rtk-rewrite"
         ];
       };
 
@@ -293,6 +308,14 @@ in
         mkdir -p $out
         cp -r ${superpowersFetch}/.hermes-plugin/. $out/
         cp -r ${superpowersFetch}/skills $out/skills
+      '')
+      # rtk-rewrite — terminal command rewriting through rtk (see
+      # rtkRewriteFetch). Whole source tree at the plugin root; the
+      # desktop/ subdir is additionally linked into
+      # $HERMES_HOME/desktop-plugins (zzLinkRtkRewriteDesktop below).
+      (pkgs.runCommand "rtk-rewrite" { } ''
+        mkdir -p $out
+        cp -r ${rtkRewriteFetch}/. $out/
       '')
     ];
 
@@ -387,5 +410,15 @@ in
         }/skills-wipe.xsh "$@"
       ''
     }
+  '';
+
+  # rtk-rewrite desktop UI (optional pane + status-bar chip). Desktop
+  # plugins load from $HERMES_HOME/desktop-plugins on the machine running
+  # the desktop app; the agent side works without it. Symlinked under the
+  # bare plugin name — activation prunes only nix-managed-* under
+  # plugins/, so this survives switches (Pattern A').
+  home.activation.zzLinkRtkRewriteDesktop = ''
+    run mkdir -p ${config.home.homeDirectory}/.hermes/desktop-plugins
+    run ln -sfn ${rtkRewriteFetch}/desktop ${config.home.homeDirectory}/.hermes/desktop-plugins/rtk-rewrite
   '';
 }
