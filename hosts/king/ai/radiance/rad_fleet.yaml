@@ -39,13 +39,6 @@ models:
     park:
       ram: allowed
 
-  gemma2:
-    model: /models/embeddinggemma2-bf16.rad
-    tp: 1
-    max-num-seqs: 8
-    park:
-      ram: allowed
-
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
     tp: 1
@@ -71,10 +64,3 @@ models:
     top-p: 0.95
     top-k: 20
     presence-penalty: 0.3
-
-  qwen3-embedding:
-    model: /models/Qwen3-Embedding-0.6B
-    tp: 1
-    max-num-seqs: 64
-    max-model-len: 8192
-    max-num-batched-tokens: 8192

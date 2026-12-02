@@ -141,25 +141,26 @@ in
       # storage, FTS indexing, summarization, replay and externalized payloads.
       # Opt-in; the default sends everything to the store in plaintext.
       LCM_SENSITIVE_PATTERNS_ENABLED = "true";
-      # LCM-X semantic embeddings: served by the radiance vLLM endpoint
-      # (qwen3-embedding, 1024-dim) instead of a second embedding stack.
-      # Key arrives via /run/agenix/lcm_api_env above. HTTP
-      # providers count as "non-local" to lcm-x, so the explicit enable is
-      # the required consent — the endpoint is loopback-only, so nothing
-      # leaves the machine. OpenViking keeps gemma2 (768-dim) from the same
-      # fleet.
+      # LCM-X semantic embeddings: served by the standalone llama.cpp
+      # sidecar (qwen3-embedding 0.6B, 1024-dim) at
+      # https://embed.bpf.onl/v1 — kept off the radiance fleet so it never
+      # fights the primary model for VRAM. Key arrives via
+      # /run/agenix/lcm_api_env above. HTTP providers count as "non-local"
+      # to lcm-x, so the explicit enable is the required consent.
+      # OpenViking keeps gemma2 (768-dim) from the radiance fleet.
       LCM_EMBEDDINGS_ENABLED = "true";
       LCM_EMBEDDING_PROVIDER = "openai-compatible";
       LCM_EMBEDDING_MODEL = "qwen3-embedding";
-      LCM_EMBEDDING_BASE_URL = "http://127.0.0.1:8000/v1";
-      # Mnemosyne semantic embeddings: the same radiance vLLM endpoint as
-      # LCM-X (qwen3-embedding, 1024-dim), reached through the TLS reverse
-      # proxy — the plugin refuses credentialed calls over non-HTTPS
-      # endpoints (and over redirects), so the loopback URL is unusable
-      # while a key is set. A non-OpenRouter MNEMOSYNE_EMBEDDING_API_URL
-      # routes every embedding call to that API (no local ONNX model
-      # download); the key arrives via /run/agenix/mnemosyne_api_env above.
-      MNEMOSYNE_EMBEDDING_API_URL = "https://radiance.bpf.onl/v1";
+      LCM_EMBEDDING_BASE_URL = "https://embed.bpf.onl/v1";
+      # Mnemosyne semantic embeddings: the same standalone llama.cpp
+      # sidecar as LCM-X (qwen3-embedding 0.6B, 1024-dim), reached through
+      # the TLS reverse proxy — the plugin refuses credentialed calls over
+      # non-HTTPS endpoints (and over redirects), so a loopback URL is
+      # unusable while a key is set. A non-OpenRouter
+      # MNEMOSYNE_EMBEDDING_API_URL routes every embedding call to that API
+      # (no local ONNX model download); the key arrives via
+      # /run/agenix/mnemosyne_api_env above.
+      MNEMOSYNE_EMBEDDING_API_URL = "https://embed.bpf.onl/v1";
       MNEMOSYNE_EMBEDDING_MODEL = "qwen3-embedding";
       MNEMOSYNE_EMBEDDING_DIM = "1024";
       # Registers the /lcm slash commands. Required for the one-time
