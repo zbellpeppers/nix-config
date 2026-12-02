@@ -280,6 +280,7 @@ in
           "tokenjuice"
           "hermes-lcm-x"
           "rtk-rewrite"
+          "mnemosyne-nudge"
         ];
       };
 
@@ -294,6 +295,16 @@ in
     # tree (plugin.yaml + __init__.py at its root) that activation symlinks
     # into $HERMES_HOME/plugins (nix-managed-*).
     extraPlugins = [
+      # Mnemosyne nudge — periodic in-prompt reminder (every
+      # memory.nudge_interval user turns) to consider saving to the Mnemosyne
+      # store. The built-in background memory review only fires when the
+      # built-in MEMORY.md/USER.md store is enabled, which is deliberately
+      # off here (memory.provider = mnemosyne), so the plugin re-creates the
+      # cadence as a pre_llm_call context injection.
+      (pkgs.runCommand "mnemosyne-nudge" { } ''
+        mkdir -p $out
+        cp -r ${./plugins/mnemosyne-nudge}/. $out/
+      '')
       # Advanced Delegation — extra delegate_task modes (model routes /
       # profile routes). Official, NousResearch/hermes-official-plugins.
       (pkgs.runCommand "advanced-delegation" { } ''

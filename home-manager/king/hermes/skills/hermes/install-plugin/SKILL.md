@@ -81,6 +81,7 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 
 ## Pitfalls
 
+- **Repo-local plugins:** `extraPlugins` is typed as a list of `package`s — a bare `./plugins/<name>` source path fails evaluation ("not of type `package`"). Wrap it: `(pkgs.runCommand "<name>" { } '' mkdir -p $out; cp -r ${./plugins/<name>}/. $out/ '')` with the tree (plugin.yaml + __init__.py) kept in the repo. The runCommand name must match the manifest `name:`. Precedent: `home-manager/king/hermes/plugins/mnemosyne-nudge/` (pre_llm_call context-injection nudge; `extraPlugins` entries land as `plugins/nix-managed-<name>` and need a `plugins.enabled` entry).
 - **Plugins that shell out to an external CLI** (tokenjuice, rtk): the binary must go in `services.hermes-agent.extraPackages = [ pkgs.<bin> ]` — the ONE channel that reaches the gateway unit's curated PATH (the unit does NOT inherit the system environment PATH; it only sees extraPackages + a fixed core set). `environment.systemPackages` or `home.packages` leave the plugin silently failing open with a one-time "binary not on PATH" warning. Precedent: `home-manager/king/hermes/tokenjuice/` (documents the topology), rtk-rewrite.
 
 - **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first mnemosyne build.
