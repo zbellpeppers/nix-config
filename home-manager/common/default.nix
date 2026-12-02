@@ -37,6 +37,7 @@
     # user-profile PATH, possibly against a stale system profile mid-switch)
     # can use it — see hermes/skills-wipe.xsh
     ripgrep
+    rtk
 
     # General Apps
     speedcrunch
