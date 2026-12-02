@@ -96,6 +96,36 @@ let
     dontCheckRuntimeDeps = true;
     propagatedBuildInputs = [ mnemosyneMemory ];
   };
+
+  # Skills: two levels under ./skills/. A top-level dir that has its own
+  # SKILL.md is a skill -> ~/.hermes/skills/<name>. A top-level dir without
+  # one is a category: each child dir -> ~/.hermes/skills/<category>/<name>,
+  # plus a DESCRIPTION.md blurb when present (web/ ships none — the hub
+  # already owns that file in the live web/ dir). Home-manager makes the
+  # category dir a real directory, so hub-installed skills coexist with our
+  # store symlinks inside it.
+  skillsDir = ./skills;
+  skillsTop = lib.attrNames
+    (lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillsDir));
+  isSkillDir = d: (builtins.readDir d) ? "SKILL.md";
+  flatSkillFiles = lib.map
+    (name: lib.nameValuePair ".hermes/skills/${name}" { source = skillsDir + "/${name}"; })
+    (lib.filter (n: isSkillDir (skillsDir + "/${n}")) skillsTop);
+  categoryFiles = cat:
+    let
+      kids = builtins.readDir (skillsDir + "/${cat}");
+    in
+    (lib.map
+      (s: lib.nameValuePair ".hermes/skills/${cat}/${s}" { source = skillsDir + "/${cat}/${s}"; })
+      (lib.attrNames (lib.filterAttrs (_n: t: t == "directory") kids)))
+    ++ lib.optional (kids ? "DESCRIPTION.md")
+      (lib.nameValuePair ".hermes/skills/${cat}/DESCRIPTION.md" {
+        source = skillsDir + "/${cat}/DESCRIPTION.md";
+      });
+  skillFiles = flatSkillFiles
+    ++ lib.flatten (
+      lib.map categoryFiles
+      (lib.filter (n: !isSkillDir (skillsDir + "/${n}")) skillsTop));
 in
 {
   imports = [
@@ -357,15 +387,13 @@ in
     desktop.enable = true;
   };
 
-  # Custom skills and skins. Every directory in ./skills/ and every .yaml in
-  # ./skins/ is placed into ~/.hermes/skills/<name>/ and ~/.hermes/skins/<name>
-  # respectively (hermes reads both at startup). Skill directories are
-  # symlinked into the store — they are read-only, so don't let the agent edit
-  # them in place; edit the repo copy instead.
+  # Custom skills and skins (hermes reads both at startup). Skills: two-level
+  # mapping built above — flat skills link as <name>, category children as
+  # <category>/<name>. Skins: every .yaml in ./skins/ -> ~/.hermes/skins/<name>.
+  # Skill dirs are symlinked into the store — they are read-only, so don't
+  # let the agent edit them in place; edit the repo copy instead.
   home.file =
-    (lib.mapAttrs' (
-      name: _: lib.nameValuePair ".hermes/skills/${name}" { source = ./skills + "/${name}"; }
-    ) (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ./skills)))
+    (lib.listToAttrs skillFiles)
     // (lib.mapAttrs'
       (name: _: lib.nameValuePair ".hermes/skins/${name}" { source = ./skins + "/${name}"; })
       (

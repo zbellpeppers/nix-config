@@ -43,11 +43,11 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
 `default.nix` — module block (service, settings, MCP servers, documents);
 `docs/AGENTS.md` — project context installed into the workspace;
 `skins/*.yaml` — custom skins, symlinked into `~/.hermes/skins/` by the same module;
-`skills/*/SKILL.md` — custom skills, symlinked into `~/.hermes/skills/<name>/`.
+`skills/<category>/<name>/SKILL.md` — custom skills, symlinked into `~/.hermes/skills/<category>/<name>/`.
 
 - Custom skills/skins are read from the store at activation and are read-only —
   edit the repo copy, never the live symlink.
-- New skill/skin: create the directory under `skills/` or add the `.yaml` under
+- New skill/skin: create the directory under `skills/<category>/` or add the `.yaml` under
   `skins/`, then `git add` the new entry — a flake can't see untracked files, so
   the whole evaluation fails until it's tracked. The live copy only refreshes
   on rebuild; an in-flight session keeps its loaded copy until `/new`.
@@ -56,7 +56,7 @@ Hermes (the agent) is home-manager-only at `home-manager/king/hermes/`:
   whether the module supports the shape you want before hand-rolling
   `home.file` (current setup uses `home.file` + directory-driven `mapAttrs`,
   same pattern as skins).
-- Smoke test after a rebuild: `readlink -f ~/.hermes/skills/<name>` points at the
+- Smoke test after a rebuild: `readlink -f ~/.hermes/skills/<category>/<name>` points at the
   store, and the live `SKILL.md` matches the repo copy.
 
 ## Conventions

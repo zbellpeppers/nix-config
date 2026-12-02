@@ -25,7 +25,7 @@ metadata:
 
 To classify what a skill *is* on this box (bundled / nix-managed / local / plugin), resolve it — never trust the folder name:
 
-1. **Symlink test (nix-managed):** `ls -la ~/.hermes/skills/<name>`. A symlink into `/nix/store/*-home-manager-files/.hermes/skills/` is nix-managed — edit the repo copy under `home-manager/king/hermes/skills/`, never the live symlink. The nix source dir is the inventory of what's managed; every home-manager-files symlink is in it.
+1. **Symlink test (nix-managed):** `ls -la ~/.hermes/skills/<category>/<name>`. A symlink into `/nix/store/*-home-manager-files/.hermes/skills/` is nix-managed — edit the repo copy under `home-manager/king/hermes/skills/`, never the live symlink. The nix source dir is the inventory of what's managed; every home-manager-files symlink is in it.
 2. **Bundled test:** a skill is built-in iff its *declared* `name:` (frontmatter `name:`, not the folder) appears in `.bundled_manifest`. Cross-reference declared names, not folder names.
 3. **Else it's local:** a real directory on `/home` that is neither a home-manager symlink nor in the manifest is a local/custom skill. The curator ledger (`~/.hermes/skills/.curator_ledger.jsonl`) records these under their local `path`.
 4. **Plugins:** skills from a plugin (`plugin:<plugin>:<name>`) may ship no on-disk `SKILL.md` — they load from the plugin manifest. A plugin that is itself nix-managed (e.g. `nix-managed-advanced-delegation`) counts as nix-managed, not local.
