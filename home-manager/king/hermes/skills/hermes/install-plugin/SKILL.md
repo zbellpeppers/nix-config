@@ -31,16 +31,26 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
    | Directory plugin selected by a category (`memory.provider`, `context.engine`, `cron.provider`) | plain-named `home.activation` symlink (Pattern A′) |
    | pip-based (`pip_dependencies` / entry points in pyproject) | venv packages via `extraPythonPackages` (Pattern B) |
 
-3. **Pattern A** — in `home-manager/king/hermes/default.nix` `extraPlugins`:
+3. **Pattern A** — one directory per plugin: `home-manager/king/hermes/plugins/<name>/default.nix`. Each file takes `{ pkgs }` and returns `{ name; src; plugin; }`:
+   - `name` — the registered plugin name (manifest `name:`); feeds the derived `plugins.enabled`;
+   - `src` — the raw fetch/source tree (for cross-refs: bundled skills, desktop UI links);
+   - `plugin` — a package (runCommand) that becomes the `extraPlugins` entry.
    ```nix
-   (pkgs.runCommand "<name>" { } ''
-     mkdir -p $out
-     cp -r ${
-       pkgs.fetchFromGitHub { owner = "..."; repo = "..."; rev = "..."; hash = "..."; }
-     }/<subdir>/. $out/
-   '')
+   { pkgs, ... }:
+   let
+     src = pkgs.fetchFromGitHub { owner = "..."; repo = "..."; rev = "..."; hash = "..."; };
+   in
+   {
+     name = "<manifest name>";
+     src = src;
+     plugin = pkgs.runCommand "<manifest name>" { } ''
+       mkdir -p $out
+       cp -r ${src}/<subdir>/. $out/
+     '';
+   }
    ```
-   The tree needs `plugin.yaml` **and** `__init__.py` at its root (the module asserts `plugin.yaml`; the loader requires `__init__.py`). `lib.getName` of the runCommand becomes the directory name under `$HERMES_HOME/plugins/nix-managed-<name>` — name the runCommand after the manifest `name:`. Add that manifest name to `plugins.enabled`.
+   The tree needs `plugin.yaml` **and** `__init__.py` at its root (the module asserts `plugin.yaml`; the loader requires `__init__.py`). `lib.getName` of the runCommand becomes the directory name under `$HERMES_HOME/plugins/nix-managed-<name>` — name the runCommand after the manifest `name:`.
+   The main `default.nix` wires everything in one place: a `pluginDirs` attrset (key → `./plugins/<dir>`), `pluginDefs = lib.mapAttrs (_: d: import d { inherit pkgs; }) pluginDirs`, then `extraPlugins = lib.attrValues (lib.mapAttrs (_: p: p.plugin) pluginDefs)` and `plugins.enabled = [ <bundled names> ] ++ lib.attrValues (lib.mapAttrs (_: p: p.name) pluginDefs)` — do NOT hand-maintain the enabled list. Cross-refs read `pluginDefs."<key>".src` (precedent: the lcm-x bundled skill, the rtk-rewrite desktop link).
 
 4. **Pattern A′** — category-selected directory plugins. `nix-managed-<name>` breaks `<category>.provider` lookup (resolved by directory name). Instead symlink the source under its bare name; activation only prunes `nix-managed-*`, so it survives:
    ```nix
@@ -81,7 +91,7 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 
 ## Pitfalls
 
-- **Repo-local plugins:** `extraPlugins` is typed as a list of `package`s — a bare `./plugins/<name>` source path fails evaluation ("not of type `package`"). Wrap it: `(pkgs.runCommand "<name>" { } '' mkdir -p $out; cp -r ${./plugins/<name>}/. $out/ '')` with the tree (plugin.yaml + __init__.py) kept in the repo. The runCommand name must match the manifest `name:`. Precedent: `home-manager/king/hermes/plugins/mnemosyne-nudge/` (pre_llm_call context-injection nudge; `extraPlugins` entries land as `plugins/nix-managed-<name>` and need a `plugins.enabled` entry).
+- **Repo-local plugins:** `extraPlugins` is typed as a list of `package`s — a bare source path fails evaluation ("not of type `package`"). Wrap it in the plugin's OWN `plugins/<name>/default.nix` as a runCommand: `cp -r ${./.}/. $out/`, with the tree (plugin.yaml + __init__.py) kept in the repo. Nix syntax gotcha: a bare `.` is NOT a valid path literal in value position (`src = .;` → "syntax error, unexpected '.'") — write `./.`. The runCommand name must match the manifest `name:`; the file's `name` field feeds `plugins.enabled` (no manual list entry). Precedent: `home-manager/king/hermes/plugins/mnemosyne-nudge/` (pre_llm_call context-injection nudge; `extraPlugins` entries land as `plugins/nix-managed-<name>`).
 - **Plugins that shell out to an external CLI** (tokenjuice, rtk): the binary must go in `services.hermes-agent.extraPackages = [ pkgs.<bin> ]` — the ONE channel that reaches the gateway unit's curated PATH (the unit does NOT inherit the system environment PATH; it only sees extraPackages + a fixed core set). `environment.systemPackages` or `home.packages` leave the plugin silently failing open with a one-time "binary not on PATH" warning. Precedent: `home-manager/king/hermes/tokenjuice/` (documents the topology), rtk-rewrite.
 
 - **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first mnemosyne build.

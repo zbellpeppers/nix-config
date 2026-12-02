@@ -1,25 +1,90 @@
 ---
 name: hermes-config
-description: "Configure and verify Hermes on king. Advisory until asked."
+description: "Hermes nix section: layout, reasoning, pitfalls, verify."
 author: "Zachary Bell Peppers"
-version: "1"
+version: "2"
 metadata:
   hermes:
-    tags: [hermes, configuration, nixos, radiance]
-    related_skills: [nix-config]
+    tags: [hermes, configuration, nixos, radiance, nix]
+    related_skills: [nix-config, install-plugin, radiance-fleet]
 ---
 
 # Hermes config (king)
 
+## When to Use
+
+- Any edit/add under `home-manager/king/hermes/` — modules, plugins, skills, settings, env.
+- Questions about *why* the section is shaped the way it is.
+- Verifying Hermes' effective configuration on king.
+
+Agent-facing reference (the user reads the nix files directly). Dense on purpose; when advising the user, translate the relevant part into plain what-and-why.
+
+## Layout
+
+`home-manager/king/hermes/` is a map over single-concern files:
+
+| File | Owns | Kind |
+|---|---|---|
+| `default.nix` | nothing — imports the submodules below | map, no logic (~30 lines) |
+| `service.nix` | how hermes *runs*: gateway unit, CLI/desktop programs, `extraPackages`, ragenix env files, workspace, desktop link, LCM/MNEMOSYNE env | module → `services.hermes-agent` (core), `programs.hermes-agent`, one `home.activation` |
+| `settings.nix` | the app config: `services.hermes-agent.settings` → rendered `config.yaml` | module |
+| `mcp.nix` | `services.hermes-agent.mcpServers` (4 servers) | module |
+| `skills/default.nix` | **sole owner** of `home.file` for skills/skins/plugin-bundled skills + the `skillsWipe` activation | module |
+| `python.nix` | sealed-venv mnemosyne extras, built against the venv's locked interpreter | plain function `{hermesBase; extraPythonPackages}` |
+| `plugins/default.nix` | registry: maps the 5 plugin dirs to `{name; src; plugin}`; `plugins.enabled` is derived from it | plain function |
+| `plugins/<name>/default.nix` | one per plugin (mnemosyne-nudge, advanced-delegation, tokenjuice, lcm-x, rtk-rewrite); returns `{name; src; plugin}` | plain function |
+| `tokenjuice/default.nix` | the tokenjuice CLI via `services.hermes-agent.extraPackages` | module |
+| `docs/` | SOUL.md, AGENTS.md (hermes-scoped docs installed to the workspace) | data |
+
+Adjacent, outside the section but touched by it:
+
+- `modules/tokenjuice/` — npm-tarball build of the tokenjuice CLI (+ `update-hashes.xsh`).
+- `hosts/king/ai/radiance/` — local vLLM fleet (skill: `radiance-fleet`).
+- ragenix — secrets/env under `/run/agenix/`.
+
+## Reasoning (why it is shaped this way)
+
+- **Single concern per file.** Each file declares exactly one option subtree. Nix merges definitions from several modules as long as they set *different* sub-keys — that is why three files can touch `services.hermes-agent` (core / `.settings` / `.mcpServers`) without conflict. Never widen a file's scope for convenience; split it.
+- **Module vs plain function.** A module (`{ config, pkgs, ... }:`) exists to *declare options*. A file that only computes a value feeding one option (python.nix, plugins/default.nix, each plugin) is a plain function in a let-in. Don't promote to module by reflex.
+- **The map has no logic.** Any logic in `default.nix` means a file is missing.
+- **Derived lists, not hand-kept lists.** `plugins.enabled = map (p: p.name) pluginDefs` — any list a registry already encodes is never hand-maintained.
+- **Per-plugin directories.** A plugin is `plugins/<name>/default.nix` returning `{name; src; plugin}`; adding one = new dir + one line in the `pluginDirs` attrset. Skill `install-plugin` has the pattern.
+- **Lambda params are words, not letters.** `dir:`, `name:`, `entryType:`, `skill:` — a param name says what it binds; single letters (`d:`, `t:`, `s:`, `n:`) do not appear in this section. The one exception is `_` as the *unused* placeholder (e.g. `mapAttrs' (name: _: …)` where the type slot is ignored) — a name there would lie.
+
+## Pitfalls (field-tested)
+
+- **File imports need the extension.** `import ./python` fails with "Path … does not exist in Git repository" when the file is `python.nix`; `import ./plugins` works only because it is a *directory* (resolves `default.nix`).
+- **`src = .;` is not Nix.** The self path is `src = ./.;`.
+- **Live copies are read-only store symlinks.** `~/.hermes/skills/…` and installed files point into `/nix/store` — editing there fails ("Read-only file system") and is lost on rebuild. Edit the repo file.
+- **New files need `git add -N`.** The flake source is git-based; untracked files vanish from evaluation.
+- **`write_file` pagination guard:** a file previously read with offset/limit must be fully re-read before a rewrite; on refusal, do the full read, then retry.
+- **Eval paths are home-manager-level.** From the system flake: `.#nixosConfigurations.king.config.home-manager.users.zachary.{services,programs,home}.hermes-agent*` — not the NixOS-level `config.services.hermes-agent` (a different, empty namespace).
+- **Sealed venv:** python.nix's extras must build against the venv's locked interpreter — the reason it is a separate plain function, not a package list.
+- **`extraPackages` is the only channel to the gateway unit's PATH.** A plugin that shells out to a CLI needs the binary there; `home.packages` alone misses the unit.
+- **Plugin dir name ≠ registered name.** The registered name comes from the plugin's `plugin.yaml` (dir `lcm-x` registers as `hermes-lcm-x`). `plugins.enabled` derives from the `name` field — check the yaml, not the folder.
+- **Tag pins over commit hashes.** Prefer `rev = "vX.Y.Z"` when a tag exists; commit hashes only when no tag does.
+- **tokenjuice version lives in two places.** `version` in `modules/tokenjuice/default.nix` (npm tarball) and `rev`+`hash` in `plugins/tokenjuice/default.nix` (GitHub source of the python integration). Bump both.
+- **`home.activation` scripts run on the user-manager session PATH**, whose system-profile part is the *previous* generation mid-switch; use coreutils or `home.packages` tools in activation scripts, never system-profile packages added in the same switch.
+- **Duplicate skill dirs with the same declared `name:`** collide with the nix-managed symlink and break loading; skillsWipe removes unmanaged dirs at activation.
+
+## Verify a structural change
+
+For moves/refactors of the section (not value changes):
+
+1. **Before** the edit, eval the four slices to files: `nix eval --json .#nixosConfigurations.king.config.home-manager.users.zachary.{home.file, home.activation, services.hermes-agent, programs.hermes-agent}`.
+2. **After**, re-eval and diff with store-path hashes masked: `jq -S . a.json | sed -E 's/[a-z0-9]{32}-[a-zA-Z0-9._+-]+/H/g'` then `diff`. Hashes churn whenever the repo tree changes (harmless); any other difference is a behavior change.
+3. `agent-nix-rebuild build` (inert, pre-authorized). Activation is the human's `./rebuild.sh`.
+
+A green build is necessary, not sufficient: the build happily compiles a *changed* config — only the slice diff proves behavior-identity.
+
 ## Scope & Gates
 
-- **Advisory-first hold**: for advisory questions ("how does X work", "are there settings worth setting"), verify, explain and recommend — then STOP and wait. Do not wire settings into `home-manager/king/hermes/default.nix` (or `~/.hermes/config.yaml`) until the user explicitly asks. The user interrupts and holds mid-task repeatedly; treat every hold and stop as final.
-- Never hand-edit `~/.hermes/config.yaml` or .env. The repo copy `home-manager/king/hermes/default.nix` is the source of truth; activation writes the live config. Activation also stamps a `.managed` marker that makes `hermes config set` decline writes — don't fight it; declare the setting in `settings` and rebuild instead.
+- **Advisory-first hold**: for advisory questions ("how does X work", "are there settings worth setting"), verify, explain and recommend — then STOP and wait. Do not wire settings into the section (the right sub-file per Layout) or `~/.hermes/config.yaml` until the user explicitly asks. The user interrupts and holds mid-task repeatedly; treat every hold and stop as final.
+- Never hand-edit `~/.hermes/config.yaml` or .env. The repo copy is the source of truth; activation writes the live config. Activation also stamps a `.managed` marker that makes `hermes config set` decline writes — don't fight it; declare the setting in `settings.nix` and rebuild instead.
 - Activation **deep-merges** `settings` into the on-disk `config.yaml`; it does not overwrite. `moduleCommon.nix` `mkStateScript` runs the `hermes-config-merge` ruamel.yaml deep merge — Nix keys override matching on-disk keys, every other key survives (including runtime edits from `hermes config set` and the TUI/desktop settings panes). The only full-overwrite path is the separate `configFile` option (a raw file path), never `settings`. So a rebuild never clobbers keys you didn't declare: set a value by declaring it in `settings`, and runtime-added keys persist.
 - Never print secrets. Don't inspect `/run/agenix/*`; rely on the known `radiance_api_env` pattern (`key_env: RADIANCE_API_KEY`).
 - `service restart` and activations (switch/test/boot) are human-only. In-agent validation is `agent-nix-rebuild build` (rootless toplevel `nix build`, pre-authorized); in the sandbox the setuid path cannot escalate (NoNewPrivs), so dry-activate is unavailable here — the user activates from their own shell. Never `test`/`nrs`, never `systemctl --user restart hermes-agent`.
-- Skills/skins: repo-managed under `home-manager/king/hermes/skills/`, edit the repo copy, never the live symlink; new entries need `git add` (untracked files break flake evaluation). Keep exactly one dir per skill name — an orphaned duplicate (e.g. a stray `.bak` copy) that declares the same `name:` collides with the nix-managed symlink and breaks loading; remove it.
-- **`home.activation` scripts run with the user-manager session PATH** (user profile + system profile + /usr/bin + /bin); mid-switch the system-profile part is still the _previous_ generation — a package added to `environment.systemPackages` in the same switch is not present (verified: `rg: command not found` in skills-wipe mid-switch made every skill look unmanaged and `rm` started on read-only bundled skills). Use coreutils (grep/sed/find) or tools declared in `home.packages` (user-profile part of the PATH); never rely on the system profile.
+- Skills/skins: repo-managed under `home-manager/king/hermes/skills/`, edit the repo copy, never the live symlink; new entries need `git add -N` (untracked files break flake evaluation). Keep exactly one dir per skill name — an orphaned duplicate (e.g. a stray `.bak` copy) that declares the same `name:` collides with the nix-managed symlink and breaks loading; remove it.
 
 ## Skill provenance (king)
 
@@ -53,10 +118,10 @@ Pitfalls:
 
 ## Procedure
 
-1. Read the repo copy of `default.nix`, then `~/.hermes/config.yaml`, then `config-reference.nix` for the sections that matter.
+1. Read the repo map (`default.nix`), then the sub-file you're about to touch per Layout, then `~/.hermes/config.yaml`, then `config-reference.nix` for the sections that matter.
 2. Verify the effective value via the resolver (above) — don't quote memory or config-reference defaults as live truth.
 3. Explain briefly and list recommendations with rationale; stop after the report.
-4. Only on an explicit ask: edit the repo copy of `default.nix`, `git add -N .` (before any flake build), then validate with `agent-nix-rebuild build`; report the diff, not the full transcript.
+4. Only on an explicit ask: edit the right sub-file per Layout, `git add -N .` (before any flake build), then validate with `agent-nix-rebuild build` (plus the slice diff for structural moves); report the diff, not the full transcript.
 5. Report: what changed, what's verified, what remains.
 
 ## Project context (AGENTS.md) injection

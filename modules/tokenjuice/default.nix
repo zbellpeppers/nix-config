@@ -14,11 +14,11 @@
 
 let
   pname = "tokenjuice";
-  version = "0.10.0";
+  version = "0.11.3";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/tokenjuice/-/tokenjuice-${version}.tgz";
-    sha256 = "sha256-O0rUo4//mpo/gzwh19cL0fWq6xfjuQkwaT8tvtd9zyE=";
+    sha256 = "sha256-DFfPyhRfZ8kG7d8+EmovrCUHMFTzPlEAXSKfmaL4T7Q=";
   };
 
   meta = {
@@ -31,20 +31,22 @@ let
   };
 in
 
-runCommand "tokenjuice-${version}" {
-  nativeBuildInputs = [ nodejs ];
-  meta = meta;
-} ''
-  mkdir -p $out/bin
+runCommand "tokenjuice-${version}"
+  {
+    nativeBuildInputs = [ nodejs ];
+    meta = meta;
+  }
+  ''
+    mkdir -p $out/bin
 
-  tar -xzf ${src} -C .
+    tar -xzf ${src} -C .
 
-  # The tarball ships the prebuilt dist/ — install the full package root
-  # (the CLI imports package.json via relative path), then wire the bin file.
-  cp -r package/* $out/
-  chmod +x $out/dist/cli/main.js
+    # The tarball ships the prebuilt dist/ — install the full package root
+    # (the CLI imports package.json via relative path), then wire the bin file.
+    cp -r package/* $out/
+    chmod +x $out/dist/cli/main.js
 
-  printf '#!/bin/sh\nexec %s/bin/node %s/dist/cli/main.js "$@"\n' \
-    "${nodejs}" "$out" > $out/bin/${pname}
-  chmod +x $out/bin/${pname}
-''
+    printf '#!/bin/sh\nexec %s/bin/node %s/dist/cli/main.js "$@"\n' \
+      "${nodejs}" "$out" > $out/bin/${pname}
+    chmod +x $out/bin/${pname}
+  ''

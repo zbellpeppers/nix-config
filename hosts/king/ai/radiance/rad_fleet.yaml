@@ -7,7 +7,7 @@ scheduler:
   load-timeout: 120s # a request waits this long for its model, then 503
   drain-timeout: 30s # a model being evicted gets this long to finish its requests
   stuck-exit: 60s # a device that advances nothing this long ends the process; 0 never
-  max-in-flight: 2 # global concurrent request cap (0 = unlimited)
+  max-in-flight: 3 # global concurrent request cap (0 = unlimited)
   warm-up: false # fill free VRAM, then host RAM, with models at start (§8.6)
 
 defaults:
@@ -21,7 +21,7 @@ models:
     override-chat-template: /chat-templates/default.jinja
     tp: 1
     kv-cache-dtype: i8
-    max-num-seqs: 2
+    max-num-seqs: 3
     max-model-len: 262144
     mm-max-patches: 0
     num-speculative-tokens: 2
@@ -30,7 +30,7 @@ models:
     model: /models/inkling-2-mini-iq4r-v4.rad
     tp: 1
     max-model-len: 262144
-    max-num-seqs: 2
+    max-num-seqs: 3
     kv-cache-dtype: i8
     mm-max-patches: 0
     num-speculative-tokens: 7
@@ -40,7 +40,7 @@ models:
     model: /models/swift15-27b-w4a16.rad
     override-chat-template: /chat-templates/default.jinja
     tp: 1
-    max-num-seqs: 2
+    max-num-seqs: 3
     max-model-len: 200000
     kv-cache-dtype: i8
     mm-max-patches: 0
@@ -49,7 +49,7 @@ models:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
     tp: 1
     kv-cache-dtype: i8
-    max-num-seqs: 2
+    max-num-seqs: 3
     max-model-len: 262144
     mm-max-patches: 0
     num-speculative-tokens: auto
@@ -61,7 +61,7 @@ models:
     override-chat-template: /chat-templates/default.jinja
     tp: 1
     kv-cache-dtype: i8
-    max-num-seqs: 2
+    max-num-seqs: 3
     max-model-len: 262144
     max-num-batched-tokens: 2048
     num-speculative-tokens: 3

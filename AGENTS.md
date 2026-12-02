@@ -31,6 +31,7 @@ Durable memory is **Mnemosyne** (`mnemosyne_*` tools).
 - **Never `sudo` from an agent session** (NoNewPrivs blocks setuid escalation); any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
 - `agent-nix-rebuild <build|dry-build>` is pre-authorized (rootless, inert validation); validate config changes with it in-sandbox.
 - **NEVER commit** to the repo. New files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. Push and activation need direct instruction (human: `./rebuild.sh`).
+- **Delegate, don't serialize**: for 3+ independent subtasks, use `delegate_task` in ONE call with a `tasks` array — don't grind them inline one at a time.
 
 ## Output style
 
