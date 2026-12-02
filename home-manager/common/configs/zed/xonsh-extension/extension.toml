@@ -9,4 +9,4 @@ rev = "956a48a6c2a5644ccdb274d918355718b1ea41b5"
 
 [language_servers.xonsh-lsp]
 name = "xonsh-lsp"
-language = "xonsh"
+language = "Xonsh"

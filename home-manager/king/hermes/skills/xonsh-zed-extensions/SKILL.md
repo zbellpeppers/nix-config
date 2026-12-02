@@ -52,6 +52,7 @@ The query files (highlights/injections/locals/folds) are NOT in the repo: the bu
 
 ## Pitfalls
 
+- `extension.toml` `[language_servers.*]` `language` must EXACTLY match the `name` in `languages/<name>/config.toml`, case-sensitively (the working nix extension uses `language = "Nix"` for `name = "Nix"`). A case mismatch (`language = "xonsh"` vs `name = "Xonsh"`) makes Zed silently NEVER spawn the server — no error anywhere; the fix is a one-character case change. Check Zed's log (`~/.local/share/zed/logs/Zed.log`, `[lsp] starting language server process` lines) to see which servers it actually attempts.
 - `cp ${./file} $out/dir/` copies under the HASHED store base name (e.g. `nrbm9f…-config.toml`) — always write an explicit destination filename for single-file refs. Subpaths of a store dir keep their names.
 - `buildZedExtension install` bundles only what the manifest declares; `populate` auto-fills `languages` from `languages/*/config.toml`. A missing/misnamed config file yields a silent `languages = []` and a green build.
 - The LSP reaches Zed via `programs.zed-editor.extraPackages` — the GUI PATH is not the login-shell PATH.
