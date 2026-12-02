@@ -16,4 +16,5 @@
   drm-colortemp = import ./drm-colortemp;
   exiled-exchange = import ./exiled-exchange;
   scalpel = import ./scalpel;
-}
+  xonsh-prewarmed = import ./xonsh-prewarmed;
+ }
