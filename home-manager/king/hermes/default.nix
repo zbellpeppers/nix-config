@@ -12,8 +12,8 @@ let
   lcmXPlugin = pkgs.fetchFromGitHub {
     owner = "electricsheephq";
     repo = "lcm-x";
-    rev = "f77d6ed98c8f2e896851b31720876e4c9d10f7b4";
-    hash = "sha256-Zm2wsVk1bGMe6Eij14i2dAwn5RtYg7P4wu4YKwiwK54=";
+    rev = "v0.31.0";
+    hash = "sha256-VVuvVWsl/4I2om0f4dIjYgAoSk/B2H+g/19b5Wy+dK0=";
   };
 
   # Mnemosyne — local-first memory provider (SQLite + sqlite-vec + FTS5,
