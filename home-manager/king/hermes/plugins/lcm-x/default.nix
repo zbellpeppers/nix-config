@@ -14,5 +14,8 @@ in
   name = "hermes-lcm-x";
   src = src;
   # Source tree at the plugin root, used as-is.
-  plugin = src;
+  plugin = pkgs.runCommand "hermes-lcm-x" { } ''
+    mkdir -p $out
+    cp -r ${src}/. $out/
+  '';
 }

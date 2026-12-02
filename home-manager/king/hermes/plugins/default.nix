@@ -20,4 +20,5 @@ lib.mapAttrs (_: pluginDir: import pluginDir { inherit pkgs; }) {
   "mnemosyne-nudge" = ./mnemosyne-nudge;
   "rtk-rewrite" = ./rtk-rewrite;
   "tokenjuice" = ./tokenjuice;
+  "mnemosyne-dashboard" = ./mnemosyne-dashboard;
 }
