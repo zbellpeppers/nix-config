@@ -81,6 +81,8 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 
 ## Pitfalls
 
+- **Plugins that shell out to an external CLI** (tokenjuice, rtk): the binary must go in `services.hermes-agent.extraPackages = [ pkgs.<bin> ]` — the ONE channel that reaches the gateway unit's curated PATH (the unit does NOT inherit the system environment PATH; it only sees extraPackages + a fixed core set). `environment.systemPackages` or `home.packages` leave the plugin silently failing open with a one-time "binary not on PATH" warning. Precedent: `home-manager/king/hermes/tokenjuice/` (documents the topology), rtk-rewrite.
+
 - **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first mnemosyne build.
 - **Collision check:** the hermes package's `installPhase` walks the full `requiredPythonModules` closure of `extraPythonPackages` and fails the build if any dist-info name already exists in the sealed venv (e.g. `PyYAML`). Declare `propagatedBuildInputs` explicitly and omit deps the venv already has — they're present at runtime. Omitting a dep the wheel metadata declares then trips the package's own `python-runtime-deps-check-hook` — silence it with `dontCheckRuntimeDeps = true`.
 - **fetchFromGitHub hashes:** set `hash = ""`, build, take the SRI from the error; `nix-prefetch-url` output gets mangled in transcripts (truncated/wrong length).

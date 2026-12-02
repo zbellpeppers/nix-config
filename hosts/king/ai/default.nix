@@ -31,9 +31,6 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
-
-    # For hermes
-    rtk
   ];
 
   # oci-container for the radiance vLLM engine:
