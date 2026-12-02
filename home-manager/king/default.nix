@@ -6,7 +6,6 @@
 {
   imports = [
     ../common
-    ./embedding-server.nix
     ./git
     ./hermes
     ./mcp.nix

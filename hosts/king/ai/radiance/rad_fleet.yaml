@@ -36,8 +36,6 @@ models:
     kv-cache-dtype: i8
     mm-max-patches: 0
     reasoning-effort: xhigh
-    park:
-      ram: allowed
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad

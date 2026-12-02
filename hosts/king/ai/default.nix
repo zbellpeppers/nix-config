@@ -1,6 +1,7 @@
 {
   pkgs,
   config,
+  lib,
   ...
 }:
 {
@@ -102,5 +103,22 @@
       "--health-start-period"
       "15m"
     ];
+  };
+
+  # Standalone CPU embedding sidecar: Qwen3-Embedding-0.6B (Q8 GGUF) via
+  # llama.cpp's OpenAI-compatible API on 0.0.0.0:9931, published as
+  # https://embed.bpf.onl
+  services.llama-cpp = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      model = "/var/lib/ai-models/Qwen3-Embedding-0.6B-Q8.gguf";
+      alias = "qwen3-embedding";
+      embeddings = true;
+      host = "0.0.0.0";
+      port = 9931;
+      ctx-size = 8192;
+      parallel = 4;
+    };
   };
 }
