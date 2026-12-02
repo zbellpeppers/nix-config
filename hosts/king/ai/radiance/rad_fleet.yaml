@@ -16,6 +16,16 @@ defaults:
     ram: never # unload-only: never park to RAM (docs' scalar `park: unload` does not exist)
 
 models:
+  qwopus:
+    model: /models/qwopus.rad
+    override-chat-template: /chat-templates/default.jinja
+    tp: 1
+    kv-cache-dtype: i8
+    max-num-seqs: 2
+    max-model-len: 262144
+    mm-max-patches: 0
+    num-speculative-tokens: 2
+
   inkling:
     model: /models/inkling-2-mini-iq4r-v4.rad
     tp: 1
@@ -25,7 +35,6 @@ models:
     mm-max-patches: 0
     num-speculative-tokens: 7
     draft-window: adaptive
-    reasoning-effort: xhigh
 
   qwen:
     model: /models/swift15-27b-w4a16.rad
@@ -35,7 +44,6 @@ models:
     max-model-len: 200000
     kv-cache-dtype: i8
     mm-max-patches: 0
-    reasoning-effort: xhigh
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
