@@ -32,9 +32,8 @@
     mcp-server-git
     mcp-server-fetch
 
-    # For hermes hindsight
-    hindsight-cli
-    hindsight-api-slim
+    # For hermes
+    rtk
   ];
 
   # oci-container for the radiance vLLM engine:
