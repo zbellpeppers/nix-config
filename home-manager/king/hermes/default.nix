@@ -38,29 +38,7 @@ in
   services.hermes-agent = {
     enable = true;
     gateway.enable = true;
-
-    # Lean wrapper package: stamps the real release version from its own
-    # release.nix and installs only the optional dependency groups you list
-    # (upstream force-installs every group). Starts from upstream's `minimal`
-    # variant + the `messaging` group by default; add integrations you use via
-    # inputs.nix-hermes.lib.mkHermesAgent { inherit pkgs; dependencyGroups = [...]; }.
-    package = inputs.nix-hermes.lib.mkHermesAgent {
-      inherit pkgs;
-      dependencyGroups = [
-        "web"           # dashboard (fastapi + uvicorn); not in the minimal base
-        "mcp"           # MCP client for mcp-nixos / context7 / fetch / searxng
-        "computer-use"  # computer-use skill (same pkgs as mcp; kept as explicit alias)
-        "acp"           # agent-client-protocol; available for later editor/IDE use
-        "documents"     # docx/xlsx/pptx/pdf authoring; nix can't lazy-install
-        "documents-pdf" # pdf skill text-extract / rasterize
-        "doc-extract"   # firecrawl-anydoc converter for read_file (≠ firecrawl web group)
-        "youtube"       # youtube-content skill
-        "uvloop"        # ~2-4x uvicorn event-loop perf on x86_64
-      ];
-      ffmpeg = pkgs.ffmpeg;
-      git = pkgs.git;
-      openssh = pkgs.openssh;
-    };
+    package = inputs.hermes-agent.packages."x86_64-linux".default.override { version = "0.23.6"; };
 
     environmentFiles = [
       "/run/agenix/radiance_api_env"
@@ -78,10 +56,6 @@ in
 
     # Non-secret env vars, written to $HERMES_HOME/.env on activation.
     environment = {
-      # OpenViking memory provider. The plugin's availability gate requires
-      # an explicit endpoint (the documented default is not enough); dev-auth
-      # server, so no API key.
-      OPENVIKING_ENDPOINT = "http://127.0.0.1:1933";
       # LCM-X: durable redaction of the default sensitive-pattern catalog
       # (api keys, bearer tokens, password assignments, private keys) before
       # storage, FTS indexing, summarization, replay and externalized payloads.

@@ -80,6 +80,7 @@ in
       # (import ../overlays/rust-app-deps.nix)
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
+      inputs.hermes-agent.overlays.default
     ];
 
     extraModules = [
@@ -87,6 +88,7 @@ in
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak
       inputs.ragenix.nixosModules.default
+      inputs.hermes-agent.nixosModules.default
       {
         environment.systemPackages = [
           inputs.ragenix.packages.x86_64-linux.default
@@ -96,7 +98,6 @@ in
       {
         programs.globalprotect-openconnect.enable = true;
       }
-      inputs.nix-hermes.nixosModules.default
     ];
   };
 }

@@ -32,6 +32,13 @@
         owner = "zachary";
         mode = "0400";
       };
+      # Mnemosyne semantic embeddings: MNEMOSYNE_EMBEDDING_API_KEY in env
+      # format. Same radiance vLLM endpoint/key as lcm_api_env.
+      mnemosyne_api_env = {
+        file = ../../../secrets/mnemosyne_api_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }

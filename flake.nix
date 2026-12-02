@@ -38,14 +38,7 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
-    hermes-agent.url = "github:NousResearch/hermes-agent";
-
-    # Lean hermes-agent wrapper (0xrsydn): stamps a real version, applies
-    # carried patches, and installs only the optional dependency groups you
-    # list (upstream force-installs every group). Source of the NixOS module +
-    # package; the home-manager module still comes from the upstream
-    # hermes-agent input (the wrapper ships no homeManagerModule).
-    nix-hermes.url = "github:0xrsydn/nix-hermes-agent";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.6";
 
     zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions";
