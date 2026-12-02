@@ -1,0 +1,4 @@
+name = "Xonsh"
+grammar = "xonsh"
+path_suffixes = [ "xsh" ]
+line_comments = [ "#" ]

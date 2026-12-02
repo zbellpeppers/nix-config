@@ -1,8 +1,15 @@
 { pkgs, ... }:
+let
+  xonshZed = import ./xonsh.nix { inherit pkgs; };
+in
 {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
+
+    # Puts xonsh-lsp on Zed's PATH so the extension's language server
+    # is found however Zed is launched.
+    extraPackages = [ xonshZed.xonshLsp ];
 
     enableMcpIntegration = true;
 
@@ -161,7 +168,7 @@
 
   programs.zed-editor-extensions = {
     enable = true;
-    packages = with pkgs.zed-extensions; [
+    packages = (with pkgs.zed-extensions; [
       nix
       dockerfile
       material-icon-theme
@@ -171,6 +178,6 @@
       rainbow-csv
       nu
       ion
-    ];
+    ]) ++ [ xonshZed.xonshExtension ];
   };
 }

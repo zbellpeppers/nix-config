@@ -29,7 +29,12 @@ Use when adding a new language, tree-sitter grammar, or language server (LSP) to
 
 ## Hashes & Python LSPs
 - fetchgit needs a sha256. Compute by building with a placeholder `sha256:` hash (valid base64, wrong value) and reading the `got: sha256-...` line from the error.
+- A hash computed by `curl -L https://api.github.com/repos/.../tarball/<rev>` + `nix hash file` may NOT match what fetchFromGitHub fetches (same URL, different bytes observed) — trust the `got:` line from the hash-mismatch error.
 - Python LSP: `python3Packages.buildPythonApplication { format="pyproject"; build-system=[ pkgs.python3Packages.hatchling ]; }` (use `build-system=[setuptools]` for setup.py-based pkgs). List deps in `propagatedBuildInputs`; `doCheck=false` to skip.
+
+## Pitfalls
+- `cp ${./file} $out/dir/` names the file after its HASHED store base name (e.g. `nrbm9f…-config.toml`) — always give an explicit destination filename for single-file refs (`cp ${./config.toml} $out/languages/xonsh/config.toml`). Subpaths of a store dir (e.g. `${src}/queries/*.scm`) keep their names and are fine.
+- `buildZedExtension` bundles only what the manifest declares: `install` copies `manifest.languages` entries, which `populate` auto-fills from `languages/*/config.toml`. If that config file is missing/misnamed, `languages = []` stays silent and the build is still GREEN — always confirm `languages/<name>/` exists in the output.
 
 ## Verify
 - `nix build .#<pkg>` (also `.#<pkg>.grammar` for grammars). Confirm `result/share/zed/extensions/<id>/` has extension.toml + grammars/*.wasm + languages/<name>/{config.toml,*.scm}.
