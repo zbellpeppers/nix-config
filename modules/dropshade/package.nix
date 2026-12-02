@@ -30,13 +30,13 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "dropshade";
-  version = "0.14.5";
+  version = "0.14.6";
 
   src = fetchFromGitHub {
     owner = "samuelba";
     repo = "dropshade";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-hTxiJklnbYA70wBg4E+4qscWWWxOLVl6NsAvAVxpA6c=";
+    hash = "sha256-sOGsa70URNQE27ths35s7Q1mSRwIEAqTCGXzppIgINQ=";
   };
 
   # Lockfile is checked in next to this file (copied from the v0.14.4 tag):
