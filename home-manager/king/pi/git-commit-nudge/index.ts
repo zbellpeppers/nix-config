@@ -2,7 +2,9 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";
 
 // Git commit nudge: when the agent settles after apparently completing a
-// task (completion phrasing in the final message) AND the session's cwd has
+// task (completion phrasing in one of the most recent assistant messages —
+// tool-call-only messages are skipped, a turn can end on a tool call)
+// AND the session's cwd has
 // uncommitted changes, inject one continuation asking the agent to produce
 // a one-line commit message via the generate-git-commit skill. The agent
 // only PROPOSES the message — committing/staging/pushing stays human work.
@@ -45,18 +47,26 @@ export default function (pi: ExtensionAPI) {
     try {
       if (typeof ctx.isSubagentInfo === "function" && ctx.isSubagentInfo()) return;
 
-      // 1. Final assistant message must signal task completion.
+      // 1. A recent assistant message must signal task completion.
+      //    Skip tool-call-only messages: a turn often ends on a tool call
+      //    with no text, and the completion phrasing sits in the message
+      //    before it.
       const branch = ctx.sessionManager.getBranch();
       let finalText = "";
+      let texted = 0;
       for (let i = branch.length - 1; i >= 0; i--) {
         const entry = branch[i];
         if (entry.type !== "message") continue;
-        if (entry.message.role === "assistant") {
-          finalText = textOf(entry.message.content);
+        if (entry.message.role !== "assistant") continue;
+        const text = textOf(entry.message.content);
+        if (!text) continue;
+        if (++texted > 5) break;
+        if (COMPLETION.test(text)) {
+          finalText = text;
           break;
         }
       }
-      if (!finalText || !COMPLETION.test(finalText)) return;
+      if (!finalText) return;
 
       // 2. The session's cwd must have uncommitted changes.
       const porcelain = await gitStatus(ctx.cwd);

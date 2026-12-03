@@ -1,5 +1,6 @@
 {
   pkgs,
+  modules,
   config,
   ...
 }:
@@ -16,6 +17,7 @@
     # AI CLI Tools
     huggingface-cli
     git-xet
+    (pkgs.callPackage modules.tokenjuice { }) # token-aware output reduction for agent shell commands
 
     # Tools for running MCP Servers
     nodejs_26

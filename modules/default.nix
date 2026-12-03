@@ -6,5 +6,6 @@
   drm-colortemp = import ./drm-colortemp;
   exiled-exchange = import ./exiled-exchange;
   scalpel = import ./scalpel;
+  tokenjuice = import ./tokenjuice;
   xonsh-prewarmed = import ./xonsh-prewarmed;
  }
