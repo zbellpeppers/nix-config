@@ -145,8 +145,9 @@
             OPNSENSE_API_KEY = "!grep API_KEY /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_API_SECRET = "!grep API_SECRET /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_VERIFY_SSL = "false";
-            # Read-only by default; flip to true once we trust the toolset.
-            OPNSENSE_ALLOW_WRITES = "false";
+            # Writes enabled: batch-creating the 37 migrated vhosts via the
+            # MVC API. Revert to false when the migration is done.
+            OPNSENSE_ALLOW_WRITES = "true";
           };
           exposure = "deferred";
           description = "Manage the OPNsense router via REST API: 81 tools across system, firewall, network, DNS, DHCP, VPN, services, diagnostics; read-only by default, reboot/halt/firmware endpoints hard-blocked";
