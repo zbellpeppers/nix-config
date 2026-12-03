@@ -1,11 +1,13 @@
 ---
-name: pi-subagents
-description: "Use when spawning subagents with the pi-subagents `subagent` tool in pi. Trigger signals: 'spawn a subagent', 'delegate a task to a subagent', 'Unknown agent: default', choosing a subagent name, subagent status/polling."
+name: pi-agent-roster
+description: "Local roster of pi-subagents builtin agents on this machine. Trigger signals: 'Unknown agent: default', which subagent name to use, what agents are available, picking agent for a subagent call."
 ---
 
-# pi-subagents
+# pi-agent-roster
 
-The `subagent` tool (pi-subagents npm extension) fans work out to named agents.
+Which `subagent` agent names exist on THIS box. For the tool itself (call
+shapes, workflows, briefs, orchestration rules) use the `pi-subagents`
+skill bundled with the extension.
 
 ## When to Use
 

@@ -1,6 +1,6 @@
 ---
 name: create-skills
-description: "Use when creating a new pi skill, improving an existing SKILL.md, or debugging a skill that doesn't load or route. Trigger signals: 'make a skill', 'new skill', 'skill not loading', 'skill never fires', 'write a SKILL.md'."
+description: "Use when creating a new pi skill, improving an existing SKILL.md, or debugging a skill that doesn't load, route, or collides with another. Trigger signals: 'make a skill', 'new skill', 'skill not loading', 'skill never fires', 'write a SKILL.md', 'skill collision' warning."
 ---
 
 # create-skills
@@ -50,6 +50,12 @@ Checks that prove the work is done.
 Rules:
 
 1. `name` matches the directory name; lowercase, hyphens, ≤64 chars.
+   **Check the name for collisions first**: `ls ~/.pi/agent/npm/node_modules/*/skills/` —
+   npm extensions ship their own skills, and on a name collision pi keeps the
+   first discovered one and *silently skips* the other (startup warning only).
+   If a bundled skill owns a generic name, rename the local one to a
+   machine-specific name (e.g. `pi-agent-roster`) and cross-reference the
+   upstream skill instead of competing with it.
 2. **Description is the index entry.** If the trigger phrasing isn't in the
    description, the skill will never be loaded. Write it for search:
    include the exact phrases and error strings users type.

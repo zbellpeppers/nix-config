@@ -5,6 +5,17 @@
 }:
 {
   imports = [ ./skills ];
+
+  # pi-rtk-optimizer keeps its own config (not in settings.json); partial
+  # files are fine, missing keys fall back to the extension defaults.
+  home.file.".pi/agent/extensions/pi-rtk-optimizer/config.json" = {
+    text = ''
+      {
+        "showRewriteNotifications": false
+      }
+    '';
+  };
+
   programs.pi-coding-agent = {
     enable = true;
 
@@ -54,6 +65,7 @@
         "npm:pi-hermes-memory"
         "npm:pi-soul"
         "npm:pi-rtk-optimizer"
+        "npm:pi-voluntary-compaction"
       ];
       extensions = [
         # Local, in-repo extension: end-of-session self-review nudge.
@@ -68,6 +80,7 @@
         "pi-hermes-memory"
         "pi-soul"
         "pi-rtk-optimizer"
+        "pi-voluntary-compaction"
       ];
     };
   };
