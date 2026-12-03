@@ -71,8 +71,10 @@ is never loaded.
    Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
    `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
    pi's spawn PATH does not include `~/.local/bin`.
-   Multi-value secret: one ragenix secret file containing both values as
-   `export VAR=...` lines (sourceable), not one secret per value.
+   Multi-value secret: one ragenix secret file containing both values
+   (sourceable `export VAR=...` lines), not one secret per value.
+   `!grep VAR /run/agenix/<secret> | cut -d= -f2` is format-agnostic — it
+   works with plain `VAR=value` files too; don't force a shape on the user.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000).
 7. **Never `git commit`, never `./rebuild.xsh`** — human-only.
@@ -98,3 +100,11 @@ is never loaded.
    refreshes it.
 5. pi-web needs a service restart to pick up new settings:
    `systemctl --user restart pi-web`.
+6. **MCP servers attach at session start** — a running session never sees a
+   newly configured server; only a fresh session (after pi-web restart) does.
+   To verify the whole chain (mcp.json → secret → binary → remote API) from
+   inside a running session, spawn the server yourself and speak stdio
+   JSON-RPC: newline-delimited `initialize` (id 1) →
+   `notifications/initialized` → `tools/list` (id 2). A banner-on-stderr +
+   immediate exit means a startup crash (missing env vars); read the full
+   stderr, not the banner.

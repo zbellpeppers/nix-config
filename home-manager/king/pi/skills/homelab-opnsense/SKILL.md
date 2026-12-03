@@ -40,6 +40,33 @@ them through one object at a time.
   proxy. Full migration to nginx-on-router = flip the Unbound wildcard record
   to 192.168.5.1 AND point the WAN 80/443 port-forwards at the router itself
   (both together; until then everything works via the old path).
+  Per-domain roll-out: Unbound **host overrides** (`domain → 192.168.5.1`),
+  small batches of 5–10 with a test gate between batches; flip the wildcard
+  only after every domain has an override.
+- **opnsense-mcp server** (king-side, `uv tool install
+  opnsense-mcp-server`, binary `~/.local/bin/opnsense-mcp`, v0.4.2, 81
+  tools, wired in pi's `mcp.json`): read-only by default
+  (`OPNSENSE_ALLOW_WRITES=false` — it was flipped to `true` for the nginx
+  vhost migration batch in `pi/default.nix`; revert when done). It covers
+  firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
+  the nginx app must be driven via the MVC REST API directly.
+- **API auth on this 26.7 build is HTTP Basic** (key as username, secret as
+  password) — not the HMAC `X-Auth-Key`/`X-Auth-Sig` scheme. 25.7+ renamed
+  endpoints camelCase → snake_case; the MCP package ships the mapping:
+  `ENDPOINT_REGISTRY` in
+  `~/.local/share/uv/tools/opnsense-mcp-server/lib/python3.15/site-packages/opnsense_mcp/api_client.py`
+  (logical name → (pre-25.7, 25.7+) paths). Read it before hand-rolling API
+  calls. **Resolved:** the `/api` prefix on `:8080` is correct and HTTP Basic
+  auth works (`/api/acmeclient/certificates/search` → 200 JSON). The 404s on
+  `/api/nginx/…` in the migration session were *not* auth — they were
+  nginx's all-lowercase action names; see skill `opnsense-nginx-vhosts`. The
+  MCP client's own httpx base-URL join still drops `/api`, so prefer the REST
+  API over MCP for anything nginx.
+- **nginx app feature mapping** (`Nginx.xml` v1.35.2): everything npmplus
+  uses is expressible — `https_only` (http_server), `websocket` (location),
+  `http2` (http_server), HSTS/CSP via the `security_header` item type,
+  TLS-to-upstream via `upstream.tls_enable` — **except X-Frame-Options:
+  there is no field for it**; accepted as a known gap.
 
 ## Pitfalls
 
@@ -61,9 +88,22 @@ them through one object at a time.
 - **Stale duplicate certs in the dropdown**: the cert picker can show two
   entries both labeled `*.bpf.onl (ACME Client)`. Verify the selected
   cert's uuid against the ACME client's `certRefId` in `/conf/config.xml`
-  before trusting it.
+  before trusting it. A stale trust-store cert (System → Trust →
+  Certificates) is the same-named second row: a refid that appears exactly
+  once in `/conf/config.xml` (its own definition) is safe to delete — user
+  deletes from the UI.
 - `grep`ing `/conf/config.xml` for app state: fine, but it contains DNS
   provider tokens and API keys — print structure/keys, never values.
+- **Model XML parsing**: enum option tags shadow real item tags (a dropdown
+  option `<upstream>Upstream</upstream>` is not the `upstream` item type).
+  Pull a file to king and parse locally; anchor item extraction on
+  `type="ArrayField"` and take fields as `<name type="...Field">` at the
+  item's first nesting level.
+- **npmplus DB snapshots go stale**: the local copy
+  (`ssh pve-main "cat /mnt/nfs/docker/npmplus/data/npmplus/database.sqlite"`
+  → `/tmp/npmplus.db`) must be re-pulled after the user edits npmplus, before
+  generating anything from it. In `proxy_host`, active = `is_deleted=0 AND
+  enabled=1`; `npmplus_auth_request` is a string (`'none'`), not an int.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.
@@ -75,6 +115,13 @@ them through one object at a time.
 
 ## Verification
 
+- **Smoke-test a vhost before any DNS change** — hit the router IP directly
+  with a `Host:` header: `curl -s -o /dev/null -w '%{http_code} ->
+  %{redirect_url}\n' http://192.168.5.1/ -H 'Host: <domain>'` (expect
+  302→https), `curl -sk -o /dev/null -w '%{http_code}\n'
+  https://192.168.5.1/ -H 'Host: <domain>'` (expect 200 from the upstream),
+  and `echo | openssl s_client -connect 192.168.5.1:443 -servername
+  <domain> | openssl x509 -noout -subject -enddate` for the cert.
 - App state: `ssh opnsense 'grep -n "<Nginx " /conf/config.xml'` → block
   present; pull the block with `sed -n` and check the key fields.
 - After the user saves in the UI, re-pull the block and diff against the
