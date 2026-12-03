@@ -46,6 +46,35 @@
       defaultProvider = "radiance";
       defaultModel = "qwen";
 
+      # pi-memory-mem0: embedded mode, fully local.
+      # LLM (fact extraction) reuses the radiance registry provider; the
+      # embedder points at the llama-cpp OpenAI-compatible sidecar
+      # (Qwen3-Embedding-0.6B, 1024 dims). Vectors land in a local SQLite
+      # file under ~/.pi/agent/memories/ (mem0 default).
+      pi-memory-mem0 = {
+        mode = "embedded";
+        memoryMode = "hybrid";
+        userId = "zachary";
+        oss = {
+          llm = {
+            provider = "radiance";
+            config = { model = "qwen"; };
+          };
+          embedder = {
+            provider = "openai";
+            config = {
+              apiKey = "llama.cpp";
+              baseURL = "http://127.0.0.1:9931/v1";
+              model = "qwen3-embedding";
+            };
+          };
+          vectorStore = {
+            provider = "memory";
+            config = { dimension = 1024; };
+          };
+        };
+      };
+
       # Tools
       defaultTools = [
         "read"
@@ -66,6 +95,7 @@
         "npm:pi-soul"
         "npm:pi-rtk-optimizer"
         "npm:pi-voluntary-compaction"
+        "npm:@amaster.ai/pi-memory-mem0"
       ];
       extensions = [
         # Local, in-repo extension: end-of-session self-review nudge.
@@ -82,6 +112,7 @@
         "pi-soul"
         "pi-rtk-optimizer"
         "pi-voluntary-compaction"
+        "pi-memory-mem0"
       ];
     };
   };
