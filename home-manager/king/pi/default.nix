@@ -4,6 +4,7 @@
   ...
 }:
 {
+  imports = [ ./skills ];
   programs.pi-coding-agent = {
     enable = true;
 
