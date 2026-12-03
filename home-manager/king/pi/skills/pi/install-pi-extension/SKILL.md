@@ -44,6 +44,11 @@ Complements the `pi-config` skill (the map); this is the procedure.
 
 ## Pitfalls
 
+- **Extensions with an external backend** (memory stores, LLM/embedding
+  APIs): verify the whole chain from inside the current session with a
+  standalone script that requires the extension's own npm dependencies from
+  `~/.pi/agent/npm/node_modules/` against a throwaway data file, before
+  asking the user for a fresh session.
 - **packages without extensions** = installed but inert; **extensions
   without packages** = load failure. They come as a pair.
 - The extension name is not always the npm name — check the package

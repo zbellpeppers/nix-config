@@ -22,13 +22,18 @@ import os from "node:os";
 // reset the cadence: the next fire after a restart still knows the last
 // review watermark and scopes the window correctly.
 
-const MIN_TURNS_BETWEEN_REVIEWS = 8; // hard interval since the last fire
+const MIN_TURNS_BETWEEN_REVIEWS = 12; // hard interval since the last fire
 const MIN_FIRST_ASSISTANT_TURNS = 8; // first fire needs a real session
 const MIN_USER_MESSAGES = 2; // skip single-shot sessions (first fire only)
 const MIN_FAILED_TOOLS = 3; // repeated friction in the window
 const MAX_TRACKED_SESSIONS = 200; // prune stale state in long-lived processes
 const WATERMARK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // drop watermarks older than a week
-const WATERMARK_FILE = join(os.homedir(), ".pi", "agent", "self-review-watermarks.json");
+const WATERMARK_FILE = join(
+  os.homedir(),
+  ".pi",
+  "agent",
+  "self-review-watermarks.json",
+);
 const CORRECTION =
   /\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)|no,? (?:that|use|it)|actually,? (?:it|we|use|the)|correct(ed)? (?:me|us|the|this))\b/i;
 
@@ -40,7 +45,10 @@ interface SessionState {
 
 function loadWatermarks(): Map<string, SessionState> {
   try {
-    const raw = JSON.parse(readFileSync(WATERMARK_FILE, "utf8")) as Record<string, SessionState>;
+    const raw = JSON.parse(readFileSync(WATERMARK_FILE, "utf8")) as Record<
+      string,
+      SessionState
+    >;
     return new Map(Object.entries(raw));
   } catch {
     return new Map(); // missing/corrupt file = no history
@@ -58,7 +66,10 @@ function saveWatermarks(map: Map<string, SessionState>): void {
       const sorted = [...map.entries()].sort((a, b) => b[1].ts - a[1].ts);
       for (const [key] of sorted.slice(MAX_TRACKED_SESSIONS)) map.delete(key);
     }
-    writeFileSync(WATERMARK_FILE, JSON.stringify(Object.fromEntries(map), null, 1) + "\n");
+    writeFileSync(
+      WATERMARK_FILE,
+      JSON.stringify(Object.fromEntries(map), null, 1) + "\n",
+    );
   } catch {
     // Persistence is best-effort; a failed write only loses cadence memory.
   }
@@ -68,7 +79,11 @@ function textOf(content: unknown): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content))
     return content
-      .map((b) => (b && typeof b === "object" && "text" in b ? String((b as { text: unknown }).text) : ""))
+      .map((b) =>
+        b && typeof b === "object" && "text" in b
+          ? String((b as { text: unknown }).text)
+          : "",
+      )
       .join(" ");
   return "";
 }
@@ -78,10 +93,12 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("agent_before_settle", async (event, ctx) => {
     try {
-      if (typeof ctx.isSubagentInfo === "function" && ctx.isSubagentInfo()) return;
+      if (typeof ctx.isSubagentInfo === "function" && ctx.isSubagentInfo())
+        return;
 
       const branch = ctx.sessionManager.getBranch();
-      const sessionFile = ctx.sessionManager.getSessionFile() ?? "(in-memory session)";
+      const sessionFile =
+        ctx.sessionManager.getSessionFile() ?? "(in-memory session)";
       const key = sessionFile;
 
       let assistant = 0;
@@ -97,7 +114,11 @@ export default function (pi: ExtensionAPI) {
 
       // Hard turn interval since the last fire (first fire: since start).
       if (inWindow < MIN_TURNS_BETWEEN_REVIEWS) return;
-      if (!prev && (assistant < MIN_FIRST_ASSISTANT_TURNS || user < MIN_USER_MESSAGES)) return;
+      if (
+        !prev &&
+        (assistant < MIN_FIRST_ASSISTANT_TURNS || user < MIN_USER_MESSAGES)
+      )
+        return;
 
       // Learning signals, counted only over the window since the last
       // fire — old friction must not re-trigger a review.
@@ -108,13 +129,18 @@ export default function (pi: ExtensionAPI) {
         const entry = branch[i];
         if (entry.type !== "message") continue;
         const m = entry.message;
-        if (m.role === "user" && CORRECTION.test(textOf(m.content))) correction = true;
+        if (m.role === "user" && CORRECTION.test(textOf(m.content)))
+          correction = true;
         else if (m.role === "toolResult" && m.isError) failed++;
       }
       if (!(correction || failed >= MIN_FAILED_TOOLS)) return;
 
       // Fire: record the watermark for the next interval (persisted).
-      lastReview.set(key, { assistantTurns: assistant, entryCount: branch.length, ts: Date.now() });
+      lastReview.set(key, {
+        assistantTurns: assistant,
+        entryCount: branch.length,
+        ts: Date.now(),
+      });
       saveWatermarks(lastReview);
 
       const firstLine = windowStart + 1; // 1-based file line of the window start
