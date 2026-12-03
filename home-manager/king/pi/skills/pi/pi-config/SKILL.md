@@ -61,6 +61,10 @@ Live side (`~/.pi/agent/`):
    startup — new skills appear only in sessions started after the pi-web
    restart / pi start.
 4. Extension load failures show as warnings at pi startup — check with
-   `pi -e <path> --list-models` (clean output = loaded).
+   `pi -e <path> --list-models` (clean output = loaded). **Re-run this after
+   EVERY edit to an extension file** — a syntax slip (e.g. an unescaped
+   backtick inside a template string) only surfaces at load, and the
+   store-rendered copy in `settings.json` keeps serving the old file until
+   the next rebuild.
 5. pi-web needs a service restart to pick up new settings:
    `systemctl --user restart pi-web`.

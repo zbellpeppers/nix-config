@@ -59,7 +59,7 @@ export default function (pi: ExtensionAPI) {
       const sessionFile = ctx.sessionManager.getSessionFile() ?? "(in-memory session)";
 
       const nudge = `Self-review nudge (end of session).
-Spawn ONE subagent with agent `delegate` (the lightweight builtin that inherits the parent model; there is no `default` agent) and label "session self-review", with the exact task below, then tell the user in one line that it was dispatched and stop — do not do the review yourself.
+Spawn ONE subagent with agent 'delegate' (the lightweight builtin that inherits the parent model; there is no 'default' agent) and label "session self-review", with the exact task below, then tell the user in one line that it was dispatched and stop — do not do the review yourself.
 
 --- REVIEWER TASK ---
 You are a self-review agent for this pi installation.
