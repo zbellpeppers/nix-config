@@ -57,7 +57,6 @@
       packages = [
         "npm:pi-open-tui"
         "npm:pi-subagents"
-        "npm:@heyhuynhgiabuu/pi-pretty"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
         "npm:@juicesharp/rpiv-workflow"
@@ -72,7 +71,6 @@
         "${./self-review/index.ts}"
         "pi-open-tui"
         "pi-subagents"
-        "pi-pretty"
         "rpiv-ask-user-question"
         "rpiv-todo"
         "rpiv-workflow"
