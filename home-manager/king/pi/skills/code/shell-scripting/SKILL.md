@@ -125,6 +125,7 @@ xonsh --no-rc script.xsh args # real run; check the exit status
 - **Failing subprocesses raise by default in scripts** — wrap fallible commands in `try/except` or use `check=False`; do not assume bash-style "fails silently, continues".
 - **`cd` inside a function changes the script's cwd** (verified; `rebuild.xsh` relies on it) — restore with try/finally when it must not leak.
 - **Interactive config is interactive** — scripts never lean on rc.xsh state.
+- **There is no `"$@"` in xonsh** — in a xonsh script `"$@"` is a literal string, bare `$@` is a SyntaxError, and `args` is not defined in script scope (NameError; it only appears in the CLI help). Use `sys.argv[1:]` (interpolate with `@()`). For a POSIX-style pass-through wrapper (`exec target "$@"`), write a thin **bash**/`/bin/sh` shim, not a xonsh script (this is what the `agent-nix-rebuild` wrappers in `hosts/king/programs/default.nix` do).
 - xonsh moves fast: re-verify against `xonsh --version` after upgrades; none of this is guaranteed by any POSIX conformance claim.
 
 ## Reference

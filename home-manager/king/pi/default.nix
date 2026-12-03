@@ -100,10 +100,7 @@
         "mcp-nixos" = {
           command = lib.getExe pkgs.mcp-nixos;
           description = "Query NixOS system configuration, services, and options";
-          exposure = "direct";
-          toolExposure = {
-            nix_versions = "codemode";
-          };
+          exposure = "deferred";
         };
         "context7" = {
           command = lib.getExe pkgs.context7-mcp;

@@ -7,8 +7,8 @@
 #   sudo /etc/agent-nix-rebuild …        root: nixos-rebuild straight from the
 #                                        repo (--flake), /etc/nixos untouched
 #
-# Only build/dry-build are accepted — test/boot/dry-activate stay human-only
-# via ./rebuild.xsh (they need root; switch-to-configuration is root-only).
+# build/dry-build/dry-activate/test are accepted (dry-activate and test need
+# root, i.e. the sudo wrapper). switch/boot stay human-only via ./rebuild.xsh.
 # No git commit/push stage (that belongs to switch/boot); untracked files
 # are only marked intent-to-add so the flake sees them.
 
@@ -23,8 +23,8 @@ toplevel = nix_home + "#nixosConfigurations.king.config.system.build.toplevel"
 # --- subcommand guard: this script only ever builds, never activates ────────
 args = sys.argv[1:]
 rebuild_cmd = args[0] if args else ""
-if rebuild_cmd not in ("build", "dry-build"):
-    print("agent-nix-rebuild: only build/dry-build are allowed (test/boot/dry-activate are human-only).", file=sys.stderr)
+if rebuild_cmd not in ("build", "dry-build", "dry-activate", "test"):
+    print("agent-nix-rebuild: only build/dry-build/dry-activate/test are allowed (switch/boot are human-only).", file=sys.stderr)
     sys.exit(2)
 args = args[1:]
 
@@ -37,6 +37,9 @@ if not root and uname != owner:
 
 if not root:
     # --- rootless: build/dry-build only; no root available, no activation ---
+    if rebuild_cmd in ("dry-activate", "test"):
+        print(f"agent-nix-rebuild: {rebuild_cmd} needs root — use: sudo /etc/agent-nix-rebuild {rebuild_cmd}", file=sys.stderr)
+        sys.exit(3)
     # Untracked files are invisible to flake evaluation from a git repo.
     # Mark them intent-to-add — index-only, nothing staged, no commits.
     git -C @(nix_home) add -N . || echo "⚠️  git add -N . failed (continuing)"

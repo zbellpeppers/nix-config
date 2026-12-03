@@ -29,7 +29,7 @@ Durable memory is **Mnemosyne** (`mnemosyne_*` tools).
 - Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs (fallback when `vision_analyze` struggles); `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.
 - Don't ask what this file, the repo, or the environment already answer.
 - **Never `sudo` from an agent session** (NoNewPrivs blocks setuid escalation); any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
-- `agent-nix-rebuild <build|dry-build>` is pre-authorized (rootless, inert validation); validate config changes with it in-sandbox.
+- **Verify config changes with `agent-nix-rebuild`**: `dry-activate` (via `sudo /etc/agent-nix-rebuild dry-activate`, NOPASSWD) is the **primary** verification — pre-authorized, activates nothing. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `test` is **only with the user's expressed consent for that specific run**. Details: skill `nix-verify`.
 - **NEVER commit** to the repo. New files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. Push and activation need direct instruction (human: `./rebuild.xsh`).
 - **Delegate, don't serialize**: for 3+ independent subtasks, use `delegate_task` in ONE call with a `tasks` array — don't grind them inline one at a time.
 

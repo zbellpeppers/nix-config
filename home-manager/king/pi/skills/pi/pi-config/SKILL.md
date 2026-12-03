@@ -41,6 +41,11 @@ Live side (`~/.pi/agent/`):
    automatically. Then `git add -N`.
 3. **New npm extension/package**: add to both `packages` and `extensions`
    arrays in `pi/default.nix` (packages installs it, extensions enables it).
+   `settings` is a **free-form JSON passthrough** — keys land verbatim in
+   `~/.pi/agent/settings.json` with zero validation. A typo (`enable` vs
+   `enabled`) passes the build and only surfaces as a runtime warning;
+   verify the exact key name against the pi docs / mcp-nixos before writing
+   it.
 4. **Local (in-repo) extension**: add its file path to `extensions = [...]`,
    e.g. `"${./self-review/index.ts}"`. Live path: TS edits take effect on the
    next pi start, no rebuild needed.

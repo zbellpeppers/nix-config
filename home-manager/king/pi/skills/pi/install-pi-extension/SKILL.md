@@ -59,5 +59,10 @@ Complements the `pi-config` skill (the map); this is the procedure.
   tokenjuice) both rewrite/replace bash results — expect interference.
   If stacking them is intentional, keep one layer as the default and
   toggle the other (`/tj on|off`, `/rtk` modal).
+- **Extensions that replace a built-in** (pi-voluntary-compaction replaces
+  the built-in auto-compact): disable the built-in in `pi/default.nix`
+  `settings` (VC: `compaction = { enabled = false; }`) or two compaction
+  flows compete — startup warning: "replaces built-in auto-compact; disable
+  auto-compact to avoid competing compaction flows".
 - Removing an extension: drop BOTH array entries; the npm install under
   `~/.pi/agent/npm/` is left behind (harmless, or clean manually).

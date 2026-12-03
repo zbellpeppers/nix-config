@@ -12,20 +12,29 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 - After editing the nix-config flake (hosts/king, home-manager/king, modules/, overlays/), before calling the change done.
 - When it is unclear why sudo fails — or must not be used — in an agent session.
 
-## Verifying a change (in-sandbox, no sudo)
+## Rebuild modes — what each is for
+
+| Command | Run as | Purpose |
+|---|---|---|
+| `sudo /etc/agent-nix-rebuild dry-activate` | sudo (NOPASSWD) | **PRIMARY verification.** Full eval + build + the dry-activate phase of switch-to-configuration: shows exactly what would change, activates nothing. Pre-authorized. |
+| `agent-nix-rebuild build` | rootless | Inspecting generated artifacts: the toplevel tree, bins, units, etc/ entries. Also a quick eval+store check. |
+| `sudo /etc/agent-nix-rebuild test` | sudo (NOPASSWD) | Boots the new config in a VM-like test phase. **Only with the user's expressed consent for that specific run** — never self-authorize. |
+| `./rebuild.xsh` (nrs/nrt/nrb) | human | Real activation (switch/test/boot). Never from an agent session. |
+
+## Verifying a change (default flow)
 
 1. If you created new files (or new dirs whose files the flake imports), run `git add -N .` first — the flake imports via a git snapshot and untracked/new files are invisible (imports fail with "does not exist in Git repository"). Modified tracked files are visible in a dirty tree.
-2. Run `agent-nix-rebuild build` (pre-authorized, rootless, works under NoNewPrivs): a plain `nix build` of the system toplevel from the repo. `dry-build` is eval-only, no store builds. Both are inert validation — no activation, /etc/nixos untouched.
-3. Read the build log: the toplevel appears as `.../nixos-system-king-<rev>.drv`. The "Git tree ... is dirty" warning is expected and benign.
-4. Inspect the built toplevel — `agent-nix-rebuild build` leaves a `~/nix-config/result` symlink (gitignored) pointing at the toplevel it just built, so use that as `<toplevel>`. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' ~/nix-config/result` finds the artifacts (unit files, etc/ entries). Zero hits where a change should land = the change is not in effect.
-5. A successful build is NOT activation. The live system stays on the current generation until a human runs `./rebuild.xsh` (nrs=switch, nrt=test, nrb=boot; switch/boot also commit and push). Never activate, commit, or push from the sandbox.
+2. Run `sudo /etc/agent-nix-rebuild dry-activate` — the primary check. A clean dry-activate (no errors, sensible "would change" list) is the definition of done for a config change. It activates nothing and leaves /etc/nixos untouched.
+3. Use `agent-nix-rebuild build` when you need to INSPECT what was generated: it leaves a `~/nix-config/result` symlink (gitignored) pointing at the toplevel. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' ~/nix-config/result` finds the artifacts (unit files, etc/ entries, bins). Zero hits where a change should land = the change is not in effect.
+4. Escalate to `test` only when the user explicitly consents to a test run for this change (e.g. "run test"), and say so when you do.
+5. None of this is activation. The live system stays on the current generation until a human runs `./rebuild.xsh` (switch/boot also commit and push). Never activate, commit, or push from the sandbox.
 
 ## Sudo quirks
 
 - Store `sudo` (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store cannot permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
 - Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). xonsh agent sessions are non-login and don't source /etc/profile, and the harness PATH lacks /run/wrappers/bin — plain `sudo` can resolve to the broken store binary. Always call the wrapper by full path.
-- In agent sandboxes (NoNewPrivs) setuid wrappers cannot escalate at all: sudo fails with `no new privileges flag is set`. Don't try sudo there — the rootless `agent-nix-rebuild` above is the only in-sandbox option.
-- Root path (user's own shell only): `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>` — sudoers rule is NOPASSWD for zachary; it runs `nixos-rebuild --flake ~/nix-config` (no /etc/nixos sync). `nixos-rebuild test`/`dry-activate` are likewise user-shell only, since they activate.
+- In agent sandboxes (NoNewPrivs) setuid wrappers cannot escalate at all: sudo fails with `no new privileges flag is set`. If `sudo /etc/agent-nix-rebuild` fails that way, fall back to the rootless `agent-nix-rebuild build`.
+- Root path: `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|dry-activate|test>` — sudoers rule is NOPASSWD for zachary; it runs `nixos-rebuild --flake ~/nix-config` (no /etc/nixos sync). Policy for which of these to run: the modes table above (dry-activate primary; test only with expressed consent).
 
 ## Pitfalls
 

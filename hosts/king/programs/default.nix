@@ -7,16 +7,19 @@ let
   # agent-nix-rebuild: the agent's rebuild entry point — build/dry-build only,
   # runs as root via the NOPASSWD rule below; switch/boot stay human-only
   # (./rebuild.xsh), no git commit stage.
+  # Thin bash wrappers (reliable $@ forwarding; xonsh's $@ is a syntax
+  # error and list expansion proved unreliable for this). The logic stays
+  # in the repo's xonsh script, so edits land without a rebuild.
   agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
-    exec ${pkgs.xonsh}/bin/xonsh /home/zachary/nix-config/agent-nix-rebuild.xsh "$@"
+    exec xonsh /home/zachary/nix-config/agent-nix-rebuild.xsh "$@"
   '';
 
-  # Stable wrapper at /etc/agent-nix-rebuild.
+  # Stable wrapper at /etc/agent-nix-rebuild (bash, same reason as above).
   agentNixRebuildWrapper = pkgs.writeTextFile {
     name = "agent-nix-rebuild-wrapper";
     destination = "/agent-nix-rebuild";
     text = ''
-      #!${pkgs.xonsh}/bin/xonsh
+      #!/usr/bin/env bash
       exec /run/current-system/sw/bin/agent-nix-rebuild "$@"
     '';
   };
