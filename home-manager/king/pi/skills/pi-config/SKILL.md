@@ -57,6 +57,9 @@ Live side (`~/.pi/agent/`):
 2. Skill / settings / mcp.json changes reach the live dir only after the
    human runs `./rebuild.xsh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.
+   A *running* session keeps the skill list and extension code it loaded at
+   startup — new skills appear only in sessions started after the pi-web
+   restart / pi start.
 4. Extension load failures show as warnings at pi startup — check with
    `pi -e <path> --list-models` (clean output = loaded).
 5. pi-web needs a service restart to pick up new settings:
