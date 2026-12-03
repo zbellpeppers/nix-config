@@ -1,0 +1,63 @@
+---
+name: install-pi-extension
+description: "Use when installing, removing, or upgrading a third-party pi extension/package (npm or git). Trigger signals: 'install a pi extension', 'add pi-<something> to pi', 'pi plugin', 'remove a pi extension', extension not loading."
+---
+
+# install-pi-extension
+
+Install a third-party pi extension into this nix-managed pi setup.
+Complements the `pi-config` skill (the map); this is the procedure.
+
+## Procedure
+
+1. **Verify the package exists** — `npm view <name> name version description`.
+   Names are often ambiguous; check for scoped variants
+   (`@scope/pi-foo`) and pick the maintained one.
+2. **Vet before wiring** — extensions execute code and may rewrite tool
+   calls. Read the README (what hooks it uses, is compaction lossy?),
+   skim the source, and check community reports (r/PiCodingAgent,
+   awesome-pi lists). Say the risk to the user before installing.
+3. **Find external binary dependencies** — if the extension shells out to
+   a CLI (e.g. pi-rtk-optimizer → `rtk`), add that binary to
+   `home.packages` in `home-manager/common/default.nix`. Both the pi CLI
+   and the pi-web unit see the home-manager user profile, so this covers
+   both. A missing binary often fails *open* (silent degradation), not loud.
+4. **Wire it** in `home-manager/king/pi/default.nix` — BOTH arrays:
+   - `packages = [ "npm:<name>" ]` — installs the package
+   - `extensions = [ "<ext-name>" ]` — enables it
+   Extension name = package name minus any `@scope/` prefix
+   (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
+   For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
+   Third path — CLI-driven file installs (e.g. tokenjuice: no `pi` manifest
+   key in package.json, so `pi install git:` won't expose it): run the
+   vendor's installer (`tokenjuice install pi`) which drops a live file
+   into `~/.pi/agent/extensions/`. That dir is pi-owned and survives
+   rebuilds; re-run the installer after upgrading the CLI package.
+5. **Validate** — `agent-nix-rebuild build` (inert).
+6. **Activate (human)** — `./rebuild.xsh`, then
+   `systemctl --user restart pi-web`. Extensions load at process start;
+   a running session needs `/reload` (CLI) or a restart (pi-web).
+7. **Verify live** — clean pi startup (extension load failures print
+   warnings); run the extension's own status command if it has one
+   (e.g. `/rtk verify`, `/rtk show`).
+8. `git add -N` new files; never commit/push (human-only).
+
+## Pitfalls
+
+- **packages without extensions** = installed but inert; **extensions
+  without packages** = load failure. They come as a pair.
+- The extension name is not always the npm name — check the package
+  manifest/README when a name doesn't load.
+- **Lossy output rewriting** (RTK compaction and similar) can change what
+  the agent sees and has caused corrupted assumptions in the wild. Start
+  with rewrite notifications on; for audit/debug sessions disable lossy
+  stages in the extension's config.
+- Extension runtime state (e.g. `~/.pi/agent/extensions/<name>/config.json`)
+  is live user data under `~/.pi/agent/` — never put it under home.file,
+  or a rebuild will clobber the user's settings.
+- **Two compaction extensions at once** (e.g. pi-rtk-optimizer +
+  tokenjuice) both rewrite/replace bash results — expect interference.
+  If stacking them is intentional, keep one layer as the default and
+  toggle the other (`/tj on|off`, `/rtk` modal).
+- Removing an extension: drop BOTH array entries; the npm install under
+  `~/.pi/agent/npm/` is left behind (harmless, or clean manually).

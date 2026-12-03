@@ -53,6 +53,7 @@
         "npm:@juicesharp/rpiv-btw"
         "npm:pi-hermes-memory"
         "npm:pi-soul"
+        "npm:pi-rtk-optimizer"
       ];
       extensions = [
         # Local, in-repo extension: end-of-session self-review nudge.
@@ -66,6 +67,7 @@
         "rpiv-btw"
         "pi-hermes-memory"
         "pi-soul"
+        "pi-rtk-optimizer"
       ];
     };
   };

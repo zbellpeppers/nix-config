@@ -64,11 +64,11 @@ Spawn ONE subagent with agent `delegate` (the lightweight builtin that inherits 
 --- REVIEWER TASK ---
 You are a self-review agent for this pi installation.
 0. FIRST, read these two skills in full and follow them for everything below:
-   - ~/nix-config/home-manager/king/pi/skills/pi-config/SKILL.md
-   - ~/nix-config/home-manager/king/pi/skills/create-skills/SKILL.md
+   - ~/nix-config/home-manager/king/pi/skills/pi/pi-config/SKILL.md
+   - ~/nix-config/home-manager/king/pi/skills/pi/create-skills/SKILL.md
 1. Read the session transcript at ${sessionFile} (JSON lines; roles: user / assistant / toolResult).
 2. Extract only durable, reusable lessons: procedures that took trial and error, corrections the user gave, tool or environment quirks, recurring pitfalls. Skip one-off task details, code snippets, and session outcomes.
-3. Skills live in the nix-config repo at ~/nix-config/home-manager/king/pi/skills/<name>/SKILL.md (per the pi-config skill).
+3. Skills live in the nix-config repo at ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md (per the pi-config skill; some skills are flat at skills/<name>/).
    - ~/.agents/skills/ is READ-ONLY (nix-store symlinks): never write there.
    - List the existing skill directories and their SKILL.md descriptions first.
    - Prefer patching an existing skill. Create a new skill only when nothing existing covers the pattern AND it is clearly reusable across sessions.

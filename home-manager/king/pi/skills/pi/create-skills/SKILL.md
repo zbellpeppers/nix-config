@@ -12,7 +12,13 @@ until the skill is loaded, so it does all the routing.
 ## Where skills live
 
 - Repo copy (the only writable location):
-  `~/nix-config/home-manager/king/pi/skills/<name>/SKILL.md`
+  `~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md`
+  (categories: `nix/`, `modules/`, `code/`, `pi/`; a few skills sit flat
+  at `skills/<name>/`). The skills module links both forms — pi discovers
+  skill directories recursively.
+- Choosing the category: `nix/` for nixpkgs/NixOS/system matters,
+  `modules/` for this repo's shared modules, `code/` for coding workflows,
+  `pi/` for the pi harness itself. Genuinely cross-cutting tools stay flat.
 - `~/.agents/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
 - The `pi/skills/` home-manager module auto-discovers every subdirectory
   containing a SKILL.md. No Nix edit needed to add a skill.

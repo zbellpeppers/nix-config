@@ -16,7 +16,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 | Repo path | What it owns |
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
-| `pi/skills/<name>/SKILL.md` | Pi skills; the `skills/` module auto-discovers every subdir with a SKILL.md — **no Nix edit needed to add a skill** |
+| `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `modules/`, `code/`, `pi/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/soul.md` | Persona file for pi-soul |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
@@ -36,7 +36,7 @@ Live side (`~/.pi/agent/`):
 
 1. **Never edit a live file under `~/.pi/agent/` or `~/.agents/skills/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
-2. **New skill**: create `home-manager/king/pi/skills/<name>/SKILL.md`
+2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
 3. **New npm extension/package**: add to both `packages` and `extensions`
