@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load'."
 ---
 
 # pi-config
@@ -31,6 +31,22 @@ Live side (`~/.pi/agent/`):
 | `npm/` | pi package installs (the `packages = [...]` npm entries land here) |
 | `pi-hermes-memory/`, `projects-memory/` | pi-hermes-memory extension data (live) |
 | `auth.json`, `models.json`, `models-store.json`, `open-tui.json`, `pi-web-*.json` | pi runtime state (live) |
+
+## Native Markdown files (what pi loads on its own)
+
+In the agent dir (`~/.pi/agent/`) and the project tree (cwd + ancestors):
+
+| File | Effect |
+|---|---|
+| `AGENTS.md` (also `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD`) | user instructions, applied across working directories; the closest per-directory set wins |
+| `AGENTS.override.md` | replaces `AGENTS.md`/`CLAUDE.md` **in that directory only** |
+| `SYSTEM.md` | **replaces** pi's default system prompt |
+| `APPEND_SYSTEM.md` | appends to the system prompt |
+| `skills/**/SKILL.md` | skills (name+description indexed, body on demand) |
+| `prompts/*.md` | prompt templates exposed as `/name` slash commands |
+
+`soul.md` is **not** native — it is the pi-soul extension's file. `README.md`
+is never loaded.
 
 ## Editing rules
 

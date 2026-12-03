@@ -52,9 +52,13 @@ Complements the `pi-config` skill (the map); this is the procedure.
   the agent sees and has caused corrupted assumptions in the wild. Start
   with rewrite notifications on; for audit/debug sessions disable lossy
   stages in the extension's config.
-- Extension runtime state (e.g. `~/.pi/agent/extensions/<name>/config.json`)
-  is live user data under `~/.pi/agent/` — never put it under home.file,
-  or a rebuild will clobber the user's settings.
+- Extension config files (`~/.pi/agent/extensions/<name>/config.json`) are
+  live user data: if the user tunes settings via the extension's UI, nix-managing
+  the file means a rebuild clobbers those UI edits. Exception: deliberately
+  chosen *defaults* the user wants persistent (e.g. pi-rtk-optimizer's
+  `showRewriteNotifications: false`) can be a **partial** config under
+  `home.file` — extensions merge partial files over built-in defaults — but
+  warn that any UI edits to that file are lost on the next rebuild.
 - **Two compaction extensions at once** (e.g. pi-rtk-optimizer +
   tokenjuice) both rewrite/replace bash results — expect interference.
   If stacking them is intentional, keep one layer as the default and

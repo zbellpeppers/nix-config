@@ -18,7 +18,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 |---|---|---|
 | `sudo /etc/agent-nix-rebuild dry-activate` | sudo (NOPASSWD) | **PRIMARY verification.** Full eval + build + the dry-activate phase of switch-to-configuration: shows exactly what would change, activates nothing. Pre-authorized. |
 | `agent-nix-rebuild build` | rootless | Inspecting generated artifacts: the toplevel tree, bins, units, etc/ entries. Also a quick eval+store check. |
-| `sudo /etc/agent-nix-rebuild test` | sudo (NOPASSWD) | Boots the new config in a VM-like test phase. **Only with the user's expressed consent for that specific run** — never self-authorize. |
+| `sudo /etc/agent-nix-rebuild test` | sudo (NOPASSWD) | **This host has no VM: `test` does a FULL SWITCH on the live system but creates NO boot entry** — if it goes very badly, a reboot still lands on the previous generation. That safety property is exactly why it is consent-gated: it can brick the *session*, not the *boot*. **Only with the user's expressed consent for that specific run** — never self-authorize. |
 | `./rebuild.xsh` (nrs/nrt/nrb) | human | Real activation (switch/test/boot). Never from an agent session. |
 
 ## Verifying a change (default flow)

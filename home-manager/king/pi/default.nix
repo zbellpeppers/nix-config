@@ -73,6 +73,8 @@
       extensions = [
         # Local, in-repo extension: end-of-session self-review nudge.
         "${./self-review/index.ts}"
+        # Local, in-repo extension: commit-message nudge after completed tasks.
+        "${./git-commit-nudge/index.ts}"
         "pi-open-tui"
         "pi-subagents"
         "rpiv-ask-user-question"

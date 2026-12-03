@@ -56,8 +56,11 @@ if not root:
 
 # --- root: nixos-rebuild straight from the repo; /etc/nixos is untouched ---
 # Untracked files are marked intent-to-add so the flake sees them (index-only,
-# nothing staged or committed).
-runuser -u @(owner) -- git -C @(nix_home) add -N . || echo "⚠️  git add -N . failed (continuing)"
+# nothing staged or committed). git by absolute path: it is not in root's
+# PATH. Prefer the system env copy; fall back to the user-profile copy
+# (home-manager programs.git) until a system git exists.
+git_bin = "/run/current-system/sw/bin/git" if os.path.exists("/run/current-system/sw/bin/git") else "/etc/profiles/per-user/zachary/bin/git"
+runuser -u @(owner) -- @(git_bin) -C @(nix_home) add -N . || echo "⚠️  git add -N . failed (continuing)"
 
 try:
     os.chdir(nix_home)

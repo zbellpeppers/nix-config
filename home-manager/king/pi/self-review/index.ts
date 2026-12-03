@@ -1,4 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import os from "node:os";
 
 // Self-review nudge: at the end of a run, if enough turns have passed
 // since the LAST self-review for this session AND the new window shows
@@ -15,19 +18,50 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 // context only.
 //
 // State is kept per session file (a pi-web process serves many sessions)
-// and is process-local: a pi restart simply resets the cadence.
+// and PERSISTED to a small JSON file, so a pi/pi-web restart does not
+// reset the cadence: the next fire after a restart still knows the last
+// review watermark and scopes the window correctly.
 
 const MIN_TURNS_BETWEEN_REVIEWS = 8; // hard interval since the last fire
 const MIN_FIRST_ASSISTANT_TURNS = 8; // first fire needs a real session
 const MIN_USER_MESSAGES = 2; // skip single-shot sessions (first fire only)
 const MIN_FAILED_TOOLS = 3; // repeated friction in the window
-const MAX_TRACKED_SESSIONS = 100; // prune stale state in long-lived processes
+const MAX_TRACKED_SESSIONS = 200; // prune stale state in long-lived processes
+const WATERMARK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // drop watermarks older than a week
+const WATERMARK_FILE = join(os.homedir(), ".pi", "agent", "self-review-watermarks.json");
 const CORRECTION =
   /\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)|no,? (?:that|use|it)|actually,? (?:it|we|use|the)|correct(ed)? (?:me|us|the|this))\b/i;
 
 interface SessionState {
   assistantTurns: number; // assistant turns at the last fire
   entryCount: number; // branch entries at the last fire (transcript line)
+  ts: number; // epoch ms of the last fire (for watermark pruning)
+}
+
+function loadWatermarks(): Map<string, SessionState> {
+  try {
+    const raw = JSON.parse(readFileSync(WATERMARK_FILE, "utf8")) as Record<string, SessionState>;
+    return new Map(Object.entries(raw));
+  } catch {
+    return new Map(); // missing/corrupt file = no history
+  }
+}
+
+function saveWatermarks(map: Map<string, SessionState>): void {
+  try {
+    const now = Date.now();
+    for (const [key, state] of map) {
+      if (now - state.ts > WATERMARK_MAX_AGE_MS) map.delete(key);
+    }
+    if (map.size > MAX_TRACKED_SESSIONS) {
+      // Keep the most recent MAX_TRACKED_SESSIONS watermarks.
+      const sorted = [...map.entries()].sort((a, b) => b[1].ts - a[1].ts);
+      for (const [key] of sorted.slice(MAX_TRACKED_SESSIONS)) map.delete(key);
+    }
+    writeFileSync(WATERMARK_FILE, JSON.stringify(Object.fromEntries(map), null, 1) + "\n");
+  } catch {
+    // Persistence is best-effort; a failed write only loses cadence memory.
+  }
 }
 
 function textOf(content: unknown): string {
@@ -40,7 +74,7 @@ function textOf(content: unknown): string {
 }
 
 export default function (pi: ExtensionAPI) {
-  const lastReview = new Map<string, SessionState>();
+  const lastReview = loadWatermarks();
 
   pi.on("agent_before_settle", async (event, ctx) => {
     try {
@@ -79,9 +113,9 @@ export default function (pi: ExtensionAPI) {
       }
       if (!(correction || failed >= MIN_FAILED_TOOLS)) return;
 
-      // Fire: record the watermark for the next interval.
-      if (lastReview.size >= MAX_TRACKED_SESSIONS) lastReview.clear();
-      lastReview.set(key, { assistantTurns: assistant, entryCount: branch.length });
+      // Fire: record the watermark for the next interval (persisted).
+      lastReview.set(key, { assistantTurns: assistant, entryCount: branch.length, ts: Date.now() });
+      saveWatermarks(lastReview);
 
       const firstLine = windowStart + 1; // 1-based file line of the window start
 
