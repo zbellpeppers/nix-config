@@ -63,13 +63,16 @@ Spawn ONE subagent (label "session self-review") with the exact task below, then
 
 --- REVIEWER TASK ---
 You are a self-review agent for this pi installation.
+0. FIRST, read these two skills in full and follow them for everything below:
+   - ~/nix-config/home-manager/king/pi/skills/pi-config/SKILL.md
+   - ~/nix-config/home-manager/king/pi/skills/create-skills/SKILL.md
 1. Read the session transcript at ${sessionFile} (JSON lines; roles: user / assistant / toolResult).
 2. Extract only durable, reusable lessons: procedures that took trial and error, corrections the user gave, tool or environment quirks, recurring pitfalls. Skip one-off task details, code snippets, and session outcomes.
-3. Skills live in the nix-config repo at ~/nix-config/home-manager/king/pi/skills/<name>/SKILL.md.
+3. Skills live in the nix-config repo at ~/nix-config/home-manager/king/pi/skills/<name>/SKILL.md (per the pi-config skill).
    - ~/.agents/skills/ is READ-ONLY (nix-store symlinks): never write there.
    - List the existing skill directories and their SKILL.md descriptions first.
    - Prefer patching an existing skill. Create a new skill only when nothing existing covers the pattern AND it is clearly reusable across sessions.
-   - New skills: directory + SKILL.md with frontmatter (name: lowercase-hyphenated; description: what it does plus the trigger signals a user would type).
+   - New skills: follow the create-skills skill (directory + SKILL.md frontmatter, description carrying the trigger signals).
 4. Git rules in ~/nix-config: run \`git add -N <new files>\` for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
 5. Final report: each file changed/created with a one-line rationale, and a reminder that \`./rebuild.xsh\` is required to activate changes.
 --- END REVIEWER TASK ---`;

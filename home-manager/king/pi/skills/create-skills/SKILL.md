@@ -1,0 +1,65 @@
+---
+name: create-skills
+description: "Use when creating a new pi skill, improving an existing SKILL.md, or debugging a skill that doesn't load or route. Trigger signals: 'make a skill', 'new skill', 'skill not loading', 'skill never fires', 'write a SKILL.md'."
+---
+
+# create-skills
+
+Authoring skills for this pi setup. Skills are instructions the model loads
+on demand; the `description` frontmatter is the ONLY field the model sees
+until the skill is loaded, so it does all the routing.
+
+## Where skills live
+
+- Repo copy (the only writable location):
+  `~/nix-config/home-manager/king/pi/skills/<name>/SKILL.md`
+- `~/.agents/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
+- The `pi/skills/` home-manager module auto-discovers every subdirectory
+  containing a SKILL.md. No Nix edit needed to add a skill.
+
+## SKILL.md format
+
+```markdown
+---
+name: lowercase-hyphen-name
+description: "What it does + when to use it + trigger signals a user would
+type (error strings, phrases, symptoms). Max 1024 chars."
+---
+
+# Title
+
+## When to Use
+Boundaries: what this skill covers and what it does not.
+
+## Procedure
+Numbered concrete steps with real paths/commands for this machine.
+
+## Pitfalls
+Failure modes discovered the hard way.
+
+## Verification
+Checks that prove the work is done.
+```
+
+Rules:
+
+1. `name` matches the directory name; lowercase, hyphens, ≤64 chars.
+2. **Description is the index entry.** If the trigger phrasing isn't in the
+   description, the skill will never be loaded. Write it for search:
+   include the exact phrases and error strings users type.
+3. Keep the body lean — it enters context in full when loaded. Push bulky
+   reference material to `references/<file>.md` in the skill dir and say
+   "read `references/x.md` before …".
+4. One skill per procedure. Prefer patching an existing skill over creating
+   a near-duplicate; near-duplicates split routing and both lose.
+5. Write for this machine: absolute paths, real command names
+   (`agent-nix-rebuild`, `./rebuild.xsh`, `pi -e …`), not placeholders.
+
+## After creating/editing
+
+1. `git add -N <new files>` in `~/nix-config` (never commit).
+2. `agent-nix-rebuild build` — inert validation.
+3. Human runs `./rebuild.xsh` to activate; then `/reload` in an active pi
+   session (skill changes only reach the live dir after the rebuild).
+4. Verify: skill appears in the startup skill list; force-load with
+   `/skill:<name>` to test the body.

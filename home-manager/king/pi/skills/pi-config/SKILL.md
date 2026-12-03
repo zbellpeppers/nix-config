@@ -1,0 +1,63 @@
+---
+name: pi-config
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config'."
+---
+
+# pi-config
+
+Where pi's files live, which are nix-managed, and how to change them.
+Applies to both the pi CLI and pi-web — they share the same user config
+(`~/.pi/agent/settings.json`).
+
+## Layout
+
+Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
+
+| Repo path | What it owns |
+|---|---|
+| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
+| `pi/skills/<name>/SKILL.md` | Pi skills; the `skills/` module auto-discovers every subdir with a SKILL.md — **no Nix edit needed to add a skill** |
+| `pi/soul.md` | Persona file for pi-soul |
+| `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
+| `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
+
+Live side (`~/.pi/agent/`):
+
+| Path | Managed by |
+|---|---|
+| `settings.json`, `mcp.json`, `soul.md` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
+| `.agents/skills/*` (i.e. `~/.agents/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
+| `sessions/` | pi (live, append-only transcripts) |
+| `npm/` | pi package installs (the `packages = [...]` npm entries land here) |
+| `pi-hermes-memory/`, `projects-memory/` | pi-hermes-memory extension data (live) |
+| `auth.json`, `models.json`, `models-store.json`, `open-tui.json`, `pi-web-*.json` | pi runtime state (live) |
+
+## Editing rules
+
+1. **Never edit a live file under `~/.pi/agent/` or `~/.agents/skills/`** —
+   store symlinks get clobbered on the next rebuild and the edit is lost.
+2. **New skill**: create `home-manager/king/pi/skills/<name>/SKILL.md`
+   (frontmatter: `name` + `description` with trigger signals). Discovered
+   automatically. Then `git add -N`.
+3. **New npm extension/package**: add to both `packages` and `extensions`
+   arrays in `pi/default.nix` (packages installs it, extensions enables it).
+4. **Local (in-repo) extension**: add its file path to `extensions = [...]`,
+   e.g. `"${./self-review/index.ts}"`. Live path: TS edits take effect on the
+   next pi start, no rebuild needed.
+5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
+   `pi/default.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
+   for secrets (pi resolves `!...` apiKey-style values via shell).
+6. **Models/providers**: `models.providers` in `pi/default.nix`
+   (radiance = local vLLM at 127.0.0.1:8000).
+7. **Never `git commit`, never `./rebuild.xsh`** — human-only.
+
+## Activation & verification
+
+1. `agent-nix-rebuild build` — inert validation of the Nix side.
+2. Skill / settings / mcp.json changes reach the live dir only after the
+   human runs `./rebuild.xsh`.
+3. In an active pi session: `/reload` picks up extension and skill changes.
+4. Extension load failures show as warnings at pi startup — check with
+   `pi -e <path> --list-models` (clean output = loaded).
+5. pi-web needs a service restart to pick up new settings:
+   `systemctl --user restart pi-web`.
