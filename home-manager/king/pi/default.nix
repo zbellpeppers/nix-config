@@ -38,6 +38,10 @@
     };
 
     settings = {
+      # pi-voluntary-compaction owns context compaction now; the built-in
+      # auto-compact is disabled to avoid two competing compaction flows.
+      compaction = { enabled = false; };
+
       # Model and Thinking
       defaultProvider = "radiance";
       defaultModel = "qwen";
