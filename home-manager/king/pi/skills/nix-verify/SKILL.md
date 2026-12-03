@@ -18,7 +18,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 2. Run `agent-nix-rebuild build` (pre-authorized, rootless, works under NoNewPrivs): a plain `nix build` of the system toplevel from the repo. `dry-build` is eval-only, no store builds. Both are inert validation — no activation, /etc/nixos untouched.
 3. Read the build log: the toplevel appears as `.../nixos-system-king-<rev>.drv`. The "Git tree ... is dirty" warning is expected and benign.
 4. Inspect the built toplevel — `agent-nix-rebuild build` leaves a `~/nix-config/result` symlink (gitignored) pointing at the toplevel it just built, so use that as `<toplevel>`. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' ~/nix-config/result` finds the artifacts (unit files, etc/ entries). Zero hits where a change should land = the change is not in effect.
-5. A successful build is NOT activation. The live system stays on the current generation until a human runs `./rebuild.sh` (nrs=switch, nrt=test, nrb=boot; switch/boot also commit and push). Never activate, commit, or push from the sandbox.
+5. A successful build is NOT activation. The live system stays on the current generation until a human runs `./rebuild.xsh` (nrs=switch, nrt=test, nrb=boot; switch/boot also commit and push). Never activate, commit, or push from the sandbox.
 
 ## Sudo quirks
 

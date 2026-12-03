@@ -55,6 +55,8 @@
         "npm:pi-soul"
       ];
       extensions = [
+        # Local, in-repo extension: end-of-session self-review nudge.
+        "${./self-review/index.ts}"
         "pi-open-tui"
         "pi-subagents"
         "pi-pretty"

@@ -19,7 +19,7 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.sh` — human activation entrypoint
+- `rebuild.xsh` — human activation entrypoint
 
 ## Rebuilds
 
@@ -27,7 +27,7 @@ Personal flake monorepo at `~/nix-config`.
   `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>`
   - `build`, `dry-build` are inert validation — no activation
   - `test`/`dry-activate` build and/or activate a new generation — run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`), ask first
-- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Human activation: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
 
