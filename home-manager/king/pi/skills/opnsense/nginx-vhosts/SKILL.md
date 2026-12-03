@@ -77,6 +77,19 @@ idempotent and rollback is `del<location>/<upstream>/<upstreamserver>` per
 domain. If a batch fails midway, find partials by description in the
 search endpoints and delete them before retrying.
 
+Before a DNS cutover: sweep every backend (curl each `server:port`) and
+sync the router's vhost list to the source of truth (npmplus's active
+`proxy_host` rows) — delete vhosts the user dropped there. Expect some
+dead backends; 400/401 on bare `/` just means the server wants a path or
+auth, it is up.
+
+## After any change batch
+
+Remind the user: **disable and re-enable nginx in the GUI** (Services →
+Nginx) after each batch of vhost changes. A plain reload can silently fail
+(e.g. `bind() :80 failed`) and keep serving the last clean start's config —
+new vhosts then never match and requests fall through to the default server.
+
 ## Pitfalls
 
 - Unexplained `{"result":"failed"}`: run a canary write with a known-good
@@ -89,9 +102,23 @@ search endpoints and delete them before retrying.
   shadow the real item tags; anchor on `type="ArrayField"`.
 - `get<item>?uuid=` returns UI form state (all options, unreliable
   selected flags) — use `search<item>` rows for stored values.
-- 403 `Untrusted request` from a backend = the **app's** trusted-proxy list
-  doesn't include the router IP (192.168.5.1); it's a compose/env change on
-  the VM, not an nginx problem.
+- Deleting: **parents first** — `delhttpserver` → `dellocation` → `delupstream` →
+  `delupstreamserver`. Child-first deletes 500 with "Item … in use by".
+- 403 `Untrusted request` (17-byte text/plain, CSP/XFO headers) = the request
+  fell through to the **default server** (first vhost in the generated config)
+  which proxied to npmplus. Cause: stale running config — nginx *reload* can
+  silently fail (e.g. `bind() :80 failed`) and keep serving the last clean
+  *start*'s config. Verify vhost matching with a random-Host curl; fix with a
+  true stop→start, not restart.
+- A backend can *also* answer 403 `Untrusted request` when the **app's**
+  trusted-proxy list lacks the router IP (192.168.5.1) — a compose/env
+  change on the VM, not an nginx problem. Do not assume this first: in the
+  migration, every such 403 turned out to be the stale-config fallthrough
+  above (homebox/traccar returned 200 right after a true stop→start, with
+  no app-side trusted-proxy changes at all).
+- Some backends are TLS upstreams (npmplus DB: `forward_scheme=https`; 3 of
+  37 in the migration — crafty, frigate, nginx). Set the TLS fields on the
+  upstream object; a TLS backend proxied as plain http breaks silently.
 - The get-endpoints' wrapped shape (`{"location": {…}}`) differs from
   search rows (flat) — don't mix them.
 

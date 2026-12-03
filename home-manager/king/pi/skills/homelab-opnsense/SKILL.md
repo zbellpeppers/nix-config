@@ -42,7 +42,9 @@ them through one object at a time.
   (both together; until then everything works via the old path).
   Per-domain roll-out: Unbound **host overrides** (`domain → 192.168.5.1`),
   small batches of 5–10 with a test gate between batches; flip the wildcard
-  only after every domain has an override.
+  only after every domain has an override. Specific local records take
+  precedence over the wildcard — verify with
+  `dig @192.168.5.1 <host>` after adding an override.
 - **opnsense-mcp server** (king-side, `uv tool install
   opnsense-mcp-server`, binary `~/.local/bin/opnsense-mcp`, v0.4.2, 81
   tools, wired in pi's `mcp.json`): read-only by default
@@ -104,6 +106,13 @@ them through one object at a time.
   → `/tmp/npmplus.db`) must be re-pulled after the user edits npmplus, before
   generating anything from it. In `proxy_host`, active = `is_deleted=0 AND
   enabled=1`; `npmplus_auth_request` is a string (`'none'`), not an int.
+  **`proxy_host` column names**: `domain_names` (JSON array of hostnames),
+  `forward_host`, `forward_port`, `forward_scheme` — NOT `host`/
+  `primary_host`/`primary_port` (a guessed schema fails with
+  `sqlite3.OperationalError: no such column`). Also: the DB predates router
+  port changes — e.g. it still carries `router.bpf.onl → :80`, which is nginx
+  itself now (GUI lives on :8080); re-verify every backend port against live
+  state before generating vhosts from it.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.
@@ -112,6 +121,14 @@ them through one object at a time.
   `https://127.0.0.1:<gui-port>` from an ssh session returns 000 even when
   the service is healthy — probe the LAN address (192.168.5.1) from king
   instead.
+- **A 403 `Untrusted request` on the GUI self-vhost (`router.bpf.onl`) was
+  the nginx side, not the GUI.** Mid-migration the self-vhost 403'd while
+  direct `:8080` returned 200; the root cause was a stale running nginx
+  config falling through to the npmplus default server. A true stop→start
+  (GUI: disable, then re-enable the nginx app — "restart" can degrade to a
+  failing reload) fixed it; `router.bpf.onl` then served the GUI login page
+  through the vhost with no trusted-proxy knob. See skill
+  `opnsense-nginx-vhosts` for the diagnosis.
 
 ## Verification
 
