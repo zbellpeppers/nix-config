@@ -30,6 +30,16 @@ them through one object at a time.
 - ACME: `os-acme-client` is the cert authority for the domains — `*.bpf.onl`
   via DNS-01 (Porkbun), 4096-bit, auto-renew. Its block in `/conf/config.xml`
   carries the live `certRefId` and API tokens (never print token values).
+- **Current port state (Dec 2026):** Web GUI moved to `http://192.168.5.1:8080`
+  (off :80, http not https) to free 80/443 for the nginx app; the REST API
+  rides the web server at `http://192.168.5.1:8080/api` (dedicated mcp-api
+  user; creds in the `opnsense_api` ragenix secret). Confirm live state in the
+  `<webgui>` block of `/conf/config.xml` before relying on this.
+- **DNS cutover plan:** `*.bpf.onl` currently resolves to 192.168.5.11 (the
+  Docker VM) via **Unbound**, with npmplus on the VM as the live reverse
+  proxy. Full migration to nginx-on-router = flip the Unbound wildcard record
+  to 192.168.5.1 AND point the WAN 80/443 port-forwards at the router itself
+  (both together; until then everything works via the old path).
 
 ## Pitfalls
 
