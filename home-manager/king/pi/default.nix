@@ -107,7 +107,7 @@
         "context7" = {
           command = lib.getExe pkgs.context7-mcp;
           description = "Fetch up-to-date documentation for libraries and frameworks";
-          exposure = "direct";
+          exposure = "deferred";
         };
         "codebase-memory" = {
           command = lib.getExe pkgs.codebase-memory-mcp;
