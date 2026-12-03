@@ -1,6 +1,6 @@
 # Xonsh for Zed: tree-sitter grammar + extension.
 # Full documentation (pins, update procedure, verification): the
-# xonsh-zed-extensions skill (home-manager/king/hermes/skills/nix/).
+# xonsh-zed-extensions skill (archive/hermes/skills/nix/).
 { pkgs }:
 let
   xonshGrammarSrc = pkgs.fetchFromGitHub {

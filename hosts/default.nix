@@ -52,7 +52,6 @@ let
             users.${username} = {
               imports = [
                 ../home-manager/${hostname}
-                inputs.hermes-agent.homeManagerModules.default
                 inputs.zed-extensions.homeManagerModules.default
               ]
               ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
@@ -76,7 +75,6 @@ in
     overlays = [
       inputs.nix-cachyos-kernel.overlays.pinned
       inputs.zed-extensions.overlays.default
-      inputs.hermes-agent.overlays.default
     ];
 
     extraModules = [
@@ -84,7 +82,6 @@ in
       inputs.home-manager.nixosModules.home-manager
       inputs.nix-flatpak.nixosModules.nix-flatpak
       inputs.ragenix.nixosModules.default
-      inputs.hermes-agent.nixosModules.default
       {
         environment.systemPackages = [
           inputs.ragenix.packages.x86_64-linux.default

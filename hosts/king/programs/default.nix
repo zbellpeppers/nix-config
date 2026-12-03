@@ -48,7 +48,7 @@ in
     # instead of walking ~85k paths.
     nix-index.enable = true;
 
-    # Workaround: hermes agents using ssh
+    # Workaround: coding agents using ssh
     ssh.systemd-ssh-proxy.enable = false;
 
     # PC control scripting

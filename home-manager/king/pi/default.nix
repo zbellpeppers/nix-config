@@ -52,9 +52,6 @@
         "bash"
         "edit"
         "write"
-        "grep"
-        "find"
-        "ls"
       ];
 
       # Resources

@@ -38,8 +38,6 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.6";
-
     zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions";
     };
