@@ -10,6 +10,11 @@
         owner = "zachary";
         mode = "0400";
       };
+      opnsense_api = {
+        file = ../../../secrets/opnsense_api.age;
+        owner = "zachary";
+        mode = "0400";
+      };
       radiance_api_key = {
         file = ../../../secrets/radiance_api_key.age;
         # pi reads this via `!cat` in models.json; must be user-owned.

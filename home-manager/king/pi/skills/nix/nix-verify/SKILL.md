@@ -40,4 +40,5 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 
 - `nix path-info <file.drv>` returns the drv path, not its outputs. Read the `Derive([("out","/nix/store/...` line at the top of the drv file to get the output path.
 - This box's Nix (fork) `builtins.getFlake` does not expose standard flake attributes (`.inputs`/`.name` fail). To find the current system's nixpkgs source: `nix path-info -rS /run/current-system | grep -oE '/nix/store/[a-z0-9]+-source'`.
-- Store path lookup by name: `fd -H 'pattern' /nix/store` (sub-second to ~9s, always current). plocate is not in the config.
+- Store path lookup by name: `fd -H 'pattern' /nix/store` (sub-second to ~9s, always current). plocate is not in the config. Never `find /nix/store` — the tree is huge and the scan hangs until the user aborts.
+- `agent-nix-rebuild build` builds the **system** side only; home-manager outputs (e.g. `~/.pi/agent/mcp.json`) are NOT in the built tree — they render only when the human runs `./rebuild.xsh`. Don't hunt the store for a home-side artifact after `build`; the clean build plus the repo diff is the check.

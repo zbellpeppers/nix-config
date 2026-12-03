@@ -68,6 +68,11 @@ is never loaded.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
    `pi/default.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).
+   Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
+   `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
+   pi's spawn PATH does not include `~/.local/bin`.
+   Multi-value secret: one ragenix secret file containing both values as
+   `export VAR=...` lines (sourceable), not one secret per value.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000).
 7. **Never `git commit`, never `./rebuild.xsh`** — human-only.

@@ -3,9 +3,12 @@ let
   # users = [ zachary ];
   king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOy3yImBLDVLmm8ht4Sq/nsFsONUM9ca5zKz8Jek/foj";
   # systems = [ king ];
-in
-{
+in {
   "github_access_token.age".publicKeys = [
+    zachary
+    king
+  ];
+  "opnsense_api.age".publicKeys = [
     zachary
     king
   ];

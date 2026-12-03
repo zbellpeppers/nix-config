@@ -133,6 +133,24 @@
           };
           description = "Metasearch the web via a self-hosted SearXNG instance";
         };
+        "opnsense" = {
+          # PyPI package (not in nixpkgs); `uv tool install opnsense-mcp-server`.
+          # Absolute path so this works regardless of the spawning PATH.
+          command = "/home/zachary/.local/bin/opnsense-mcp";
+          env = {
+            # GUI moved from :80 to :8080 (http) to free 80/443 for the
+            # nginx reverse proxy; the API rides on the web server.
+            OPNSENSE_URL = "http://192.168.5.1:8080/api";
+            # Secret file holds `export OPNSENSE_API_KEY=...` + `..._SECRET=...`
+            OPNSENSE_API_KEY = "!grep API_KEY /run/agenix/opnsense_api | cut -d= -f2";
+            OPNSENSE_API_SECRET = "!grep API_SECRET /run/agenix/opnsense_api | cut -d= -f2";
+            OPNSENSE_VERIFY_SSL = "false";
+            # Read-only by default; flip to true once we trust the toolset.
+            OPNSENSE_ALLOW_WRITES = "false";
+          };
+          exposure = "deferred";
+          description = "Manage the OPNsense router via REST API: 81 tools across system, firewall, network, DNS, DHCP, VPN, services, diagnostics; read-only by default, reboot/halt/firmware endpoints hard-blocked";
+        };
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
