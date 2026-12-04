@@ -17,14 +17,15 @@ defaults:
 
 models:
   qwen:
-    model: /models/qwen4-zih.rad
+    model: /models/qwen4-zih-dflash.rad
     tp: 1
     max-num-seqs: 3
     max-model-len: 262144
     kv-cache-dtype: i8
     ngram-placement: ram
-    num-speculative-tokens: 3
-    prefix-cache-mib: 2048
+    num-speculative-tokens: 7
+    draft-window: adaptive
+    checkpoint-slots: 32
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad

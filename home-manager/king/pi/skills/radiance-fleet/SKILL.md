@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest'."
 ---
 
 # Radiance fleet config (king)
@@ -23,6 +23,16 @@ The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mou
    ```
    `--check` is read-only: it parses, prints the resolved models, serves nothing. Never report a config change as done until `--check` exits 0.
 4. **Apply live only when asked.** Hot reload = `POST /admin/reload` on loopback (container runs `--network=host`, port 8000) or SIGHUP to the container. It drains in-flight requests of any evicted model — a live-service change, so do it only on direct instruction.
+
+## Container conversion (rad-convert)
+
+- **Always pass absolute container paths** (`/models/...`, never `./models/...`). The container's workdir is `/data`; a relative argument resolves against `/data`, not the mount point. The resulting error is misleading: the index lookup misses silently and the tool reports `E ./models/X/model.safetensors: No such file or directory` even when shards + index are all present. Don't rename shards or trust that error at face value — check the path first, and confirm the index (`model.safetensors.index.json` + every shard it names) is intact.
+- **Recipes with `$NAME` placeholders refuse to load when the env var is unset**, even if the matching rule would never run (recipe.cpp's `expand()` rejects unset names rather than expanding to empty). A placeholder `-e CALIB=/nonexistent` satisfies the parser — but see the next point before actually converting.
+- **`--reuse` compares each rule's canonical options text, `calib=` included.** If the CALIB value differs from the string baked into the source container (e.g. `/nonexistent` vs the original author's path), every gptq weight fails to match and is re-quantized fresh — and with no gram files in the placeholder dir, gptq silently degrades to nearest rounding (`libquant: no calibration ... rounding it to nearest`). Fix: set `CALIB` to the exact string recorded in the source container — recover it from `rad-info --recipe <container>` (the recipe text with `calib=` paths is baked in).
+- **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (262144 for the qwen entries as of 2026-12).
+- **Validate with `--plan-only` before any long run**: it's read-only, prints the rule/weight plan and expected GiB, and catches path, recipe, and context errors in seconds. Check `df` headroom against the planned size before launching.
+- **Watch the first minutes of a real run via `docker logs`**: `progress 0/N large weights complete` after many minutes + `rounding it to nearest` warnings means reuse missed and it's re-quantizing (wrong and slow — stop it). WIP output-file size is NOT progress. `mtp.*` "matches no weight" warnings are expected when a drafter (DFlash2) replaces the native head.
+- **Source access**: upstream is codeberg.org/StillDeadcode/radiance; if it's down (504), community GitHub mirrors exist (e.g. `github.com/neilzhao-piee/radiance`) — usable for grepping parser behavior, but treat line numbers as mirror-dependent.
 
 ## Testing chat templates against the live server
 
