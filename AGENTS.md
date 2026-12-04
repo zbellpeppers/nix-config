@@ -17,13 +17,6 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** (live MCP data) — reach for it before guessing, over `nix search`, search.nixos.org, `gh api`.
 
-# Memory
-
-Durable memory is **Mnemosyne** (`mnemosyne_*` tools).
-
-- Before starting a project or non-trivial task: `mnemosyne_recall` with a natural-language query — don't re-derive what is stored.
-- Save durable facts as they emerge; layer choice, scope, lifecycle: skill `memory`. One-off task progress: don't.
-
 # Working agreements
 
 - Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs (fallback when `vision_analyze` struggles); `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.

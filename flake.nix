@@ -47,8 +47,19 @@
       inputs.nixpkgs.follows = "nixpkgs"; # NEW
     };
 
-    # ---- kernel ----------------------------------------------------------
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # ---- shells ----------------------------------------------------------
+    # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
+    # autocmds. Migration target from xonsh; xonsh stays installed as a
+    # fallback until the .xsh scripts are ported and tested.
+    # NOTE: nixpkgs deliberately pinned to d2339023 (shed repo's own lock
+    # rev), NOT following ours: shed's rusqlite "bundled" sqlite fails to
+    # link against current nixpkgs's toolchain (rust-lld: unable to find
+    # -lsqlite3). Nix ignores dependency flake.locks, so the pin is explicit.
+    # Revisit when either side updates past the breakage.
+    shed = {
+      url = "github:km-clay/shed";
+      inputs.nixpkgs.url = "github:nixos/nixpkgs/d233902339c02a9c334e7e593de68855ad26c4cb";
+    };
   };
 
   outputs =

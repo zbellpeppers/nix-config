@@ -44,6 +44,11 @@ in
     }
   ];
   programs = {
+    # shed: POSIX shell migration target from xonsh (see flake.nix input).
+    # Enabled here, not in the hosts/default.nix registry — registry lists
+    # modules, host policy lives here.
+    shed.enable = true;
+
     # Precomputed /nix/store file DB so agents search via nix-index/nix-grep
     # instead of walking ~85k paths.
     nix-index.enable = true;

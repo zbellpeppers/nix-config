@@ -76,8 +76,8 @@ let
       desktop = "cosmic";
 
       overlays = [
-        inputs.nix-cachyos-kernel.overlays.pinned
         inputs.zed-extensions.overlays.default
+        inputs.shed.overlays.default # provides pkgs.shed for the NixOS/HM modules
       ];
 
       extraModules = [
@@ -91,6 +91,7 @@ let
           ];
         }
         inputs.globalprotect-openconnect.nixosModules.default
+        inputs.shed.nixosModules.shed
         # TODO: move this enable into hosts/king/programs/ (or network/) so
         # the registry only lists modules, never host policy.
         {

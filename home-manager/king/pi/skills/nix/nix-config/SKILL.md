@@ -1,6 +1,6 @@
 ---
 name: nix-config
-description: "Use when editing the nix-config flake."
+description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check'."
 ---
 
 # nix-config repo workflow
@@ -15,11 +15,18 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Layout
 
+- `flake.nix` — inputs (grouped by role, each with `nixpkgs.follows` where upstream carries a nixpkgs input) + `nixosConfigurations = hosts` + `checks.x86_64-linux.eval`
+- `hosts/default.nix` — the flake's entry factory: `mkHost` + a `hosts` registry attrset (one entry per machine). Adding a machine = one registry entry + `hosts/<hostname>/`; an eval-time assert fails if the dir is missing/untracked. Don't preemptively split `mkHost` into its own file — wait until host #2 exists (trigger-based refactor).
 - `hosts/king/` — NixOS system config for `king` (NixOS x86_64-linux)
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
 - `rebuild.xsh` — human activation entrypoint
+
+## Eval smoke test & follows
+
+- `nix flake check` (or building `checks.x86_64-linux.eval`) evaluates every host's toplevel drvPath without building — a cheap pre-rebuild check that catches module errors (bad option, missing import, type clash). Run it before `dry-activate`.
+- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
 
 ## Rebuilds
 
@@ -41,4 +48,12 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Validation
 
-Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`).
+Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`). Primary pre-authorized check is `sudo /etc/agent-nix-rebuild dry-activate` (see skill `nix-verify`).
+
+## Large refactors (draft-first)
+
+For repo-wide restructuring (flake inputs, host layout):
+1. Write drafts to `~/nix-config/draft/` — originals untouched until the user approves.
+2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
+3. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
+4. Verify with `sudo /etc/agent-nix-rebuild dry-activate`; report the "would change" list to the user.

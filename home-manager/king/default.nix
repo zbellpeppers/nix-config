@@ -10,6 +10,7 @@
     ./mcp.nix
     ./pi
     ./pi-web
+    ./shed
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma
