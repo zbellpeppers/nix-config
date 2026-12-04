@@ -37,7 +37,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "codeberg.org/rkcth/radiance:latest";
+    image = "stilldeadcode/radiance:latest";
     user = "1000:100";
     cmd = [
       "--config"

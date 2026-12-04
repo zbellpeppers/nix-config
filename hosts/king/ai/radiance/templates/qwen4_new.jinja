@@ -1,23 +1,16 @@
-{#- Qwen4 Jinja chat template — hybrid of qwen4_main.jinja (official Qwen4
-    compat base: exact trained tool XML, strict validation, tool_call_id
-    ordering, generation blocks) plus three guardrails ported from
-    default.jinja (froggeric v22.5.0):
-      1. max_tool_response_chars — truncate oversized tool results
-         (0 = off, the default)
-      2. consecutive tool-error detection — warns the model after 1-2
-         back-to-back failing tool results so it changes approach
-      3. terse — opt-in chat_template_kwargs {"terse": true} appends a
-         brevity directive to the system prompt (OFF by default; it is a
-         style override, not a capability gain)
-    Deliberately NOT ported: inline <|think_*|> marker scanning (a full
-    pass over every message per render, and it leaks reasoning — use the
-    enable_thinking / reasoning_effort kwargs), the json tool format,
-    vision IDs, and the LM Studio protocol detection.
-
-    Inherited from qwen4_main, unchanged: tool-result ordering limited to
-    text-only runs with explicit tool_call_id; tool_calls arguments only
-    read as dict; no anti-injection (encoder tokenizes with
-    allow_special=false); generation blocks cover the whole assistant body.
+{#- Qwen4 Jinja chat template for compatibility only. Deliberate omissions:
+    - tool-result ordering is limited to text-only runs with explicit tool_call_id.
+      Media runs keep input order: HF collects media before rendering this template.
+      Missing/null tool_call_id never falls back to id: newer HF versions strip null
+      fields before rendering, so these cases cannot be distinguished here.
+      For full Python ordering semantics, reorder messages before media collection.
+    - tool_calls[].function.arguments is only read as a dict; other types cause exceptions.
+    - no anti-injection: the encoder tokenizes data with allow_special=false, so message
+      text can never become a control token. A flat string cannot express that, and
+      re-tokenizing it does not reproduce the encoder's token ids -- use the Qwen4
+      tokenizer's apply_chat_template(tokenize=True) for exact ids.
+    - the generation blocks (return_assistant_tokens_mask) cover a whole assistant
+      body; the encoder additionally masks out media placeholders inside it.
 -#}
 {%- macro render_content(content) -%}
     {%- if content is string -%}
@@ -29,11 +22,11 @@
             {%- elif item.get('type') == 'text' -%}
                 {{- item.get('text', '') | default('', true) -}}
             {%- elif item.get('type') in ('image', 'image_url') -%}
-                {{- 'Picture ' }}
+                {{- '<|vision_start|><|image_pad|><|vision_end|>' -}}
             {%- elif item.get('type') in ('video', 'video_url') -%}
-                {{- 'Video ' }}
+                {{- '<|vision_start|><|video_pad|><|vision_end|>' -}}
             {%- elif item.get('type') in ('audio', 'audio_url') -%}
-                {{- 'Audio ' }}
+                {{- '<|audio_start|><|audio_pad|><|audio_end|>' -}}
             {%- else -%}
                 {{- raise_exception('Unexpected content part type ' ~ item.get('type') ~ '. Supported types are text, image, image_url, video, video_url, audio and audio_url.') -}}
             {%- endif -%}
@@ -89,17 +82,18 @@
         {%- if arguments is mapping -%}
             {%- for arg_name, arg_value in arguments | items -%}
                 {{- '<parameter=' ~ (arg_name if arg_name is string else arg_name | tojson) ~ '>\n' -}}
-                {%- if max_tool_arg_chars > 0 and (arg_value if arg_value is string else arg_value | tojson) | length > max_tool_arg_chars -%}
-                    {{- ((arg_value if arg_value is string else arg_value | tojson)[0:max_tool_arg_chars]) ~ '\n[TRUNCATED]' -}}
+                {%- set _av = arg_value if arg_value is string else arg_value | tojson -%}
+                {%- if max_tool_arg_chars > 0 and _av | length > max_tool_arg_chars -%}
+                    {{- _av[0:max_tool_arg_chars] ~ '\n[TRUNCATED]' -}}
                 {%- else -%}
-                    {{- arg_value if arg_value is string else arg_value | tojson -}}
+                    {{- _av -}}
                 {%- endif -%}
                 {{- '\n</parameter>\n' -}}
             {%- endfor -%}
         {%- elif arguments is not none and (arguments is not string or (arguments | trim) != '')  -%}
             {{- raise_exception('Unexpected argument types. Expected dict.') -}}
         {%- endif -%}
-        {{- '</function>\n<tool_call>' -}}
+        {{- '</function>\n</tool_call>' -}}
     {%- endfor -%}
 {%- endmacro -%}
 {%- set enable_thinking = enable_thinking | default(none) -%}
@@ -128,13 +122,11 @@
     {{- raise_exception('Unexpected preserve_thinking ' ~ preserve_thinking ~ '. Expected true, false or none.') -}}
 {%- endif -%}
 {%- set preserve_thinking = true if preserve_thinking is none else preserve_thinking -%}
-{#- Guardrail kwargs (from default.jinja): 0 disables truncation; terse defaults off. -#}
+{#- Guardrail kwargs (ported from default.jinja): 0 disables truncation; terse defaults off. -#}
 {%- set max_tool_response_chars = max_tool_response_chars | default(0) -%}
 {%- set max_tool_arg_chars = max_tool_arg_chars | default(0) -%}
 {%- set terse = terse | default(false) -%}
-{{- '
-
-Reasoning effort is set to ' + effort + '.' -}}
+{{- '<|im_start|>system\n' + 'Reasoning effort is set to ' + effort + '.' -}}
 {%- if terse -%}
     {{- '\n\nAnswer directly. Lead with the answer, then only what it needs to be correct and usable. Never open with preamble, restate the question, or add filler. Keep essential steps, caveats, uncertainties, and specifics — never drop correctness for brevity. If a request is genuinely ambiguous, ask a sharp question.' -}}
 {%- endif -%}
@@ -142,9 +134,7 @@ Reasoning effort is set to ' + effort + '.' -}}
     {{- '\n\n' -}}
     {{- render_tools(tools) -}}
 {%- endif -%}
-{{- '
-
-' -}}
+{{- '<|im_end|>\n' -}}
 {#- Sort text-only tool-result runs only when every explicit tool_call_id resolves. -#}
 {%- set order = namespace(messages=[], call_ids=[], pending=[], unresolved=false) -%}
 {%- for message in messages + [none] -%}
@@ -203,14 +193,13 @@ Reasoning effort is set to ' + effort + '.' -}}
         {%- endif -%}
     {%- endfor -%}
 {%- endif -%}
-{#- Consecutive tool-error tracking (from default.jinja, condensed): resets on
-    any user turn or non-error tool result; warns at 1 and 2 in a row. -#}
+{#- Consecutive tool-error tracking (from default.jinja, condensed); resets on user/system/assistant turns. -#}
 {%- set ns2 = namespace(failures=0) -%}
 {%- for message in messages -%}
     {%- set role = 'system' if message.get('role') == 'developer' else message.get('role') -%}
     {%- if role in ('system', 'user') -%}
         {%- set ns2.failures = 0 -%}
-        {{- '</think>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>
+        {{- '<|im_start|>' + role + '\n' + render_content(message.get('content')) + '<|im_end|>\n' -}}
     {%- elif role == 'assistant' -%}
         {%- set ns2.failures = 0 -%}
         {%- if not preserve_thinking and loop.index0 < ns.last_user -%}
@@ -223,22 +212,23 @@ Reasoning effort is set to ' + effort + '.' -}}
             {%- set reasoning = '' -%}
         {%- endif -%}
         {%- set content = render_content(message.get('content')) | trim -%}
-        {{- '<tool_call>' -}}
+        {{- '<|im_start|>assistant\n<think>' -}}
         {#- Keep prefilled tags outside the assistant loss mask. -#}
         {%- if effort == 'off' and not reasoning -%}
-            {{- '' -}}
+            {{- '</think>' -}}
             {%- set think_completion = '' -%}
         {%- else -%}
-            {%- set think_completion = reasoning + '' -}}
+            {%- set think_completion = reasoning + '</think>' -%}
         {%- endif -%}
         {%- generation -%}
         {{- think_completion + content -}}
         {%- if message.get('tool_calls') -%}
             {{- render_tool_calls(message['tool_calls']) -}}
         {%- endif -%}
-        {{- '' -}}
+        {{- '<|im_end|>' -}}
         {%- endgeneration -%}
         {{- '\n' -}}
+    {%- elif role == 'tool' -%}
     {%- elif role == 'tool' -%}
         {%- set _rc = render_content(message.get('content')) -%}
         {%- set _head = (_rc | lower)[0:120] -%}
@@ -252,21 +242,21 @@ Reasoning effort is set to ' + effort + '.' -}}
         {%- if max_tool_response_chars > 0 and _rc | length > max_tool_response_chars -%}
             {%- set _rc = _rc[0:max_tool_response_chars] ~ '\n[TRUNCATED - original length ' ~ (_rc | length | string) ~ ' chars]' -%}
         {%- endif -%}
-        {{- '<tool_call>' -}}
+        {{- '<|im_start|>\n' -}}
         {%- if ns2.failures == 1 -%}
             {{- '\n\n[System warning: the previous tool call returned an error. Diagnose the failure and retry with corrected arguments.]' -}}
         {%- elif ns2.failures >= 2 -%}
             {{- '\n\n[System warning: ' ~ ns2.failures ~ ' consecutive tool errors. Your previous approach is incorrect — use a fundamentally different approach or corrected arguments.]' -}}
         {%- endif -%}
-        {{- '\n' -}}
+        {{- '\n' + _rc + '\n<|im_end|>\n\n' -}}
     {%- else -%}
-        {{- raise_exception('Unexpected message role ' ~ role ~ '. Supported roles are system, developer, user, assistant and tool.') -}}
+        {{- raise_exception('Unexpected message role ' ~ message.get('role') ~ '. Supported roles are system, developer, user, assistant and tool.') -}}
     {%- endif -%}
 {%- endfor -%}
 {%- if add_generation_prompt -%}
-    {{- '<tool_call>' -}}
-    {{- '' -}}
+    {{- '<|im_start|>assistant\n' -}}
+    {{- '<think>' -}}
     {%- if effort == 'off' -%}
-        {{- '' -}}
+        {{- '</think>' -}}
     {%- endif -%}
 {%- endif -%}
