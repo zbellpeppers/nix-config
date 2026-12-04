@@ -6,10 +6,10 @@
 #
 # Revived from the pre-removal config (commit c19c7d9^,
 # home-manager/common/configs/shed/default.nix), updated to match the
-# current xonsh aliases.xsh (rebuild.xsh / plasma-update.xsh paths) and
+# current xonsh aliases.xsh (rebuild.sh / plasma-update.xsh paths) and
 # trimmed of aliases for software no longer installed (ferium, lazygit,
-# the Necesse server path). The xonsh-prewarmed `zellij` alias is
-# deliberately absent — that wrapper launches a reserved *xonsh* session.
+# the Necesse server path). The xonsh-prewarmed wrappers were removed
+# (2026-12); `zellij` resolves from PATH, so no alias is needed.
 { inputs, ... }:
 {
   imports = [ inputs.shed.homeModules.shed ];

@@ -8,7 +8,6 @@
     ./gaming
     ./hardware
     ./network
-    ./packages
     ./programs
     ./secrets
     ./services

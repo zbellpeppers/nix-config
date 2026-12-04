@@ -8,5 +8,4 @@
   pi-coding-agent = import ./pi-coding-agent;
   scalpel = import ./scalpel;
   tokenjuice = import ./tokenjuice;
-  xonsh-prewarmed = import ./xonsh-prewarmed;
  }
