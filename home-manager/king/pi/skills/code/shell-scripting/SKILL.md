@@ -121,7 +121,7 @@ x=^(echo "$HOME")               # behaves like single quotes at runtime
 
 - `quote a b "two words"` → shell-quoted record `a b 'two words'`; `unquote` decodes one layer into fields; `read -q -a fields <<< "$rec"` decodes a record into an array (`read -q field` without `-a` puts the whole record in a scalar).
 - Records are newline-separated, fields whitespace-separated, contents quote-encoded — byte-compatible with `sort`/`head`/`uniq`/`wc`, so quoted streams pipe through the standard toolchain.
-- Bundled autoloaded functions operate on them: `qmap`, `qwhere`, `qselect`, `qpad`, `qcount`, `qpipe`, `qtable`, `qtrim`, `qname` (header records + `-n` name-based field access). `str split -q` produces them.
+- Bundled autoloaded functions operate on them: `qmap`, `qwhere`, `qselect`, `qpad`, `qcount`, `qpipe`, `qtable`, `qtrim`, `qname` (header records + `-n` name-based field access). `str split -q -d , "a b,c d"` produces them (quote each part so `unquote` recovers it exactly); `-a name` assigns parts to an array without serializing.
 - Read real implementations for idioms: `declare -f qtable` (also `declare -F` lists all function names).
 - `declare -A m` for associative arrays; `declare -i x=5+3` for auto-evaluating integers; `declare -p PATH` re-emits as a declare statement.
 
@@ -184,6 +184,7 @@ re="^([0-9]+)-([a-z]+)$"
 16. **Allocated-fd variables outlive the descriptor** — `$fd` keeps its number after `exec {fd}>&-`; reads then fail with `Bad file descriptor`.
 17. **`exit` inside a defer skips the rest of the defer stack** (deliberate hard stop; EXIT trap still runs).
 18. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
+19. **Standalone `split` is gone** — the help pages still show `split : "$PATH" | ...` examples, but it now raises `split has been replaced; use 'str split' instead`. The delimiter is a **flag**, not a positional: `str split -d : "$PATH"` (the bare `str split : "x:y"` form misbehaves).
 
 ## Reference
 
@@ -191,3 +192,14 @@ re="^([0-9]+)-([a-z]+)$"
 - Offline: `share/shed/help/*.txt` in the store package (re-resolve the path after rebuilds).
 - Upstream: https://github.com/km-clay/shed — unreachable from king's network at writing time; prefer the installed pages.
 - Repo examples to study: `agent-nix-rebuild.sh` (subcommand guard, rootless/root split), `rebuild.sh`, `modules/*/update-hashes.sh` (restore-on-failure pattern).
+
+## xonsh fallback note
+
+xonsh is still king's login shell and what agent sessions run on until the
+remaining `.xsh` scripts are ported. This skill was deliberately rewritten
+shed-focused (user direction, 2026-12); the earlier xonsh scripting notes
+(no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults, `$(...)` keeps
+trailing newlines, write a bash shim for `"$@"` pass-through) are not
+covered here — recover them from this file's git history (`git show
+HEAD:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`) before
+debugging an `.xsh` script.

@@ -45,6 +45,15 @@ result, thinking on/off. Lessons:
   **not** inline markers like `<|think_off|>`: the template's marker scan
   can miss a user-role message, and the marker then leaks a sentence of
   reasoning into the output.
+- **Don't leave a test template wired into a production model.** A
+  model's `override-chat-template` pointing at an experimental jinja file
+  made `/v1/chat/completions` reject that model (user-observed; the
+  qwen/qwen4 entries carried `override-chat-template: /
+  chat-templates/qwen4_new.jinja` and were reverted by deleting the key,
+  falling back to the model's bundled template). When a radiance model
+  misbehaves after a fleet edit, check `override-chat-template` on its
+  entry first; test candidate templates on a scratch entry, and remove the
+  override as soon as it misbehaves.
 
 ## Pitfalls
 
