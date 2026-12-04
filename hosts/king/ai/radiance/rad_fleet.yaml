@@ -17,13 +17,13 @@ defaults:
 
 models:
   qwen:
-    model: /models/swift15-27b-w4a16.rad
-    override-chat-template: /chat-templates/default.jinja
+    model: /models/qwen4-zih.rad
     tp: 1
     max-num-seqs: 3
-    max-model-len: 200000
+    max-model-len: 262144
     kv-cache-dtype: i8
-    mm-max-patches: 0
+    ngram-placement: ram
+    num-speculative-tokens: 3
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
