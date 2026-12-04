@@ -25,6 +25,7 @@ models:
     kv-cache-dtype: i8
     ngram-placement: ram
     num-speculative-tokens: 3
+    prefix-cache-mib: 2048
 
   hemmingway:
     model: /models/hemmingway-1.5-iq4r-s-tool-tail-mtp-gptq.rad
@@ -38,7 +39,7 @@ models:
     draft-coupling: on
 
   qwen4:
-    model: /models/qwen4-35b-a3b-iq4r-v4.rad
+    model: /models/q4m35b-w4nl64-i8-gptq.rad
     override-chat-template: /chat-templates/qwen4_new.jinja
     tp: 1
     kv-cache-dtype: i8
