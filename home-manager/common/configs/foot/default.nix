@@ -12,7 +12,7 @@ in {
     enable = true;
     settings = {
       main = {
-        shell = "${xonshPrewarmed}/bin/xonsh-prewarmed-zellij";
+        shell = "${pkgs.zellij}/bin/zellij";
         initial-window-mode = "maximized";
         # fontconfig format: family + attributes
         font = "IosevkaTerm Nerd Font Mono:size=12";
