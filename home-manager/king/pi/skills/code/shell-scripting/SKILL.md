@@ -1,135 +1,193 @@
 ---
 name: shell-scripting
-description: "Use when writing xonsh scripts: Python + subprocess mode."
+description: "Use when writing shed shell scripts — king's POSIX shell and migration target from xonsh. Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, porting xonsh/.xsh to shed, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
 ---
 
-# xonsh Shell Scripting
+# shed Shell Scripting
 
 ## When to Use
 
-- Writing a new shell script that runs under `xonsh` (king's unified shell; root-level scripts use `#!/usr/bin/env xonsh`).
-- Porting an existing bash/zsh/POSIX/shed script to xonsh.
-- Reaching for xonsh's Python-embedded features: `@()` argument interpolation, `$(...)` capture, `execx`, `aliases`, xontribs.
+- Writing a new shell script on king. **shed is the adopted migration target**; new scripts go to shed, xonsh stays only as a back-up until the remaining `.xsh` scripts are ported.
+- Porting a bash/POSIX/xonsh script to shed, or debugging one that misbehaves under shed.
+- Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 
-Verified against xonsh 0.25.0 on king (live runs, plus the installed source in `/nix/store/.../python3.14-xonsh-0.25.0/`). xonsh is Python at its core: a script is Python code with subprocess-mode command lines spliced in. There is no POSIX baseline to fall back on — bash/zsh syntax is a porting source, not a target.
+Verified against **shed 0.49.1** on king (live runs + the help pages shipped in the package). shed is written in Rust; it aims to run POSIX `sh` and most bash idioms unchanged, and adds features neither provides. Syntax extensions make a script shed-specific — keep them where they earn their keep.
 
-## Anatomy of a xonsh script
+## Environment
 
-```python
-#!/usr/bin/env xonsh
-import os
-import sys
+- Binary: `shed` (home-manager profile + system). Shebang: `#!/usr/bin/env shed` — repo scripts are `*.sh` (canonical examples: `agent-nix-rebuild.sh`, `rebuild.sh`, `modules/*/update-hashes.sh`).
+- Invocation: `shed script args...`, `shed -c 'code'`, `shed -s` (stdin), `--no-rc`, `--rc-path PATH`.
+- rc files: shed sources **both** `/etc/shed/shedrc` (NixOS module) and `~/.config/shed/shedrc` (home-manager, managed at `home-manager/common/configs/shed/default.nix`). It does **not** source `/etc/profile` — `/run/wrappers/bin` (setuid sudo wrappers) is prepended by hand in the HM rc. Scripts must not depend on rc state.
+- `shed help <topic>` needs an interactive TTY — it fails non-interactively (`Failed to open 'help'`). Offline/scripted reading: the same pages ship as text at `<pkg>/share/shed/help/*.txt` — resolve with `readlink -f "$(command -v shed)"` → `../share/shed/help` (store path rots on rebuild; re-resolve). Topics: `scripting`, `builtin`, `commands`, `redirect`, `param`, `arith`, `variables`, `glob`, `compat` (extensions + deviations catalog), `tips`, `functions`, `jobs`, `ex`, `prompt`, `keybinds`, `autocmd`, `socket`.
+- No syntax-check/lint mode was found (no `-n` behavior). Parse errors surface at run time — smoke-test every script (`shed --no-rc script.xsh ...` equivalent: run it and check the exit status).
 
-if not sys.argv[1:]:
-    print(f"usage: {sys.argv[0]} <file>...", file=sys.stderr)
-    sys.exit(2)
+## Anatomy of a script
 
-for path in sys.argv[1:]:
-    if not os.path.exists(path):
-        print(f"{path}: not found", file=sys.stderr)
-        sys.exit(1)
+```sh
+#!/usr/bin/env shed
+# POSIX-compatible; commands one per line or separated by ;
 
-print($(ls @(path)))
+set -u                      # off by default here — opt in for strictness
+trap 'rm -rf "$tmpdir"' EXIT
+
+tmpdir=$(mktemp -d)
+try
+  curl -fsSL "$url" -o "$tmpdir/artifact"
+catch "fetch failed: $url"
+
+count=$(thru "$tmpdir/artifact" | wc -l)   # thru = fork-free cat
+echo "lines: $count"
 ```
 
-- Shebang: `#!/usr/bin/env xonsh`. The binary resolves through the system profile; a hardcoded store path rots on every rebuild.
-- Each line is either Python (the default) or a subprocess command. No `set -eu` equivalent exists; failure semantics come from env vars + `try/except` (below).
-- `@()` interpolates a Python value into a command line; a list/tuple expands to multiple args; literal flags mix freely.
-- Prompts: `input()`. Args: `sys.argv`. Exit: `sys.exit(N)`.
+- `$?`, `&&`/`||`, `[[ ]]`, `case`, functions, `local`, `getopts`/`OPTIND`, `"$@"`, process substitution `<(...)` all work as in bash/POSIX.
+- `set -e` (errexit) is **off by default** (shedrc `set.errexit=false`): a failing command prints nothing and the script continues. `try` blocks force errexit + pipefail on inside the body regardless of outer settings.
+- `set -u` errors on unset variables (styled diagnostic, script aborts).
+- `local` outside a function is an error.
 
-## Subprocess mode
+## Error handling beyond POSIX
 
-```
-sudo nixos-rebuild @(command) @(flags) --log-format bar-with-logs
-```
+### try / catch (shed extension)
 
-- `@(expr)` — interpolate one argument (or a sequence of them).
-- `$(...)` — capture stdout into a `str`. **Trailing newlines are preserved** (verified: `$(printf 'abc\n\n')` → `'abc\n\n'`); `.rstrip()` in Python when you want a clean scalar.
-- There is no `!` marker in 0.25.0 — `!cmd` is a `SyntaxError`. `$` is the only subprocess marker.
-
-## Failure semantics (this replaces `set -e`)
-
-A failing command **raises `subprocess.CalledProcessError`** in scripts by default:
-
-- `$XONSH_SUBPROC_RAISE_ERROR` (default **True**): raise when the *final* command of a logical chain (`cmd1 && cmd2` / `cmd1 || cmd2`) exits non-zero. A bare failing command is a one-command chain, so it raises.
-- `$XONSH_SUBPROC_CMD_RAISE_ERROR` (default **False**): raise on *every* non-zero subprocess.
-
-Idioms:
-
-```python
-# Safe zone: one fallible command, handle the failure
-try:
-    curl -fsSl @(url)
-except subprocess.CalledProcessError as e:
-    print(f"fetch failed: {e}")
-
-# Never raise — e.g. housekeeping that must not abort a successful rebuild
-subprocess.run(["git", "add", "."], cwd=repo, check=False)
-
-# Opt a section out of chain-raise
-$XONSH_SUBPROC_RAISE_ERROR = False
+```sh
+try
+  mount "$device" "$target"
+catch "could not mount $device"; do
+  umount -f "$target" 2>/dev/null
+done
 ```
 
-`$RAISE_SUBPROC_ERROR` is **deprecated** in 0.25.0 (renamed `XONSH_SUBPROC_CMD_RAISE_ERROR`); setting it emits a DeprecationWarning.
+- Body runs with `set -e` + `pipefail` forced on; first failure jumps to `catch`.
+- Four catch shapes: bare `catch` (silent swallow), `catch "msg"` (styled report, then continue), `catch; do ... done` (body only, no report), `catch "msg"; do ... done` (report + recovery post-hook).
+- After a caught block `$?` is 0 — the failure never re-triggers outer errexit.
+- The catch message is expanded like normal; multiple args are space-joined. `return`/`break`/`continue`/`exit` inside the body propagate normally.
+- `raise "msg" "$arg"` aborts with a user-facing styled error (supports `%(1)`-style format slots and `-k`/`-n` keyword/note flags); pair with `try ... catch` for library-style validation.
 
-## Exit codes in scripts
+### defer (shed extension)
 
-There is **no usable `$?`**: it is a `SyntaxError` in Python expressions and is passed literally to the command in subprocess mode. `$LAST_RETURN_CODE` is updated **only during interactive use**, not in scripts (per its env-var docstring). Get status Python-side:
-
-- `try/except subprocess.CalledProcessError as e: e.returncode`
-- `subprocess.run([...], capture_output=True).returncode`
-- A captured failure (`$(false)` with raise off) is just `''` — the code is not in the string.
-
-## Aliases in scripts
-
-Aliases work in scripts: assign a function to `aliases[...]` and call it by name.
-
-```python
-def extract(args):
-    if not args:
-        return
-    tar xf @(args[0])
-aliases["extract"] = extract
-extract(["a.tar"])
+```sh
+foo() {
+  local saved_pwd=$PWD
+  defer cd "$saved_pwd"        # fires on function return, LIFO
+  cd /some/other/path
+}
 ```
 
-String aliases (`aliases["ls"] = "eza -al"`) and `aliases.update({...})` are the rc-file idiom (see `home-manager/common/configs/xonsh/aliases.xsh`); function aliases are the script idiom.
+- Fires when the **current scope** exits: function body, brace group, compound-command body, or shell top level. LIFO order.
+- **Expansion is eager** — the body captures values at registration time. For lazy (trigger-time) capture wrap in eval: `defer eval 'echo "$x"'`.
+- Inside a loop body, a defer fires **each iteration**, not at loop end.
+- A failing deferred command does not abort the scope; for fatal cleanup: `defer { cleanup || exit 1; }`.
+- `exit` inside a deferred command is a hard stop: remaining defers are skipped, EXIT trap still runs.
+- `shopt` output is source-able, so the save/restore idiom is `defer eval "$(shopt core.nullglob)"` before changing it.
 
-## execx and xontribs
+## Byte-exact data: variable redirection & fds
 
-- `execx(code)` — run xonsh code from a string (e.g. `execx($(starship init xonsh))`).
-- `xontrib load <name>` — load an extension. king's `rc.xsh` loads `vox` (directory jumping), `jedi` (autocomplete), and `direnv`.
+### `>@var` / `<@var` capture (shed extension)
 
-## rc and interactive config
-
-- rc file: `~/.config/xonsh/rc.xsh`, managed at `home-manager/common/configs/xonsh/` (rc.xsh + aliases.xsh).
-- Interactive-only settings (`$XONSH_COLOR_STYLE`, `$AUTO_CD`, jedi settings) belong in the rc; a script must not depend on rc state — set what it needs itself.
-- Clean run without rc interference: `xonsh --no-rc script.xsh args`.
-
-## Verifying a script
-
-```
-xonsh check script.xsh        # syntax check without running
-xonsh lint script.xsh         # flags unknown env vars & similar; exit 1 on findings
-xonsh --no-rc script.xsh args # real run; check the exit status
+```sh
+ls -d / >@root                  # stdout into $root, trailing newlines kept
+command >@out 2>@err            # both streams captured separately
+cat image.png >@blob            # NUL bytes survive — arbitrary bytes round-trip
+printf a >@arr[$i]              # capture into an array element
 ```
 
-`xonsh lint` catches things like unknown env-var names (it flagged `$RAISE_SUBPROC_ERROR` and suggested the renamed `$XONSH_SUBPROC_CMD_RAISE_ERROR`); both `check` and `lint` pass clean on `rebuild.xsh`.
+- Unlike `$(...)` (strips trailing newlines), captures are byte-exact. Measure with `len -b` (`${#var}` counts characters).
+- No read-write form (`<>@name` is a syntax error).
+- **Fork caveat**: a capture made inside a forked body (`( ... )`, or a body containing an external command) is lost — capture at the stage itself (`printf x | cat >@b | cat`, not `| { cat >@b; } |`).
+- `<@name` builds a fresh reader each evaluation — in a loop it re-reads from the start forever. Hold a descriptor instead: `exec 5<@rec` ... `while ... <&5` ... `exec 5<&-`.
+- With `exec`, the capture commits when the descriptor closes; assignments to the variable while the fd is open are discarded at commit.
 
-## Pitfalls
+### Allocated file descriptors (shed extension)
 
-- **`$?` does not work** — SyntaxError in Python, literal in subprocess mode (0.25.0, verified). Use try/except or `subprocess.run` for exit codes.
-- **`LAST_RETURN_CODE` is interactive-only** — useless in scripts.
-- **`$RAISE_SUBPROC_ERROR` is deprecated** — use `XONSH_SUBPROC_CMD_RAISE_ERROR`.
-- **`$(...)` keeps trailing newlines** — strip in Python for clean scalars.
-- **Failing subprocesses raise by default in scripts** — wrap fallible commands in `try/except` or use `check=False`; do not assume bash-style "fails silently, continues".
-- **`cd` inside a function changes the script's cwd** (verified; `rebuild.xsh` relies on it) — restore with try/finally when it must not leak.
-- **Interactive config is interactive** — scripts never lean on rc.xsh state.
-- **There is no `"$@"` in xonsh** — in a xonsh script `"$@"` is a literal string, bare `$@` is a SyntaxError, and `args` is not defined in script scope (NameError; it only appears in the CLI help). Use `sys.argv[1:]` (interpolate with `@()`). For a POSIX-style pass-through wrapper (`exec target "$@"`), write a thin **bash**/`/bin/sh` shim, not a xonsh script (this is what the `agent-nix-rebuild` wrappers in `hosts/king/programs/default.nix` do).
-- xonsh moves fast: re-verify against `xonsh --version` after upgrades; none of this is guaranteed by any POSIX conformance claim.
+```sh
+exec {lock}> /var/lock/mine     # shell picks the fd (lowest free ≥ 10)
+flock -n $lock || exit 1
+exec {lock}>&-
+```
+
+- `{name}` in place of a number on any open operator; the picked fd lands in `$name`. Range 10+ can't collide with hand-written fds 3–9.
+- Lifetime follows the redirection (on `exec`: rest of shell; on a command: that command only). The variable is **not** unset when the fd closes — reading it then fails with `Bad file descriptor`.
+- Differs from bash, which leaves the fd open after the command.
+
+### Command literals `^(...)` (shed extension)
+
+```sh
+eval ^(if x; then y; done)      # shell code, validated at parse time
+x=^(echo "$HOME")               # behaves like single quotes at runtime
+```
+
+- Body is parsed (syntax-checked before anything runs) but nothing inside expands. Useful with `eval`, and for storing anonymous shell functions: `call "$func" foo` (the `call` builtin executes them).
+
+## Structured data: quoted streams (SQR)
+
+- `quote a b "two words"` → shell-quoted record `a b 'two words'`; `unquote` decodes one layer into fields; `read -q -a fields <<< "$rec"` decodes a record into an array (`read -q field` without `-a` puts the whole record in a scalar).
+- Records are newline-separated, fields whitespace-separated, contents quote-encoded — byte-compatible with `sort`/`head`/`uniq`/`wc`, so quoted streams pipe through the standard toolchain.
+- Bundled autoloaded functions operate on them: `qmap`, `qwhere`, `qselect`, `qpad`, `qcount`, `qpipe`, `qtable`, `qtrim`, `qname` (header records + `-n` name-based field access). `str split -q` produces them.
+- Read real implementations for idioms: `declare -f qtable` (also `declare -F` lists all function names).
+- `declare -A m` for associative arrays; `declare -i x=5+3` for auto-evaluating integers; `declare -p PATH` re-emits as a declare statement.
+
+## Builtins worth knowing in scripts
+
+- `thru` — fork-free `cat`/`tee`: `thru file`, `thru -t dest` (tee), `-S/-T` byte slices, `-F/-U` delimiter slices, `-c` byte count. Delimiters must be a **single byte** (NUL is impossible — shells can't hold one in a word).
+- `len` — byte (`-b`), character (`-c`), or display width (`-w`) of text; wide/combining aware.
+- `flog` — formatted log to stderr: `flog warn "message"` (level is **positional**, not `-l`); levels error/warn/info/debug/trace; `-p '%L %S:%l'` prefix with file/line/timestamp codes.
+- `printf` extensions: `%3r` repeats the argument (count in the **width slot**, not after it), `%h` human-readable IEC byte count, `%q` shell-quoted output, `%(fmt)T` strftime date.
+- `[[`/`[` extensions: unary `[ -i "$x" ]` (decimal integer) and `[ -F "$x" ]` (finite float) — **operator before operand**, unlike the bash-ism guess `[ 5 -i ]`.
+- `(( expr ))` arithmetic as a command: `(( port > 1024 ))`.
+- Mutation operators: `n+=3`, `n-=`, `n*=`, `n/=` (integer); `str+=" more"` appends as string.
+- Arithmetic extras: radix literals `2#101`, `16#ff`, `36#z` (base 2–64); transitive variable refs (`y=x; $((y+1))` resolves through x); `-2**2` is 4 (unary minus binds looser than `**`).
+- Magic variables recomputed on access: `$SECONDS`, `$RANDOM`, `$EPOCHREALTIME`, `$EPOCHSECONDS`, `$LINES`, `$COLUMNS`, `$-`.
+- Arrays are deques/ring buffers: `push`/`pop` (back), `fpush`/`fpop` (front), `rotate`; pop variants print the popped element (`foo=$(pop arr)` — builtin command subs don't fork, so the mutation persists).
+- `arrops` for scripted array ops; `seek` for fd cursor movement; `poll`/`lock`/`stat`/`fs`/`pack`/`unpack`/`readint`/`writeint` for binary work; `scry` for fuzzy-picking a line; `chrono` for timers.
+- `shopt GROUP.NAME[=true|false]` — printing a shopt emits source-able shell; `set -o pipefail` works as in bash.
+- `core.lastpipe=true` is the **default** (bash defaults false): the final pipeline stage runs in the current shell when it's a builtin/function, so `printf '%s\n' a b | while read x; do n=$((n+1)); done; echo $n` prints 2 without a temp file.
+
+## Regex and `[[ =~ ]]` — read carefully
+
+- **Unquoted** RHS: real regex, compiled at parse time (invalid regex = parse error before execution). But a `(` in the pattern is a parse error — it collides with the `^(` command-literal syntax.
+- **Quoted** RHS (`=~ "..."`): treated as a **literal**, not a regex (deviation from bash).
+- Workaround for groups: put the pattern in a variable and expand it unquoted:
+
+```sh
+re="^([0-9]+)-([a-z]+)$"
+[[ 12-abc =~ $re ]] && echo "${SHED_REMATCH[1]} ${SHED_REMATCH[2]}"   # 12 abc
+```
+
+- Captures land in **`$SHED_REMATCH`** — the help pages say `BASH_REMATCH`, which is stale; `BASH_REMATCH` stays empty. A bare `$SHED_REMATCH` expands to **all** elements (see array deviations below).
+
+## Variables & arrays — deviations from bash
+
+- Bare `$arr` expands to **every element**; `${#arr}` is the **element count** (bash: `${arr[0]}` and the length of element 0). Quote deliberately: `"$arr"` joins all elements with `$IFS`' first char.
+- Indexed arrays are **dense**: `arr=(a b); arr[5]=z` leaves 6 elements (gap filled empty); bash stays sparse. Use `declare -A` for arbitrary keys.
+- No array slices — `${arr[1:]}` is a parse error.
+- `${var: -5}` negative offsets need the space; negative length counts back from the end.
+- `$PIPESTATUS[i]` holds every pipeline stage's status (independent of pipefail); `|&` pipes stdout+stderr.
+- `break`/`continue [N]` leave `$?` at 0, not N — use `return`/`exit` to carry a status.
+- `${...}` expansions never set `$?` — compare explicitly to branch on "did the pattern match".
+
+## Pitfalls (verified on 0.49.1)
+
+1. **`shed help` is TTY-only** — non-interactive calls fail with `Failed to open 'help'`. Read the `.txt` pages under `<pkg>/share/shed/help/` instead.
+2. **Error reports don't name the script** — diagnostics head with `<unknown>:line:col` even for script files. Keep scripts small or bisect when a styled error appears.
+3. **Parse-error recovery is inconsistent** — sometimes the script aborts (exit 1/2), sometimes shed reports the error and skips to the next statement and keeps going. Never assume; smoke-test.
+4. **errexit is off by default** — unlike scripts trained on `set -e`, a failing command is silent unless you `set -e` or use `try`. Conversely, `try` bodies force errexit+pipefail on regardless of outer state.
+5. **`$(...)` strips trailing newlines** — use `>@var` capture when bytes must round-trip (NUL included).
+6. **`defer` captures eagerly** — values freeze at registration; wrap in `eval '...'` for lazy. Defers inside loop bodies fire per iteration.
+7. **`>@var` captures die in forked bodies** — `( ... )` or any external command inside the group forks; capture at the stage, not inside its body.
+8. **`<@name` re-reads from the start each evaluation** — infinite loops in `while` bodies; hold an `exec` descriptor instead.
+9. **Regex groups**: `(` unquoted in `=~` is a parse error; quoting the pattern makes it literal. Variable-indirection is the only working form; captures are in `$SHED_REMATCH`, not `BASH_REMATCH` (docs stale).
+10. **`printf %r` count goes in the width slot** — `%3r` repeats 3×; a trailing `3` after `%r` is literal text.
+11. **`flog` level is positional** — `flog warn "msg"`, not `flog -l warn`.
+12. **`thru -U/-F` need exactly one byte** — `$'\0'` is an empty word (shells can't hold NUL), so NUL delimiters are impossible.
+13. **`read -q` without `-a` yields a scalar** — use `read -q -a arr` to decode fields into an array.
+14. **`local` outside a function errors**; `export -f` doesn't exist — functions are visible to the shell itself; `declare -f name` inspects, `autoload` defers.
+15. **shed doesn't source `/etc/profile`** — PATH additions (sudo wrappers at `/run/wrappers/bin`) live in the HM rc; don't assume interactive PATH in scripts.
+16. **Allocated-fd variables outlive the descriptor** — `$fd` keeps its number after `exec {fd}>&-`; reads then fail with `Bad file descriptor`.
+17. **`exit` inside a defer skips the rest of the defer stack** (deliberate hard stop; EXIT trap still runs).
+18. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
 
 ## Reference
 
-- `help` in the REPL: Python `help` plus xonsh topics; the version-matched interactive reference.
-- Authoritative installed source: the xonsh package in the Nix store (find it with `fd -H 'environ.py' /nix/store --path-glob '*xonsh*'`); env-var docstrings in `environ.py` are the spec for the `$XONSH_*` settings.
-- Upstream docs: https://docs.xon.sh — unreachable from king's network at writing time; prefer the installed source.
+- In-shell: `shed help scripting`, `help builtin`, `help compat`, `help tips` (interactive only).
+- Offline: `share/shed/help/*.txt` in the store package (re-resolve the path after rebuilds).
+- Upstream: https://github.com/km-clay/shed — unreachable from king's network at writing time; prefer the installed pages.
+- Repo examples to study: `agent-nix-rebuild.sh` (subcommand guard, rootless/root split), `rebuild.sh`, `modules/*/update-hashes.sh` (restore-on-failure pattern).

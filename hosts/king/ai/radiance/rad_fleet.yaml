@@ -18,7 +18,6 @@ defaults:
 models:
   qwen:
     model: /models/qwen4-zih.rad
-    override-chat-template: /chat-templates/qwen4_new.jinja
     tp: 1
     max-num-seqs: 3
     max-model-len: 262144
@@ -40,11 +39,8 @@ models:
 
   qwen4:
     model: /models/q4m35b-w4nl64-i8-gptq.rad
-    override-chat-template: /chat-templates/qwen4_new.jinja
     tp: 1
+    tp-wire: wht6
     kv-cache-dtype: i8
     max-num-seqs: 3
     max-model-len: 262144
-    num-speculative-tokens: 3
-    prefix-cache-mib: 2048
-    checkpoint-slots: 0
