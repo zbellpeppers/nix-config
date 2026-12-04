@@ -82,7 +82,7 @@ is never loaded.
    works with plain `VAR=value` files too; don't force a shape on the user.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000).
-7. **Never `git commit`, never `./rebuild.xsh`** — human-only.
+7. **Never `git commit`, never `./rebuild.sh`** — human-only.
 
 ## Authoring local (in-repo) extensions
 
@@ -111,7 +111,7 @@ is never loaded.
 
 1. `agent-nix-rebuild build` — inert validation of the Nix side.
 2. Skill / settings / mcp.json changes reach the live dir only after the
-   human runs `./rebuild.xsh`.
+   human runs `./rebuild.sh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.
    A *running* session keeps the skill list and extension code it loaded at
    startup — new skills appear only in sessions started, **or resumed**, after

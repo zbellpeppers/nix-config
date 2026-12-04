@@ -65,13 +65,13 @@ Rules:
 4. One skill per procedure. Prefer patching an existing skill over creating
    a near-duplicate; near-duplicates split routing and both lose.
 5. Write for this machine: absolute paths, real command names
-   (`agent-nix-rebuild`, `./rebuild.xsh`, `pi -e …`), not placeholders.
+   (`agent-nix-rebuild`, `./rebuild.sh`, `pi -e …`), not placeholders.
 
 ## After creating/editing
 
 1. `git add -N <new files>` in `~/nix-config` (never commit).
 2. `agent-nix-rebuild build` — inert validation.
-3. Human runs `./rebuild.xsh` to activate; then `/reload` in an active pi
+3. Human runs `./rebuild.sh` to activate; then `/reload` in an active pi
    session (skill changes only reach the live dir after the rebuild).
 4. Verify: skill appears in the startup skill list; force-load with
    `/skill:<name>` to test the body.

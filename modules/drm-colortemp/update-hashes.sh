@@ -38,10 +38,10 @@ cleanup() {
     fi
     rm -rf "$tmp_dir"
 }
-# trap, not `defer`: in shed 0.49.1, `defer` makes a later
-# `$(... | ...)` command-substitution subshell panic
-# (src/eval/parse/ast.rs:138, "Id does not match Ast"). `trap ... EXIT`
-# is the documented standard cleanup pattern and is unaffected.
+# trap, not `defer`: in shed 0.49.1, `defer` + a later `$(... | ...)`
+# command substitution panics (src/eval/parse/ast.rs:138, "Id does not
+# match Ast") or silently runs the deferred body inside the substitution.
+# `trap ... EXIT` is the documented standard cleanup pattern, unaffected.
 trap cleanup EXIT
 
 cd "$repo" || exit 1

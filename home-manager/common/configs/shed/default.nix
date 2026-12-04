@@ -1,8 +1,8 @@
-# shed — POSIX shell migration target from xonsh.
+# shed — POSIX shell for all repo scripting (xonsh migration complete).
 # Enabled via the upstream home-manager module (wired in hosts/default.nix
 # overlays for pkgs.shed). Renders ~/.config/shed/shedrc from the options
-# below. Login shell (users.users.zachary.shell) stays xonsh until the .xsh
-# scripts are ported and tested; shed is available alongside it meanwhile.
+# below. zachary's login shell is bash (queen's stays xonsh); every repo
+# script runs on shed, including the rebuild wrappers aliased below.
 #
 # Revived from the pre-removal config (commit c19c7d9^,
 # home-manager/common/configs/shed/default.nix), updated to match the
@@ -88,12 +88,12 @@
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
       # NixOS (aliases.xsh "OS Specific -> Nixos")
-      nrt = "/home/zachary/nix-config/rebuild.xsh test";
-      nrs = "/home/zachary/nix-config/rebuild.xsh switch";
-      nrb = "/home/zachary/nix-config/rebuild.xsh boot";
-      nrbd = "/home/zachary/nix-config/rebuild.xsh dry-build";
-      nrba = "/home/zachary/nix-config/rebuild.xsh dry-activate";
-      nrbr = "/home/zachary/nix-config/rebuild.xsh dry-run";
+      nrt = "/home/zachary/nix-config/rebuild.sh test";
+      nrs = "/home/zachary/nix-config/rebuild.sh switch";
+      nrb = "/home/zachary/nix-config/rebuild.sh boot";
+      nrbd = "/home/zachary/nix-config/rebuild.sh dry-build";
+      nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
+      nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
       upplasma = "/home/zachary/nix-config/plasma-update.xsh";
     };

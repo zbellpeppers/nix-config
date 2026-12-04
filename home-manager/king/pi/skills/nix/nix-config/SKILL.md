@@ -21,7 +21,7 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.xsh` — human activation entrypoint
+- `rebuild.sh` — human activation entrypoint
 
 ## Eval smoke test & follows
 
@@ -84,13 +84,13 @@ hard way:
   `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>`
   - `build`, `dry-build` are inert validation — no activation
   - `test`/`dry-activate` build and/or activate a new generation — run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`), ask first
-- Human activation: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
 
 ## Conventions
 
-- Shell: login shell is **bash** (verified via `getent passwd zachary` — don't assume xonsh); agent sessions and repo scripting run on **xonsh** (`#!/usr/bin/env xonsh`); don't introduce fish scripts. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history) is the adopted migration target: flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/king/shed/default.nix`. xonsh stays the scripting fallback until each `.xsh` script is ported to shed and tested; keep xonsh working throughout. shed quirk: `try {…}; catch "…"` one-liners misparse under `shed -c` (interactive works).
+- Shell: login shell is **bash** (verified via `getent passwd zachary` — don't assume xonsh); repo scripting runs on **shed** (`#!/usr/bin/env shed`) — the xonsh migration completed 2026-12; don't introduce fish or new xonsh scripts. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. xonsh stays as queen's login shell and an emergency fallback; `plasma-update.xsh` is the only unported script. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (skill `shell-scripting`, pitfall 20).
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.

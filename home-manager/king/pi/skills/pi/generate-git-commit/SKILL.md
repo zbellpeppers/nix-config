@@ -7,7 +7,7 @@ description: "Use when asked for a git commit message or a one-line summary of c
 
 Produce ONE concise, descriptive commit line for the current changes in
 `~/nix-config`. This skill only *generates* the message — never commit,
-push, or run `./rebuild.xsh` (those are human actions; switch/boot commit
+push, or run `./rebuild.sh` (those are human actions; switch/boot commit
 themselves).
 
 ## Procedure

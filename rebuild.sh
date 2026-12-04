@@ -24,6 +24,7 @@ is_diff_command() {
 
 # boot stages the next system here until reboot
 get_current_system() {
+    local target
     if [ "$1" = "boot" ]; then
         target="/nix/var/nix/profiles/next-system"
     else

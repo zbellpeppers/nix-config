@@ -19,7 +19,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 | `sudo /etc/agent-nix-rebuild dry-activate` | sudo (NOPASSWD) | **PRIMARY verification.** Full eval + build + the dry-activate phase of switch-to-configuration: shows exactly what would change, activates nothing. Pre-authorized. |
 | `agent-nix-rebuild build` | rootless | Inspecting generated artifacts: the toplevel tree, bins, units, etc/ entries. Also a quick eval+store check. |
 | `sudo /etc/agent-nix-rebuild test` | sudo (NOPASSWD) | **This host has no VM: `test` does a FULL SWITCH on the live system but creates NO boot entry** — if it goes very badly, a reboot still lands on the previous generation. That safety property is exactly why it is consent-gated: it can brick the *session*, not the *boot*. **Only with the user's expressed consent for that specific run** — never self-authorize. |
-| `./rebuild.xsh` (nrs/nrt/nrb) | human | Real activation (switch/test/boot). Never from an agent session. |
+| `./rebuild.sh` (nrs/nrt/nrb) | human | Real activation (switch/test/boot). Never from an agent session. |
 
 ## Verifying a change (default flow)
 
@@ -28,7 +28,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 2. Run `sudo /etc/agent-nix-rebuild dry-activate` — the primary check. A clean dry-activate (no errors, sensible "would change" list) is the definition of done for a config change. It activates nothing and leaves /etc/nixos untouched.
 3. Use `agent-nix-rebuild build` when you need to INSPECT what was generated: it leaves a `~/nix-config/result` symlink (gitignored) pointing at the toplevel. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' ~/nix-config/result` finds the artifacts (unit files, etc/ entries, bins). Zero hits where a change should land = the change is not in effect.
 4. Escalate to `test` only when the user explicitly consents to a test run for this change (e.g. "run test"), and say so when you do.
-5. None of this is activation. The live system stays on the current generation until a human runs `./rebuild.xsh` (switch/boot also commit and push). Never activate, commit, or push from the sandbox.
+5. None of this is activation. The live system stays on the current generation until a human runs `./rebuild.sh` (switch/boot also commit and push). Never activate, commit, or push from the sandbox.
 
 ## Sudo quirks
 
@@ -44,4 +44,4 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 - This box's Nix (fork) `builtins.getFlake` does not expose standard flake attributes (`.inputs`/`.name` fail). To find the current system's nixpkgs source: `nix path-info -rS /run/current-system | grep -oE '/nix/store/[a-z0-9]+-source'`.
 - Store path lookup by name: `fd -H 'pattern' /nix/store` (sub-second to ~9s, always current). plocate is not in the config. Never `find /nix/store` — the tree is huge and the scan hangs until the user aborts.
 - `nix eval --raw` is unreliable for list/attrset options (`environment.shells`, `environment.systemPackages`) — it can come back empty. Use `nix eval --json ~/nix-config#nixosConfigurations.king.config.<attr> | jq -r '.[]'` to confirm a package or shell actually landed, and inspect rendered /etc files in the built toplevel (see step 3).
-- `agent-nix-rebuild build` builds the **system** side only; home-manager outputs (e.g. `~/.pi/agent/mcp.json`) are NOT in the built tree — they render only when the human runs `./rebuild.xsh`. Don't hunt the store for a home-side artifact after `build`; the clean build plus the repo diff is the check.
+- `agent-nix-rebuild build` builds the **system** side only; home-manager outputs (e.g. `~/.pi/agent/mcp.json`) are NOT in the built tree — they render only when the human runs `./rebuild.sh`. Don't hunt the store for a home-side artifact after `build`; the clean build plus the repo diff is the check.

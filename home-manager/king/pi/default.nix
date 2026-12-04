@@ -89,7 +89,6 @@
         "npm:@juicesharp/rpiv-todo"
         "npm:@juicesharp/rpiv-workflow"
         "npm:@juicesharp/rpiv-btw"
-        "npm:pi-hermes-memory"
         "npm:pi-soul"
         "npm:@amaster.ai/pi-memory-mem0"
       ];
@@ -103,7 +102,6 @@
         "rpiv-todo"
         "rpiv-workflow"
         "rpiv-btw"
-        "pi-hermes-memory"
         "pi-soul"
         "pi-memory-mem0"
       ];

@@ -22,14 +22,26 @@ tmp_dir="$(mktemp -d)"
 cp "$repo/$nix_file" "$tmp_dir/default.nix"
 
 success=0
+cleaned=0
 cleanup() {
+    # The EXIT trap can fire more than once (e.g. repeated Ctrl-C on a
+    # hung fetch); make cleanup idempotent so later firings don't spam
+    # "restored" messages or fail the restore cp after the first rm -rf.
+    if [ "$cleaned" = "1" ]; then
+        return 0
+    fi
+    cleaned=1
     if [ "$success" != "1" ]; then
         cp "$tmp_dir/default.nix" "$repo/$nix_file"
         echo "❌ Update aborted — original .nix file restored." >&2
     fi
     rm -rf "$tmp_dir"
 }
-defer cleanup
+# trap, not `defer`: in shed 0.49.1, `defer` + a later `$(... | ...)`
+# command substitution panics (src/eval/parse/ast.rs:138, "Id does not
+# match Ast") or silently runs the deferred body inside the substitution.
+# `trap ... EXIT` is the documented standard cleanup pattern, unaffected.
+trap cleanup EXIT
 
 cd "$repo" || exit 1
 
@@ -48,7 +60,9 @@ fi
 url="$(printf '%s' "$raw_url" | sed -E "s|\\\$\{[^}]*\}|$version|g")"
 
 echo "1/1 Fetching src hash for v$version (nix-prefetch-url)…"
-url_out="$(nix-prefetch-url --print-path "$url" 2>&1)"
+# timeout: nix-prefetch-url has none of its own; a stalled GitHub fetch
+# would otherwise hang the script until killed by hand.
+url_out="$(timeout 120 nix-prefetch-url --print-path "$url" 2>&1)"
 src_path="$(echo "$url_out" | tail -n1)"
 if [ -z "$src_path" ] || [ ! -e "$src_path" ]; then
     echo "❌ nix-prefetch-url failed for $url" >&2
@@ -61,6 +75,12 @@ if [ -z "$src_hash" ]; then
     exit 1
 fi
 sed -i -E "s|^([[:space:]]*)hash = \"[^\"]*\";|\1hash = \"$src_hash\";|" "$nix_file"
+# Verify the sed actually matched: without this, a changed hash-line format
+# would let the script claim success while leaving the old hash in place.
+grep -qF "hash = \"$src_hash\";" "$nix_file" || {
+    echo "❌ sed did not update the hash in $nix_file (format changed?)" >&2
+    exit 1
+}
 
 success=1
 

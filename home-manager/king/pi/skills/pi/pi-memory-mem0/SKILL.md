@@ -55,4 +55,4 @@ Mem0 semantic memory for pi on king. Wired in `home-manager/king/pi/default.nix`
 2. **In-pi**: `/mem0 status` in a **new** session — a running session never
    sees a newly installed extension (extensions load at session start).
 3. Config edits reach the live `settings.json` only after
-   `./rebuild.xsh` + `systemctl --user restart pi-web`.
+   `./rebuild.sh` + `systemctl --user restart pi-web`.

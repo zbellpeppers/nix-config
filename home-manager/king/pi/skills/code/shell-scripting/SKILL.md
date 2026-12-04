@@ -1,13 +1,13 @@
 ---
 name: shell-scripting
-description: "Use when writing shed shell scripts — king's POSIX shell and migration target from xonsh. Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, porting xonsh/.xsh to shed, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
+description: "Use when writing shed shell scripts — king's POSIX shell for all repo scripting (xonsh migration complete). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, porting xonsh/.xsh to shed, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
 ---
 
 # shed Shell Scripting
 
 ## When to Use
 
-- Writing a new shell script on king. **shed is the adopted migration target**; new scripts go to shed, xonsh stays only as a back-up until the remaining `.xsh` scripts are ported.
+- Writing a shell script on king. **shed is king's script shell** — the xonsh migration is complete; xonsh remains only as the `queen` user's login shell and an emergency fallback.
 - Porting a bash/POSIX/xonsh script to shed, or debugging one that misbehaves under shed.
 - Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 
@@ -19,7 +19,7 @@ Verified against **shed 0.49.1** on king (live runs + the help pages shipped in 
 - Invocation: `shed script args...`, `shed -c 'code'`, `shed -s` (stdin), `--no-rc`, `--rc-path PATH`.
 - rc files: shed sources **both** `/etc/shed/shedrc` (NixOS module) and `~/.config/shed/shedrc` (home-manager, managed at `home-manager/common/configs/shed/default.nix`). It does **not** source `/etc/profile` — `/run/wrappers/bin` (setuid sudo wrappers) is prepended by hand in the HM rc. Scripts must not depend on rc state.
 - `shed help <topic>` needs an interactive TTY — it fails non-interactively (`Failed to open 'help'`). Offline/scripted reading: the same pages ship as text at `<pkg>/share/shed/help/*.txt` — resolve with `readlink -f "$(command -v shed)"` → `../share/shed/help` (store path rots on rebuild; re-resolve). Topics: `scripting`, `builtin`, `commands`, `redirect`, `param`, `arith`, `variables`, `glob`, `compat` (extensions + deviations catalog), `tips`, `functions`, `jobs`, `ex`, `prompt`, `keybinds`, `autocmd`, `socket`.
-- No syntax-check/lint mode was found (no `-n` behavior). Parse errors surface at run time — smoke-test every script (`shed --no-rc script.xsh ...` equivalent: run it and check the exit status).
+- No syntax-check/lint mode was found (no `-n` behavior). Parse errors surface at run time — smoke-test every script (`shed --no-rc script.sh ...` equivalent: run it and check the exit status).
 
 ## Anatomy of a script
 
@@ -73,6 +73,7 @@ foo() {
 ```
 
 - Fires when the **current scope** exits: function body, brace group, compound-command body, or shell top level. LIFO order.
+- **shed 0.49.1 bug — never combine `defer` with piped command substitutions**: a later `$(a | b)` after a `defer` either panics the subshell (`ast.rs:138, "Id does not match Ast"`) or runs the deferred body *inside* the substitution, capturing its output into your variable. A direct `a | b` pipe before a top-level defer can also panic at scope exit. `trap ... EXIT` is unaffected — use it for cleanup in any script that pipes (see `modules/*/update-hashes.sh`).
 - **Expansion is eager** — the body captures values at registration time. For lazy (trigger-time) capture wrap in eval: `defer eval 'echo "$x"'`.
 - Inside a loop body, a defer fires **each iteration**, not at loop end.
 - A failing deferred command does not abort the scope; for fatal cleanup: `defer { cleanup || exit 1; }`.
@@ -185,6 +186,7 @@ re="^([0-9]+)-([a-z]+)$"
 17. **`exit` inside a defer skips the rest of the defer stack** (deliberate hard stop; EXIT trap still runs).
 18. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
 19. **Standalone `split` is gone** — the help pages still show `split : "$PATH" | ...` examples, but it now raises `split has been replaced; use 'str split' instead`. The delimiter is a **flag**, not a positional: `str split -d : "$PATH"` (the bare `str split : "x:y"` form misbehaves).
+20. **`defer` + pipes = panic or silent corruption (0.49.1)** — `defer` followed by any `$(... | ...)` panics (`ast.rs:138`) or executes the deferred body inside the substitution (its output lands in your variable, and cleanup like `rm -rf` runs early); even a bare `a | b` before a top-level defer can panic at exit. Use `trap cleanup EXIT` instead — verified unaffected.
 
 ## Reference
 
@@ -195,11 +197,12 @@ re="^([0-9]+)-([a-z]+)$"
 
 ## xonsh fallback note
 
-xonsh is still king's login shell and what agent sessions run on until the
-remaining `.xsh` scripts are ported. This skill was deliberately rewritten
-shed-focused (user direction, 2026-12); the earlier xonsh scripting notes
-(no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults, `$(...)` keeps
-trailing newlines, write a bash shim for `"$@"` pass-through) are not
-covered here — recover them from this file's git history (`git show
-8d9b560:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`, the
-last pre-rewrite commit) before debugging an `.xsh` script.
+The xonsh→shed migration is complete (2026-12): every repo script runs on
+shed. The old `.xsh` copies were removed (only `plasma-update.xsh` remains,
+pending a shed port); xonsh remains installed as the `queen` user's login
+shell and an emergency fallback. The earlier xonsh
+scripting notes (no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults,
+`$(...)` keeps trailing newlines, write a bash shim for `"$@"`
+pass-through) are not covered here — recover them from this file's git
+history (`git show 8d9b560:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`,
+the last pre-rewrite commit) if an `.xsh` script ever resurfaces.

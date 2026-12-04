@@ -1,6 +1,6 @@
 # exiled-exchange (https://github.com/Kvan7/Exiled-Exchange-2) — Path of
 # Exile 2 trading app for price checking.
-# Update: bump `version`, then run modules/exiled-exchange/update-hashes.xsh
+# Update: bump `version`, then run modules/exiled-exchange/update-hashes.sh
 # (fetches the AppImage hash, no build). Watch for: desktop file / icon paths
 # in extraInstallCommands and the AppImage layout.
 

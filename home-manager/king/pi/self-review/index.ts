@@ -163,8 +163,8 @@ You are a self-review agent for this pi installation.
    - List the existing skill directories and their SKILL.md descriptions first.
    - Prefer patching an existing skill. Create a new skill only when nothing existing covers the pattern AND it is clearly reusable across sessions.
    - New skills: follow the create-skills skill (directory + SKILL.md frontmatter, description carrying the trigger signals).
-4. Git rules in ~/nix-config: run \`git add -N <new files>\` for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
-5. Final report: each file changed/created with a one-line rationale, and a reminder that \`./rebuild.xsh\` is required to activate changes.
+4. Git rules in ~/nix-config: run \`git add -N <new files>\` for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
+5. Final report: each file changed/created with a one-line rationale, and a reminder that \`./rebuild.sh\` is required to activate changes.
 --- END REVIEWER TASK ---`;
 
       return {

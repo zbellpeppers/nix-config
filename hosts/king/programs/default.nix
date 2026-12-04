@@ -6,7 +6,7 @@
 let
   # agent-nix-rebuild: the agent's rebuild entry point — build/dry-build only,
   # runs as root via the NOPASSWD rule below; switch/boot stay human-only
-  # (./rebuild.xsh), no git commit stage.
+  # (./rebuild.sh), no git commit stage.
   # Thin bash wrapper (reliable $@ forwarding) around the shed script, so
   # edits to agent-nix-rebuild.sh land without a rebuild. shed is on the
   # system PATH via the shed NixOS module (pkgs.shed in environment.shells).
@@ -44,7 +44,7 @@ in
     }
   ];
   programs = {
-    # shed: POSIX shell migration target from xonsh (see flake.nix input).
+    # shed: POSIX shell for all repo scripting, migrated from xonsh (see flake.nix input).
     # Enabled here, not in the hosts/default.nix registry — registry lists
     # modules, host policy lives here.
     shed.enable = true;

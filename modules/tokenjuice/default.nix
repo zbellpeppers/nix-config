@@ -2,7 +2,7 @@
 # output reduction. The npm tarball ships a prebuilt dist/ with no runtime
 # deps (every dep in package.json is a devDependency), so a plain wrapper over
 # dist/cli/main.js avoids vendored npm lock machinery.
-# Update: bump `version`, then run modules/tokenjuice/update-hashes.xsh.
+# Update: bump `version`, then run modules/tokenjuice/update-hashes.sh.
 # Watch for: bin path (package.json → bin) and dist/ layout changes.
 
 {

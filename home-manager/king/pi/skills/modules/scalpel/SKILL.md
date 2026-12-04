@@ -43,7 +43,7 @@ list before trusting `extraPkgs`.
 ## How to update
 
 1. Bump `version`.
-2. Run `modules/scalpel/update-hashes.xsh` — fetches the AppImage hash
+2. Run `modules/scalpel/update-hashes.sh` — fetches the AppImage hash
    (nix-prefetch-url, no build) and writes it back.
 3. Watch for: desktop file / icon paths in `extraInstallCommands` and the
    AppImage layout.

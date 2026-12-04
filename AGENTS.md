@@ -10,7 +10,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- Login shell is **bash**; agent sessions and repo scripting run on **xonsh** (`#!/usr/bin/env xonsh`, skill `shell-scripting`). **shed** (POSIX shell, modal line editor) is the adopted migration target — new scripts go to shed where practical; xonsh stays as the fallback until the `.xsh` scripts are ported (config: `home-manager/king/shed/default.nix`).
+- Login shell is **bash**; repo scripting runs on **shed** (`#!/usr/bin/env shed`, skill `shell-scripting`) — the xonsh migration is complete. Only `plasma-update.xsh` remains on xonsh (no shed port yet); xonsh is also kept as queen's login shell and an emergency fallback (shed config: `home-manager/common/configs/shed/default.nix`).
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data
@@ -23,7 +23,7 @@ For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill
 - Don't ask what this file, the repo, or the environment already answer.
 - **Sudo from agent sessions: only the pre-authorized rebuild path.** The store `sudo` binary is broken (immutable store, no setuid); use the setuid wrapper `/run/wrappers/bin/sudo` by full path. `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|dry-activate>` is NOPASSWD and pre-authorized. Any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
 - **Verify config changes with `agent-nix-rebuild`**: for minor edits, the fast smoke test is `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in the repo (~9 s) — catches syntax, import, option-name/type errors without building (not build failures). Do NOT use `nix flake check` on this box (fork queues build closures; `--no-build` fails on stale drv paths). Then `dry-activate` (via `/run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate`, NOPASSWD) is the **primary** verification — pre-authorized, activates nothing. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `test` is **only with the user's expressed consent for that specific run**. Details: skill `nix-verify`.
-- **NEVER commit** to the repo. New files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. Push and activation need direct instruction (human: `./rebuild.xsh`).
+- **NEVER commit** to the repo. New files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. Push and activation need direct instruction (human: `./rebuild.sh`).
 - **Delegate, don't serialize**: for 3+ independent subtasks, use the `subagent` tool (pi-subagents) in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
 
 ## Output style

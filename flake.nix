@@ -44,8 +44,8 @@
 
     # ---- shells ----------------------------------------------------------
     # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
-    # autocmds. Migration target from xonsh; xonsh stays installed as a
-    # fallback until the .xsh scripts are ported and tested.
+    # autocmds. Shell for all repo scripting (xonsh migration complete);
+    # xonsh stays installed as queen's login shell and an emergency fallback.
     # NOTE: nixpkgs deliberately pinned to d2339023 (shed repo's own lock
     # rev), NOT following ours: shed's rusqlite "bundled" sqlite fails to
     # link against current nixpkgs's toolchain (rust-lld: unable to find
