@@ -4,45 +4,44 @@
   ...
 }:
 let
+  lib = nixpkgs.lib;
   modules = import ../modules;
+
+  # Machine-independent nixpkgs policy (was an inline module in mkHost).
+  nixpkgsPolicy = {
+    nixpkgs.config.allowUnfree = true;
+    nixpkgs.config.permittedInsecurePackages = [
+      "pnpm-10.29.2"
+      "electron-41.10.7" # Needed for trilium-desktop
+    ];
+  };
+
   mkHost =
     {
       hostname,
       username,
       system ? "x86_64-linux",
       desktop ? null,
-      extraModules ? [ ],
       overlays ? [ ],
+      extraModules ? [ ],
     }:
+    assert lib.assertMsg (builtins.pathExists ../hosts/${hostname}) ''
+      hosts/${hostname}/ does not exist (or is not tracked by git yet —
+      run `git add -N hosts/${hostname}`)
+    '';
     nixpkgs.lib.nixosSystem {
       inherit system;
 
       specialArgs = {
-        inherit
-          inputs
-          desktop
-          hostname
-          modules
-          ;
-      }
-      // modules;
+        inherit inputs hostname desktop modules;
+      };
 
       modules = [
+        nixpkgsPolicy
+        { nixpkgs.overlays = overlays; }
+
         ../hosts/${hostname}
         ../system
-
-        {
-          nixpkgs = {
-            config = {
-              allowUnfree = true;
-              permittedInsecurePackages = [
-                "pnpm-10.29.2"
-                "electron-41.10.7" # Needed for trilium-desktop
-              ];
-            };
-            inherit overlays;
-          };
-        }
 
         {
           home-manager = {
@@ -50,11 +49,12 @@ let
             useUserPackages = true;
             backupFileExtension = "bak";
             users.${username} = {
-              imports = [
-                ../home-manager/${hostname}
-                inputs.zed-extensions.homeManagerModules.default
-              ]
-              ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
+              imports =
+                [
+                  ../home-manager/${hostname}
+                  inputs.zed-extensions.homeManagerModules.default
+                ]
+                ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
             extraSpecialArgs = {
               inherit inputs desktop hostname;
@@ -62,35 +62,42 @@ let
           };
         }
       ]
-      ++ nixpkgs.lib.optional (desktop != null) ../desktop-envs/${desktop}/host.nix
+      ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/host.nix
       ++ extraModules;
     };
-in
-{
-  king = mkHost {
-    hostname = "king";
-    username = "zachary";
-    desktop = "cosmic";
 
-    overlays = [
-      inputs.nix-cachyos-kernel.overlays.pinned
-      inputs.zed-extensions.overlays.default
-    ];
+  # ---- host registry -----------------------------------------------------
+  # One entry per machine. Everything machine-specific lives here or under
+  # hosts/<hostname>/; the factory above stays generic.
+  hosts = {
+    king = {
+      hostname = "king";
+      username = "zachary";
+      desktop = "cosmic";
 
-    extraModules = [
-      inputs.nur.modules.nixos.default
-      inputs.home-manager.nixosModules.home-manager
-      inputs.nix-flatpak.nixosModules.nix-flatpak
-      inputs.ragenix.nixosModules.default
-      {
-        environment.systemPackages = [
-          inputs.ragenix.packages.x86_64-linux.default
-        ];
-      }
-      inputs.globalprotect-openconnect.nixosModules.default
-      {
-        programs.globalprotect-openconnect.enable = true;
-      }
-    ];
+      overlays = [
+        inputs.nix-cachyos-kernel.overlays.pinned
+        inputs.zed-extensions.overlays.default
+      ];
+
+      extraModules = [
+        inputs.nur.modules.nixos.default
+        inputs.home-manager.nixosModules.home-manager
+        inputs.nix-flatpak.nixosModules.nix-flatpak
+        inputs.ragenix.nixosModules.default
+        {
+          environment.systemPackages = [
+            inputs.ragenix.packages.x86_64-linux.default
+          ];
+        }
+        inputs.globalprotect-openconnect.nixosModules.default
+        # TODO: move this enable into hosts/king/programs/ (or network/) so
+        # the registry only lists modules, never host policy.
+        {
+          programs.globalprotect-openconnect.enable = true;
+        }
+      ];
+    };
   };
-}
+in
+lib.mapAttrs (_: mkHost) hosts

@@ -70,7 +70,12 @@ is never loaded.
    for secrets (pi resolves `!...` apiKey-style values via shell).
    Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
    `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
-   pi's spawn PATH does not include `~/.local/bin`.
+   pi's spawn PATH does not include `~/.local/bin`. Such binaries are
+   **not nix-managed and can vanish** (`~/.local/bin` may be wiped or never
+   created); when an MCP server is "broken", `ls` its absolute `command`
+   path first — a missing binary fails every spawn silently. Fix: re-run
+   `uv tool install <pkg>` (restores the symlink; nothing to rebuild —
+   mcp.json is unchanged). If it recurs, package it via nix for durability.
    Multi-value secret: one ragenix secret file containing both values
    (sourceable `export VAR=...` lines), not one secret per value.
    `!grep VAR /run/agenix/<secret> | cut -d= -f2` is format-agnostic — it

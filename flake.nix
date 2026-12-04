@@ -2,8 +2,10 @@
   description = "Beppers personal flake";
 
   inputs = {
+    # ---- base ----------------------------------------------------------
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # ---- home-manager stack ---------------------------------------------
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -20,14 +22,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
-
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    globalprotect-openconnect.url = "github:yuezk/GlobalProtect-openconnect";
+    zed-extensions = {
+      url = "github:SwornSystems/nix-zed-extensions";
+      inputs.nixpkgs.follows = "nixpkgs"; # NEW
+    };
+
+    # ---- host tooling ----------------------------------------------------
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
     ragenix.url = "github:yaxitech/ragenix";
 
@@ -36,16 +42,35 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-
-    zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions";
+    globalprotect-openconnect = {
+      url = "github:yuezk/GlobalProtect-openconnect";
+      inputs.nixpkgs.follows = "nixpkgs"; # NEW
     };
+
+    # ---- kernel ----------------------------------------------------------
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 
   outputs =
     { nixpkgs, ... }@inputs:
+    let
+      hosts = import ./hosts { inherit inputs nixpkgs; };
+    in
     {
-      nixosConfigurations = import ./hosts { inherit inputs nixpkgs; };
+      nixosConfigurations = hosts;
+
+      # Evaluation-only smoke test: `nix flake check` fails on any module
+      # error (bad option, missing import, type clash) without building.
+      checks.x86_64-linux.eval =
+        let
+          drvPaths = nixpkgs.lib.concatStringsSep "\n" (
+            nixpkgs.lib.attrValues (
+              nixpkgs.lib.mapAttrs (_: cfg: cfg.config.system.build.toplevel.drvPath) hosts
+            )
+          );
+        in
+        nixpkgs.runCommandNoCC "nixos-eval-check" { } ''
+          echo "${drvPaths}" > $out
+        '';
     };
 }
