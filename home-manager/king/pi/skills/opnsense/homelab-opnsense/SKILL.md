@@ -117,6 +117,14 @@ them through one object at a time.
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.
   Don't conclude "endpoint doesn't exist" from that; the dispatcher is up.
+- **A dead key pair is a 401, not a 404**: if the key/secret was deleted or
+  rotated on the router side, HTTP Basic auth fails with `{"status":401,
+  "message":"Authentication Failed"}` on *every* endpoint — including the
+  previously known-good `/api/acmeclient/certificates/search`. Test that
+  endpoint as a canary before debugging a specific controller. A fresh mtime
+  on `/run/agenix/opnsense_api` doesn't prove the key is live. Recovery:
+  user regenerates the key (GUI → System → Access → Users), then update
+  `secrets/opnsense_api.age` + rebuild.
 - **The web GUI/API do not bind the router's loopback.** Probing
   `https://127.0.0.1:<gui-port>` from an ssh session returns 000 even when
   the service is healthy — probe the LAN address (192.168.5.1) from king

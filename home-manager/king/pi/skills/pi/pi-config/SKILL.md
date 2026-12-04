@@ -145,3 +145,14 @@ is never loaded.
    `notifications/initialized` → `tools/list` (id 2). A banner-on-stderr +
    immediate exit means a startup crash (missing env vars); read the full
    stderr, not the banner.
+
+## Tool quirks of the configured MCP servers
+
+- **github-mcp-server requires an explicit `method` argument on every
+  tool call** (e.g. `mcp__github__issue_read` with `method: "get"`);
+  omitting it fails with `Validation failed … method: missing`.
+- **searxng's duckduckgo engine is routinely CAPTCHA-blocked** — results
+  carry a "Some search engines were unavailable: duckduckgo (CAPTCHA)"
+  banner; treat rankings as partial. Ambiguous single terms pull noise
+  (e.g. "cosmic" → Hubble / Cosmic Cube / parallel-computing PDFs) — add
+  qualifying words to the query.

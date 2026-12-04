@@ -27,8 +27,20 @@ those (`tool_search` for `opn_*`).
   /conf/config.xml.)
 - Auth: **HTTP Basic** with the API key/secret
   (`Authorization: Basic base64(key:secret)`). NOT the X-Auth-Key/HMAC
-  scheme — HMAC-signed requests just 404.
+  scheme — HMAC-signed requests just 404. Build the header with newlines
+  stripped (`printf '%s:%s' "$KEY" "$SECRET" | base64 -w0 | tr -d '\n'`):
+  a stray newline splits the `-H` argument and curl falls back to an
+  interactive "Enter host password" prompt that hangs non-interactive calls.
 - Credentials: `/run/agenix/opnsense_api` (ragenix; plain `KEY=value` lines).
+- **Dead key pair → 401 everywhere**: if the key/secret was deleted or
+  rotated on the router side, every endpoint answers HTTP 401 with
+  `{"status":401,"message":"Authentication Failed"}` — including the
+  known-good `/api/acmeclient/certificates/search`. Rule out controller vs
+  credential problems by hitting that ACME canary endpoint first. A fresh
+  mtime on `/run/agenix/opnsense_api` does NOT prove the key is live — the
+  file can be re-encrypted around a dead key. Fix path: user regenerates the
+  key in the OPNsense GUI (System → Access → Users), then update
+  `secrets/opnsense_api.age` and rebuild.
 - Action names are **all lowercase**: `searchhttpserver`, `addhttpserver`,
   `delhttpserver/<uuid>` (POST), `setupstreamserver`, `addupstream`,
   `addlocation`, … per item: `search/get/add/del/set` + item name.
