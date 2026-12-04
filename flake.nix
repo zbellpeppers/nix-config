@@ -70,18 +70,13 @@
     {
       nixosConfigurations = hosts;
 
-      # Evaluation-only smoke test: `nix flake check` fails on any module
-      # error (bad option, missing import, type clash) without building.
-      checks.x86_64-linux.eval =
-        let
-          drvPaths = nixpkgs.lib.concatStringsSep "\n" (
-            nixpkgs.lib.attrValues (
-              nixpkgs.lib.mapAttrs (_: cfg: cfg.config.system.build.toplevel.drvPath) hosts
-            )
-          );
-        in
-        nixpkgs.runCommandNoCC "nixos-eval-check" { } ''
-          echo "${drvPaths}" > $out
-        '';
+      # Fast eval smoke test (no flake `checks` output on purpose): this Nix
+      # fork's derivationStrict validates embedded store paths, so any check
+      # that embeds a toplevel drvPath fails whenever the config is newer than
+      # the last build. Use instead (~9 s, pure eval, catches syntax/import/
+      # option-name/type errors; not build failures):
+      #   nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath
+      # Never plain `nix flake check` here: its build phase queues closures
+      # (observed 67 GiB fetch plan).
     };
 }

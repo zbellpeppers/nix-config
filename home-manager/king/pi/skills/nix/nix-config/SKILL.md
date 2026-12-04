@@ -15,7 +15,7 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Layout
 
-- `flake.nix` — inputs (grouped by role, each with `nixpkgs.follows` where upstream carries a nixpkgs input) + `nixosConfigurations = hosts` + `checks.x86_64-linux.eval`
+- `flake.nix` — inputs (grouped by role, each with `nixpkgs.follows` where upstream carries a nixpkgs input) + `nixosConfigurations = hosts`. Deliberately **no `checks` output**: this Nix fork's `derivationStrict` validates embedded store paths, so a check embedding a toplevel drvPath fails whenever the config is newer than the last build ("path ... is not valid").
 - `hosts/default.nix` — the flake's entry factory: `mkHost` + a `hosts` registry attrset (one entry per machine). Adding a machine = one registry entry + `hosts/<hostname>/`; an eval-time assert fails if the dir is missing/untracked. Don't preemptively split `mkHost` into its own file — wait until host #2 exists (trigger-based refactor).
 - `hosts/king/` — NixOS system config for `king` (NixOS x86_64-linux)
 - `home-manager/king/` — user (home-manager) config
@@ -25,8 +25,11 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Eval smoke test & follows
 
-- `nix flake check` (or building `checks.x86_64-linux.eval`) evaluates every host's toplevel drvPath without building — a cheap pre-rebuild check that catches module errors (bad option, missing import, type clash). Run it before `dry-activate`.
+- Fast eval smoke test for minor edits (~9 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-verify` step 0.
+- After every `flake.nix` edit, syntax-check with `nix-instantiate --parse flake.nix` before evaluating. Pitfall learned the hard way: `//` on its own line after a closing `}` parses as the attrset merge operator, not a comment — keep explanatory comments inside the record.
+- In flake `outputs`, `nixpkgs` is the flake **input**, not an instantiated pkgs — use `nixpkgs.legacyPackages.<system>` for `runCommand`/`mkDerivation`. Also: `runCommandNoCC` no longer exists in current nixpkgs (use `runCommand`).
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
+- **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
 
 ## Rebuilds
 
@@ -40,7 +43,7 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Conventions
 
-- Shell is unified on **xonsh**: login shell and primary scripting language; root-level scripts use `#!/usr/bin/env xonsh`. Don't introduce fish/bash scripts.
+- Shell: login shell is **bash** (verified via `getent passwd zachary` — don't assume xonsh); agent sessions and repo scripting run on **xonsh** (`#!/usr/bin/env xonsh`); don't introduce fish scripts. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history) is the adopted migration target: flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/king/shed/default.nix`. xonsh stays the scripting fallback until each `.xsh` script is ported to shed and tested; keep xonsh working throughout. shed quirk: `try {…}; catch "…"` one-liners misparse under `shed -c` (interactive works).
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
@@ -55,5 +58,8 @@ Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calli
 For repo-wide restructuring (flake inputs, host layout):
 1. Write drafts to `~/nix-config/draft/` — originals untouched until the user approves.
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
-3. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-4. Verify with `sudo /etc/agent-nix-rebuild dry-activate`; report the "would change" list to the user.
+3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
+4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
+5. Verify with `sudo /etc/agent-nix-rebuild dry-activate`; report the "would change" list to the user.
+
+Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes.

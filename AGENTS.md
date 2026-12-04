@@ -10,7 +10,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- Shell is unified on **xonsh** (`#!/usr/bin/env xonsh`); never fish/bash. Writing scripts: skill `shell-scripting`.
+- Login shell is **bash**; agent sessions and repo scripting run on **xonsh** (`#!/usr/bin/env xonsh`, skill `shell-scripting`). **shed** (POSIX shell, modal line editor) is the adopted migration target — new scripts go to shed where practical; xonsh stays as the fallback until the `.xsh` scripts are ported (config: `home-manager/king/shed/default.nix`).
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data
@@ -19,12 +19,12 @@ For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill
 
 # Working agreements
 
-- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs (fallback when `vision_analyze` struggles); `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.
+- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs; `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.
 - Don't ask what this file, the repo, or the environment already answer.
-- **Never `sudo` from an agent session** (NoNewPrivs blocks setuid escalation); any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
-- **Verify config changes with `agent-nix-rebuild`**: `dry-activate` (via `sudo /etc/agent-nix-rebuild dry-activate`, NOPASSWD) is the **primary** verification — pre-authorized, activates nothing. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `test` is **only with the user's expressed consent for that specific run**. Details: skill `nix-verify`.
+- **Sudo from agent sessions: only the pre-authorized rebuild path.** The store `sudo` binary is broken (immutable store, no setuid); use the setuid wrapper `/run/wrappers/bin/sudo` by full path. `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|dry-activate>` is NOPASSWD and pre-authorized. Any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
+- **Verify config changes with `agent-nix-rebuild`**: for minor edits, the fast smoke test is `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in the repo (~9 s) — catches syntax, import, option-name/type errors without building (not build failures). Do NOT use `nix flake check` on this box (fork queues build closures; `--no-build` fails on stale drv paths). Then `dry-activate` (via `/run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate`, NOPASSWD) is the **primary** verification — pre-authorized, activates nothing. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `test` is **only with the user's expressed consent for that specific run**. Details: skill `nix-verify`.
 - **NEVER commit** to the repo. New files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. Push and activation need direct instruction (human: `./rebuild.xsh`).
-- **Delegate, don't serialize**: for 3+ independent subtasks, use `delegate_task` in ONE call with a `tasks` array — don't grind them inline one at a time.
+- **Delegate, don't serialize**: for 3+ independent subtasks, use the `subagent` tool (pi-subagents) in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
 
 ## Output style
 
