@@ -39,7 +39,7 @@
     settings = {
       # Model and Thinking
       defaultProvider = "radiance";
-      defaultModel = "qwen";
+      defaultModel = "qwen4";
 
       # pi-memory-mem0: embedded mode, fully local.
       # LLM (fact extraction) reuses the radiance registry provider; the
@@ -53,7 +53,9 @@
         oss = {
           llm = {
             provider = "radiance";
-            config = { model = "qwen"; };
+            config = {
+              model = "qwen4";
+            };
           };
           embedder = {
             provider = "openai";
@@ -65,7 +67,9 @@
           };
           vectorStore = {
             provider = "memory";
-            config = { dimension = 1024; };
+            config = {
+              dimension = 1024;
+            };
           };
         };
       };
