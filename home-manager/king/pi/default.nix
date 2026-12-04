@@ -11,16 +11,6 @@
   # track upstream releases without waiting on nixpkgs.
   programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
 
-  # pi-rtk-optimizer keeps its own config (not in settings.json); partial
-  # files are fine, missing keys fall back to the extension defaults.
-  home.file.".pi/agent/extensions/pi-rtk-optimizer/config.json" = {
-    text = ''
-      {
-        "showRewriteNotifications": false
-      }
-    '';
-  };
-
   programs.pi-coding-agent = {
     enable = true;
 
@@ -97,7 +87,6 @@
         "npm:@juicesharp/rpiv-btw"
         "npm:pi-hermes-memory"
         "npm:pi-soul"
-        "npm:pi-rtk-optimizer"
         "npm:@amaster.ai/pi-memory-mem0"
       ];
       extensions = [
@@ -112,7 +101,6 @@
         "rpiv-btw"
         "pi-hermes-memory"
         "pi-soul"
-        "pi-rtk-optimizer"
         "pi-memory-mem0"
       ];
     };

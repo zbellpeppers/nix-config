@@ -33,8 +33,6 @@
     python313Packages.pip
     python313Packages.pynput
     lazydocker
-    # Required by the pi-rtk-optimizer pi extension (bash command rewriting)
-    rtk
 
     # General Apps
     speedcrunch
