@@ -32,6 +32,10 @@
               id = "qwen";
               contextWindow = 200000;
             }
+            {
+              id = "qwen4";
+              contextWindow = 262144;
+            }
           ];
         };
       };
