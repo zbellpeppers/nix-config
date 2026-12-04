@@ -57,7 +57,7 @@ let
                 ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
             extraSpecialArgs = {
-              inherit inputs desktop hostname;
+              inherit inputs desktop hostname modules;
             };
           };
         }

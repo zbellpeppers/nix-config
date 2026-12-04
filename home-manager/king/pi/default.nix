@@ -1,10 +1,15 @@
 {
   lib,
   pkgs,
+  modules,
   ...
 }:
 {
   imports = [ ./skills ];
+
+  # Self-maintained pi-coding-agent package (modules registry) so the CLI can
+  # track upstream releases without waiting on nixpkgs.
+  programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
 
   # pi-rtk-optimizer keeps its own config (not in settings.json); partial
   # files are fine, missing keys fall back to the extension defaults.
