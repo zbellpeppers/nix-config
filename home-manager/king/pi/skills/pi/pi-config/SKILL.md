@@ -128,7 +128,16 @@ is never loaded.
    refreshes it.
 5. pi-web needs a service restart to pick up new settings:
    `systemctl --user restart pi-web`.
-6. **MCP servers attach at session start** — a running session never sees a
+6. **A pi-web version bump can break third-party TUI-flavored
+   extensions.** pi-web 0.21.0 switched `bindExtensions` from
+   `mode:"rpc"` to `mode:"tui"`; extensions that gate on
+   `ctx.hasUI && ctx.mode === "tui"` (e.g. pi-open-tui) then think
+   they're in a real terminal and spew mount errors ("Open TUI editor
+   is not mounted") on every event. Diagnose by grepping the pi-web
+   store bundle for `bindExtensions` / `mode:"` and comparing against
+   the previous version's bundle, and grepping the extension source for
+   `mode === "tui"` / `isTuiContext`.
+7. **MCP servers attach at session start** — a running session never sees a
    newly configured server; only a fresh session (after pi-web restart) does.
    To verify the whole chain (mcp.json → secret → binary → remote API) from
    inside a running session, spawn the server yourself and speak stdio
