@@ -1,6 +1,6 @@
 ---
 name: nix-config
-description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check'."
+description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update, reviving archived/removed config. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check', 'revive my deleted config', 'from git history', 'archive/'"
 ---
 
 # nix-config repo workflow
@@ -33,6 +33,36 @@ Personal flake monorepo at `~/nix-config`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
+
+## Reviving archived/removed config
+
+This repo's pattern for retiring config is **move to `archive/`, not
+`rm`** (e.g. hermes → `archive/hermes`). Revival procedure:
+
+1. Find the retiring commit: `git log --all --oneline --diff-filter=D
+-- '*<name>*'` catches deletions, but a move-to-archive shows as a
+   *rename* — use `git log --all --oneline -- '*<name>*'` (no filter)
+   and `git show <c> --stat=250` (wide stat shows `{old => new}` paths).
+   Check `ls archive/` first — the config may still be there intact.
+2. `git mv archive/<name> <original-path>` — keeps history as a rename;
+   the flake's git-snapshot imports then see the files tracked.
+3. Re-wire every removal point, reading the retiring commit's diff for
+   the exact lines (`git show <c> -- flake.nix hosts/ ...`): flake input
+   in `flake.nix`, HM import (`home-manager/<host>/default.nix`), and in
+   `hosts/default.nix` the user's `imports` module, the overlay, and any
+   `nixosModules` entry.
+4. Regenerate pruned lock entries: `nix flake lock --update-input
+   <name>`, then the eval smoke test.
+5. Post-revival checks: service `enable = true` (not left dormant),
+   required agenix secrets still declared (`hosts/<host>/secrets/
+   default.nix` + `secrets/*.age` on disk — `/run/agenix/` itself is not
+   listable without root), and grep for stale references to the old
+   path (`rg -n 'archive/<name>'`) — comments/docs still point at
+   `archive/` until fixed.
+
+Pitfall: the retiring commit's diff shows the file as it was *then* —
+anchor edits on the **current** file content (re-read or `rg -n` first),
+surrounding lines often moved since.
 
 ## Rebuilds
 

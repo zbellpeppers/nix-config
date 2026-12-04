@@ -32,6 +32,8 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.6";
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";

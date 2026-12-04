@@ -42,6 +42,29 @@ Complements the `pi-config` skill (the map); this is the procedure.
    (e.g. `/rtk verify`, `/rtk show`).
 8. `git add -N` new files; never commit/push (human-only).
 
+## Removal (full procedure)
+
+Removing takes three surfaces, not one:
+
+1. **Repo** — `home-manager/king/pi/default.nix`: drop the `packages`
+   entry, the `extensions` entry, and any `config.json` home.file block.
+   If the extension depended on an external binary, drop it from
+   `home.packages` (`home-manager/common/default.nix`). Watch for
+   look-alike options: `security.rtkit.enable` is RealtimeKit, unrelated
+   to anything named `rtk*` — check what an option actually controls
+   before touching it.
+2. **Live, immediate (no rebuild needed)** — `pi uninstall npm:<name>`
+   removes the npm module; also `rm -rf ~/.pi/agent/extensions/<name>/`
+   if the extension dropped a live directory there.
+3. **Stale-by-design**: `~/.pi/agent/settings.json` is a store symlink
+   and keeps listing the extension until the next `./rebuild.xsh` —
+   worst case a load warning in the current/next session. Harmless.
+
+Verify after removal: `command -v <bin>` returns nothing, and run one
+command the extension used to intercept and confirm raw output (e.g.
+after removing rtk: `git log --oneline | wc -l` prints the true count,
+no capped banner).
+
 ## Pitfalls
 
 - **Extensions with an external backend** (memory stores, LLM/embedding
@@ -73,5 +96,5 @@ Complements the `pi-config` skill (the map); this is the procedure.
   `settings` (VC: `compaction = { enabled = false; }`) or two compaction
   flows compete — startup warning: "replaces built-in auto-compact; disable
   auto-compact to avoid competing compaction flows".
-- Removing an extension: drop BOTH array entries; the npm install under
-  `~/.pi/agent/npm/` is left behind (harmless, or clean manually).
+- Removing an extension: see the Removal section above — repo entries
+  alone leave the live npm module and extension dir behind.
