@@ -14,8 +14,12 @@
 #        curl -sL https://registry.npmjs.org/@agegr/pi-web/-/pi-web-<ver>.tgz | tar xz
 #        cd package && npm install --package-lock-only --ignore-scripts
 #        cp package-lock.json ~/nix-config/modules/pi-web/package-lock.json
-#   4. Set npmDepsHash = "" and build:
-#        nix build .#packages.x86_64-linux.pi-web
+#   4. Set npmDepsHash = "" and build (this flake has no `packages` output;
+#      build via the flake's own nixpkgs):
+#        nix build --impure --no-link --expr '
+#          let flake = builtins.getFlake (toString ./.);
+#              pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
+#          in pkgs.callPackage ./modules/pi-web/pi-web.nix { }'
 #      then copy the "got: sha256-..." value from the failure back in.
 #   5. Watch for: bin/ launcher changes, dependency churn (npmDepsHash),
 #      and the .next build dir (must stay in the tarball).
@@ -31,11 +35,11 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
-  version = "0.20.0";
+  version = "0.21.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@agegr/pi-web/-/pi-web-${finalAttrs.version}.tgz";
-    sha256 = "sha256-MKp8wDaaP3b/+gOUiy9Jqzja2ahJDJ6sDakhfoMW9XI=";
+    sha256 = "sha256-QmKhrQitSvgmhIGCHRUjWf0Rr3LDtKak9cy29TGZak4=";
   };
 
   # The tarball ships prebuilt .next/; running `next build` would need the
@@ -93,7 +97,7 @@ buildNpmPackage (finalAttrs: {
     '
   '';
 
-  npmDepsHash = "sha256-t4CnB7B/3g8Bx1bqKcMRgZr3Xp9KmbjqENRg4x4ksAA=";
+  npmDepsHash = "sha256-EEknjRhkt/oAbXnN0kEROp0LHlDYoMfHmbdjqNVNpXw=";
 
   meta = {
     description = "Web UI for the pi coding agent";
