@@ -127,9 +127,9 @@ x=^(echo "$HOME")               # behaves like single quotes at runtime
 
 ## Builtins worth knowing in scripts
 
-- `thru` — fork-free `cat`/`tee`: `thru file`, `thru -t dest` (tee), `-S/-T` byte slices, `-F/-U` delimiter slices, `-c` byte count. Delimiters must be a **single byte** (NUL is impossible — shells can't hold one in a word).
+- `thru` — fork-free `cat`/`tee`: `thru file`, `thru -t dest` (tee), `-S/-T` byte slices, `-F/-U` delimiter slices, `-c` byte count. Delimiters must be a **single byte**; NUL works via `$'\0'` (pitfall 12).
 - `len` — byte (`-b`), character (`-c`), or display width (`-w`) of text; wide/combining aware.
-- `flog` — formatted log to stderr: `flog warn "message"` (level is **positional**, not `-l`); levels error/warn/info/debug/trace; `-p '%L %S:%l'` prefix with file/line/timestamp codes.
+- `flog` — formatted log to stderr: `flog warn "message"` (level is **positional**, not `-l`); levels error/warn/info/debug/trace — **only `error` shows by default**: set `FLOG_LEVEL` (e.g. `debug`) to see lower levels; `-p '%L %S:%l'` prefix with file/line/timestamp codes.
 - `printf` extensions: `%3r` repeats the argument (count in the **width slot**, not after it), `%h` human-readable IEC byte count, `%q` shell-quoted output, `%(fmt)T` strftime date.
 - `[[`/`[` extensions: unary `[ -i "$x" ]` (decimal integer) and `[ -F "$x" ]` (finite float) — **operator before operand**, unlike the bash-ism guess `[ 5 -i ]`.
 - `(( expr ))` arithmetic as a command: `(( port > 1024 ))`.
@@ -143,7 +143,7 @@ x=^(echo "$HOME")               # behaves like single quotes at runtime
 
 ## Regex and `[[ =~ ]]` — read carefully
 
-- **Unquoted** RHS: real regex, compiled at parse time (invalid regex = parse error before execution). But a `(` in the pattern is a parse error — it collides with the `^(` command-literal syntax.
+- **Unquoted** RHS: real regex, compiled at parse time (invalid regex = parse error before execution). But an unquoted `(` is minefield territory — it collides with the `^(` command-literal syntax: a mid-pattern or second `(` (`[a-f](def)`, `^([0-9]+)-([a-z]+)$`) is a parse error, while `^([a-z]+)$` parses but **silently no-matches** (rc=1, no diagnostic). Only a literal group like `^(abc)$` reliably matches.
 - **Quoted** RHS (`=~ "..."`): treated as a **literal**, not a regex (deviation from bash).
 - Workaround for groups: put the pattern in a variable and expand it unquoted:
 
@@ -174,10 +174,10 @@ re="^([0-9]+)-([a-z]+)$"
 6. **`defer` captures eagerly** — values freeze at registration; wrap in `eval '...'` for lazy. Defers inside loop bodies fire per iteration.
 7. **`>@var` captures die in forked bodies** — `( ... )` or any external command inside the group forks; capture at the stage, not inside its body.
 8. **`<@name` re-reads from the start each evaluation** — infinite loops in `while` bodies; hold an `exec` descriptor instead.
-9. **Regex groups**: `(` unquoted in `=~` is a parse error; quoting the pattern makes it literal. Variable-indirection is the only working form; captures are in `$SHED_REMATCH`, not `BASH_REMATCH` (docs stale).
+9. **Regex groups**: unquoted `(` in `=~` is unreliable — parse error *or* silent no-match depending on the pattern (only literal groups like `^(abc)$` match); quoting the pattern makes it literal. Variable-indirection is the reliable form; captures are in `$SHED_REMATCH`, not `BASH_REMATCH` (docs stale).
 10. **`printf %r` count goes in the width slot** — `%3r` repeats 3×; a trailing `3` after `%r` is literal text.
-11. **`flog` level is positional** — `flog warn "msg"`, not `flog -l warn`.
-12. **`thru -U/-F` need exactly one byte** — `$'\0'` is an empty word (shells can't hold NUL), so NUL delimiters are impossible.
+11. **`flog` level is positional** — `flog warn "msg"`, not `flog -l warn`; and `warn`/`info`/`debug`/`trace` are silently dropped unless `FLOG_LEVEL` is set (default shows `error` only).
+12. **`thru -U/-F` need exactly one byte** — an empty delimiter is an `Invalid option` error; NUL delimiters **do work** via `$'\0'` (unlike bash, shed holds NUL in a word: `printf "a\000b" | thru -F $'\0' -U 1` → `b`, verified 0.49.1). External commands can't take a NUL argument (argv is NUL-terminated); builtins can.
 13. **`read -q` without `-a` yields a scalar** — use `read -q -a arr` to decode fields into an array.
 14. **`local` outside a function errors**; `export -f` doesn't exist — functions are visible to the shell itself; `declare -f name` inspects, `autoload` defers.
 15. **shed doesn't source `/etc/profile`** — PATH additions (sudo wrappers at `/run/wrappers/bin`) live in the HM rc; don't assume interactive PATH in scripts.
@@ -201,5 +201,5 @@ shed-focused (user direction, 2026-12); the earlier xonsh scripting notes
 (no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults, `$(...)` keeps
 trailing newlines, write a bash shim for `"$@"` pass-through) are not
 covered here — recover them from this file's git history (`git show
-HEAD:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`) before
-debugging an `.xsh` script.
+8d9b560:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`, the
+last pre-rewrite commit) before debugging an `.xsh` script.
