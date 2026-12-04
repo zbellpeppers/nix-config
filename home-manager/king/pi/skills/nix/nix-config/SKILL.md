@@ -64,6 +64,20 @@ Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
 surrounding lines often moved since.
 
+**Undoing a revival** (user changed their mind) — three traps learned the
+hard way:
+
+1. The revival may have been **committed by the user mid-session** — check
+   `git log -1 --stat` before assuming the tree is uncommitted; a "clean
+   revert" against HEAD then silently restores the revived state.
+2. `git checkout -- <paths>` restores from the **index**, not HEAD —
+   `git mv` renames stay staged, so the checkout is a no-op for them.
+   To really revert: `git restore --source=HEAD --staged --worktree
+   <paths>` (or hand-edit each wiring point back).
+3. Undo with reverse `git mv` (back to `archive/`) + edit-out of every
+   wiring point, `nix flake lock --update-input` for removed inputs, then
+   the eval smoke test. Leave the undo **uncommitted** for user review.
+
 ## Rebuilds
 
 - Agent entrypoint (pre-authorized, passwordless):
@@ -77,7 +91,7 @@ surrounding lines often moved since.
 ## Conventions
 
 - Shell: login shell is **bash** (verified via `getent passwd zachary` — don't assume xonsh); agent sessions and repo scripting run on **xonsh** (`#!/usr/bin/env xonsh`); don't introduce fish scripts. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history) is the adopted migration target: flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/king/shed/default.nix`. xonsh stays the scripting fallback until each `.xsh` script is ported to shed and tested; keep xonsh working throughout. shed quirk: `try {…}; catch "…"` one-liners misparse under `shed -c` (interactive works).
-- Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
+- Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current, no DB to keep in sync. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate** (`programs.nix-index`; `nix-index` builds the DB, `nix-locate` queries it). Both are *path* searches (not content); nix-locate's DB must be built and kept in sync with nixpkgs.

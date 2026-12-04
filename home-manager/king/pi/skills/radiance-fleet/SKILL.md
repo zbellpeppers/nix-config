@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>'."
 ---
 
 # Radiance fleet config (king)
@@ -23,6 +23,28 @@ The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mou
    ```
    `--check` is read-only: it parses, prints the resolved models, serves nothing. Never report a config change as done until `--check` exits 0.
 4. **Apply live only when asked.** Hot reload = `POST /admin/reload` on loopback (container runs `--network=host`, port 8000) or SIGHUP to the container. It drains in-flight requests of any evicted model — a live-service change, so do it only on direct instruction.
+
+## Testing chat templates against the live server
+
+Templates live in `hosts/king/ai/radiance/templates/`. To check whether one
+works for a model, probe the OpenAI-compatible API on 127.0.0.1:8000
+(`/v1/chat/completions`): plain chat, single tool call, multi-turn tool
+result, thinking on/off. Lessons:
+
+- **Confirm the target model name with the user first.** `/v1/models` lists
+  served IDs, but served set ≠ intended target (user correction: "the model
+  is `qwen`, not `qwen4`").
+- **Keep probes short**: small `max_tokens`, short timeout — a 180 s timeout
+  on a reasoning probe is too long (user flagged it).
+- **Thinking defaults to on** (`enable_thinking` defaults true in these
+  templates): reasoning can eat the entire `max_tokens` budget →
+  `finish_reason: "length"` with `tool_calls: null` — that's a budget
+  artifact, not a broken template.
+- To probe tools, disable thinking with
+  `chat_template_kwargs: {"enable_thinking": false}` in the request —
+  **not** inline markers like `<|think_off|>`: the template's marker scan
+  can miss a user-role message, and the marker then leaks a sentence of
+  reasoning into the output.
 
 ## Pitfalls
 

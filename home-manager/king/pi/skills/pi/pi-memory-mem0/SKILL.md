@@ -36,6 +36,10 @@ Mem0 semantic memory for pi on king. Wired in `home-manager/king/pi/default.nix`
 - `add()` takes a top-level `userId`, but `search()` does **not** — pass
   `filters: { user_id: "..." }` (snake_case; needs at least one of
   `user_id` / `agent_id` / `run_id`).
+- The `mem0_memory` tool's **replace** matches the **exact** stored entry
+  text — an approximate quote fails with
+  `No entry matched '<text>'`. Fetch the entry verbatim (search) and pass
+  it as oldText, or add the corrected entry and leave the stale one.
 - `better-sqlite3` v13 ships **prebuilt binaries** in the npm tarball
   (prebuildify) — no node-gyp step, nothing to add from nixpkgs. If a future
   version breaks, verify with

@@ -1,0 +1,272 @@
+{#- Qwen4 Jinja chat template — hybrid of qwen4_main.jinja (official Qwen4
+    compat base: exact trained tool XML, strict validation, tool_call_id
+    ordering, generation blocks) plus three guardrails ported from
+    default.jinja (froggeric v22.5.0):
+      1. max_tool_response_chars — truncate oversized tool results
+         (0 = off, the default)
+      2. consecutive tool-error detection — warns the model after 1-2
+         back-to-back failing tool results so it changes approach
+      3. terse — opt-in chat_template_kwargs {"terse": true} appends a
+         brevity directive to the system prompt (OFF by default; it is a
+         style override, not a capability gain)
+    Deliberately NOT ported: inline <|think_*|> marker scanning (a full
+    pass over every message per render, and it leaks reasoning — use the
+    enable_thinking / reasoning_effort kwargs), the json tool format,
+    vision IDs, and the LM Studio protocol detection.
+
+    Inherited from qwen4_main, unchanged: tool-result ordering limited to
+    text-only runs with explicit tool_call_id; tool_calls arguments only
+    read as dict; no anti-injection (encoder tokenizes with
+    allow_special=false); generation blocks cover the whole assistant body.
+-#}
+{%- macro render_content(content) -%}
+    {%- if content is string -%}
+        {{- content -}}
+    {%- elif content is iterable and content is not mapping -%}
+        {%- for item in content -%}
+            {%- if item is string -%}
+                {{- item -}}
+            {%- elif item.get('type') == 'text' -%}
+                {{- item.get('text', '') | default('', true) -}}
+            {%- elif item.get('type') in ('image', 'image_url') -%}
+                {{- 'Picture ' }}
+            {%- elif item.get('type') in ('video', 'video_url') -%}
+                {{- 'Video ' }}
+            {%- elif item.get('type') in ('audio', 'audio_url') -%}
+                {{- 'Audio ' }}
+            {%- else -%}
+                {{- raise_exception('Unexpected content part type ' ~ item.get('type') ~ '. Supported types are text, image, image_url, video, video_url, audio and audio_url.') -}}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- elif content is not none -%}
+        {{- content | tojson -}}
+    {%- endif -%}
+{%- endmacro -%}
+{%- macro render_reasoning(reasoning) -%}
+    {%- if reasoning is string -%}
+        {{- reasoning -}}
+    {%- elif reasoning is iterable and reasoning is not mapping -%}
+        {%- for item in reasoning -%}
+            {%- if item is string -%}
+                {{- item -}}
+            {%- elif item.get('type') in (none, 'text') -%}
+                {{- item.get('text', '') | default('', true) -}}
+            {%- else -%}
+                {{- item | tojson -}}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- elif reasoning is not none -%}
+        {{- reasoning | tojson -}}
+    {%- endif -%}
+{%- endmacro -%}
+{%- macro render_tools(tools) -%}
+    {{- '# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n' -}}
+    {%- for tool in tools -%}
+        {%- if tool is not mapping -%}
+            {{- raise_exception('Unexpected tool spec ' ~ tool ~ '. Expected a function schema dict.') -}}
+        {%- elif tool.get('type') == 'function' and 'function' in tool -%}
+            {{- tool | tojson -}}
+        {%- elif 'function' in tool -%}
+            {{- ({'type': 'function', 'function': tool['function']}) | tojson -}}
+        {%- else -%}
+            {{- ({'type': 'function', 'function': tool}) | tojson -}}
+        {%- endif -%}
+        {{- '\n' -}}
+    {%- endfor -%}
+    {{- '</tools>\n\nIf you choose to call a function, use exactly this format:\n' -}}
+    {{- '<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call>' -}}
+{%- endmacro -%}
+{%- macro render_tool_calls(tool_calls) -%}
+    {%- for tool_call in tool_calls -%}
+        {%- if tool_call.function is mapping -%}
+            {%- set name = tool_call.function.get('name', '') -%}
+            {%- set arguments = tool_call.function.get('arguments') -%}
+        {%- else -%}
+            {%- set name = tool_call.get('name', '') -%}
+            {%- set arguments = tool_call.get('arguments') -%}
+        {%- endif -%}
+        {{- '<tool_call>\n<function=' ~ name ~ '>\n' -}}
+        {%- if arguments is mapping -%}
+            {%- for arg_name, arg_value in arguments | items -%}
+                {{- '<parameter=' ~ (arg_name if arg_name is string else arg_name | tojson) ~ '>\n' -}}
+                {%- if max_tool_arg_chars > 0 and (arg_value if arg_value is string else arg_value | tojson) | length > max_tool_arg_chars -%}
+                    {{- ((arg_value if arg_value is string else arg_value | tojson)[0:max_tool_arg_chars]) ~ '\n[TRUNCATED]' -}}
+                {%- else -%}
+                    {{- arg_value if arg_value is string else arg_value | tojson -}}
+                {%- endif -%}
+                {{- '\n</parameter>\n' -}}
+            {%- endfor -%}
+        {%- elif arguments is not none and (arguments is not string or (arguments | trim) != '')  -%}
+            {{- raise_exception('Unexpected argument types. Expected dict.') -}}
+        {%- endif -%}
+        {{- '</function>\n<tool_call>' -}}
+    {%- endfor -%}
+{%- endmacro -%}
+{%- set enable_thinking = enable_thinking | default(none) -%}
+{%- if enable_thinking is not none and enable_thinking is not boolean -%}
+    {{- raise_exception('Unexpected enable_thinking ' ~ enable_thinking ~ '. Expected true, false or none.') -}}
+{%- endif -%}
+{%- set reasoning_effort = reasoning_effort | default(none) -%}
+{%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}
+    {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported efforts are xhigh, high, low and off.') -}}
+{%- endif -%}
+{%- if enable_thinking is none -%}
+    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}
+{%- elif enable_thinking -%}
+    {%- if reasoning_effort == 'off' -%}
+        {{- raise_exception('Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.') -}}
+    {%- endif -%}
+    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}
+{%- else -%}
+    {%- if reasoning_effort is not none and reasoning_effort != 'off' -%}
+        {{- raise_exception('Conflicting thinking settings: enable_thinking=false with reasoning_effort=' ~ reasoning_effort ~ '.') -}}
+    {%- endif -%}
+    {%- set effort = 'off' -%}
+{%- endif -%}
+{%- set preserve_thinking = preserve_thinking | default(true) -%}
+{%- if preserve_thinking is not none and preserve_thinking is not boolean -%}
+    {{- raise_exception('Unexpected preserve_thinking ' ~ preserve_thinking ~ '. Expected true, false or none.') -}}
+{%- endif -%}
+{%- set preserve_thinking = true if preserve_thinking is none else preserve_thinking -%}
+{#- Guardrail kwargs (from default.jinja): 0 disables truncation; terse defaults off. -#}
+{%- set max_tool_response_chars = max_tool_response_chars | default(0) -%}
+{%- set max_tool_arg_chars = max_tool_arg_chars | default(0) -%}
+{%- set terse = terse | default(false) -%}
+{{- '
+
+Reasoning effort is set to ' + effort + '.' -}}
+{%- if terse -%}
+    {{- '\n\nAnswer directly. Lead with the answer, then only what it needs to be correct and usable. Never open with preamble, restate the question, or add filler. Keep essential steps, caveats, uncertainties, and specifics — never drop correctness for brevity. If a request is genuinely ambiguous, ask a sharp question.' -}}
+{%- endif -%}
+{%- if tools -%}
+    {{- '\n\n' -}}
+    {{- render_tools(tools) -}}
+{%- endif -%}
+{{- '
+
+' -}}
+{#- Sort text-only tool-result runs only when every explicit tool_call_id resolves. -#}
+{%- set order = namespace(messages=[], call_ids=[], pending=[], unresolved=false) -%}
+{%- for message in messages + [none] -%}
+    {%- if message is none or message.get('role') != 'tool' -%}
+        {%- if not order.unresolved -%}
+            {%- set order.pending = order.pending | sort(attribute='position') -%}
+        {%- endif -%}
+        {%- for item in order.pending -%}
+            {%- set order.messages = order.messages + [item.message] -%}
+        {%- endfor -%}
+        {%- set order.pending = [] -%}
+        {%- set order.unresolved = false -%}
+        {%- if message is not none -%}
+            {%- if message.get('role') == 'assistant' -%}
+                {%- set order.call_ids = [] -%}
+                {%- for call in message.get('tool_calls') or [] -%}
+                    {%- if call is mapping and call.get('id') is not none -%}
+                        {%- set order.call_ids = order.call_ids + [call.id | string] -%}
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endif -%}
+            {%- set order.messages = order.messages + [message] -%}
+        {%- endif -%}
+    {%- else -%}
+        {#- Do not reorder media independently of the processor's already-collected inputs. -#}
+        {%- set content = message.get('content') -%}
+        {%- if content is iterable and content is not string and content is not mapping -%}
+            {%- for part in content -%}
+                {%- if part is not string and (part is not mapping or part.get('type') != 'text') -%}
+                    {%- set order.unresolved = true -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- elif content is not none and content is not string -%}
+            {%- set order.unresolved = true -%}
+        {%- endif -%}
+        {%- set cid = message.get('tool_call_id') -%}
+        {%- set match = namespace(position=none) -%}
+        {%- for call_id in order.call_ids -%}
+            {%- if cid is not none and call_id == (cid | string) and match.position is none -%}
+                {%- set match.position = loop.index0 -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {%- if match.position is none -%}
+            {%- set order.unresolved = true -%}
+        {%- endif -%}
+        {%- set order.pending = order.pending + [{'position': match.position, 'message': message}] -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- set messages = order.messages -%}
+{#- with preserve_thinking=false, reasoning survives only on and after the last user turn -#}
+{%- set ns = namespace(last_user=-1) -%}
+{%- if not preserve_thinking -%}
+    {%- for message in messages -%}
+        {%- if message.get('role') == 'user' -%}
+            {%- set ns.last_user = loop.index0 -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+{#- Consecutive tool-error tracking (from default.jinja, condensed): resets on
+    any user turn or non-error tool result; warns at 1 and 2 in a row. -#}
+{%- set ns2 = namespace(failures=0) -%}
+{%- for message in messages -%}
+    {%- set role = 'system' if message.get('role') == 'developer' else message.get('role') -%}
+    {%- if role in ('system', 'user') -%}
+        {%- set ns2.failures = 0 -%}
+        {{- '</think>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>' + role + '\n' + render_content(message.get('content')) + '<tool_call>
+    {%- elif role == 'assistant' -%}
+        {%- set ns2.failures = 0 -%}
+        {%- if not preserve_thinking and loop.index0 < ns.last_user -%}
+            {%- set reasoning = '' -%}
+        {%- elif 'reasoning_content' in message -%}
+            {%- set reasoning = render_reasoning(message['reasoning_content']) | trim -%}
+        {%- elif 'reasoning' in message -%}
+            {%- set reasoning = render_reasoning(message['reasoning']) | trim -%}
+        {%- else -%}
+            {%- set reasoning = '' -%}
+        {%- endif -%}
+        {%- set content = render_content(message.get('content')) | trim -%}
+        {{- '<tool_call>' -}}
+        {#- Keep prefilled tags outside the assistant loss mask. -#}
+        {%- if effort == 'off' and not reasoning -%}
+            {{- '' -}}
+            {%- set think_completion = '' -%}
+        {%- else -%}
+            {%- set think_completion = reasoning + '' -}}
+        {%- endif -%}
+        {%- generation -%}
+        {{- think_completion + content -}}
+        {%- if message.get('tool_calls') -%}
+            {{- render_tool_calls(message['tool_calls']) -}}
+        {%- endif -%}
+        {{- '' -}}
+        {%- endgeneration -%}
+        {{- '\n' -}}
+    {%- elif role == 'tool' -%}
+        {%- set _rc = render_content(message.get('content')) -%}
+        {%- set _head = (_rc | lower)[0:120] -%}
+        {%- set _strong = ('traceback (most recent call last):' in _head or 'command not found' in _head or 'fatal:' in _head or 'permission denied' in _head or _head.startswith('exception:') or _head.startswith('failed to ') or _head.startswith('error')) -%}
+        {%- set _weak = 'error:' in _head or 'error"' in _head -%}
+        {%- if _strong or (_weak and _rc | length < 600) -%}
+            {%- set ns2.failures = ns2.failures + 1 -%}
+        {%- else -%}
+            {%- set ns2.failures = 0 -%}
+        {%- endif -%}
+        {%- if max_tool_response_chars > 0 and _rc | length > max_tool_response_chars -%}
+            {%- set _rc = _rc[0:max_tool_response_chars] ~ '\n[TRUNCATED - original length ' ~ (_rc | length | string) ~ ' chars]' -%}
+        {%- endif -%}
+        {{- '<tool_call>' -}}
+        {%- if ns2.failures == 1 -%}
+            {{- '\n\n[System warning: the previous tool call returned an error. Diagnose the failure and retry with corrected arguments.]' -}}
+        {%- elif ns2.failures >= 2 -%}
+            {{- '\n\n[System warning: ' ~ ns2.failures ~ ' consecutive tool errors. Your previous approach is incorrect — use a fundamentally different approach or corrected arguments.]' -}}
+        {%- endif -%}
+        {{- '\n' -}}
+    {%- else -%}
+        {{- raise_exception('Unexpected message role ' ~ role ~ '. Supported roles are system, developer, user, assistant and tool.') -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{- '<tool_call>' -}}
+    {{- '' -}}
+    {%- if effort == 'off' -%}
+        {{- '' -}}
+    {%- endif -%}
+{%- endif -%}

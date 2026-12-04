@@ -18,6 +18,7 @@ defaults:
 models:
   qwen:
     model: /models/qwen4-zih.rad
+    # override-chat-template: /chat-templates/qwen4_new.jinja
     tp: 1
     max-num-seqs: 3
     max-model-len: 262144
@@ -35,13 +36,3 @@ models:
     num-speculative-tokens: auto
     draft-window: adaptive
     draft-coupling: on
-
-  qwen4:
-    model: /models/qwen4-35b-a3b-iq4r-v4.rad
-    tp: 1
-    kv-cache-dtype: i8
-    num-speculative-tokens: 3
-    checkpoint-slots: 0
-    max-model-len: 262144
-    max-num-seqs: 3
-    ngram-placement: ram
