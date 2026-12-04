@@ -93,6 +93,10 @@
         "npm:@amaster.ai/pi-memory-mem0"
       ];
       extensions = [
+        # tokenjuice: compacts successful bash output before the model sees
+        # it (/tj status|on|off|raw-next). Generated from the pinned npm
+        # tarball; same bytes `tokenjuice install pi` would write.
+        "${pkgs.callPackage modules.tokenjuice { }}/pi-extension/tokenjuice.js"
         # Local, in-repo extension: end-of-session self-review nudge.
         "${./self-review/index.ts}"
         # Local, in-repo extension: commit-message nudge after completed tasks.
