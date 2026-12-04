@@ -37,7 +37,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "stilldeadcode/radiance:latest";
+    image = "codeberg.org/rkcth/radiance:latest";
     user = "1000:100";
     cmd = [
       "--config"
@@ -101,7 +101,7 @@
     enable = true;
     openFirewall = true;
     settings = {
-      model = "/var/lib/ai-models/Qwen3-Embedding-0.6B-Q8.gguf";
+      model = "/var/lib/ai-models/qwen3-embedding-0.6b-q8_0.gguf";
       alias = "qwen3-embedding";
       embeddings = true;
       host = "0.0.0.0";

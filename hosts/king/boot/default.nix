@@ -9,7 +9,7 @@
       "ntfs"
       "nfs"
     ];
-    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-zen4;
+    kernelPackages = pkgs.linuxPackages_latest;
     # Realtek r8125 Ethernet driver (replaces the blacklisted r8169)
     extraModulePackages = [ config.boot.kernelPackages.r8125 ];
     blacklistedKernelModules = [ "r8169" ];
