@@ -84,6 +84,29 @@ is never loaded.
    (radiance = local vLLM at 127.0.0.1:8000).
 7. **Never `git commit`, never `./rebuild.xsh`** — human-only.
 
+## Authoring local (in-repo) extensions
+
+- **pi-web recreates extension instances per run** — module-level
+  in-memory state (Maps/Sets on the extension closure) does NOT survive
+  between settles/turns; an anti-spam guard built that way silently
+  resets and can cause feedback loops (a nudge → reply → nudge chain).
+  Make guard state durable by writing it into the session branch itself
+  (e.g. embed a marker/hash in the emitted `custom_message` entries and
+  scan the branch backwards to recover it).
+- **Completion/trigger lookback scans must be bounded by the last
+  triggered action**: only count assistant messages newer than the last
+  nudge/action, or the reply-to-that-action re-matches the trigger.
+- A turn often ends on a **tool-call-only assistant message** (no text) —
+  completion phrasing sits in the message before it; skip empty-text
+  messages when scanning.
+- **Verifying TS extensions**: `node --check` fails on `.ts` (`import
+  type` syntax) — don't use it. Test behavior with a throwaway node
+  harness that imports the extension file directly (node ≥24 strips
+  types) and feeds it a mocked ExtensionAPI + synthetic branch events;
+  plus `pi -e <path> --list-models` (below) and the eval smoke test.
+- Wrap the handler in try/catch and return silently — a broken gate must
+  never disturb the session.
+
 ## Activation & verification
 
 1. `agent-nix-rebuild build` — inert validation of the Nix side.

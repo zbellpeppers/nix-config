@@ -9,16 +9,20 @@ import { execFile } from "node:child_process";
 // a one-line commit message via the generate-git-commit skill. The agent
 // only PROPOSES the message — committing/staging/pushing stays human work.
 //
-// Anti-spam: per session (keyed by session file) we remember the hash of
-// the porcelain output we last nudged for; the same changeset never
-// re-nudges, a new changeset does.
+// Anti-spam: the session branch is the durable state. We embed a hash of
+// the porcelain output in each nudge and skip when (a) this changeset was
+// already nudged in this session, or (b) no assistant message newer than
+// the last nudge signals completion — so a reply to a nudge can never
+// re-trigger one. In-memory state does NOT survive pi-web's per-run
+// extension instances; branch entries do.
 
 import { createHash } from "node:crypto";
 
 const COMPLETION =
   /\b(done|complete[d]?|finished|wrapped up|landed|activated|shipped|all (?:tests?|checks?|builds?|verifications?) (?:pass|passed))\b/i;
 
-const MAX_TRACKED_SESSIONS = 100;
+const NUDGE_TYPE = "git-commit-nudge";
+const HASH_MARK = /\[nudge:([0-9a-f]{16})\]/;
 
 function gitStatus(cwd: string): Promise<string | null> {
   return new Promise((resolve) => {
@@ -41,20 +45,37 @@ function textOf(content: unknown): string {
 }
 
 export default function (pi: ExtensionAPI) {
-  const lastNudged = new Map<string, string>(); // session file -> porcelain hash
-
   pi.on("agent_before_settle", async (event, ctx) => {
     try {
       if (typeof ctx.isSubagentInfo === "function" && ctx.isSubagentInfo()) return;
 
-      // 1. A recent assistant message must signal task completion.
-      //    Skip tool-call-only messages: a turn often ends on a tool call
-      //    with no text, and the completion phrasing sits in the message
-      //    before it.
       const branch = ctx.sessionManager.getBranch();
+
+      // Durable guard state: every nudge we ever injected lives in the
+      // branch (persisted in the session file). Collect their hashes and
+      // find the newest one — completions are only counted AFTER it, so
+      // handling a nudge can never queue another one.
+      let lastNudgeIdx = -1;
+      const nudgedHashes = new Set<string>();
+      for (let i = branch.length - 1; i >= 0; i--) {
+        const entry = branch[i] as {
+          type?: string;
+          customType?: string;
+          content?: unknown;
+        };
+        if (entry.type !== "custom_message" || entry.customType !== NUDGE_TYPE) continue;
+        if (lastNudgeIdx === -1) lastNudgeIdx = i;
+        const m = HASH_MARK.exec(textOf(entry.content));
+        if (m) nudgedHashes.add(m[1]);
+      }
+
+      // 1. A recent assistant message (newer than the last nudge) must
+      //    signal task completion. Skip tool-call-only messages: a turn
+      //    often ends on a tool call with no text, and the completion
+      //    phrasing sits in the message before it.
       let finalText = "";
       let texted = 0;
-      for (let i = branch.length - 1; i >= 0; i--) {
+      for (let i = branch.length - 1; i > lastNudgeIdx; i--) {
         const entry = branch[i];
         if (entry.type !== "message") continue;
         if (entry.message.role !== "assistant") continue;
@@ -72,14 +93,12 @@ export default function (pi: ExtensionAPI) {
       const porcelain = await gitStatus(ctx.cwd);
       if (porcelain === null || porcelain.trim() === "") return;
 
-      // 3. Same changeset as the last nudge for this session? Stay quiet.
-      const key = ctx.sessionManager.getSessionFile() ?? "(in-memory session)";
+      // 3. Already nudged for this exact changeset in this session? Stay
+      //    quiet (durable across extension-instance restarts).
       const hash = createHash("sha256").update(porcelain).digest("hex").slice(0, 16);
-      if (lastNudged.get(key) === hash) return;
-      if (lastNudged.size >= MAX_TRACKED_SESSIONS) lastNudged.clear();
-      lastNudged.set(key, hash);
+      if (nudgedHashes.has(hash)) return;
 
-      const nudge = `Commit-message nudge.
+      const nudge = `Commit-message nudge [nudge:${hash}]
 The task appears complete and this repo has uncommitted changes. Use the
 'generate-git-commit' skill: inspect git status / git diff and propose a
 ONE-LINE commit message in a code block for the user. Do NOT stage, commit,

@@ -85,7 +85,6 @@
 
       # Resources
       packages = [
-        "npm:pi-open-tui"
         "npm:pi-subagents"
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:@juicesharp/rpiv-todo"
@@ -101,7 +100,6 @@
         "${./self-review/index.ts}"
         # Local, in-repo extension: commit-message nudge after completed tasks.
         "${./git-commit-nudge/index.ts}"
-        "pi-open-tui"
         "pi-subagents"
         "rpiv-ask-user-question"
         "rpiv-todo"
