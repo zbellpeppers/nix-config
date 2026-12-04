@@ -5,7 +5,7 @@
 #
 #   service.nix   how hermes runs: the gateway unit, the CLI/desktop
 #                 program, packages on the unit's PATH, ragenix env files,
-#                 the mutable workspace, the rtk desktop plugin link
+#                 the mutable workspace, the mnemosyne-dashboard service
 #   settings.nix  services.hermes-agent.settings — the app config hermes
 #                 renders to config.yaml (model, memory, plugins, context)
 #   mcp.nix       services.hermes-agent.mcpServers

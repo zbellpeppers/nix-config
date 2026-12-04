@@ -52,7 +52,6 @@ let
               imports =
                 [
                   ../home-manager/${hostname}
-                  inputs.hermes-agent.homeManagerModules.default
                   inputs.zed-extensions.homeManagerModules.default
                 ]
                 ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
@@ -78,7 +77,6 @@ let
 
       overlays = [
         inputs.zed-extensions.overlays.default
-        inputs.hermes-agent.overlays.default
         inputs.shed.overlays.default # provides pkgs.shed for the NixOS/HM modules
       ];
 
@@ -87,7 +85,6 @@ let
         inputs.home-manager.nixosModules.home-manager
         inputs.nix-flatpak.nixosModules.nix-flatpak
         inputs.ragenix.nixosModules.default
-        inputs.hermes-agent.nixosModules.default
         {
           environment.systemPackages = [
             inputs.ragenix.packages.x86_64-linux.default

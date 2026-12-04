@@ -32,7 +32,7 @@ Agent-facing reference (the user reads the nix files directly). Dense on purpose
 | `skills/default.nix` | **sole owner** of `home.file` for skills/skins/plugin-bundled skills + the `skillsWipe` activation | module |
 | `python.nix` | sealed-venv mnemosyne extras, built against the venv's locked interpreter | plain function `{hermesBase; extraPythonPackages}` |
 | `plugins/default.nix` | registry: maps the 5 plugin dirs to `{name; src; plugin}`; `plugins.enabled` is derived from it | plain function |
-| `plugins/<name>/default.nix` | one per plugin (mnemosyne-nudge, advanced-delegation, tokenjuice, lcm-x, rtk-rewrite); returns `{name; src; plugin}` | plain function |
+| `plugins/<name>/default.nix` | one per plugin (advanced-delegation, lcm-x, mnemosyne-nudge, tokenjuice, mnemosyne-dashboard); returns `{name; src; plugin}` | plain function |
 | `tokenjuice/default.nix` | the tokenjuice CLI via `services.hermes-agent.extraPackages` | module |
 | `docs/` | SOUL.md, AGENTS.md (hermes-scoped docs installed to the workspace) | data |
 

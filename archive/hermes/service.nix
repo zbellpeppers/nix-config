@@ -1,7 +1,7 @@
 # How hermes RUNS on this box: the gateway unit (services.hermes-agent),
 # the CLI/desktop program (programs.hermes-agent), and the bits that wire
 # them to the rest of the system — packages on the unit's PATH, ragenix env
-# files, the mutable workspace, and the rtk-rewrite desktop plugin link.
+# files, the mutable workspace, and the mnemosyne-dashboard service.
 #
 # The app's own config lives in settings.nix; MCP servers in mcp.nix.
 {
@@ -36,7 +36,6 @@ in
     # extraPackages is the one channel reaching BOTH the user profile
     # (home.packages) and the gateway unit's curated PATH.
     extraPackages = with pkgs; [
-      rtk
       ripgrep
       fd
       gnumake
@@ -97,14 +96,6 @@ in
     enable = true;
     desktop.enable = true;
   };
-
-  # rtk-rewrite desktop UI (optional pane + status chip). Symlinked under the
-  # bare plugin name — activation prunes only nix-managed-* under plugins/,
-  # so this survives switches (Pattern A').
-  home.activation.zzLinkRtkRewriteDesktop = ''
-    run mkdir -p ${config.home.homeDirectory}/.hermes/desktop-plugins
-    run ln -sfn ${pluginDefs."rtk-rewrite".src}/desktop ${config.home.homeDirectory}/.hermes/desktop-plugins/rtk-rewrite
-  '';
 
   # Mnemosyne dashboard as a proper user service. It used to be started as
   # a coprocess of the gateway (the plugin's mnemosyne_dashboard_start tool),
