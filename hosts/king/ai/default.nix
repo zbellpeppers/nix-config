@@ -32,6 +32,11 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
+
+    # Coursework: diagrams, prose checks, PDF bundling
+    graphviz # network/ER/state diagrams (dot -> svg/png)
+    textidote # grammar/style linting for essays and reports
+    qpdf # merge/split/repair PDF submission bundles
   ];
 
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
