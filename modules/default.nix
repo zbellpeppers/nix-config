@@ -8,5 +8,4 @@
   helix-trainer = import ./helix-trainer;
   pi-coding-agent = import ./pi-coding-agent;
   scalpel = import ./scalpel;
-  tokenjuice = import ./tokenjuice;
 }

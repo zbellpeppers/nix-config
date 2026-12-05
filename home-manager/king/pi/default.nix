@@ -103,8 +103,6 @@
         "npm:better-sqlite3@^12.6.2"
       ];
       extensions = [
-        # tokenjuice: compacts bash output pre-model (/tj on|off)
-        "${pkgs.callPackage modules.tokenjuice { }}/pi-extension/tokenjuice.js"
         # in-repo: self-review nudge
         "${./self-review/index.ts}"
         # in-repo: commit nudge

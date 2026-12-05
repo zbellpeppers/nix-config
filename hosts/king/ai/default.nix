@@ -16,7 +16,6 @@
   environment.systemPackages = with pkgs; [
     huggingface-cli
     git-xet
-    (pkgs.callPackage modules.tokenjuice { }) # token-aware output reduction for agent shell commands
 
     nodejs_26
     uv
