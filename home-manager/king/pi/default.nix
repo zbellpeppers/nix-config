@@ -98,6 +98,7 @@
         "npm:@amaster.ai/pi-memory-mem0"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
+        "npm:pi-rtk-rewrite"
         # better-sqlite3: pi suppresses peer-dep installs for managed npm
         "npm:better-sqlite3@^12.6.2"
       ];
@@ -117,6 +118,8 @@
         "pi-memory-mem0"
         "pi-background-tasks"
         "pi-smart-compact"
+        # rtk: auto-rewrites bash calls to token-efficient rtk commands
+        "rtk-rewrite"
       ];
     };
   };
