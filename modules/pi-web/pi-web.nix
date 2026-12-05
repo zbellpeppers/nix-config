@@ -1,28 +1,9 @@
-# pi-web — web UI for the Pi coding agent
-# (https://github.com/agegr/pi-web, npm: @agegr/pi-web).
-#
-# Built from the published npm tarball, which already ships the prebuilt
-# .next/ (Next.js app) — so the npm build step is skipped and only runtime
-# dependencies are fetched.
-#
-# How to update:
-#   1. Bump `version`.
-#   2. Fetch the tarball and fill in the sha256:
-#        curl -sL https://registry.npmjs.org/@agegr/pi-web/-/pi-web-<ver>.tgz | sha256sum
-#   3. Regenerate the vendored lock for the new version:
-#        cd /tmp && rm -rf piweb && mkdir piweb && cd piweb
-#        curl -sL https://registry.npmjs.org/@agegr/pi-web/-/pi-web-<ver>.tgz | tar xz
-#        cd package && npm install --package-lock-only --ignore-scripts
-#        cp package-lock.json ~/nix-config/modules/pi-web/package-lock.json
-#   4. Set npmDepsHash = "" and build (this flake has no `packages` output;
-#      build via the flake's own nixpkgs):
-#        nix build --impure --no-link --expr '
-#          let flake = builtins.getFlake (toString ./.);
-#              pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
-#          in pkgs.callPackage ./modules/pi-web/pi-web.nix { }'
-#      then copy the "got: sha256-..." value from the failure back in.
-#   5. Watch for: bin/ launcher changes, dependency churn (npmDepsHash),
-#      and the .next build dir (must stay in the tarball).
+# pi-web — web UI for the pi coding agent (npm: @agegr/pi-web); built from the
+# npm tarball, which ships prebuilt .next/ (npm build skipped).
+# Update: bump version → tarball sha256 → regenerate package-lock.json
+# (npm install --package-lock-only --ignore-scripts) → npmDepsHash="" + build
+# via callPackage against the flake's nixpkgs (pattern: skill modules-registry)
+# → copy the got: sha256 back in.
 
 {
   lib,
@@ -42,18 +23,12 @@ buildNpmPackage (finalAttrs: {
     sha256 = "sha256-QmKhrQitSvgmhIGCHRUjWf0Rr3LDtKak9cy29TGZak4=";
   };
 
-  # The tarball ships prebuilt .next/; running `next build` would need the
-  # devDependencies (tsc, vite, plugin builders) for no gain.
+  # tarball ships prebuilt .next/; next build would need devDeps for no gain
   dontNpmBuild = true;
 
-  # The npm tarball ships no lock file; vendor one generated against this
-  # exact package.json (npm install --package-lock-only). Regenerate on
-  # dependency churn.
-  #
-  # The tarball also doesn't ship the scripts/ directory — but its package.json
-  # still carries lifecycle/build scripts that npm would execute during the
-  # fixed-output prefetch or the install hook. Nothing in the prebuilt tarball
-  # needs them (postinstall is a macOS-only chmod workaround), so drop them.
+  # tarball ships no lockfile — vendor one generated against this package.json.
+  # It also lacks scripts/ but package.json carries lifecycle scripts npm would
+  # run; nothing needs them (postinstall = macOS chmod workaround) — drop.
   postPatch = ''
     cp ${./package-lock.json} package-lock.json
 
@@ -70,15 +45,10 @@ buildNpmPackage (finalAttrs: {
     pkg-config
   ];
 
-  # Fresh preview-mode secrets baked into the installed .next/. The npm
-  # tarball ships .next/prerender-manifest.json with build-time preview
-  # secrets baked in — `previewModeId` is what Next compares against the
-  # x-prerender-revalidate header to skip the proxy's auth/Host/Origin
-  # checks. The CLI re-rotates them at launch, but only in a writable
-  # install (a /nix/store install is immutable, so it can't) — so rotate
-  # them here, at package-build time, so the published values can't be
-  # used to bypass the proxy. The CLI will warn about the read-only dir
-  # at launch; that warning is harmless (the manifest is freshly baked).
+  # Tarball bakes build-time preview secrets into prerender-manifest.json;
+  # previewModeId gates the proxy's revalidate header. Store install is
+  # immutable (CLI can't re-rotate at launch) — rotate at build time so the
+  # published values can't bypass the proxy. CLI's read-only warning: harmless.
   postInstall = ''
     export PI_WEB_OUT="$out"
     ${lib.getExe' nodejs "node"} --eval '

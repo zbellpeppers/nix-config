@@ -4,17 +4,14 @@
   ...
 }:
 let
-  # agent-nix-rebuild: the agent's rebuild entry point — build/dry-build only,
-  # runs as root via the NOPASSWD rule below; switch/boot stay human-only
-  # (./rebuild.sh), no git commit stage.
-  # Thin bash wrapper (reliable $@ forwarding) around the shed script, so
-  # edits to agent-nix-rebuild.sh land without a rebuild. shed is on the
-  # system PATH via the shed NixOS module (pkgs.shed in environment.shells).
+  # agent-nix-rebuild: NOPASSWD rebuild entry point — build/dry-build only;
+  # activation stays human (./rebuild.sh). Bash wrapper over the shed script
+  # so script edits land without a rebuild.
   agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
     exec /run/current-system/sw/bin/shed /home/zachary/nix-config/agent-nix-rebuild.sh "$@"
   '';
 
-  # Stable wrapper at /etc/agent-nix-rebuild (bash, same reason as above).
+  # /etc wrapper, same reason
   agentNixRebuildWrapper = pkgs.writeTextFile {
     name = "agent-nix-rebuild-wrapper";
     destination = "/agent-nix-rebuild";
@@ -59,9 +56,7 @@ in
     gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
-      # git signs commits by default (home-manager/king/git); without a
-      # reachable pinentry gpg blocks forever on the passphrase prompt.
-      # gnome3 variant prompts over DBus — no GPG_TTY needed.
+      # gnome3 pinentry prompts over DBus — no GPG_TTY needed
       pinentryPackage = pkgs.pinentry-gnome3;
     };
 
@@ -75,13 +70,10 @@ in
       nix-direnv.enable = true;
     };
 
-    # shed: POSIX shell for all repo scripting (see flake.nix input).
-    # Enabled here, not in the hosts/default.nix registry — registry lists
-    # modules, host policy lives here.
+    # unified shell — host policy lives here, not in the registry
     shed.enable = true;
 
-    # Precomputed /nix/store file DB so agents search via nix-index/nix-grep
-    # instead of walking ~85k paths.
+    # precomputed store DB for nix-locate/nix-index
     nix-index.enable = true;
 
     # Workaround: coding agents using ssh

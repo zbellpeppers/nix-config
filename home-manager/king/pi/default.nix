@@ -7,8 +7,7 @@
 {
   imports = [ ./skills ];
 
-  # Self-maintained pi-coding-agent package (modules registry) so the CLI can
-  # track upstream releases without waiting on nixpkgs.
+  # self-maintained package — tracks upstream without waiting on nixpkgs
   programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
 
   programs.pi-coding-agent = {
@@ -18,8 +17,7 @@
       providers = {
         radiance = {
           api = "openai-completions";
-          # pi resolves apiKey values starting with "!" by running the rest as a
-          # shell command and using stdout as the key (models.json feature).
+          # "!" prefix: run as shell command, stdout becomes the key
           apiKey = "!cat /run/agenix/radiance_api_key";
           baseUrl = "http://127.0.0.1:8000/v1";
           models = [
@@ -41,11 +39,7 @@
       defaultProvider = "radiance";
       defaultModel = "qwen";
 
-      # pi-memory-mem0: embedded mode, fully local.
-      # LLM (fact extraction) reuses the radiance registry provider; the
-      # embedder points at the llama-cpp OpenAI-compatible sidecar
-      # (Qwen3-Embedding-0.6B, 1024 dims). Vectors land in a local SQLite
-      # file under ~/.pi/agent/memories/ (mem0 default).
+      # embedded, fully local; embedder = llama-cpp sidecar (:9931)
       pi-memory-mem0 = {
         mode = "embedded";
         memoryMode = "hybrid";
@@ -92,18 +86,15 @@
         "npm:pi-soul"
         "npm:@amaster.ai/pi-memory-mem0"
         "npm:pi-background-tasks"
-        # pi-memory-mem0's embedded vector store needs better-sqlite3, but
-        # pi suppresses automatic peer-dep installation for managed npm
+        # better-sqlite3: pi suppresses peer-dep installs for managed npm
         "npm:better-sqlite3@^12.6.2"
       ];
       extensions = [
-        # tokenjuice: compacts successful bash output before the model sees
-        # it (/tj status|on|off|raw-next). Generated from the pinned npm
-        # tarball; same bytes `tokenjuice install pi` would write.
+        # tokenjuice: compacts bash output pre-model (/tj on|off)
         "${pkgs.callPackage modules.tokenjuice { }}/pi-extension/tokenjuice.js"
-        # Local, in-repo extension: end-of-session self-review nudge.
+        # in-repo: self-review nudge
         "${./self-review/index.ts}"
-        # Local, in-repo extension: commit-message nudge after completed tasks.
+        # in-repo: commit nudge
         "${./git-commit-nudge/index.ts}"
         "pi-subagents"
         "rpiv-ask-user-question"
@@ -117,13 +108,9 @@
     };
   };
 
-  # Soul for pi-soul
   home.file.".pi/agent/soul.md".source = ./soul.md;
 
-  # pi's MCP config, rendered to ~/.pi/agent/mcp.json (home.file keys are
-  # relative to ~/.local/share; the leading dot lands under ~/.pi/).
-  # Hand-maintained — no transform; commands via lib.getExe so paths stay
-  # fresh across nixpkgs updates.
+  # hand-maintained pi MCP config; lib.getExe keeps paths fresh
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
     builtins.toJSON {
       mcpServers = {
@@ -143,8 +130,7 @@
           exposure = "codemode";
         };
         "docker" = {
-          # Not in nixpkgs; npx fetches the npm package at spawn (no lockfile).
-          # Absolute store path so this works regardless of the spawning PATH.
+          # not in nixpkgs — npx fetches at spawn; absolute path
           command = "${pkgs.nodejs}/bin/npx";
           args = [
             "-y"
@@ -165,20 +151,15 @@
           description = "Metasearch the web via a self-hosted SearXNG instance";
         };
         "opnsense" = {
-          # PyPI package (not in nixpkgs); `uv tool install opnsense-mcp-server`.
-          # Absolute path so this works regardless of the spawning PATH.
+          # PyPI (not nixpkgs); absolute path
           command = "/home/zachary/.local/bin/opnsense-mcp";
           env = {
-            # Web GUI + API moved from :8080 (http) to :8443 (https) in Dec
-            # 2026; the API rides on the web server. VERIFY_SSL=false covers
-            # the self-signed cert.
+            # API rides the web server on :8443; self-signed cert
             OPNSENSE_URL = "https://192.168.5.1:8443/api";
-            # Secret file holds `export OPNSENSE_API_KEY=...` + `..._SECRET=...`
             OPNSENSE_API_KEY = "!grep API_KEY /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_API_SECRET = "!grep API_SECRET /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_VERIFY_SSL = "false";
-            # Writes enabled: batch-creating the 37 migrated vhosts via the
-            # MVC API. Revert to false when the migration is done.
+            # writes enabled for vhost migration — revert when done
             OPNSENSE_ALLOW_WRITES = "true";
           };
           exposure = "deferred";
@@ -187,9 +168,7 @@
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
-          # 46 tools: deferred = reachable via tool_search (auto-activated
-          # by pi); the read-loop tools are pinned direct so common queries
-          # skip the discovery round-trip.
+          # deferred; read-loop tools pinned direct to skip discovery
           exposure = "deferred";
           toolExposure = {
             search_repositories = "direct";

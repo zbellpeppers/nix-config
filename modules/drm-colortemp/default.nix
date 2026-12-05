@@ -1,9 +1,6 @@
-# drm-colortemp (https://github.com/jjo/drm-colortemp) — fixed DRM color
-# temperature for COSMIC DE (wlr-gamma-control workaround). We pin one fixed
-# temperature, so day/night scheduling is a no-op. Config is rendered via
-# environment.etc — edit the options, not the file; the daemon inotify-watches
-# the dir, so `nixos-rebuild switch` applies changes live.
-# See skill `drm-colortemp` for update steps and hardening notes.
+# drm-colortemp — fixed DRM color temperature for COSMIC DE (wlr-gamma-control workaround).
+# Config rendered via environment.etc — edit the options; daemon inotify-watches, switch applies live.
+# See skill `drm-colortemp`.
 
 {
   config,
@@ -19,8 +16,7 @@ let
     name = "drm-colortemp-conf";
     destination = "/drm-colortemp.conf";
     text = ''
-      # Rendered by NixOS from services.drm-colortemp — edit the options,
-      # not this file.
+      # Rendered by NixOS — edit the services.drm-colortemp options.
 
       ${
         if cfg.devices != [ ] then
@@ -30,11 +26,9 @@ let
           (lib.range 0 (lib.length cfg.devices - 1))
           cfg.devices
         else
-          # No DEVICEn keys → auto-detect all cards with active CRTCs.
           "# DEVICE auto-detection: no DEVICEn keys → all cards with active CRTCs.\n"
       }
-      # Fixed ${toString cfg.temperature}K: day and night identical, so the
-      # daemon's scheduling never kicks in.
+      # day == night → scheduling never kicks in
       DAY_TEMP=${toString cfg.temperature}
       NIGHT_TEMP=${toString cfg.temperature}
       SUNSET_HOUR=20
@@ -96,8 +90,7 @@ in
 
     environment.etc."default/drm-colortemp.conf".source = "${confFile}/drm-colortemp.conf";
 
-    # Mirrors upstream unit hardening; char-drm covers all /dev/dri/* (incl.
-    # future renderD*), tty0/console reads are for VT_GETSTATE.
+    # mirrors upstream hardening; char-drm covers all /dev/dri/*; tty0/console for VT_GETSTATE
     systemd.services.drm-colortemp = {
       description = "DRM Color Temperature Daemon";
       documentation = [ "https://github.com/jjo/drm-colortemp" ];

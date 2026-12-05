@@ -7,7 +7,7 @@ let
   lib = nixpkgs.lib;
   modules = import ../modules;
 
-  # Machine-independent nixpkgs policy (was an inline module in mkHost).
+  # machine-independent nixpkgs policy
   nixpkgsPolicy = {
     nixpkgs.config.allowUnfree = true;
     nixpkgs.config.permittedInsecurePackages = [
@@ -66,8 +66,6 @@ let
     };
 
   # ---- host registry -----------------------------------------------------
-  # One entry per machine. Everything machine-specific lives here or under
-  # hosts/<hostname>/; the factory above stays generic.
   hosts = {
     king = {
       hostname = "king";
@@ -76,9 +74,8 @@ let
 
       overlays = [
         inputs.zed-extensions.overlays.default
-        inputs.shed.overlays.default # provides pkgs.shed for the NixOS/HM modules
-        # CachyOS kernel variants as pkgs.cachyosKernels.* — pinned overlay
-        # so kernel builds hit xddxdd's binary cache.
+        inputs.shed.overlays.default # pkgs.shed
+        # CachyOS kernel variants (pinned overlay for binary cache)
         inputs.nix-cachyos-kernel.overlays.pinned
       ];
 
@@ -94,8 +91,7 @@ let
         }
         inputs.globalprotect-openconnect.nixosModules.default
         inputs.shed.nixosModules.shed
-        # TODO: move this enable into hosts/king/programs/ (or network/) so
-        # the registry only lists modules, never host policy.
+        # TODO: relocate into hosts/king/ — registry lists modules only
         {
           programs.globalprotect-openconnect.enable = true;
         }

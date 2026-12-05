@@ -21,9 +21,7 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
-  # What the AppImage's main binary links directly (verified 2026-11-09 with
-  # readelf/ldd); bundled libs are not needed from Nix.
-  # Full analysis + tray icon note: skill `scalpel`.
+  # direct links of the AppImage binary (verified with readelf/ldd); full analysis: skill `scalpel`
   extraPkgs = pkgs: [
     pkgs.glib
     pkgs.gtk3
@@ -51,12 +49,10 @@ appimageTools.wrapType2 {
   ];
 
   extraInstallCommands = ''
-    # Install the desktop file and icon
     install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
     install -m 444 -D ${appimageContents}/usr/share/icons/hicolor/256x256/apps/${pname}.png \
       $out/share/icons/hicolor/256x256/apps/${pname}.png
 
-    # Fix the Desktop File Exec command (AppImage's own Exec uses AppRun --no-sandbox %U)
     substituteInPlace $out/share/applications/${pname}.desktop \
       --replace 'Exec=AppRun --no-sandbox %U' 'Exec=${pname} --ozone-platform=x11 --no-sandbox %U'
   '';

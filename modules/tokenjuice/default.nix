@@ -1,9 +1,6 @@
-# tokenjuice (https://github.com/vincentkoc/tokenjuice, npm) — token-aware
-# output reduction. The npm tarball ships a prebuilt dist/ with no runtime
-# deps (every dep in package.json is a devDependency), so a plain wrapper over
-# dist/cli/main.js avoids vendored npm lock machinery.
-# Update: bump `version`, then run modules/tokenjuice/update-hashes.sh.
-# Watch for: bin path (package.json → bin) and dist/ layout changes.
+# tokenjuice (npm) — token-aware output reduction; tarball ships prebuilt dist/
+# with no runtime deps, so a plain wrapper over dist/cli/main.js.
+# Update: bump version, run update-hashes.sh. Watch: bin path, dist/ layout.
 
 {
   lib,
@@ -41,8 +38,7 @@ runCommand "tokenjuice-${version}"
 
     tar -xzf ${src} -C .
 
-    # The tarball ships the prebuilt dist/ — install the full package root
-    # (the CLI imports package.json via relative path), then wire the bin file.
+    # install the full package root (CLI imports package.json relatively)
     cp -r package/* $out/
     chmod +x $out/dist/cli/main.js
 
@@ -50,10 +46,8 @@ runCommand "tokenjuice-${version}"
       "${nodejs}" "$out" > $out/bin/${pname}
     chmod +x $out/bin/${pname}
 
-    # The pi extension, byte-identical to what `tokenjuice install pi`
-    # generates: bundled runtime (node builtins only) + embedded config.
-    # Consumers reference $out/pi-extension/tokenjuice.js in pi's
-    # extensions array instead of writing into ~/.pi/agent/ (nix-owned).
+    # pi extension: byte-identical to `tokenjuice install pi` output; consumers
+    # reference $out/pi-extension/tokenjuice.js instead of ~/.pi/agent/ (nix-owned)
     mkdir -p $out/pi-extension
     {
       echo '/**'

@@ -1,8 +1,6 @@
-# exiled-exchange (https://github.com/Kvan7/Exiled-Exchange-2) — Path of
-# Exile 2 trading app for price checking.
-# Update: bump `version`, then run modules/exiled-exchange/update-hashes.sh
-# (fetches the AppImage hash, no build). Watch for: desktop file / icon paths
-# in extraInstallCommands and the AppImage layout.
+# exiled-exchange — Path of Exile 2 trading app (AppImage).
+# Update: bump version, run update-hashes.sh (no build). Watch: desktop/icon
+# paths in extraInstallCommands, AppImage layout.
 
 {
   lib,
@@ -23,7 +21,7 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
-  # Required for keyboard detection and Electron dependencies
+  # keyboard detection + Electron runtime deps
   extraPkgs = pkgs: [
     pkgs.libxkbfile
     pkgs.glib
@@ -53,12 +51,10 @@ appimageTools.wrapType2 {
   ];
 
   extraInstallCommands = ''
-    # Install the desktop file and icon
     install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
     install -m 444 -D ${appimageContents}/${pname}.png $out/share/icons/hicolor/512x512/apps/${pname}.png
 
-    # 2. Fix the Desktop File Exec command
-    # We replace 'Exec=AppRun' with our binary AND the mandatory flag.
+    # Exec=AppRun → wrapped binary + ozone flag
     substituteInPlace $out/share/applications/${pname}.desktop \
       --replace-fail 'Exec=AppRun' 'Exec=${pname} --ozone-platform=x11'
   '';

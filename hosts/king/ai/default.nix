@@ -14,16 +14,13 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # AI CLI Tools
     huggingface-cli
     git-xet
     (pkgs.callPackage modules.tokenjuice { }) # token-aware output reduction for agent shell commands
 
-    # Tools for running MCP Servers
     nodejs_26
     uv
 
-    # AI MCP Servers
     mcp-nixos
     mcp-searxng
     github-mcp-server
@@ -33,7 +30,6 @@
     mcp-server-git
     mcp-server-fetch
 
-    # Coursework: diagrams, prose checks, PDF bundling
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports
     qpdf # merge/split/repair PDF submission bundles
@@ -68,7 +64,7 @@
     ];
     # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
-      # Server binds the host's own addresses, no NAT.
+      # host networking, no NAT
       "--network=host"
       # render (303) and video (26) groups
       "--group-add"

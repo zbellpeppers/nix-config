@@ -1,15 +1,5 @@
-# shed — POSIX shell for all repo scripting. Enabled via the upstream
-# home-manager module (wired in hosts/default.nix overlays for pkgs.shed).
-# Renders ~/.config/shed/shedrc from the options below. Both users' login
-# shells are shed; every repo script runs on shed, including the rebuild
-# wrappers aliased below.
-#
-# Revived from the pre-removal config (commit c19c7d9^,
-# home-manager/common/configs/shed/default.nix), updated to match the
-# current aliases (rebuild.sh / plasma-update.sh paths) and
-# trimmed of aliases for software no longer installed (ferium, lazygit,
-# the Necesse server path). The old prewarmed wrappers were removed
-# (2026-12); `zellij` resolves from PATH, so no alias is needed.
+# shed — POSIX shell config; renders ~/.config/shed/shedrc. Both users' login
+# shells + all repo scripting run on shed.
 { inputs, ... }:
 {
   imports = [ inputs.shed.homeModules.shed ];
@@ -32,7 +22,7 @@
       prompt.expand_aliases = false; # Stop aliases from being expanded into their full command
     };
 
-    ## Aliases (nixos host set)
+    ## Aliases
     aliases = {
       # General
       wget = "wget -c";
@@ -81,13 +71,13 @@
       dockcrestart = "docker compose restart";
       dockupdate = "docker compose stop && docker compose pull && docker compose up -d";
 
-      # Ls (eza is in system/packages, so no runtime check is needed)
+      ## ls
       ls = "eza -al --color=always --group-directories-first --icons=always";
       la = "eza -a --color=always --group-directories-first --icons=always";
       ll = "eza -l --color=always --group-directories-first --icons=always";
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
-      # NixOS (aliases.xsh "OS Specific -> Nixos")
+      ## NixOS
       nrt = "/home/zachary/nix-config/rebuild.sh test";
       nrs = "/home/zachary/nix-config/rebuild.sh switch";
       nrb = "/home/zachary/nix-config/rebuild.sh boot";
@@ -98,7 +88,7 @@
       upplasma = "/home/zachary/nix-config/plasma-update.sh";
     };
 
-    ## Functions (_extract / _checkport, ported from the old rc to POSIX)
+    ## Functions
     functions = {
       extract = ''
         if [ -z "$1" ]; then
@@ -144,9 +134,7 @@
         fi
       '';
 
-      # zoxide jump commands. `zoxide init bash` (v0.10) is bash-only
-      # ([[ ]], BASH_VERSINFO, mapfile, ...), so these are hand-rolled on
-      # top of `zoxide query`, mirroring zoxide's own z/zi behavior.
+      # hand-rolled z/zi on `zoxide query` — zoxide init is bash-only
       z = ''
         if [ $# -eq 0 ]; then
           cd ~
@@ -166,11 +154,8 @@
 
     ## PATH additions + starship prompt
     extraPreConfig = ''
-      # NixOS puts /run/wrappers/bin FIRST in PATH so setuid wrappers
-      # (sudo, su) resolve before the store binary, which Nix refuses to
-      # make setuid and so is unusable. shed does not source /etc/profile,
-      # so the wrappers dir must be added here — same effect as
-      # `export PATH="/run/wrappers/bin:$PATH"` in /etc/set-environment.
+      # wrappers first: setuid sudo/su must win over the unusable store
+      # binary; shed doesn't source /etc/profile, so add it here.
       case ":$PATH:" in
         *":/run/wrappers/bin:"*) ;;
         *) PATH="/run/wrappers/bin:$PATH" ;;
@@ -186,25 +171,16 @@
       done
       export PATH
 
-      # Starship prompt init.
-      # shed re-expands PS1 before every prompt and evaluates command
-      # substitutions each time, so no PROMPT_COMMAND-style hook is needed.
-      # -s forwards the last exit status to starship's `status` module.
+      # starship; shed re-expands PS1 each prompt (no hook needed);
+      # -s forwards exit status.
       PS1='$(starship prompt -s "$?") '
     '';
 
-    ## zoxide directory tracking — LEAVE AT THE END
+    ## zoxide tracking — LEAVE AT THE END
     extraPostConfig = ''
-      # Replaces the PROMPT_COMMAND hook that `zoxide init bash` installs:
-      # record every successful cd in zoxide's database.
-      #
-      # autocmd handler strings are expanded at REGISTRATION time, so the
-      # handler must be a function (body expands at call time, when $PWD is
-      # already the new directory).
-      #
-      # The guard keeps the hook single-registered: the NixOS module writes
-      # /etc/shed/shedrc and the HM module writes ~/.config/shed/shedrc, and
-      # shed sources both.
+      # record every cd in zoxide's db.
+      # autocmd handlers expand at REGISTRATION time — pass a function.
+      # Guard: NixOS + HM shedrc are both sourced; keep single-registered.
       if [ -z "''${_shed_zoxide_hook:-}" ]; then
         _shed_zoxide_hook=1
         _zoxide_add() { zoxide add -- "$PWD"; }

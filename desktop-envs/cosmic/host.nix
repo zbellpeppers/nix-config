@@ -1,22 +1,18 @@
 { modules, pkgs, ... }:
 let
-  # Live COSMIC settings are snapshotted here on every activation.
   settingsBackupDir = "/home/zachary/nix-config/desktop-envs/cosmic/cosmic-ctl-back";
 in
 {
-  # Fixed warm color temperature workaround (declares services.drm-colortemp).
   imports = [ modules."drm-colortemp" ];
 
   services = {
     displayManager.cosmic-greeter.enable = true;
     desktopManager.cosmic.enable = true;
-    # system76-scheduler removed — its cgroup weight tuning competes with
-    # anything custom; CachyOS kernel ships its own scheduler tuning.
-    # (scx_bpfland was tried but the CachyOS zen4 build doesn't expose
-    # /sys/kernel/sched_ext despite CONFIG_SCHED_CLASS_EXT=y; if a kernel
-    # with sched-ext ever lands, use services.scx-loader instead.)
+    # system76-scheduler removed — CachyOS kernel ships its own scheduler
+    # tuning. scx_bpfland unusable: zen4 build lacks /sys/kernel/sched_ext
+    # (services.scx-loader on a kernel that exposes it).
 
-    # Pin a fixed warm color temperature on all connected displays.
+    # pin fixed warm color temp on all displays
     drm-colortemp.enable = true;
   };
 
@@ -27,7 +23,7 @@ in
     cosmic-ext-ctl
   ];
 
-  # Snapshot live COSMIC settings into the repo on every activation
+  # snapshot COSMIC settings on activation
   system.activationScripts.cosmicSettingsSnapshot = ''
     export HOME="/home/zachary"
     mkdir -p "${settingsBackupDir}"

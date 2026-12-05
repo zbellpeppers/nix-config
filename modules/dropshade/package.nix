@@ -23,15 +23,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-sOGsa70URNQE27ths35s7Q1mSRwIEAqTCGXzppIgINQ=";
   };
 
-  # Checked in (copied from the tag); all deps are crates.io. Not referenced
-  # from the source tarball — reading store paths at eval time is fragile.
+  # checked-in copy; tarball doesn't reference it (store paths at eval = fragile)
   cargoLock = {
     lockFile = ./Cargo.lock;
   };
 
-  # wayland (client), xkbcommon, fontconfig+freetype (alacritty_terminal),
-  # vulkan-loader (wgpu); the .dev variants provide the .pc files pkg-config
-  # needs.
+  # .dev variants provide the .pc files pkg-config needs
   nativeBuildInputs = [
     pkg-config
   ];
@@ -45,9 +42,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     vulkan-loader
   ];
 
-  # dlopen'd at runtime, never linked (wayland-client, vulkan): explicit
-  # RUNPATH entries are required or the app fails at startup.
-  # --print-rpath/--set-rpath: works with any patchelf (build env's predates --add-runpath).
+  # dlopen'd deps need explicit RUNPATH or startup fails; --print-rpath/--set-rpath
+  # works with any patchelf (build env's predates --add-runpath)
   postFixup = ''
     bin="$out/bin/dropshade"
     oldRpath="$(patchelf --print-rpath "$bin" || true)"
@@ -58,8 +54,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     fi
   '';
 
-  # Install the launcher entry + icons so COSMIC's app launcher shows it
-  # (opening it once is what registers the F12 shortcut).
+  # launcher entry + icons (opening once registers F12)
   postInstall = ''
     install -Dm644 packaging/dev.samuelba.Dropshade.desktop $out/share/applications/dev.samuelba.Dropshade.desktop
     install -Dm644 packaging/dev.samuelba.Dropshade.metainfo.xml $out/share/metainfo/dev.samuelba.Dropshade.metainfo.xml
@@ -79,8 +74,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   meta = {
     description = "Drop-down terminal for Wayland compositors (layer shell)";
     homepage = "https://github.com/samuelba/dropshade";
-    # Workspace is MIT; the bundled GNOME extension is GPL-2.0+ (not
-    # installed by this package).
+    # workspace MIT; bundled GNOME ext is GPL-2.0+ (not installed)
     license = lib.licenses.mit;
     mainProgram = "dropshade";
     platforms = [

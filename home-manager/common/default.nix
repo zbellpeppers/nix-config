@@ -6,35 +6,22 @@
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
-    # Troubleshooting
     lazyjournal
-
-    # Remote Access
     dbeaver-bin
-
-    # Browser Related
     persepolis
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
-
-    # Communication
     goofcord
     protonmail-desktop
-
-    # Office Apps
     proton-vpn
     onlyoffice-desktopeditors
     anki-bin
-
-    # Programming
     gcc
     python313
     python313Packages.pip
     python313Packages.pynput
     lazydocker
-
-    # General Apps
     speedcrunch
     fsearch
     via
@@ -42,8 +29,6 @@
     copyq
     proton-pass
     trilium-desktop
-
-    # Torrenting
     qbittorrent-enhanced
   ];
 }

@@ -1,13 +1,6 @@
-# Pi skills — the files pi reads at startup, deployed to ~/.agents/skills/
-# as store symlinks (read-only: edit the repo copy, never the live link).
-#
-# Two levels (same scheme as the hermes skills module): a top-level dir
-# with its own SKILL.md is a flat skill, linked as <name>; a top-level dir
-# without one is a category, and its children link as <category>/<name>.
-# Pi discovers skill directories recursively, so both forms load.
-#
-# This module is the SOLE owner of .agents/skills/* home.file keys in the
-# pi section, so nothing else may claim them.
+# Pi skills → ~/.agents/skills/ store symlinks (read-only: edit the repo copy).
+# Dir with SKILL.md → <name>; dir without → category, children → <category>/<name>.
+# Pi discovers recursively. This module solely owns the .agents/skills/* keys.
 { lib, pkgs, ... }:
 let
   skillsDir = ./.;

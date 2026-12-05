@@ -1,22 +1,7 @@
-# pi-web — web UI for the Pi coding agent (https://github.com/agegr/pi-web).
-#
-# Topology:
-#   * Runs as a systemd *user* service (`pi-web`) via home-manager, same
-#     pattern as the openclaw-gateway user service.
-#   * Binds the LAN (0.0.0.0:8504) with no built-in auth — trusted
-#     private-network posture, same as the openclaw dashboard. The CLI
-#     prints a warning on each start about the read-only install and
-#     recommends PI_WEB_PASSWORD + HTTPS for anything more exposed.
-#   * pi-web runs the pi agent in-process: the @earendil-works/pi-coding-agent
-#     SDK is bundled in its own node_modules, so no pi CLI or SDK on PATH
-#     is needed — just nodejs (the bin wrapper execs it), git (the app
-#     reads project files and diffs), and coreutils/bash, which pi's own
-#     bash resolvers (e.g. the `!cat /run/agenix/…` apiKey resolver in
-#     models.json) shell out to. The unit PATH is the makeBinPath
-#     below (the pins) followed by the system and home-manager user
-#     profiles, so the agent sees the same tools as a normal login — with
-#     the pinned node/pi-web/git/coreutils/bash still winning wherever
-#     names collide.
+# pi-web — web UI for the pi coding agent (github.com/agegr/pi-web).
+# HM systemd user service; binds LAN (0.0.0.0:8504), no built-in auth —
+# trusted-network posture. Bundles its own pi SDK; unit PATH pins
+# node/pi-web/git/coreutils/bash ahead of the system profiles.
 {
   lib,
   pkgs,
@@ -35,29 +20,19 @@ let
         pkgs.bash
       ]
     }:/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin"
-    # Local-network-only reverse proxy (pi.bpf.onl) — exact Host-header
-    # allow-list entry. PI_WEB_ALLOWED_HOSTS entries are normalized to
-    # bare hostname (port stripped, lowercased, trailing dot stripped), so
-    # no scheme or port. localhost/.localhost/IP access is already allowed
-    # automatically, so this entry only adds the proxy hostname.
+    # bare-hostname allow-list entry for the pi.bpf.onl reverse proxy
     "PI_WEB_ALLOWED_HOSTS=pi.bpf.onl"
-    # pi-background-tasks: keep only durable background shell jobs
-    # (+ attested local runs); delegate/fusion duplicate pi-subagents
-    # and the ambient Anthropic attribution lane is inert on radiance.
+    # durable shell jobs + attested only; delegate/fusion duplicate pi-subagents
     "PI_BG_FEATURES=process,attested"
   ];
 in
 {
   systemd.user.enable = true;
 
-  # HM writes [Unit]/[Service] from the declared options; the [Install]
-  # section is what makes the unit enable at login (same pattern as
-  # openclaw-gateway). No Restart=: this HM revision's freeform unit
-  # type only accepts nested attrsets, not scalars.
+  # [Install] enables at login; no Restart= — this HM's freeform unit
+  # type rejects scalars.
   systemd.user.services = {
-    # The CLI is the long-running web/API server (it also has management
-    # subcommands: version/status/stop/open/update). --no-open stops it
-    # opening a browser — this is a headless service.
+    # headless web/API server; --no-open skips browser launch
     pi-web = {
       Install.WantedBy = [ "default.target" ];
       Service = {
