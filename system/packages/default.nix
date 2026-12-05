@@ -34,6 +34,7 @@
     fd
     jq
     mdbook
+    murex
 
     # Programming
     harper

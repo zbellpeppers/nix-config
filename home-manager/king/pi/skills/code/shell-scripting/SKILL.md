@@ -206,3 +206,22 @@ scripting notes (no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults,
 pass-through) are not covered here — recover them from this file's git
 history (`git show 8d9b560:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`,
 the last pre-rewrite commit) if an `.xsh` script ever resurfaces.
+
+Failure semantics re-verified live on xonsh 0.25.0 (2026-12) — they are
+**syntax-dependent**, which is the trap:
+
+- A **bare failing command** in an `.xsh` script raises
+  `subprocess.CalledProcessError` and aborts the script. This is why the
+  old `rebuild.xsh` wrapped post-rebuild git housekeeping in
+  `subprocess.run(..., check=False)` + manual `.returncode` checks — a
+  flaky `git push` must not roll back a successful rebuild.
+- **`!(false)` does NOT raise** — it returns an object with
+  `.returncode = 1` and the script keeps going. Same logical operation,
+  two different failure semantics, decided purely by which syntax you
+  typed.
+- `$(...)` captures stdout as a string; `!().stdout` is a `BytesIO`
+  object (needs `.decode()`), not a string.
+- The repo's only surviving `.xsh` (`plasma-update.xsh`) is **pure
+  Python** — the only xonsh-isms are the shebang and `$HOME`; not one
+  `!()`/`$()`. A new "xonsh" script here would be Python plus an extra
+  runtime — prefer plain Python or shed unless there's a specific reason.
