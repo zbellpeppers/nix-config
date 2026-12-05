@@ -30,6 +30,11 @@
     # ---- host tooling ----------------------------------------------------
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
+    # CachyOS kernel: Zen4-tuned variants with binary cache on the release
+    # branch. NOTE: no nixpkgs.follows — upstream requires its own nixpkgs
+    # pin so CachyOS patches match the kernel version (and cache hits).
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+
     ragenix.url = "github:yaxitech/ragenix";
 
     nixos-update-notifier = {
