@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect'."
 ---
 
 # Radiance fleet config (king)
@@ -32,6 +32,17 @@ The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mou
 - **Recipes with `$NAME` placeholders refuse to load when the env var is unset**, even if the matching rule would never run (recipe.cpp's `expand()` rejects unset names rather than expanding to empty). A placeholder `-e CALIB=/nonexistent` satisfies the parser — but see the next point before actually converting.
 - **`--reuse` compares each rule's canonical options text, `calib=` included.** If the CALIB value differs from the string baked into the source container (e.g. `/nonexistent` vs the original author's path), every gptq weight fails to match and is re-quantized fresh — and with no gram files in the placeholder dir, gptq silently degrades to nearest rounding (`libquant: no calibration ... rounding it to nearest`). Fix: set `CALIB` to the exact string recorded in the source container — recover it from `rad-info --recipe <container>` (the recipe text with `calib=` paths is baked in).
 - **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (262144 for the qwen entries as of 2026-12).
+- **Building our own container from a recipe** (recipe-family choice, one-shot
+  `docker run` with the rad-convert entrypoint, mmapped-shard memory reality,
+  CPU-only calibration + transformers version pin, corpus format): read
+  `references/conversion.md` before writing any conversion command.
+- **Recipe headers/comments lie; rule lines win.** Verified in 2.6: a `gptq … cd=3
+  calib=$CALIB` rule sitting under a comment claiming "round-to-nearest, no GPTQ",
+  and a PLE `scale_value` copy-pasted from a different model's ngram table (clips
+  ~25× below the target's absmax). Cross-check every constant against the target
+  model's own documented value. Recipe filenames also encode the **source
+  checkpoint** (bf16 vs FP8 release) — pick the family before pulling anything, or
+  the user downloads the wrong 70 GB.
 - **Validate with `--plan-only` before any long run**: it's read-only, prints the rule/weight plan and expected GiB, and catches path, recipe, and context errors in seconds. Check `df` headroom against the planned size before launching.
 - **Watch the first minutes of a real run via `docker logs`**: `progress 0/N large weights complete` after many minutes + `rounding it to nearest` warnings means reuse missed and it's re-quantizing (wrong and slow — stop it). WIP output-file size is NOT progress. `mtp.*` "matches no weight" warnings are expected when a drafter (DFlash2) replaces the native head.
 - **Source access**: upstream is codeberg.org/StillDeadcode/radiance; if it's down (504), community GitHub mirrors exist (e.g. `github.com/neilzhao-piee/radiance`) — usable for grepping parser behavior, but treat line numbers as mirror-dependent.
@@ -113,6 +124,27 @@ result, thinking on/off. Lessons:
   signal; once testing is done remove the override line and reload so the
   engine returns to the bundled template (the running engine keeps the
   test template only until the next reload).
+
+## Tool & environment one-offs on king
+
+- **Find where a running download/clone is writing**: `ps -eo pid,etime,args | rg
+  'git clone|hf|huggingface'`, then `readlink /proc/<pid>/cwd` — the URL in `args`
+  plus the cwd is what actually lands on disk (catches the user pulling the wrong
+  checkpoint before 70 GB finishes).
+- **`nix shell nixpkgs#python3Packages.<pkg> -c python3` often can't import the
+  package** — the shell's `python3` is a different interpreter build than the
+  package's (observed: pyarrow invisible under `python3` from the same nix shell).
+  Use `python3.withPackages (ps: [ ps.<pkg> ])` for an exact match, or reach for a
+  non-python tool that does the job (duckdb handled the JSONL→parquet conversion and
+  schema check in two SQL statements).
+- **`nix eval --raw nixpkgs#<pkg>` can print a store path that doesn't exist yet**
+  (eval doesn't realize it). To inspect a package's contents, build it:
+  `nix build --no-link --print-out-paths nixpkgs#<pkg>`.
+- **A tool's docs version pin may not exist in nixpkgs, and the packaged version may
+  lack the feature.** Docs pinned transformers 5.26.0; nixpkgs' 5.22.1 had no
+  `qwen4_moe` architecture at all. Check capability by listing the built package's
+  contents, then pin with a `venv --system-site-packages` over nix torch +
+  `pip install <pkg>==<pinned>`.
 
 ## Pitfalls
 
