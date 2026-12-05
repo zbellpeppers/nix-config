@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect'."
 ---
 
 # Radiance fleet config (king)
@@ -95,6 +95,24 @@ result, thinking on/off. Lessons:
   misbehaves after a fleet edit, check `override-chat-template` on its
   entry first; test candidate templates on a scratch entry, and remove the
   override as soon as it misbehaves.
+- **Custom template kwargs ride inside `chat_template_kwargs`, never at
+  top level.** Top-level unknown request fields are silently dropped by
+  radiance's request parser — only `reasoning_effort`/`reasoning`/`thinking`
+  are special-cased (whitelist in `core/server/oai.cpp`, `parse_thinking`).
+  A probe that seems to "fail" a template feature (e.g. a custom kwarg like
+  `preserve_reasoning` or `auto_disable_thinking_with_tools` having no
+  effect) may be a request-wiring bug, not a template bug — check the
+  request shape against that parser before blaming the jinja.
+- **A live template test on the serving model tests the agent itself.** If
+  the pi session generates on the model whose `override-chat-template` you
+  just rewired (e.g. `PI_MODEL=qwen` while editing the `qwen` entry), the
+  fleet edit rewrites the agent's own chat template mid-session — flag this
+  to the user first (user correction, Dec 2026: prefer a direct API probe
+  over force-overriding your own template). Only wire it with explicit
+  go-ahead; garbled agent replies after the reload are the pull-the-override
+  signal; once testing is done remove the override line and reload so the
+  engine returns to the bundled template (the running engine keeps the
+  test template only until the next reload).
 
 ## Pitfalls
 
