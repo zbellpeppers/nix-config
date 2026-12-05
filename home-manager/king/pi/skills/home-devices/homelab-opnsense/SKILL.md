@@ -1,6 +1,6 @@
 ---
 name: homelab-opnsense
-description: "Use when working on the OPNsense router (192.168.5.1): reverse proxy / nginx app, ACME certificates, ports 80/443, reading /conf/config.xml, forward proxies / Squid, gateway pinning and egress path ('which gateway does my traffic use', 'traffic goes through the vpn', 'bypass the vpn for one site'), or why a router app won't start. Trigger signals: 'the router', 'opnsense', 'nginx on the router', 'reverse proxy', 'bpf.onl cert', 'ACME client', 'nginx won't start / flaps', 'port 443 in use', 'squid on the router', 'egress via proton', 'policy based routing'."
+description: "Use when working on the OPNsense router (192.168.5.1): reverse proxy / nginx app, ACME certificates, ports 80/443, reading /conf/config.xml, forward proxies / Squid, gateway pinning and egress path ('which gateway does my traffic use', 'traffic goes through the vpn', 'bypass the vpn for one site'), or why a router app won't start. Trigger signals: 'the router', 'opnsense', 'nginx on the router', 'reverse proxy', 'bpf.onl cert', 'ACME client', 'nginx won't start / flaps', 'port 443 in use', 'squid on the router', 'egress via proton', 'policy based routing', 'proxy for one site', 'ZeroOmega', 'enable squid via api'."
 ---
 
 # OPNsense router (192.168.5.1)
@@ -118,6 +118,15 @@ So: routing *decisions* (FIB, interface addrs) are verifiable; firewall
   adds a firewall rule, OPNsense re-renders the whole ruleset from
   config.xml — invisible runtime state can vanish or flip. Always warn the
   user and diff the egress IP before/after.
+- **`*_not` flags invert rule meaning.** A firewall-rule scan that
+  ignores `source_not`/`destination_not` reads rules backwards: the
+  "Allow access to proton vpn gateway" rules carry `destination_not=1`
+  (dest = everything EXCEPT RFC1918 → gateway group), which is exactly
+  how a whole false alarm ("Proton routing exists only in runtime state,
+  `Default_Gateway_Group` is dead, first save will break egress") got
+  manufactured. Always grep rule blocks for `*_not` before interpreting;
+  when the user says "the current setup works", suspect your own parse
+  first.
 - **Expect debris.** This router carries leftovers from failed attempts:
   disabled app blocks (`<enabled>0</enabled>`), gateway groups whose tiers
   point at nothing, 1:1 NAT rules against subnets that exist on no
@@ -135,6 +144,39 @@ Don't guess the app directory. `grep -rln "<term>" /usr/local/opnsense/mvc/app/m
 fields `item2`…`item5`, plus a legacy `<item>` kept for inline migration),
 not under `Core/`.
 
+### Driving the REST API for writes
+
+Default remains read-only, but the user has authorized agent-driven API
+writes when they ask (Dec 2026 Squid session: "back up the config then
+make the changes yourself"). Procedure when authorized:
+
+0. **Back up first**: `scp opnsense:/conf/config.xml
+   /tmp/pi-scratch/config-backup-$(date +%Y%m%d-%H%M%S).xml`.
+1. **Secret format**: `/run/agenix/opnsense_api` is env-style lines
+   `OPNSENSE_API_KEY=<80ch>` / `OPNSENSE_API_SECRET=<80ch>` — NOT
+   `user:secret`. Extract with
+   `awk -F= '/^OPNSENSE_API_KEY/{print $2}' /run/agenix/opnsense_api`
+   (never a `:`-split — that yields garbage creds and reads as a dead
+   key / 404). Never echo the values; check lengths only.
+2. **Discover endpoints from the views**: `grep -oE "api/[a-zA-Z/]+"
+   /usr/local/opnsense/mvc/app/views/OPNsense/<App>/*.volt | sort -u`.
+   Guessed names 404 (`proxy/settings/search` doesn't exist; the real
+   read is `settings/get`). Firewall: `api/firewall/filter/addRule`,
+   `api/firewall/filter/apply`.
+3. **Field ids come from the form XML**: `/usr/local/opnsense/mvc/app/
+   controllers/OPNsense/<App>/forms/main.xml` — id `proxy.general.enabled`
+   → POST field `proxy[general][enabled]`.
+4. **`settings/set` takes a form-encoded body**: a JSON body answers
+   `500 Unexpected error`; `curl -X POST --data-urlencode
+   'proxy[general][enabled]=1' …/settings/set` → `{"result":"saved"}`.
+   A *wrong field name* also answers "saved" — always re-`settings/get`
+   and confirm the value actually changed.
+5. **Plugins with rendered config need `service/reconfigure` before
+   start**: `proxy/service/start` on an un-rendered config returns ok but
+   the daemon never appears (no process, dead port, connection timeout).
+   `reconfigure` regenerates `/usr/local/etc/squid/squid.conf` (check
+   its mtime) — then start/restart works.
+
 ### Diagnosing the egress path (procedure)
 
 1. From king: `curl -s https://api.ipify.org`, then `tracepath -n -m 5 8.8.8.8`.
@@ -151,12 +193,21 @@ not under `Core/`.
    state the divergence, hand the user the plan that doesn't depend on it,
    and move on. Do not iterate a fifth hypothesis.
 
-Known state (Dec 2026): king (192.168.5.30, LAN) egresses via Proton
-WireGuard; the router's own egress is the ISP. Two Proton WG gateways
-(`WG_PROTON_GA_GW`, `..._2`) are pinned in 8 filter rules; `os-squid` is
-installed but disabled, and 80/443 belong to the nginx app — a forward proxy
-on **3128** is free. Squid's own fetches follow the router's FIB, so a
-router-side forward proxy egresses via the ISP by construction.
+Known state (Dec 2026, post-Squid): king (192.168.5.30, LAN) egresses via
+Proton WireGuard — produced by saved rule seq 151 (`lan` interface, source
+`WG_VPN_Hosts`, `destination_not` RFC1918, gateway `Default_Gateway_Group`);
+the router's own egress is the ISP. **Squid is live**: `enabled=1`, port
+**3128**, bound to LAN, ACL `192.168.5.0/24` + safePorts 443/80; firewall
+rule `a1a862f7-8688-4c6c-83db-9b6c446e1d80` (LAN, TCP 3128 → this firewall,
+source 192.168.5.30, logged) applied via API. Squid's own fetches are
+router-originated, so they don't match that LAN rule and egress via the ISP
+by construction — proxied = ISP, direct = Proton (verified against
+api.ipify.org). Client side on king: **ZeroOmega** (SwitchyOmega 3, MV3)
+profile `ISP` → `192.168.5.1:3128`, wildcard conditions like
+`*penfed.org` (ZeroOmega's matcher is looser than the original
+SwitchyOmega's anchored regex — no trailing `*` needed; verify with the
+toolbar icon, a non-matching rule silently falls back to Direct).
+Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
 
 ## Pitfalls
 

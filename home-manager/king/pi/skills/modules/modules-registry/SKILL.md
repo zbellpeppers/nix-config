@@ -1,6 +1,6 @@
 ---
 name: modules-registry
-description: "Use when adding a module or package to ~/nix-config/modules, or self-maintaining a package ahead of nixpkgs — incl. Rust/cargo package gotchas (alsa/oniguruma, cargo vendor, doCheck). Trigger signals: 'add a module', 'modules registry', 'self-maintained package', 'without waiting on nixpkgs', 'package not in nixpkgs', 'no overlay', 'alsa.pc not found', 'RUSTONIG', 'cargo vendor build fails in nix'."
+description: "Use when adding a module or package to ~/nix-config/modules, or self-maintaining a package ahead of nixpkgs — incl. Rust/cargo package gotchas (alsa/oniguruma, cargo vendor, doCheck) and cherry-picking a package out of an external flake (chaotic-nyx, wrapFirefox passthru). Trigger signals: 'add a module', 'modules registry', 'self-maintained package', 'without waiting on nixpkgs', 'package not in nixpkgs', 'no overlay', 'alsa.pc not found', 'RUSTONIG', 'cargo vendor build fails in nix', 'cherry-pick from a flake', 'import one package from chaotic-nyx', 'wrapFirefox'."
 ---
 
 # modules registry
@@ -68,6 +68,38 @@ waiting on nixpkgs):
 4. Confirm the wiring: `nix eval --raw
    .#nixosConfigurations.king.config.home-manager.users.zachary.programs.<prog>.package`
    resolves to the store path, plus the usual toplevel eval smoke.
+
+## Cherry-picking one package out of an external flake (proven with firedragon, Dec 2026)
+
+Don't import a rolling-unstable flake (chaotic-nyx) just for one package —
+its overlay is monolithic and drags its nixpkgs + a dozen inputs in.
+Instead, read the flake's package + overlay source (`git clone --depth 1`,
+grep the package dir and the overlay entry) and re-implement it as a
+self-maintained module against the pinned nixpkgs. Verify every nonstandard
+dep exists first (`nix eval --raw nixpkgs#<attr>.version`). Gotchas hit
+while wrapping a `wrapFirefox`-based browser:
+
+- **`wrapFirefox` contract**: it reads `gtk3` and `binaryName` from the
+  browser derivation's `passthru` — omit them and the build dies inside
+  `make-derivation` ("left operand of the OR operator") or the wrapper
+  looks for the wrong `$out/bin/<name>`. Mirror what the upstream package
+  puts in passthru (`libName`, `gtk3`, `binaryName`, `applicationName`).
+- **ffmpeg override**: upstream did `wrapFirefox.override { ffmpeg_8 =
+  ffmpeg_9; }` *before* calling — you cannot pass `ffmpeg` as an argument
+  to `wrapFirefox` itself ("called with unexpected argument 'ffmpeg'").
+- **`wrapGAppsHook3` is a build hook, not a function** — never call it
+  like `wrapGAppsHook3 pkg` in a wrapper.
+- **Module layout**: split a fetchurl derivation from the wrapper
+  (`unwrapped.nix` + `default.nix`) when upstream does; a module's
+  `default.nix` is one derivation.
+- **HM files need explicit destructuring**: `home-manager/common/default.nix`
+  only took `{ pkgs, ... }` — using `modules.<name>` there requires adding
+  `modules` to the function args (it's wired into HM extraSpecialArgs,
+  but each module must destructure it).
+- **Debugging buried nix errors**: `nix eval`/`nix build` tracebacks often
+  point at framework internals; re-run piping through
+  `grep -B2 -A4 'error:'` or read the full stderr head — the actionable
+  line (e.g. "unexpected argument 'ffmpeg'") is usually buried mid-output.
 
 ## Rust/cargo packaging pitfalls (learned on helix-trainer, Dec 2026)
 
