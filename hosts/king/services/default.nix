@@ -8,6 +8,30 @@
     # Interactive per-app firewall (complements networking.firewall).
     opensnitch.enable = true;
 
+    flatpak.enable = true;
+
+    # Packages that require higher permissions access
+    udev.packages = with pkgs; [
+      via
+    ];
+
+    openssh = {
+      enable = true;
+      ports = [ 22 ];
+      openFirewall = false; # Firewall access is managed explicitly so SSH can be restricted by source IP
+      settings = {
+        PasswordAuthentication = true;
+        AllowUsers = [ "queen" ];
+        UseDns = true;
+        X11Forwarding = false;
+        PermitRootLogin = "prohibit-password";
+      };
+    };
+
+    irqbalance = {
+      enable = true;
+    };
+
     keyd = {
       enable = true;
       keyboards = {

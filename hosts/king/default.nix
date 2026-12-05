@@ -1,16 +1,21 @@
 { pkgs, modules, ... }: {
   imports = [
     ./ai
+    ./audio
     ./boot
     ./docker
     ./environment
     ./flatpak
+    ./fonts
     ./gaming
     ./hardware
     ./network
     ./nix
+    ./packages
+    ./printer
     ./programs
     ./secrets
+    ./security
     ./services
     modules.conf-to-nix
   ];

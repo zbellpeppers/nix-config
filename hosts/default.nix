@@ -41,7 +41,6 @@ let
         { nixpkgs.overlays = overlays; }
 
         ../hosts/${hostname}
-        ../system
 
         {
           home-manager = {
