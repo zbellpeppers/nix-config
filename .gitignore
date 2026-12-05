@@ -7,3 +7,6 @@ __pycache__/
 
 # codebase-memory MCP index (auto-generated, noisy)
 .codebase-memory/
+
+# pi state: bg task logs / session metadata — never commit (may contain sensitive output)
+.pi/
