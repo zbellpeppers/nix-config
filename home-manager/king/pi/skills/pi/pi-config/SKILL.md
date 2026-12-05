@@ -52,6 +52,13 @@ is never loaded.
 
 1. **Never edit a live file under `~/.pi/agent/` or `~/.agents/skills/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
+   **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
+   fix must take effect before the human runs `./rebuild.sh`, edit
+   `~/.pi/agent/mcp.json` in place (`jq '…' … > /tmp/x && mv /tmp/x …` —
+   the mv replaces the store symlink with a real file). The next pi start /
+   pi-web restart picks it up. Home-manager overwrites the live file from
+   source at the next rebuild, so the nix source stays authoritative —
+   always make the identical edit in `pi/default.nix` too.
 2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
@@ -73,7 +80,9 @@ is never loaded.
    pi's spawn PATH does not include `~/.local/bin`. Such binaries are
    **not nix-managed and can vanish** (`~/.local/bin` may be wiped or never
    created); when an MCP server is "broken", `ls` its absolute `command`
-   path first — a missing binary fails every spawn silently. Fix: re-run
+   path first — a missing binary fails every spawn silently. Confirm with
+   `uv tool list`: an empty/missing entry means a `~/.local` cleanup wiped
+   the tool (nothing in the nix config to fix). Fix: re-run
    `uv tool install <pkg>` (restores the symlink; nothing to rebuild —
    mcp.json is unchanged). If it recurs, package it via nix for durability.
    Multi-value secret: one ragenix secret file containing both values

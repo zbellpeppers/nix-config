@@ -164,9 +164,10 @@
           # Absolute path so this works regardless of the spawning PATH.
           command = "/home/zachary/.local/bin/opnsense-mcp";
           env = {
-            # GUI moved from :80 to :8080 (http) to free 80/443 for the
-            # nginx reverse proxy; the API rides on the web server.
-            OPNSENSE_URL = "http://192.168.5.1:8080/api";
+            # Web GUI + API moved from :8080 (http) to :8443 (https) in Dec
+            # 2026; the API rides on the web server. VERIFY_SSL=false covers
+            # the self-signed cert.
+            OPNSENSE_URL = "https://192.168.5.1:8443/api";
             # Secret file holds `export OPNSENSE_API_KEY=...` + `..._SECRET=...`
             OPNSENSE_API_KEY = "!grep API_KEY /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_API_SECRET = "!grep API_SECRET /run/agenix/opnsense_api | cut -d= -f2";

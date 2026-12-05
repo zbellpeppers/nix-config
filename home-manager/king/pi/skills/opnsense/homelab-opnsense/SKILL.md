@@ -30,23 +30,26 @@ them through one object at a time.
 - ACME: `os-acme-client` is the cert authority for the domains — `*.bpf.onl`
   via DNS-01 (Porkbun), 4096-bit, auto-renew. Its block in `/conf/config.xml`
   carries the live `certRefId` and API tokens (never print token values).
-- **Current port state (Dec 2026):** Web GUI moved to `http://192.168.5.1:8080`
-  (off :80, http not https) to free 80/443 for the nginx app; the REST API
-  rides the web server at `http://192.168.5.1:8080/api` (dedicated mcp-api
-  user; creds in the `opnsense_api` ragenix secret). Confirm live state in the
-  `<webgui>` block of `/conf/config.xml` before relying on this. The GUI is
-  **http-only** (no TLS listener on 8080) and the router's loopback doesn't
-  bind it — reach it from king at `http://192.168.5.1:8080`.
+- **Current port state (Dec 2026, second move):** Web GUI + REST API now on
+  `https://192.168.5.1:8443` (TLS, self-signed cert — `curl -k` /
+  `VERIFY_SSL=false`). History: GUI started on 80/443, moved to :8080 (http)
+  to free 80/443 for the nginx app, then to :8443 (https); :8080 is now
+  closed. The dedicated mcp-api user's creds live in the `opnsense_api`
+  ragenix secret. The router's loopback doesn't bind the GUI — reach it from
+  king at `https://192.168.5.1:8443`. Confirm live state in the `<webgui>`
+  block of `/conf/config.xml` before relying on this.
 - **GUI access must survive an nginx bounce.** Bouncing the nginx app
   (disable → enable) drops any session that rides it, and the Web GUI is
   served by lighttpd, not nginx — so the durable answer is to keep the GUI
   off nginx's path: `router.bpf.onl` is configured as a **redirect** vhost
-  (an `http_rewrite` `/` → `http://192.168.5.1:8080`, flag `redirect`) that
-  hands the browser straight to `:8080` after one 302 hop. TCP passthrough is
-  not an option: stream mode can't SNI-route, so a stream listener on 443
-  steals the port from every other vhost, and the http-only GUI can't
-  complete a TLS handshake anyway. Mechanism + API calls: skill
-  `opnsense-nginx-vhosts`.
+  (an `http_rewrite` `/` → the GUI, flag `redirect`) that hands the browser
+  straight to the GUI after one 302 hop. The redirect destination must track
+  the GUI's address — currently `https://router.bpf.onl:8443` (already
+  updated after the port move; re-check it whenever the GUI port changes).
+  TCP
+  passthrough is not an option: stream mode can't SNI-route, so a stream
+  listener on 443 steals the port from every other vhost. Mechanism + API
+  calls: skill `opnsense-nginx-vhosts`.
 - **DNS cutover plan:** `*.bpf.onl` currently resolves to 192.168.5.11 (the
   Docker VM) via **Unbound**, with npmplus on the VM as the live reverse
   proxy. Full migration to nginx-on-router = flip the Unbound wildcard record
@@ -59,7 +62,8 @@ them through one object at a time.
   `dig @192.168.5.1 <host>` after adding an override.
 - **opnsense-mcp server** (king-side, `uv tool install
   opnsense-mcp-server`, binary `~/.local/bin/opnsense-mcp`, v0.4.2, 81
-  tools, wired in pi's `mcp.json`): read-only by default
+  tools, wired in pi's `mcp.json` — `OPNSENSE_URL=https://192.168.5.1:8443/api`,
+  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only by default
   (`OPNSENSE_ALLOW_WRITES=false` — it was flipped to `true` for the nginx
   vhost migration batch in `pi/default.nix`; revert when done). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
@@ -70,7 +74,7 @@ them through one object at a time.
   `ENDPOINT_REGISTRY` in
   `~/.local/share/uv/tools/opnsense-mcp-server/lib/python3.15/site-packages/opnsense_mcp/api_client.py`
   (logical name → (pre-25.7, 25.7+) paths). Read it before hand-rolling API
-  calls. **Resolved:** the `/api` prefix on `:8080` is correct and HTTP Basic
+  calls. **Resolved:** the `/api` prefix on `:8443` is correct and HTTP Basic
   auth works (`/api/acmeclient/certificates/search` → 200 JSON). The 404s on
   `/api/nginx/…` in the migration session were *not* auth — they were
   nginx's all-lowercase action names; see skill `opnsense-nginx-vhosts`. The
@@ -86,9 +90,10 @@ them through one object at a time.
 
 - **The Web GUI runs on lighttpd and owns ports 80/443 by default.**
   Installing the `os-nginx` app and enabling it makes nginx fail to bind and
-  flap start/stop until the GUI is moved: System → Settings → Administration
-  → HTTP port 80→8080, HTTPS port 443→8443 (user does this from the LAN).
-  Check `<webgui>` in `/conf/config.xml` to see current GUI ports.
+  flap start/stop until the GUI is moved (System → Settings → Administration;
+  the user does this from the LAN). It has moved twice: 80/443 → :8080 (http)
+  → :8443 (https, current). Check `<webgui>` in `/conf/config.xml` for the
+  live GUI ports before assuming either.
 - **nginx app: one proxied domain = 4 objects** — upstream_server
   (host+port) → upstream (named group) → location (urlpattern + upstream
   ref) → http_server (servername, ports, cert). Missing/reordered steps
@@ -123,8 +128,13 @@ them through one object at a time.
   `primary_host`/`primary_port` (a guessed schema fails with
   `sqlite3.OperationalError: no such column`). Also: the DB predates router
   port changes — e.g. it still carries `router.bpf.onl → :80`, which is nginx
-  itself now (GUI lives on :8080); re-verify every backend port against live
+  itself now (GUI lives on :8443 https); re-verify every backend port against live
   state before generating vhosts from it.
+- **The MCP binary can vanish.** `opnsense-mcp` is a uv tool, not
+  nix-managed — a `~/.local` cleanup emptied `uv tool list` and took the
+  binary with it, which reads exactly like "MCP server down". If the opnsense
+  MCP tools disappear, check `ls ~/.local/bin/opnsense-mcp` and
+  `uv tool list` first; reinstall with `uv tool install opnsense-mcp-server`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.

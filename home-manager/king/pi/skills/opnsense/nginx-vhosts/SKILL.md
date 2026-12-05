@@ -21,10 +21,10 @@ those (`tool_search` for `opn_*`).
 
 ## API facts (verified on OPNsense 26.7, os-nginx 1.36)
 
-- Base: `http://192.168.5.1:8080/api/nginx/settings/` — the GUI port is in
-  the URL; the API rides on the web server. (GUI moved 80 → 8080 to free
-  80/443 for nginx; confirm current port in the `<webgui>` block of
-  /conf/config.xml.)
+- Base: `https://192.168.5.1:8443/api/nginx/settings/` — the GUI port is in
+  the URL; the API rides on the web server. (GUI moved 80/443 → :8080 →
+  :8443 https; confirm the current port in the `<webgui>` block of
+  /conf/config.xml.) The GUI cert is self-signed — every curl needs `-k`.
 - Auth: **HTTP Basic** with the API key/secret
   (`Authorization: Basic base64(key:secret)`). NOT the X-Auth-Key/HMAC
   scheme — HMAC-signed requests just 404. Build the header with newlines
@@ -122,12 +122,12 @@ auth, it is up.
 Use when the user's real complaint is that bouncing nginx drops their session
 (`router.bpf.onl` → GUI): don't try to make the proxy sturdier, take the
 service **out of nginx's path**. TCP/stream passthrough can't share port 443
-(no SNI routing — it hijacks the port from every other vhost) and can't
-TLS-handshake to an http-only backend, so the workable shape is a redirect:
+(no SNI routing — it hijacks the port from every other vhost), so the
+workable shape is a redirect:
 
 1. `POST …/addhttprewrite` with wrapper `httprewrite`:
    `description` (no spaces), `source=/`,
-   `destination=http://192.168.5.1:8080`, `flag=redirect` (302, not
+   `destination=https://192.168.5.1:8443`, `flag=redirect` (302, not
    `permanent` — undoable).
 2. Attach it: `POST …/setlocation/<location-uuid>` with just
    `location[rewrites]=<rewrite-uuid>`.
