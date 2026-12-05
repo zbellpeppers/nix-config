@@ -7,5 +7,6 @@
   exiled-exchange = import ./exiled-exchange;
   helix-trainer = import ./helix-trainer;
   pi-coding-agent = import ./pi-coding-agent;
+  rtk = import ./rtk;
   scalpel = import ./scalpel;
 }

@@ -5,8 +5,12 @@ description: "Use when debugging, tuning, or working around the rtk-rewrite pi e
 
 # rtk-rewrite
 
-`pi-rtk-rewrite` (npm, v0.3.0) + `rtk` 1.2.1 (system package) on king.
+`pi-rtk-rewrite` (npm, v0.3.0) + `rtk` 1.3.0 (self-maintained, `modules/rtk/`
+— nixpkgs lags at 1.2.1) on king.
 Wired in `home-manager/king/pi/default.nix` (`packages` + `extensions`).
+Upgrading rtk: bump `version` + refresh `src`/`cargoHash` in
+`modules/rtk/default.nix` (see the comment there); the extension itself
+needs no change — it only shells out to `rtk` on PATH.
 
 ## What it does
 
@@ -69,15 +73,16 @@ NOT rewritten (run raw): `fd`, `free`, `uptime`, `uname`, `env`, `ip`,
    "command not found", rtk gives its own exit-1 error. Failures still
    fail — just don't match native wording.
 7. **`cat`/`head`/`tail` → `rtk read` verified lossless** on 200 KB text,
-   500-char lines, unicode, and binary fixtures (rtk 1.2.1). Still, for
-   exact-byte reads (hashing, diffs) prefer the `read` tool or the opt-out.
+   500-char lines, unicode, and binary fixtures (tested on rtk 1.2.1).
+   Still, for exact-byte reads (hashing, diffs) prefer the `read` tool or
+   the opt-out.
 8. **rtk replaced tokenjuice** (removed 2026-12-05): rtk now owns output
    compaction end-to-end. Old `tj_*` tokenjuice artifacts are dead weight;
    `rtk recall <id>` is the recovery path for rtk-elided output.
 
 ## Verify
 
-- `rtk --version` → 1.2.1; `rtk rewrite "ls -la"` → exit 3 + `rtk ls -la`.
+- `rtk --version` → 1.3.0; `rtk rewrite "ls -la"` → exit 3 + `rtk ls -la`.
 - Live check: run `ls -la` in a big dir; rtk format = permission-code +
   name columns (`644  file.txt  0B`), not `drwxr-xr-x`.
 - `rtk gain` shows token-savings history.
