@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy'."
 ---
 
 # Radiance fleet config (king)
@@ -57,6 +57,35 @@ result, thinking on/off. Lessons:
   **not** inline markers like `<|think_off|>`: the template's marker scan
   can miss a user-role message, and the marker then leaks a sentence of
   reasoning into the output.
+- **Special tokens and think markers are "radioactive" to the agent** (user
+  correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
+  think open/close markers in assistant output (or even discussing them inline)
+  gets them stripped or treated as generation terminators — pi turns die
+  silently mid-task ("I think you stopped early"), and re-reading a template
+  verbatim re-triggers it. Safe pipeline for template authoring/porting:
+  1. Never type or echo raw tokens. Make a masked copy first
+     (`re.sub(r'<\|([^<>|]*)\|>', lambda m: '<<'+m.group(1)+'>>', s)` →
+     /tmp file) and read/inspect only the masked copy; report token *names*
+     (safe ASCII) only, never bodies.
+  2. Build edits with a generator script that extracts tokens/markers from the
+     source template in memory and injects them into new code via
+     `@OPEN@`/`@CLOSE@`-style placeholders; never hand-retype a token line.
+     Derive plain-text think markers from the source too (e.g. regex on
+     `think_completion = reasoning + '...'`), don't guess their shape.
+  3. Assert match counts on every scripted replace (anchor + expected count) —
+     substring collisions are easy (e.g. `effort ==` matching inside
+     `reasoning_effort ==`); use a longer anchor like `if effort ==`.
+  4. Verify with a token-parity check (new file's token set ⊆ source's) and a
+     masked diff; mask any rendered output before printing — rendered templates
+     contain raw tokens.
+- **jinja2 smoke tests**: the base `python3` has no jinja2. Use
+  `nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages
+  (ps: [ps.jinja2])' -c python3 <test>`. jinja2 3.1.6 (verified 2026-12) supports
+  everything these templates use: namespace attribute assignment inside loops
+  (`set ns.a = ns.a + i`), macros mutating a namespace defined before them,
+  macros resolving variables `set` later in the template, the `boolean` test,
+  and the `items` filter. Strip `{%- generation -%}`/`{%- endgeneration -%}`
+  tags in the harness (they only carry loss-mask semantics, not text).
 - **Don't leave a test template wired into a production model.** A
   model's `override-chat-template` pointing at an experimental jinja file
   made `/v1/chat/completions` reject that model (user-observed; the

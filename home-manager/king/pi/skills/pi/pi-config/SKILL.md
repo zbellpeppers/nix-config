@@ -182,7 +182,20 @@ is never loaded.
 - Authoritative detail: the extension's own README at
   `~/.pi/agent/npm/node_modules/pi-background-tasks/README.md`.
 
-## Tool quirks of the configured MCP servers
+## Tool quirks
+
+- **Very large `write` tool calls can be truncated by the output token limit** —
+  the harness rejects them ("arguments may be truncated; re-issue with complete
+  arguments"). Write big generated files as several smaller fragments and
+  concatenate/assemble with a script, instead of one huge `write`.
+- **Chat-template/control tokens are radioactive in agent output**: reading or
+  emitting files containing model special tokens (`<|...|>`) or plain-text think
+  markers can kill a pi turn silently (assistant text stops mid-task, no error).
+  When a turn dies repeatedly with no error, suspect such strings in recent tool
+  output or the assistant's own text; switch to masked copies + scripted token
+  injection (procedure: skill `radiance-fleet`).
+
+### Configured MCP servers
 
 - **`mcp__github__search_issues` doubles the repo when given both
   `owner` + `repo`** (`repo:owner/repo/owner/repo` → 422 "resources do not
