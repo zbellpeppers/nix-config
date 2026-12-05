@@ -68,6 +68,17 @@
         };
       };
 
+      # pi-smart-compact: verified compaction + recoverable cleanup.
+      # background strategy precomputes summaries at idle boundaries,
+      # hiding compaction latency on the local GPU (precompact's niche,
+      # built in — do not also install pi-precompact: competing
+      # speculative summaries would double GPU spend).
+      # settings.json is a store symlink: TUI edits don't persist, so
+      # defaults live here. Threshold default: minContextPercent 80.
+      smartCompact = {
+        autoTriggerStrategy = "background";
+      };
+
       # Tools
       defaultTools = [
         "read"
@@ -86,6 +97,7 @@
         "npm:pi-soul"
         "npm:@amaster.ai/pi-memory-mem0"
         "npm:pi-background-tasks"
+        "npm:pi-smart-compact"
         # better-sqlite3: pi suppresses peer-dep installs for managed npm
         "npm:better-sqlite3@^12.6.2"
       ];
@@ -104,6 +116,7 @@
         "pi-soul"
         "pi-memory-mem0"
         "pi-background-tasks"
+        "pi-smart-compact"
       ];
     };
   };
