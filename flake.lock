@@ -212,6 +212,26 @@
         "type": "github"
       }
     },
+    "flakelight": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796088690,
+        "narHash": "sha256-9zjsXLSTwzvKgphlN+19/SRXJeMWveti4/k2X8PQoXw=",
+        "owner": "nix-community",
+        "repo": "flakelight",
+        "rev": "2e143795eaa99131d81d380d8023f42d2bacb7f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "flakelight",
+        "type": "github"
+      }
+    },
     "globalprotect-openconnect": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -519,6 +539,7 @@
     },
     "root": {
       "inputs": {
+        "flakelight": "flakelight",
         "globalprotect-openconnect": "globalprotect-openconnect",
         "home-manager": "home-manager",
         "nix-cachyos-kernel": "nix-cachyos-kernel",

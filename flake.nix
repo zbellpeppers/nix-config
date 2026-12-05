@@ -5,6 +5,14 @@
     # ---- base ----------------------------------------------------------
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # flakelight: nix-community's lightweight flake framework (simplicity-first
+    # alternative to flake-parts). Follows nixpkgs — unlike nix-cachyos-kernel,
+    # upstream does not require its own nixpkgs pin.
+    flakelight = {
+      url = "github:nix-community/flakelight";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # ---- home-manager stack ---------------------------------------------
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -62,12 +70,18 @@
   };
 
   outputs =
-    { nixpkgs, ... }@inputs:
-    let
-      hosts = import ./hosts { inherit inputs nixpkgs; };
-    in
-    {
-      nixosConfigurations = hosts;
+    inputs@{ flakelight, ... }:
+    flakelight ./. {
+      # Existing host config — mkHost factory + registry stay verbatim.
+      # flakelight accepts nixosSystem RESULTS directly, so our own overlay
+      # and nixpkgsPolicy wiring in the registry remains authoritative
+      # (flakelight's propagationModule is not used).
+      nixosConfigurations =
+        import ./hosts { inherit inputs; nixpkgs = inputs.nixpkgs; };
+
+      # ---- extraction surface (flakelight first-class options) ----
+      # nixosModules = { cosmic-desktop = ./modules/nixos/cosmic-desktop; };
+      # homeModules = { zed-nixd = ./modules/home/zed-nixd; };
 
       # Fast eval smoke test (no flake `checks` output on purpose): this Nix
       # fork's derivationStrict validates embedded store paths, so any check
