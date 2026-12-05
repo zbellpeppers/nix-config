@@ -104,6 +104,9 @@
   networking.useDHCP = lib.mkDefault true;
 
   services.lact.enable = true;
+
+  # LVFS firmware updates (SSD, dock, peripherals) via fwupdmgr.
+  services.fwupd.enable = true;
   hardware = {
     cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
     amdgpu = {
