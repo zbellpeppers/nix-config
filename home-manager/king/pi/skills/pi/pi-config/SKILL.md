@@ -184,6 +184,9 @@ is never loaded.
 
 ## Tool quirks of the configured MCP servers
 
+- **`mcp__github__search_issues` doubles the repo when given both
+  `owner` + `repo`** (`repo:owner/repo/owner/repo` → 422 "resources do not
+  exist"). Pass `repo` only, or put `repo:owner/name` in the query alone.
 - **github-mcp-server requires an explicit `method` argument on every
   tool call** (e.g. `mcp__github__issue_read` with `method: "get"`);
   omitting it fails with `Validation failed … method: missing`.

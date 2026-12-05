@@ -1,6 +1,6 @@
 ---
 name: git-signing-hang
-description: "Use when git commands hang on king — signed commits/pushes blocked on GPG: either a passphrase prompt with no reachable pinentry, or a wedged gpg-agent IPC socket. Trigger signals: 'git commands are hanging', 'git commit hangs', 'git push hangs', 'gpg waiting for passphrase', 'commit stuck', 'no pinentry', 'GPG_TTY', 'gpg-agent stuck in deactivating', 'systemctl restart gpg-agent hangs', 'scdaemon'."
+description: "Use when git commands hang on king — signed commits/pushes blocked on GPG: either a passphrase prompt with no reachable pinentry, or a wedged gpg-agent IPC socket, or keyboxd not running. Trigger signals: 'git commands are hanging', 'git commit hangs', 'git push hangs', 'gpg waiting for passphrase', 'commit stuck', 'no pinentry', 'GPG_TTY', 'gpg-agent stuck in deactivating', 'systemctl restart gpg-agent hangs', 'scdaemon', 'keyboxd', 'gpg -K hangs', 'signing probe hangs'."
 ---
 
 # git-signing-hang
@@ -42,7 +42,7 @@ command hangs with it — git itself is fine.
   child then the git parent; report the hang — never retry with
   `--no-gpg-sign`.
 - **Permanent**: set `programs.gnupg.agent.pinentryPackage` in
-  `system/programs/default.nix` (currently `pkgs.pinentry-gnome3` —
+  `hosts/king/programs/default.nix` (currently `pkgs.pinentry-gnome3` —
   DBus popup, works from any terminal, no GPG_TTY needed). Verify with
   the eval smoke test + `dry-activate` (skills `nix-verify`), human runs
   `./rebuild.sh`.
@@ -72,14 +72,42 @@ including `gpg --bsa` signing, `git push` via the agent's SSH socket
   `timeout 15 gpg-connect-agent agent-info /bye; echo $?` (124 = wedged).
   Never pipe the probe (`... | head` returns the pipe's exit code — this
   once made a hung probe read as success).
-- After recovery, prove signing before retrying git:
-  `timeout 25 gpg --batch -bsa /etc/hostname; echo $?` must return 0 fast.
+- After recovery, prove signing before retrying git with a
+  **stdin** probe (never a file argument — see Pitfalls):
+  `echo test | timeout 20 gpg --batch -bsa >/dev/null 2>&1; echo $?`
+  must return 0 fast and produce a `BEGIN PGP` block.
 - **Pinentry absent from `/run/current-system/sw/bin`** (pre-activation)
   is expected and irrelevant for this no-passphrase key — don't gate
   commits on it; test the actual signing path.
 
+## keyboxd not running (hang with a healthy agent)
+
+king's signing key is a **local keybox key** (rsa4096 in
+`~/.gnupg/private-keys-v1.d/*.key`; `gpg -K` lists it under
+`[keyboxd]` header). No smartcard — `gpg --card-status` failing with
+"No such device" is expected, not the fault.
+
+- **Symptom**: `gpg-connect-agent agent-info` answers instantly (agent
+  IPC healthy, so NOT the wedged-socket mode above) but `gpg -K` and
+  signing ops hang forever — gpg blocks on keyboxd, which the agent
+  spawns **on demand** and can leave unstarted after boot/restart.
+- **Diagnose**: `ps aux | rg keyboxd` and
+  `ls /run/user/1000/gnupg/S.keyboxd` — absent socket + hung `gpg -K`
+  = keyboxd never came up. Once it starts (agent spawns it), `gpg -K`
+  and signing work immediately — no restart of anything needed.
+- This mode survived a full reboot + fresh agent once, so "reboot fixed
+  it" is not diagnostic; compare `agent-info` (fast) vs `gpg -K` (hang)
+  to tell it apart from a wedged agent.
+
 ## Pitfalls
 
+- **Never probe signing with a file argument**: `gpg --batch -bsa <file>`
+  writes `<file>.asc` **next to the input** — as non-root against
+  `/etc/hostname` it fails instantly with `can't create … Permission
+  denied` and never exercises signing at all (or, once keyboxd was up,
+  the failure reads as "signing broken" while it was fine). Correct
+  probe: `echo test | timeout 20 gpg --batch -bsa` (stdin → stdout).
+  A broken probe cost a long wrong hunt for a pinentry/agent cause.
 - After a hung or aborted commit attempt, **reconcile before re-staging**:
   `git log --oneline -3` + `git status --short` — the aborted run may have
   landed the commit or left the index half-staged.

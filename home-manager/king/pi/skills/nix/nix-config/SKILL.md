@@ -106,10 +106,20 @@ hard way:
 - **Config placement**: new host settings go in the matching `hosts/king/<area>/`
   directory — hardware-specific daemons (fwupd, lact) in `hardware/`, nix hygiene
   (gc, auto-optimise-store, nix CLI tools like nom) in `nix/`, general daemons
-  (earlyoom, opensnitch) in `services/`, CPU schedulers in `scheduling/`
-  (`scx-bpfland`, sched-ext; replaced system76-scheduler). Before wiring a batch
+  (earlyoom, opensnitch) in `services/`. system76-scheduler was dropped —
+  CachyOS kernel ships its own scheduler tuning (scx-bpfland/sched-ext was
+  tried and removed: king's CachyOS zen4 build does NOT expose
+  `/sys/kernel/sched_ext` despite `CONFIG_SCHED_CLASS_EXT=y`, dmesg silent;
+  if a sched-ext kernel ever lands, use the nixpkgs option
+  `services.scx-loader` with `config.default_sched`, not a hand-rolled unit).
+  Before wiring a batch
   of new settings, present a placement plan (target file per change) for
   sign-off — the user wants the tree organized and may relocate items.
+- **Hand-written systemd units — check for an official NixOS option first**
+  (user correction: asked to verify a module option existed before
+  re-rolling a hand-written unit; `services.scx-loader` did). Query options
+  via skill `mcp-nixos` (`type=options`) or the option manual before writing
+  a custom `systemd.services.*` entry.
 - **Hand-written systemd units**: unit directives live under `serviceConfig`
   (`ConditionPathExists`, `Restart`, …) — there is no top-level
   `conditionPathExists` option; the eval error just says "Did you mean

@@ -26,8 +26,11 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
    not a file-by-file enumeration. Group related hunks under that intent.
 3. Write one line: imperative mood, descriptive, ≤ ~72 chars, no body,
    no "update files"-style filler. Prefix with a scope when it helps
-   (`pi:`, `king:`, `nix-config:`). Multiple distinct intents → say so and
-   suggest splitting, then commit the best single line covering them.
+   (`pi:`, `king:`, `nix-config:`). Multiple distinct intents → split
+   into separate commits and **run them one at a time** (user
+   correction, Dec 2026): stage + commit each intent, confirm it
+   landed, then the next — never batch a multi-commit queue into one
+   run.
 4. Stage only the files belonging to this change (`git add <paths>`;
    machine-generated churn stays out — see Pitfalls). New files must be
    fully added, not just `git add -N`.
@@ -45,5 +48,9 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
 - Never stage machine-generated churn: cosmic-settings.json, `.pi/`
   (bg-job logs), or lockfile-only noise unrelated to the change.
 - Don't invent scope the diff doesn't show; when unsure, drop the prefix.
+- When a queue has several commit candidates, guard each step
+  (`if ! timeout 60 git commit …; then echo FAIL; exit 1; fi`), probe
+  signing first (`echo test | timeout 20 gpg --batch -bsa`, stdin — see
+  skill `git-signing-hang`), and stop the queue on any failure.
 - If the only dirty files are machine-generated churn, say the tree has no
   commit-worthy change rather than inventing one.
