@@ -8,6 +8,7 @@
 
 Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `modules/` + `overlays/` = shared.
 
+- **Repo map: `INDEX.md`** — one line per host/module/home-manager file (what it configures, where). Read it before exploring the tree to find "where does X live"; it beats grep-scanning. Maintenance is owned by the self-review pass.
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
 - The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`, skill `shell-scripting`). (shed config: `home-manager/common/configs/shed/default.nix`).
