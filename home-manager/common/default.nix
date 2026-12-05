@@ -1,4 +1,4 @@
-{ pkgs, modules, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./configs
@@ -12,9 +12,6 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
-    # FireDragon — Garuda's privacy-hardened Firefox (self-maintained; see
-    # modules/firedragon). Bundles uBlock Origin + LibreWolf-derived policies.
-    (pkgs.callPackage modules.firedragon { })
     goofcord
     protonmail-desktop
     proton-vpn

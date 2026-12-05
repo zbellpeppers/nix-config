@@ -5,7 +5,6 @@
   conf-to-nix = import ./conf-to-nix;
   drm-colortemp = import ./drm-colortemp;
   exiled-exchange = import ./exiled-exchange;
-  firedragon = import ./firedragon;
   helix-trainer = import ./helix-trainer;
   pi-coding-agent = import ./pi-coding-agent;
   rtk = import ./rtk;
