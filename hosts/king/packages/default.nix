@@ -47,8 +47,8 @@
     go
     gotools
     glib
-    mojo-bin
     bash-language-server
     shellcheck
+    python3
   ];
 }
