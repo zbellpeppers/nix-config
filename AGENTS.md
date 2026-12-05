@@ -10,7 +10,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`, skill `shell-scripting`). xonsh is fully removed; don't reintroduce it (shed config: `home-manager/common/configs/shed/default.nix`).
+- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`, skill `shell-scripting`). (shed config: `home-manager/common/configs/shed/default.nix`).
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data
@@ -19,7 +19,7 @@ For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill
 
 # Working agreements
 
-- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR on scanned docs; `duckdb` for ad-hoc SQL over CSV/JSON/Parquet.
+- Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR; `duckdb` for ad-hoc SQL.
 - Don't ask what this file, the repo, or the environment already answer.
 - **Sudo from agent sessions: only the pre-authorized rebuild path.** The store `sudo` binary is broken (immutable store, no setuid); use the setuid wrapper `/run/wrappers/bin/sudo` by full path. `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|dry-activate>` is NOPASSWD and pre-authorized. Any other sudo or system-wide change: confirm first. Detail: skill `nix-verify`.
 - **Verify config changes with `agent-nix-rebuild`**: for minor edits, the fast smoke test is `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in the repo (~9 s) — catches syntax, import, option-name/type errors without building (not build failures). Do NOT use `nix flake check` on this box (fork queues build closures; `--no-build` fails on stale drv paths). Then `dry-activate` (via `/run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate`, NOPASSWD) is the **primary** verification — pre-authorized, activates nothing. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `test` is **only with the user's expressed consent for that specific run**. Details: skill `nix-verify`.
