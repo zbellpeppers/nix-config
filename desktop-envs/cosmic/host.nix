@@ -10,7 +10,11 @@ in
   services = {
     displayManager.cosmic-greeter.enable = true;
     desktopManager.cosmic.enable = true;
-    system76-scheduler.enable = true;
+    # system76-scheduler removed — its cgroup weight tuning competes with
+    # anything custom; CachyOS kernel ships its own scheduler tuning.
+    # (scx_bpfland was tried but the CachyOS zen4 build doesn't expose
+    # /sys/kernel/sched_ext despite CONFIG_SCHED_CLASS_EXT=y; if a kernel
+    # with sched-ext ever lands, use services.scx-loader instead.)
 
     # Pin a fixed warm color temperature on all connected displays.
     drm-colortemp.enable = true;
