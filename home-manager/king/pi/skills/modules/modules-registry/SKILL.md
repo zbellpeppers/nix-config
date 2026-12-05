@@ -103,7 +103,21 @@ Proven set from packaging a TUI app with ALSA + syntax-highlighting deps:
    needs proving. Note some TUI apps init audio before arg parsing, so
    `--help` is not a usable smoke test (always exits 1 without a TTY);
    `script`/pty harnesses also fail (cursor-position queries unanswered).
-7. **Format before finishing**: run `nixfmt` on every file you touched —
+   **Prefer surgical `checkFlags` skips over full `doCheck = false`** when
+   only specific tests are hostile (rtk 1.3.0: two `exec_equivalence_test`
+   tests skipped, rest still run). Classic tell: test helper stubs with a
+   `#!/usr/bin/env bash` shebang never execute in the Nix sandbox (no
+   `/usr/bin/env`) — traces come back empty and equivalence assertions
+   panic, or "empty on both sides" tests pass vacuously. Verify against
+   the test source before blaming the package.
+7. **Fill `cargoHash` fast with a background build**: commit a dummy
+   `cargoHash = "sha256-..."` placeholder and `nix build` the package in
+   the background — a wrong hash fails in seconds with the expected value
+   in the error; a right hash compiles (~minutes). Do unrelated wiring
+   while it runs, patch the hash on the notification, re-verify with the
+   toplevel eval smoke + `dry-activate`, and only then commit — never
+   commit a definition with a placeholder hash or an unverified build.
+8. **Format before finishing**: run `nixfmt` on every file you touched —
    repo CI expects it, and `nixfmt --check` may flag pre-existing files;
    stash your changes and re-check to tell yours apart.
 

@@ -13,12 +13,14 @@ until the skill is loaded, so it does all the routing.
 
 - Repo copy (the only writable location):
   `~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md`
-  (categories: `nix/`, `modules/`, `code/`, `pi/`; a few skills sit flat
-  at `skills/<name>/`). The skills module links both forms — pi discovers
-  skill directories recursively.
+  (categories: `nix/`, `modules/`, `code/`, `pi/`, `home-devices/`; a few
+  skills sit flat at `skills/<name>/`). The skills module links both forms —
+  pi discovers skill directories recursively.
 - Choosing the category: `nix/` for nixpkgs/NixOS/system matters,
   `modules/` for this repo's shared modules, `code/` for coding workflows,
-  `pi/` for the pi harness itself. Genuinely cross-cutting tools stay flat.
+  `pi/` for the pi harness itself, `home-devices/` for homelab hardware
+  (OPNsense, homelab SSH, home nginx). Genuinely cross-cutting tools stay
+  flat. New categories are auto-discovered — no Nix edit needed.
 - `~/.agents/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
 - The `pi/skills/` home-manager module auto-discovers every subdirectory
   containing a SKILL.md. No Nix edit needed to add a skill.
@@ -66,6 +68,15 @@ Rules:
    a near-duplicate; near-duplicates split routing and both lose.
 5. Write for this machine: absolute paths, real command names
    (`agent-nix-rebuild`, `./rebuild.sh`, `pi -e …`), not placeholders.
+6. **A YAML parse slip silently deletes the skill.** Real case
+   (oss-health, Dec 2026): the frontmatter `description` was missing its
+   closing `"` — the string never closes, the loader skips the skill, and
+   nothing loud surfaces (no journal warning; description was well under
+   the 1024-char limit, so length isn't the tell). If a skill is linked
+   into `~/.agents/skills/` but absent from the live skill list: eyeball
+   the frontmatter for unterminated strings first, then test the actual
+   discovery loader against the directory. Always close every quoted
+   frontmatter value.
 
 ## After creating/editing
 
@@ -75,3 +86,18 @@ Rules:
    session (skill changes only reach the live dir after the rebuild).
 4. Verify: skill appears in the startup skill list; force-load with
    `/skill:<name>` to test the body.
+
+## Maintenance notes (pruning & moving)
+
+- **Pruning buys routing clarity, not tokens**: only descriptions ride in
+  every context (~26 skills ≈ 1.5–2k tokens); bodies load on demand. Don't
+  delete skills to "save context". Delete when a skill references dead
+  infrastructure — verify liveness first (grep the repo for
+  services/endpoints, check the unit is running) before calling anything
+  dead.
+- **Bundled skills can't be pruned individually**: skills shipped inside an
+  npm extension (e.g. `council-mode` in pi-subagents) only go away with
+  the whole package.
+- **Moving a skill directory** (e.g. into a new category): `git mv` keeps
+  history as a rename; routing is unaffected because skill names come from
+  frontmatter, not paths — only the `<location>` changes after the rebuild.

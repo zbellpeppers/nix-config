@@ -28,11 +28,12 @@ Complements the `pi-config` skill (the map); this is the procedure.
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
    For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
-   Third path — CLI-driven file installs (e.g. tokenjuice: no `pi` manifest
-   key in package.json, so `pi install git:` won't expose it): run the
-   vendor's installer (`tokenjuice install pi`) which drops a live file
-   into `~/.pi/agent/extensions/`. That dir is pi-owned and survives
-   rebuilds; re-run the installer after upgrading the CLI package.
+   Third path — CLI-driven file installs (pattern proven with tokenjuice,
+   since removed from king): no `pi` manifest key in package.json, so
+   `pi install git:` won't expose it; run the vendor's installer
+   (`tokenjuice install pi`) which drops a live file into
+   `~/.pi/agent/extensions/`. That dir is pi-owned and survives rebuilds;
+   re-run the installer after upgrading the CLI package.
 5. **Validate** — `agent-nix-rebuild build` (inert).
 6. **Activate (human)** — `./rebuild.sh`, then
    `systemctl --user restart pi-web`. Extensions load at process start;
@@ -87,10 +88,12 @@ no capped banner).
   `showRewriteNotifications: false`) can be a **partial** config under
   `home.file` — extensions merge partial files over built-in defaults — but
   warn that any UI edits to that file are lost on the next rebuild.
-- **Two compaction extensions at once** (e.g. pi-rtk-optimizer +
-  tokenjuice) both rewrite/replace bash results — expect interference.
-  If stacking them is intentional, keep one layer as the default and
-  toggle the other (`/tj on|off`, `/rtk` modal).
+- **Two compaction/rewrite extensions at once** (pi-rtk-optimizer /
+  pi-rtk-rewrite plus an output compactor like tokenjuice) both
+  rewrite/replace bash results — expect interference. On king tokenjuice
+  was removed 2026-12: rtk owns output compaction end-to-end (skill
+  `rtk-rewrite`). If stacking layers is intentional, keep one as the
+  default and toggle the other (`/rtk` modal).
 - **Extensions that replace a built-in** (pi-voluntary-compaction replaces
   the built-in auto-compact): disable the built-in in `pi/default.nix`
   `settings` (VC: `compaction = { enabled = false; }`) or two compaction
