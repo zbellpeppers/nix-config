@@ -1,5 +1,12 @@
-{ pkgs, ... }: {
+{
+  pkgs,
+  modules,
+  ...
+}:
+{
   environment.systemPackages = with pkgs; [
+    # Helix keybinding trainer (self-maintained; not in nixpkgs)
+    (pkgs.callPackage modules.helix-trainer { })
     # Nix specific tooling
     nixfmt-rs
     nixd
