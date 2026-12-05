@@ -33,6 +33,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Prebuilt weekly nix-index database for nix-locate. Local `nix-index`
+    # DB builds fail on this box (the nix-env query step breaks when spawned
+    # by the nix-index binary — coqPackages eval error not reproducible
+    # standalone), so we use the prebuilt DB instead. No nixpkgs.follows:
+    # keeping upstream's pin makes the DB derivation match their CI binary
+    # cache (same reasoning as nix-cachyos-kernel).
+    nix-index-database.url = "github:nix-community/nix-index-database";
+
     # ---- host tooling ----------------------------------------------------
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 

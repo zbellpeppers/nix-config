@@ -84,6 +84,9 @@ let
         inputs.home-manager.nixosModules.home-manager
         inputs.nix-flatpak.nixosModules.nix-flatpak
         inputs.ragenix.nixosModules.default
+        # nix-locate wrapper using the prebuilt weekly DB (overrides
+        # programs.nix-index.package via mkDefault)
+        inputs.nix-index-database.nixosModules.default
         {
           environment.systemPackages = [
             inputs.ragenix.packages.x86_64-linux.default
