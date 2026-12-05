@@ -1,6 +1,6 @@
 ---
 name: dropshade
-description: "Use when maintaining dropshade in nix-config."
+description: "Use when maintaining dropshade in nix-config or debugging its user config. Trigger signals: 'dropshade', 'dropshade not using config', 'dropshade theme', 'dropshade font', 'dropshade zellij', 'dropshade config.toml'."
 ---
 
 # dropshade
@@ -47,6 +47,7 @@ settings as non-functional.
   rasterisation), vulkan-loader (wgpu). The `.dev` variants provide the `.pc`
   files pkg-config needs.
 - `doCheck = false`: tests are not runnable in the sandbox.
+- **Config wiring**: user config lives in `desktop-envs/cosmic/dropshade/` and is linked via `home.file` in `desktop-envs/cosmic/home.nix`. Keys must start with `.config/` — `home.file."config/dropshade/..."` (no dot) lands in `~/config/` and dropshade silently runs on defaults (happened once; fixed in commit c1166dc). If dropshade "ignores" its config, check `~/.config/dropshade/config.toml` vs `~/config/dropshade/config.toml` first.
 - License is MIT (workspace); the bundled GNOME extension is GPL-2.0+ and is
   *not* installed by this package.
 
