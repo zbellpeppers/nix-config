@@ -29,6 +29,7 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
+    rtk # for pi rtk rewrite
 
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports
