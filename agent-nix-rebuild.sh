@@ -12,11 +12,30 @@
 # (switch-to-configuration is root-only), so the rootless path refuses them.
 # No git commit/push stage (that belongs to switch/boot); untracked files
 # are only marked intent-to-add so the flake sees them.
+# build/dry-activate end with an nvd closure diff vs /run/current-system —
+# the fast check for catastrophic package removals. dry-build realises nothing.
 
 nix_home="/home/zachary/nix-config"
 owner="zachary"
 user_home="/home/zachary"
 toplevel="$nix_home#nixosConfigurations.king.config.system.build.toplevel"
+
+# closure diff vs the running system — flags catastrophic package removals.
+# --print-out-paths resolution is a no-op when the toplevel is already built.
+nvd_vs_running() {
+  if ! command -v nvd >/dev/null 2>&1 || [ ! -e /run/current-system ]; then
+    echo "⚠️  nvd or /run/current-system missing — skipping closure diff" >&2
+    return 0
+  fi
+  new_toplevel=$(nix build --no-link --print-out-paths "$toplevel" 2>/dev/null) || new_toplevel=""
+  if [ -z "$new_toplevel" ]; then
+    echo "⚠️  could not resolve toplevel — skipping closure diff" >&2
+    return 0
+  fi
+  echo ""
+  echo "── closure diff vs running system ──"
+  nvd diff /run/current-system "$new_toplevel" || echo "⚠️  nvd diff failed" >&2
+}
 
 # --- subcommand guard: this script must never switch/boot ──────────────────
 rebuild_cmd="${1:-}"
@@ -57,11 +76,15 @@ if [ "$root" = "0" ]; then
 
   echo "Building system toplevel from $nix_home ($rebuild_cmd, nothing activated)..."
   if [ "$rebuild_cmd" = "dry-build" ]; then
-    nix build --dry-run "$toplevel"
-  else
-    nix build "$toplevel"
+    nix build --dry-run "$toplevel"   # realises nothing — no closure diff
+    exit $?
   fi
-  exit $?
+  nix build "$toplevel"
+  rc=$?
+  if [ "$rc" = "0" ]; then
+    nvd_vs_running
+  fi
+  exit $rc
 fi
 
 # --- root: nixos-rebuild straight from the repo; /etc/nixos is untouched ---
@@ -78,3 +101,9 @@ cp -a "$user_home/.local/state/shed/shed_hist.db" "$user_home/.local/state/shed-
 
 cd "$nix_home" || exit 1
 nixos-rebuild "$rebuild_cmd" --flake "$nix_home" "$@"
+rc=$?
+# dry-build realises nothing; test runs a VM and keeps its own output.
+if [ "$rc" = "0" ] && [ "$rebuild_cmd" != "dry-build" ] && [ "$rebuild_cmd" != "test" ]; then
+  nvd_vs_running
+fi
+exit $rc
