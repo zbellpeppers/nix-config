@@ -1,7 +1,7 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOy3yImBLDVLmm8ht4Sq/nsFsONUM9ca5zKz8Jek/foj";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHjMTwIjRNrDnpu+7xdtxcTuPmB8vY7v2Dm8POk1gUBA";
   # systems = [ king ];
 in {
   "github_access_token.age".publicKeys = [
@@ -21,14 +21,6 @@ in {
     king
   ];
   "radiance_api_env.age".publicKeys = [
-    zachary
-    king
-  ];
-  "openclaw_gateway_token.age".publicKeys = [
-    zachary
-    king
-  ];
-  "hindsight_api_env.age".publicKeys = [
     zachary
     king
   ];
