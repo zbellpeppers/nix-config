@@ -72,22 +72,12 @@
         };
       };
       lsp = {
+        # Zed auto-installs nil for Nix and built-in LSPs can't be disabled,
+        # but lsp.<name>.binary overrides win — point the "nil" slot at
+        # nixd (system package, same server helix uses). Verified live:
+        # nixd spawns, nil never does.
         nil = {
-          settings = {
-            nix = {
-              maxMemoryMB = 3072;
-              flake = {
-                autoArchive = true;
-              };
-            };
-            nil = {
-              formatting = {
-                command = [ "nixfmt" ];
-              };
-            };
-          };
-        };
-        nixd = {
+          binary.path = "${pkgs.nixd}/bin/nixd";
           settings = {
             nix = {
               formatting = {
