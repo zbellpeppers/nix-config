@@ -148,5 +148,7 @@ result, thinking on/off. Lessons:
 
 ## Pitfalls
 
+- **`scripts/qwen4_35b_calibrate.py --device cuda` is broken on king** (found the hard way, Dec 2026): `collect_on_gpu` does `layer.to(device)` → forward → `layer.cpu()` per layer, re-materializing each layer into **anonymous RAM** — ~88 GB anon over 40 layers on a 61 GB machine — and the ROCm SVM path faulted (`amdgpu_hmm_range_get_pages` in the kernel log) around trunk layer 5. Use the docs-validated `--device cpu` path (weights stay mmap'd/reclaimable); `--threads` should match the core count (32 on the 7950X).
+
 - The docs' scalar `park: ram|disk|unload` does not exist in source — `park:` is a mapping, and the scalar form fails with `<path>.park must be a mapping of keys`. Real keys and semantics: `references/fleet-config.md`.
 - `rad-convert --reuse` only changes **how target weights are produced** (copied from an existing container instead of converted from HuggingFace; just the drafter's weights get written). It does **not** skip container-recognition requirements: arch remaps live in `meta_from_config_json()` — the container-format loader — which both `rad-convert --reuse` and `rad serve` hit. So a checkpoint/arch patch (e.g. `qwen4moe` → `qwen4exp`) is still required with reuse. "Reusing the container" never removes the need for loader-side patches.
