@@ -18,6 +18,7 @@ defaults:
 models:
   qwen:
     model: /models/qwen4-rktch.rad
+    override-chat-template: /chat-templates/qwen4_testing.jinja
     tp: 1
     max-num-seqs: 3
     max-model-len: 262144
