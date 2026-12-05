@@ -106,7 +106,7 @@
     enable = true;
     openFirewall = true;
     settings = {
-      model = "/var/lib/ai-models/qwen3-embedding-0.6b-q8_0.gguf";
+      model = "/var/lib/ai-models/Qwen3-Embedding-0.6B-Q8_0.gguf";
       alias = "qwen3-embedding";
       embeddings = true;
       host = "0.0.0.0";

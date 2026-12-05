@@ -34,7 +34,19 @@ them through one object at a time.
   (off :80, http not https) to free 80/443 for the nginx app; the REST API
   rides the web server at `http://192.168.5.1:8080/api` (dedicated mcp-api
   user; creds in the `opnsense_api` ragenix secret). Confirm live state in the
-  `<webgui>` block of `/conf/config.xml` before relying on this.
+  `<webgui>` block of `/conf/config.xml` before relying on this. The GUI is
+  **http-only** (no TLS listener on 8080) and the router's loopback doesn't
+  bind it — reach it from king at `http://192.168.5.1:8080`.
+- **GUI access must survive an nginx bounce.** Bouncing the nginx app
+  (disable → enable) drops any session that rides it, and the Web GUI is
+  served by lighttpd, not nginx — so the durable answer is to keep the GUI
+  off nginx's path: `router.bpf.onl` is configured as a **redirect** vhost
+  (an `http_rewrite` `/` → `http://192.168.5.1:8080`, flag `redirect`) that
+  hands the browser straight to `:8080` after one 302 hop. TCP passthrough is
+  not an option: stream mode can't SNI-route, so a stream listener on 443
+  steals the port from every other vhost, and the http-only GUI can't
+  complete a TLS handshake anyway. Mechanism + API calls: skill
+  `opnsense-nginx-vhosts`.
 - **DNS cutover plan:** `*.bpf.onl` currently resolves to 192.168.5.11 (the
   Docker VM) via **Unbound**, with npmplus on the VM as the live reverse
   proxy. Full migration to nginx-on-router = flip the Unbound wildcard record
@@ -152,5 +164,11 @@ them through one object at a time.
 - After the user saves in the UI, re-pull the block and diff against the
   intended values (this caught a real cert mismatch and a Match Type
   bug in one session).
-- Rendered config (if readable) / logs only with admin rights — otherwise
-  judge from `/conf/config.xml` plus the user reporting UI status.
+- Rendered nginx config **is** readable over ssh (non-admin): the live file is
+  `/usr/local/etc/nginx/nginx.conf` plus the per-object `include
+  <uuid>_pre|_post/*.conf` fragments it references — but it reflects the last
+  *start*, so it lags config.xml until a stop→start. The plugin's Jinja
+  templates (`/usr/local/opnsense/service/templates/OPNsense/Nginx/*.conf`)
+  show how a stored object renders, which is how to predict the generated
+  lines before paying for a bounce. Runtime logs still need admin rights —
+  otherwise judge from `/conf/config.xml` plus the user reporting UI status.

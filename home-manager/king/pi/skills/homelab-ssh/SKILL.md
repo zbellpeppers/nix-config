@@ -63,7 +63,12 @@ order is **read-only, no changes**.
 
 - `opnsense` (192.168.5.1): **no bash** — only `/bin/sh` (POSIX). The
   `bash -c` wrap fails with `127`; use plain POSIX one-liners (or the
-  script-file pattern). `opnsense -v` is not on PATH (checked
+  script-file pattern). **No `rg`, no `fd`** — only `grep`/`find`.
+  `ssh opnsense 'rg -l <pat> 2>/dev/null'` prints nothing at all (the
+  `rg: not found` is stderr, discarded), which looks exactly like "no
+  matches" and sends you hunting the wrong files. Probe with `grep -r`, and
+  drop `2>/dev/null` when checking whether a tool even exists.
+  `opnsense -v` is not on PATH (checked
   `/local/sbin` and `/usr/local/sbin`) — get the version with
   `cat /usr/local/etc/easyrelease_version`. Non-admin user: `sockstat`/`netstat`
   show only your own sockets and `/var/log/` is root-only — diagnose state
