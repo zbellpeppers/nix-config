@@ -12,15 +12,29 @@ import { execFile } from "node:child_process";
 //
 // Anti-spam: the session branch is the durable state. We embed a hash of
 // the porcelain output in each nudge and skip when (a) this changeset was
-// already nudged in this session, or (b) no assistant message newer than
-// the last nudge signals completion — so a reply to a nudge can never
-// re-trigger one. In-memory state does NOT survive pi-web's per-run
-// extension instances; branch entries do.
+// already nudged in this session, (b) no assistant message newer than
+// the last nudge signals completion, (c) fewer than MIN_TURNS_BETWEEN_
+// NUDGES assistant turns passed since the last nudge, or (d) the only
+// dirty files are machine-generated churn (cosmic settings, .pi/ runtime
+// state) — a tree dirty only with churn never nudges. In-memory state does
+// NOT survive pi-web's per-run extension instances; branch entries do.
 
 import { createHash } from "node:crypto";
 
 const COMPLETION =
   /\b(done|complete[d]?|finished|wrapped up|landed|activated|shipped|all (?:tests?|checks?|builds?|verifications?) (?:pass|passed))\b/i;
+
+// Progress reports ("step 3 of 5 done", "2/3 complete") restate work in
+// progress and must not read as task completion — scrub them from the
+// candidate text before testing COMPLETION.
+const PROGRESS =
+  /\b(?:step\s+)?\d+\s*(?:of|\/)\s*\d+\s+(?:done|complete[d]?|finished)\b|\bstep\s+\d+\s+(?:done|complete[d]?|finished)\b/i;
+
+// Porcelain lines matching these are machine-generated churn: never count
+// toward "uncommitted changes", never enter the changeset hash.
+const CHURN = [/cosmic-settings\.json$/, /(^|\/)\.pi\//];
+
+const MIN_TURNS_BETWEEN_NUDGES = 8; // assistant turns since the last nudge (first nudge ungated)
 
 const NUDGE_TYPE = "git-commit-nudge";
 const HASH_MARK = /\[nudge:([0-9a-f]{16})\]/;
@@ -70,10 +84,22 @@ export default function (pi: ExtensionAPI) {
         if (m) nudgedHashes.add(m[1]);
       }
 
+      // 0. Interval gate: enough assistant turns since the previous nudge
+      //    (the first nudge of a session is ungated).
+      if (lastNudgeIdx !== -1) {
+        let since = 0;
+        for (let i = branch.length - 1; i > lastNudgeIdx; i--) {
+          const entry = branch[i];
+          if (entry.type === "message" && entry.message.role === "assistant") since++;
+        }
+        if (since < MIN_TURNS_BETWEEN_NUDGES) return;
+      }
+
       // 1. A recent assistant message (newer than the last nudge) must
       //    signal task completion. Skip tool-call-only messages: a turn
       //    often ends on a tool call with no text, and the completion
-      //    phrasing sits in the message before it.
+      //    phrasing sits in the message before it. Progress reports are
+      //    scrubbed first so "step 3 of 5 done" doesn't read as finished.
       let finalText = "";
       let texted = 0;
       for (let i = branch.length - 1; i > lastNudgeIdx; i--) {
@@ -83,20 +109,27 @@ export default function (pi: ExtensionAPI) {
         const text = textOf(entry.message.content);
         if (!text) continue;
         if (++texted > 5) break;
-        if (COMPLETION.test(text)) {
+        if (COMPLETION.test(text.replace(PROGRESS, " "))) {
           finalText = text;
           break;
         }
       }
       if (!finalText) return;
 
-      // 2. The session's cwd must have uncommitted changes.
+      // 2. The session's cwd must have commit-worthy uncommitted changes:
+      //    churn-only trees (cosmic settings, .pi/) get no nudge.
       const porcelain = await gitStatus(ctx.cwd);
-      if (porcelain === null || porcelain.trim() === "") return;
+      if (porcelain === null) return;
+      const real = porcelain
+        .split("\n")
+        .filter((l) => l.trim() !== "")
+        .filter((l) => !CHURN.some((re) => re.test(l)))
+        .join("\n");
+      if (real === "") return;
 
       // 3. Already nudged for this exact changeset in this session? Stay
       //    quiet (durable across extension-instance restarts).
-      const hash = createHash("sha256").update(porcelain).digest("hex").slice(0, 16);
+      const hash = createHash("sha256").update(real).digest("hex").slice(0, 16);
       if (nudgedHashes.has(hash)) return;
 
       const nudge = `Commit nudge [nudge:${hash}]
