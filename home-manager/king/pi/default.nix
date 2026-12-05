@@ -107,6 +107,8 @@
         "${./self-review/index.ts}"
         # in-repo: commit nudge
         "${./git-commit-nudge/index.ts}"
+        # in-repo: Hermes-style scratch janitor (/disk-cleanup)
+        "${./disk-cleanup/index.ts}"
         "pi-subagents"
         "rpiv-ask-user-question"
         "rpiv-todo"
