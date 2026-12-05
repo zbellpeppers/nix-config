@@ -91,6 +91,7 @@
         "npm:@juicesharp/rpiv-btw"
         "npm:pi-soul"
         "npm:@amaster.ai/pi-memory-mem0"
+        "npm:pi-background-tasks"
         # pi-memory-mem0's embedded vector store needs better-sqlite3, but
         # pi suppresses automatic peer-dep installation for managed npm
         "npm:better-sqlite3@^12.6.2"
@@ -111,6 +112,7 @@
         "rpiv-btw"
         "pi-soul"
         "pi-memory-mem0"
+        "pi-background-tasks"
       ];
     };
   };

@@ -19,6 +19,10 @@
     gnupg.agent = {
       enable = true;
       enableSSHSupport = true;
+      # git signs commits by default (home-manager/king/git); without a
+      # reachable pinentry gpg blocks forever on the passphrase prompt.
+      # gnome3 variant prompts over DBus — no GPG_TTY needed.
+      pinentryPackage = pkgs.pinentry-gnome3;
     };
 
     appimage = {

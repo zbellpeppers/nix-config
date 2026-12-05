@@ -7,6 +7,9 @@
         initial-window-mode = "maximized";
         # fontconfig format: family + attributes
         font = "IosevkaTerm Nerd Font Mono:size=12";
+        # copy-on-highlight: default "primary" only feeds middle-click;
+        # "both" also puts the selection on the regular clipboard (Ctrl+V)
+        selection-target = "both";
       };
       scrollback = {
         lines = "20000";

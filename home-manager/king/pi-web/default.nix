@@ -41,6 +41,10 @@ let
     # no scheme or port. localhost/.localhost/IP access is already allowed
     # automatically, so this entry only adds the proxy hostname.
     "PI_WEB_ALLOWED_HOSTS=pi.bpf.onl"
+    # pi-background-tasks: keep only durable background shell jobs
+    # (+ attested local runs); delegate/fusion duplicate pi-subagents
+    # and the ambient Anthropic attribution lane is inert on radiance.
+    "PI_BG_FEATURES=process,attested"
   ];
 in
 {

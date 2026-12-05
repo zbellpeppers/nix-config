@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks'."
 ---
 
 # pi-config
@@ -155,6 +155,29 @@ is never loaded.
    `notifications/initialized` → `tools/list` (id 2). A banner-on-stderr +
    immediate exit means a startup crash (missing env vars); read the full
    stderr, not the banner.
+
+## pi-background-tasks (durable bg jobs)
+
+- **Survival matrix**: a `surviveReload:true` job (`bg_run` with
+  `isAgent:false`, or `/bg --survive-reload`) keeps its exact PID/output
+  across a real **same-process `/reload`** only. Default jobs (no flag)
+  are killed on reload. **Process restart (pi-web gateway restart), quit,
+  hard crash, and SDK dispose are NOT survival paths** — the registry is
+  in-memory and never restored from metadata, so children are killed or
+  orphaned untracked. Never test durability by restarting the gateway —
+  that always "fails" by design; use `/reload`.
+- Jobs write durable output under `<cwd>/.pi/tasks/<session>-<...>/`
+  (`.output` + `.json`); read with `bg_logs <taskId>`. These are runtime
+  logs, not config — never commit them (generate-git-commit excludes
+  them too).
+- `bg_run` jobs default to terminal notification + automatic follow-up
+  wake; user-launched `/bg` tasks are notification-only (no model wake).
+- `PI_BG_FEATURES=process,attested` is set in the pi-web unit environment
+  (`home-manager/king/pi-web/default.nix`). `process` is mandatory; other
+  lanes are `delegate,fusion,attribution` — trim lanes you don't want
+  competing with pi-subagents.
+- Authoritative detail: the extension's own README at
+  `~/.pi/agent/npm/node_modules/pi-background-tasks/README.md`.
 
 ## Tool quirks of the configured MCP servers
 
