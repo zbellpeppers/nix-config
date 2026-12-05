@@ -5,9 +5,10 @@ import { execFile } from "node:child_process";
 // task (completion phrasing in one of the most recent assistant messages —
 // tool-call-only messages are skipped, a turn can end on a tool call)
 // AND the session's cwd has
-// uncommitted changes, inject one continuation asking the agent to produce
-// a one-line commit message via the generate-git-commit skill. The agent
-// only PROPOSES the message — committing/staging/pushing stays human work.
+// uncommitted changes, inject one continuation asking the agent to stage the
+// relevant files, commit with a fitting one-line message, and push. The
+// generate-git-commit skill covers message style. Activation
+// (./rebuild.sh) stays human-only.
 //
 // Anti-spam: the session branch is the durable state. We embed a hash of
 // the porcelain output in each nudge and skip when (a) this changeset was
@@ -98,13 +99,15 @@ export default function (pi: ExtensionAPI) {
       const hash = createHash("sha256").update(porcelain).digest("hex").slice(0, 16);
       if (nudgedHashes.has(hash)) return;
 
-      const nudge = `Commit-message nudge [nudge:${hash}]
-The task appears complete and this repo has uncommitted changes. Use the
-'generate-git-commit' skill: inspect git status / git diff and propose a
-ONE-LINE commit message in a code block for the user. Do NOT stage, commit,
-or push — proposing the message is the whole task.
-Note: desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json is updated
-by a script on every rebuild — ignore it for the commit message.`;
+      const nudge = `Commit nudge [nudge:${hash}]
+The task appears complete and this repo has uncommitted changes. Stage the
+files that belong to this change (git add; exclude machine-generated churn:
+desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json and .pi/), craft a
+ONE-LINE commit message that fits the diff (see the generate-git-commit
+skill for style), then git commit -m '<message>' and git push.
+If git commit or git push hangs (GPG signing/auth blocked on a passphrase
+with no reachable pinentry), kill the hung gpg/git processes and report it —
+the user signs manually. Never retry with --no-gpg-sign.`;
 
       return {
         entries: [

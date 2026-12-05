@@ -1,14 +1,13 @@
 ---
 name: generate-git-commit
-description: "Use when asked for a git commit message or a one-line summary of current repo changes. Trigger signals: 'commit message', 'write a commit msg', 'summarize the changes', 'what should I commit'."
+description: "Use when asked for a git commit message, when the git-commit nudge fires, or for a one-line summary of current repo changes. Trigger signals: 'commit message', 'write a commit msg', 'summarize the changes', 'what should I commit', 'commit nudge'."
 ---
 
 # generate-git-commit
 
 Produce ONE concise, descriptive commit line for the current changes in
-`~/nix-config`. This skill only *generates* the message — never commit,
-push, or run `./rebuild.sh` (those are human actions; switch/boot commit
-themselves).
+`~/nix-config`, then stage the relevant files, commit with that message,
+and push. Activation (`./rebuild.sh`) stays human-only — never run it.
 
 ## Procedure
 
@@ -28,16 +27,23 @@ themselves).
 3. Write one line: imperative mood, descriptive, ≤ ~72 chars, no body,
    no "update files"-style filler. Prefix with a scope when it helps
    (`pi:`, `king:`, `nix-config:`). Multiple distinct intents → say so and
-   suggest splitting, then give the best single line.
-4. Output only the message. Nothing else is run.
+   suggest splitting, then commit the best single line covering them.
+4. Stage only the files belonging to this change (`git add <paths>`;
+   machine-generated churn stays out — see Pitfalls). New files must be
+   fully added, not just `git add -N`.
+5. `git commit -m '<message>'` then `git push`.
+6. If commit or push hangs (GPG signing/auth blocked on a passphrase with
+   no reachable pinentry — skill `git-signing-hang`), kill the hung
+   gpg/git processes, report it, and leave the commit for the user. Never
+   retry with `--no-gpg-sign`.
 
 ## Pitfalls
 
 - Never list every touched file — the intent is the message.
 - Never let secret values (agenix names are fine, values are not) appear
-  in the message.
+  in the message or in the commit.
+- Never stage machine-generated churn: cosmic-settings.json, `.pi/`
+  (bg-job logs), or lockfile-only noise unrelated to the change.
 - Don't invent scope the diff doesn't show; when unsure, drop the prefix.
-- Machine-generated churn (cosmic-settings.json, `.pi/tasks/*` bg-job
-  logs) must never appear in the message or drive the intent — if it's the
-  only dirty file, say the tree has no commit-worthy change rather than
-  inventing one.
+- If the only dirty files are machine-generated churn, say the tree has no
+  commit-worthy change rather than inventing one.
