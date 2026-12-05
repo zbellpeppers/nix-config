@@ -20,7 +20,7 @@
     isNormalUser = true;
     description = "Zachary Bell Peppers";
     uid = 1000;
-    shell = pkgs.bash;
+    shell = pkgs.shed;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -42,7 +42,7 @@
     isNormalUser = true;
     description = "Queen";
     uid = 1001;
-    shell = pkgs.xonsh;
+    shell = pkgs.shed;
     extraGroups = [ "networkmanager" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG044UXz+3J3Y9LIke65CLlxRQIcf1aITVykxZoG1kKJ"
