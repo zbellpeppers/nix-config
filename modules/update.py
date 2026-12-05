@@ -49,7 +49,8 @@ def run(cmd, timeout=120, merge=False):
     """
     try:
         proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
+            cmd, timeout=timeout, text=True,
+            stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT if merge else subprocess.PIPE,
         )
     except subprocess.TimeoutExpired:
@@ -153,9 +154,15 @@ def main(argv):
         backup = {t: t.read_bytes() for t in targets}
         try:
             update_module(name)
-        except RuntimeError as e:
+        except BaseException as e:
+            # restore on ANY failure (mirrors the old scripts' trap EXIT),
+            # including Ctrl-C; re-raise so the interrupt still propagates
             for t, data in backup.items():
                 t.write_bytes(data)
+            if isinstance(e, KeyboardInterrupt):
+                print(f"\n❌ {name} interrupted — original files restored",
+                      file=sys.stderr)
+                raise
             print(f"\n❌ {name} aborted — original files restored:\n{e}",
                   file=sys.stderr)
             failed = True

@@ -15,7 +15,7 @@ Verified against **shed 0.49.1** on king (live runs + the help pages shipped in 
 
 ## Environment
 
-- Binary: `shed` (home-manager profile + system). Shebang: `#!/usr/bin/env shed` — repo scripts are `*.sh` (canonical examples: `agent-nix-rebuild.sh`, `rebuild.sh`, `modules/*/update-hashes.sh`).
+- Binary: `shed` (home-manager profile + system). Shebang: `#!/usr/bin/env shed` — repo scripts are `*.sh` (canonical examples: `agent-nix-rebuild.sh`, `rebuild.sh`).
 - Invocation: `shed script args...`, `shed -c 'code'`, `shed -s` (stdin), `--no-rc`, `--rc-path PATH`.
 - rc files: shed sources **both** `/etc/shed/shedrc` (NixOS module) and `~/.config/shed/shedrc` (home-manager, managed at `home-manager/common/configs/shed/default.nix`). It does **not** source `/etc/profile` — `/run/wrappers/bin` (setuid sudo wrappers) is prepended by hand in the HM rc. Scripts must not depend on rc state.
 - `shed help <topic>` needs an interactive TTY — it fails non-interactively (`Failed to open 'help'`). Offline/scripted reading: the same pages ship as text at `<pkg>/share/shed/help/*.txt` — resolve with `readlink -f "$(command -v shed)"` → `../share/shed/help` (store path rots on rebuild; re-resolve). Topics: `scripting`, `builtin`, `commands`, `redirect`, `param`, `arith`, `variables`, `glob`, `compat` (extensions + deviations catalog), `tips`, `functions`, `jobs`, `ex`, `prompt`, `keybinds`, `autocmd`, `socket`.
@@ -75,7 +75,7 @@ foo() {
 ```
 
 - Fires when the **current scope** exits: function body, brace group, compound-command body, or shell top level. LIFO order.
-- **shed 0.49.1 bug — never combine `defer` with piped command substitutions**: a later `$(a | b)` after a `defer` either panics the subshell (`ast.rs:138, "Id does not match Ast"`) or runs the deferred body *inside* the substitution, capturing its output into your variable. A direct `a | b` pipe before a top-level defer can also panic at scope exit. `trap ... EXIT` is unaffected — use it for cleanup in any script that pipes (see `modules/*/update-hashes.sh`).
+- **shed 0.49.1 bug — never combine `defer` with piped command substitutions**: a later `$(a | b)` after a `defer` either panics the subshell (`ast.rs:138, "Id does not match Ast"`) or runs the deferred body *inside* the substitution, capturing its output into your variable. A direct `a | b` pipe before a top-level defer can also panic at scope exit. `trap ... EXIT` is unaffected — use it for cleanup in any script that pipes.
 - **Expansion is eager** — the body captures values at registration time. For lazy (trigger-time) capture wrap in eval: `defer eval 'echo "$x"'`.
 - Inside a loop body, a defer fires **each iteration**, not at loop end.
 - A failing deferred command does not abort the scope; for fatal cleanup: `defer { cleanup || exit 1; }`.
@@ -196,5 +196,5 @@ re="^([0-9]+)-([a-z]+)$"
 - In-shell: `shed help scripting`, `help builtin`, `help compat`, `help tips` (interactive only).
 - Offline: `share/shed/help/*.txt` in the store package (re-resolve the path after rebuilds).
 - Upstream: https://github.com/km-clay/shed — unreachable from king's network at writing time; prefer the installed pages.
-- Repo examples to study: `agent-nix-rebuild.sh` (subcommand guard, rootless/root split), `rebuild.sh`, `modules/*/update-hashes.sh` (restore-on-failure pattern).
+- Repo examples to study: `agent-nix-rebuild.sh` (subcommand guard, rootless/root split), `rebuild.sh`.
 

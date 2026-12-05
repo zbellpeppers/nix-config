@@ -1,5 +1,5 @@
 # exiled-exchange — Path of Exile 2 trading app (AppImage).
-# Update: bump version, run update-hashes.sh (no build). Watch: desktop/icon
+# Update: bump version, run modules/update.py exiled-exchange (no build). Watch: desktop/icon
 # paths in extraInstallCommands, AppImage layout.
 
 {

@@ -1,6 +1,6 @@
 # tokenjuice (npm) — token-aware output reduction; tarball ships prebuilt dist/
 # with no runtime deps, so a plain wrapper over dist/cli/main.js.
-# Update: bump version, run update-hashes.sh. Watch: bin path, dist/ layout.
+# Update: bump version, run modules/update.py tokenjuice. Watch: bin path, dist/ layout.
 
 {
   lib,

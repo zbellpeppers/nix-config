@@ -43,7 +43,7 @@ daemon's day/night scheduling is a no-op.
 ## How to update
 
 1. Bump `version` in `drm-colortemp.nix`.
-2. Run `modules/drm-colortemp/update-hashes.sh` — fetches the src hash
+2. Run `modules/update.py drm-colortemp` — fetches the src hash
    (nix-prefetch-url, no build) and writes it back.
 3. Dependencies are pinned via `cargoLock` (Cargo.lock ships in the source
    tarball), so only the src hash changes on an update.
