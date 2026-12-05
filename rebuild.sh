@@ -4,7 +4,7 @@
 # usage: rebuild [boot|switch|test] [extra nixos-rebuild flags...]
 #
 # - boot/switch: git add/commit/push after success (commit message prompted)
-# - boot/switch/test: nvd diff of old vs new system after success
+# - boot/switch/test: nvd diff running system vs new generation after success
 # - on failure: restores /etc/nixos from the pre-rebuild backup
 # - --log-format bar-with-logs streams build output live, so silent buildPhases
 #   (e.g. qmd's node `source build`) don't look like a hung rebuild
@@ -20,17 +20,6 @@ is_git_command() {
 
 is_diff_command() {
     case "$1" in boot|switch|test) return 0 ;; *) return 1 ;; esac
-}
-
-# boot stages the next system here until reboot
-get_current_system() {
-    local target
-    if [ "$1" = "boot" ]; then
-        target="/nix/var/nix/profiles/next-system"
-    else
-        target="/run/current-system"
-    fi
-    readlink -f "$target" 2>/dev/null
 }
 
 backup_helper() {
@@ -65,7 +54,7 @@ main() {
     is_diff_command "$rebuild_cmd" && do_diff=1
 
     user="$(id -un)"
-    old_sys="$(get_current_system "$rebuild_cmd")"
+    old_sys="$(readlink -f /run/current-system 2>/dev/null)"   # running system, pre-rebuild
 
     temp_build="$(mktemp -d)"
     # defer fires on every exit path (success, failure, signal), LIFO
@@ -100,6 +89,16 @@ main() {
         sudo rsync -a "$nix_etc/flake.lock" "$nix_home/"
         sudo chown -R "$user":users "$nix_home/flake.lock"
 
+        if [ "$do_diff" -eq 1 ]; then
+            # newest generation profile: updated by switch/test activation and
+            # by boot (boot default). For boot this diffs the still-running
+            # system against what the next boot will run.
+            new_sys="$(readlink -f /nix/var/nix/profiles/system 2>/dev/null)"
+            if [ -n "$old_sys" ] && [ -n "$new_sys" ] && [ "$new_sys" != "$old_sys" ]; then
+                nvd_diff_helper "$old_sys" "$new_sys"
+            fi
+        fi
+
         if [ "$do_git" -eq 1 ]; then
             printf 'Please input your commit message: '
             read -r message
@@ -111,13 +110,6 @@ main() {
                     echo "No commit message provided. Skipping Git Actions"
                     ;;
             esac
-        fi
-
-        if [ "$do_diff" -eq 1 ]; then
-            current_sys="$(get_current_system "$rebuild_cmd")"
-            if [ -n "$current_sys" ] && [ "$current_sys" != "$old_sys" ]; then
-                nvd_diff_helper "$old_sys" "$current_sys"
-            fi
         fi
     else
         rc=$?
