@@ -19,6 +19,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `modules/`, `code/`, `pi/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/soul.md` | Persona file for pi-soul |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
+| `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like cosmic-settings.json to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
 
 Live side (`~/.pi/agent/`):

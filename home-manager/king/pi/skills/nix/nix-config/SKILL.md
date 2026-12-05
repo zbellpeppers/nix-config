@@ -84,6 +84,14 @@ hard way:
   `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>`
   - `build`, `dry-build` are inert validation — no activation
   - `test`/`dry-activate` build and/or activate a new generation — run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`), ask first
+- `plasma-update.sh` (shed; alias `upplasma`) regenerates
+  `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
+  via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
+  the dump yields an empty skeleton and a big phantom diff. Pre-existing
+  environmental fact, not a script bug; only meaningful if `desktop = "plasma"`
+  is re-selected. When a ported/regeneration script produces suspicious output,
+  run the upstream tool directly first to tell port bugs from environment
+  causes before debugging the script.
 - Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
   It commits and pushes itself on switch/boot, so git commits stay human-only.
 - Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.

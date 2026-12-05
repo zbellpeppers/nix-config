@@ -22,7 +22,7 @@ import os from "node:os";
 // reset the cadence: the next fire after a restart still knows the last
 // review watermark and scopes the window correctly.
 
-const MIN_TURNS_BETWEEN_REVIEWS = 12; // hard interval since the last fire
+const MIN_TURNS_BETWEEN_REVIEWS = 15; // hard interval since the last fire
 const MIN_FIRST_ASSISTANT_TURNS = 8; // first fire needs a real session
 const MIN_USER_MESSAGES = 2; // skip single-shot sessions (first fire only)
 const MIN_FAILED_TOOLS = 3; // repeated friction in the window

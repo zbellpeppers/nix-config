@@ -20,6 +20,8 @@ Verified against **shed 0.49.1** on king (live runs + the help pages shipped in 
 - rc files: shed sources **both** `/etc/shed/shedrc` (NixOS module) and `~/.config/shed/shedrc` (home-manager, managed at `home-manager/common/configs/shed/default.nix`). It does **not** source `/etc/profile` — `/run/wrappers/bin` (setuid sudo wrappers) is prepended by hand in the HM rc. Scripts must not depend on rc state.
 - `shed help <topic>` needs an interactive TTY — it fails non-interactively (`Failed to open 'help'`). Offline/scripted reading: the same pages ship as text at `<pkg>/share/shed/help/*.txt` — resolve with `readlink -f "$(command -v shed)"` → `../share/shed/help` (store path rots on rebuild; re-resolve). Topics: `scripting`, `builtin`, `commands`, `redirect`, `param`, `arith`, `variables`, `glob`, `compat` (extensions + deviations catalog), `tips`, `functions`, `jobs`, `ex`, `prompt`, `keybinds`, `autocmd`, `socket`.
 - No syntax-check/lint mode was found (no `-n` behavior). Parse errors surface at run time — smoke-test every script (`shed --no-rc script.sh ...` equivalent: run it and check the exit status).
+- Per-user live state (NOT nix-managed): `~/.local/state/shed/shed_hist.db` (SQLite — king has **no `sqlite3` CLI**; inspect with `python3 -c 'import sqlite3,…'` or duckdb). `rebuild.sh` backs it up to `~/.local/state/shed-backups/`, but the DB is per-HOME live state: recreating it resets everything below, and each account (e.g. queen) has its own copy.
+- The interactive **welcome box is a DB flag**: shed runs `SELECT value FROM meta WHERE key='show_welcome'` at interactive start — no row → prints "Welcome to shed!"; row `'0'` → silent. To silence it, insert the row shed itself writes: `INSERT INTO meta (key, value) VALUES ('show_welcome', '0') ON CONFLICT(key) DO UPDATE SET value='0'` (via python3 sqlite3). Verify with an emulated-TTY run (pitfall 21). `shed -w` force-prints the welcome; if the box returns after a DB wipe, re-run the insert.
 
 ## Anatomy of a script
 
@@ -187,6 +189,7 @@ re="^([0-9]+)-([a-z]+)$"
 18. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
 19. **Standalone `split` is gone** — the help pages still show `split : "$PATH" | ...` examples, but it now raises `split has been replaced; use 'str split' instead`. The delimiter is a **flag**, not a positional: `str split -d : "$PATH"` (the bare `str split : "x:y"` form misbehaves).
 20. **`defer` + pipes = panic or silent corruption (0.49.1)** — `defer` followed by any `$(... | ...)` panics (`ast.rs:138`) or executes the deferred body inside the substitution (its output lands in your variable, and cleanup like `rm -rf` runs early); even a bare `a | b` before a top-level defer can panic at exit. Use `trap cleanup EXIT` instead — verified unaffected.
+21. **Testing interactive-only behavior without a TTY** — shed's interactive features (welcome box, prompts) don't trigger under plain pipes; emulate a TTY with `printf 'exit\n' | script -qec shed /dev/null` (or `shed -c …`). But `shed -i` inside `script` can hang after the input ends — wrap in `timeout` and `pkill -f 'shed -i'` if needed. `shed help` remains unreachable even there; use the offline `.txt` pages (pitfall 1).
 
 ## Reference
 

@@ -102,7 +102,9 @@ export default function (pi: ExtensionAPI) {
 The task appears complete and this repo has uncommitted changes. Use the
 'generate-git-commit' skill: inspect git status / git diff and propose a
 ONE-LINE commit message in a code block for the user. Do NOT stage, commit,
-or push — proposing the message is the whole task.`;
+or push — proposing the message is the whole task.
+Note: desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json is updated
+by a script on every rebuild — ignore it for the commit message.`;
 
       return {
         entries: [
