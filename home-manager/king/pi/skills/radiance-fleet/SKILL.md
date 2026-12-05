@@ -13,6 +13,8 @@ description: "Use when editing the radiance fleet YAML on king, testing its chat
 
 The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mounted read-only into the docker container `radiance` at `/etc/radiance/rad_fleet.yaml` (see `hosts/king/ai/default.nix`). Edits to the repo file are visible to the running container immediately; the live service only picks them up on reload.
 
+**Radiance is purely GPU-bound on the R9700** (user correction) — token generation never touches the CPU scheduler. Don't pitch CPU-side performance work (scx/sched-ext slices, cgroup CPU weights) as speeding up inference; its CPU footprint is tiny bursty glue, and the heavy phases (safetensors→VRAM, rad-convert) are memory/IO bound — `ionice`/`IOWeight` on the load path is the lever there, not core slicing.
+
 ## Workflow
 
 1. **Verify schema against source, not docs.** The repo docs (`docs/*.md`) lag the code. A parser error names the failing YAML path; the authoritative schema is `core/fleet/config.cpp` (`k*Keys[]` arrays, reader functions) and `core/fleet/config.h` (struct defaults). When docs and the running binary disagree, shallow-clone the repo into the scratch dir and grep it — do not guess from docs.

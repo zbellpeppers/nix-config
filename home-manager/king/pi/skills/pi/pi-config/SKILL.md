@@ -92,7 +92,10 @@ is never loaded.
    works with plain `VAR=value` files too; don't force a shape on the user.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000).
-7. **Never `git commit`, never `./rebuild.sh`** — human-only.
+7. **Never run `./rebuild.sh`** — activation is human-only. Git stage/commit/push
+   IS authorized via the git-commit-nudge flow (skill `generate-git-commit`);
+   machine-generated churn (cosmic-settings.json, `.pi/` bg-job logs) stays out
+   of commits.
 
 ## Authoring local (in-repo) extensions
 
@@ -184,6 +187,11 @@ is never loaded.
 - **github-mcp-server requires an explicit `method` argument on every
   tool call** (e.g. `mcp__github__issue_read` with `method: "get"`);
   omitting it fails with `Validation failed … method: missing`.
+- **`mcp__github__search_code` can return empty results for code that
+  exists** (unauthenticated code-search limits) — don't conclude "not
+  there" from `total_count: 0`; fetch the file raw (GitHub contents API
+  via searxng `web_url_read`, or a shallow clone) and grep locally —
+  faster than paginating the search API anyway.
 - **searxng's duckduckgo engine is routinely CAPTCHA-blocked** — results
   carry a "Some search engines were unavailable: duckduckgo (CAPTCHA)"
   banner; treat rankings as partial. Ambiguous single terms pull noise

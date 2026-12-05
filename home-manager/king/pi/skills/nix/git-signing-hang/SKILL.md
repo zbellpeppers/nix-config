@@ -1,6 +1,6 @@
 ---
 name: git-signing-hang
-description: "Use when git commands hang on king — almost always a signed commit blocked on GPG passphrase with no reachable pinentry. Trigger signals: 'git commands are hanging', 'git commit hangs', 'gpg waiting for passphrase', 'commit stuck', 'no pinentry', 'GPG_TTY', signed commits never complete."
+description: "Use when git commands hang on king — signed commits/pushes blocked on GPG: either a passphrase prompt with no reachable pinentry, or a wedged gpg-agent IPC socket. Trigger signals: 'git commands are hanging', 'git commit hangs', 'git push hangs', 'gpg waiting for passphrase', 'commit stuck', 'no pinentry', 'GPG_TTY', 'gpg-agent stuck in deactivating', 'systemctl restart gpg-agent hangs', 'scdaemon'."
 ---
 
 # git-signing-hang
@@ -39,8 +39,8 @@ command hangs with it — git itself is fine.
 ## Fix
 
 - **Unstick now** (commit not yet created, safe to kill): kill the gpg
-  child then the git parent; redo with `git commit --no-gpg-sign` if
-  needed.
+  child then the git parent; report the hang — never retry with
+  `--no-gpg-sign`.
 - **Permanent**: set `programs.gnupg.agent.pinentryPackage` in
   `system/programs/default.nix` (currently `pkgs.pinentry-gnome3` —
   DBus popup, works from any terminal, no GPG_TTY needed). Verify with
@@ -48,10 +48,41 @@ command hangs with it — git itself is fine.
   `./rebuild.sh`.
 - After activation, restart the running agent so it picks up the new
   PATH/config: `gpg-connect-agent RESTART /bye`.
-- Test: `git commit -m "test"` → passphrase popup → signed commit.
+- Test: `git commit -m "test"` → completes → signed commit.
+
+## Wedged agent IPC (no passphrase involved)
+
+**king's signing key has NO passphrase** (user-confirmed, Dec 2026) — so a
+hang on a passphrase-free key is NOT a prompt problem. It's a wedged
+gpg-agent IPC socket: every op that touches the agent queues behind it,
+including `gpg --bsa` signing, `git push` via the agent's SSH socket
+(`SSH_AUTH_SOCK=/run/user/1000/gnupg/S.gpg-agent.ssh`),
+`gpg-connect-agent`, and even `systemctl --user restart gpg-agent` itself.
+
+- **Symptom**: `systemctl --user status gpg-agent` shows
+  `Active: deactivating (stop-sigterm)` or `(final-sigterm)`; a restart job
+  sits pending for minutes. Observed root cause: an orphaned
+  `scdaemon --multi-server` (spawned by an earlier SSH-socket session)
+  holding the unit's cgroup open — systemd waits for it forever.
+- **Recovery**: find the holdout process in the unit's cgroup (the CGroup
+  listing in `systemctl --user status gpg-agent`, or
+  `ps aux | rg scdaemon`), SIGKILL it — the pending restart job then
+  completes and the agent returns to `active (running)`.
+- **Probing**: always `timeout` + capture the real exit code —
+  `timeout 15 gpg-connect-agent agent-info /bye; echo $?` (124 = wedged).
+  Never pipe the probe (`... | head` returns the pipe's exit code — this
+  once made a hung probe read as success).
+- After recovery, prove signing before retrying git:
+  `timeout 25 gpg --batch -bsa /etc/hostname; echo $?` must return 0 fast.
+- **Pinentry absent from `/run/current-system/sw/bin`** (pre-activation)
+  is expected and irrelevant for this no-passphrase key — don't gate
+  commits on it; test the actual signing path.
 
 ## Pitfalls
 
+- After a hung or aborted commit attempt, **reconcile before re-staging**:
+  `git log --oneline -3` + `git status --short` — the aborted run may have
+  landed the commit or left the index half-staged.
 - **pinentry-gnome3 prompts via the desktop session's DBus** — commits
   from a plain TTY/ssh session without DBus access still get no prompt.
   If headless signing is needed, add `pinentry-curses` and export

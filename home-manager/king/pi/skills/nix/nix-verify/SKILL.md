@@ -28,7 +28,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 2. Run `sudo /etc/agent-nix-rebuild dry-activate` — the primary check. A clean dry-activate (no errors, sensible "would change" list) is the definition of done for a config change. It activates nothing and leaves /etc/nixos untouched.
 3. Use `agent-nix-rebuild build` when you need to INSPECT what was generated: it leaves a `~/nix-config/result` symlink (gitignored) pointing at the toplevel. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' ~/nix-config/result` finds the artifacts (unit files, etc/ entries, bins). Zero hits where a change should land = the change is not in effect.
 4. Escalate to `test` only when the user explicitly consents to a test run for this change (e.g. "run test"), and say so when you do.
-5. None of this is activation. The live system stays on the current generation until a human runs `./rebuild.sh` (switch/boot also commit and push). Never activate, commit, or push from the sandbox.
+5. None of this is activation. The live system stays on the current generation until a human runs `./rebuild.sh` (switch/boot also commit and push). Never activate from the sandbox. Commits/pushes follow the git-commit-nudge flow (skill `generate-git-commit`), which the agent may execute in its normal session — machine-generated churn stays excluded.
 
 ## Sudo quirks
 

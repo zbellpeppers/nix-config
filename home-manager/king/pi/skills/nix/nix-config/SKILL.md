@@ -32,6 +32,7 @@ Personal flake monorepo at `~/nix-config`.
   `nix build --impure --no-link --print-build-logs --expr 'let flake = builtins.getFlake (toString ./.); pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux; in pkgs.callPackage ./modules/<name>/<file>.nix { }'`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
+- **Exception — upstream forbids follows**: `nix-cachyos-kernel` (xddxdd) must keep its own pinned nixpkgs (patch/kernel version match + binary-cache hits). Wiring: `release`-branch input in flake.nix (no follows), `inputs.nix-cachyos-kernel.overlays.pinned` in the host overlays list (hosts/default.nix), `boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-<variant>`. `extraModulePackages` entries referencing `config.boot.kernelPackages` (e.g. r8125) follow the kernel switch automatically. Kernel build failures here are usually CachyOS-patch/nixpkgs version drift — wait for upstream sync rather than patching.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
 
 ## Reviving archived/removed config
@@ -92,12 +93,32 @@ hard way:
   is re-selected. When a ported/regeneration script produces suspicious output,
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
-- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
-  It commits and pushes itself on switch/boot, so git commits stay human-only.
-- Never commit, push, or activate unless asked. Commits: descriptive one-line messages, no body.
+- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot)
+  — activation stays human-only; the agent never runs it.
+- Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
+  files, commit with a descriptive one-line message (no body), and push — exclude
+  machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`,
+  `.pi/` bg-job logs). See skills `generate-git-commit` and `git-signing-hang`
+  (kill+report on a GPG-pinentry hang; never `--no-gpg-sign`).
 
 ## Conventions
 
+- **Config placement**: new host settings go in the matching `hosts/king/<area>/`
+  directory — hardware-specific daemons (fwupd, lact) in `hardware/`, nix hygiene
+  (gc, auto-optimise-store, nix CLI tools like nom) in `nix/`, general daemons
+  (earlyoom, opensnitch) in `services/`, CPU schedulers in `scheduling/`
+  (`scx-bpfland`, sched-ext; replaced system76-scheduler). Before wiring a batch
+  of new settings, present a placement plan (target file per change) for
+  sign-off — the user wants the tree organized and may relocate items.
+- **Hand-written systemd units**: unit directives live under `serviceConfig`
+  (`ConditionPathExists`, `Restart`, …) — there is no top-level
+  `conditionPathExists` option; the eval error just says "Did you mean
+  …confinement/conflicts/unitConfig". Kernel-feature services should gate on
+  the sysfs path (`ConditionPathExists=/sys/kernel/sched_ext`) so they skip
+  cleanly on old generations instead of flapping. **A dry-build cannot catch
+  a wrong `ExecStart` binary name** — verify the binary exists in the package
+  (`nix eval` the store path + `ls bin/`, or grep the built package) and
+  confirm with `systemctl is-active <unit>` after activation.
 - Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (skill `shell-scripting`, pitfall 20).
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
