@@ -57,7 +57,21 @@ order is **read-only, no changes**.
    "none"** is dropped by ssh entirely, even with a valid key. Fix: same
    account page, set Shell to `/bin/sh` (OPNsense has no bash).
 6. Secrets discipline: when grepping remote configs (`/conf/config.xml`,
-   `.env` files), print structure/keys, never token values.
+   `.env` files), print structure/keys, never token values. **Filter inside
+   the same ssh command, not afterwards** — a bare `sed -n 'A,Bp'` of a
+   WireGuard/OpenVPN/ACME block dumps private keys and PSKs straight into the
+   transcript, and it is already leaked by the time you notice. Pattern:
+   `ssh host 'sed -n "A,Bp" /path' | grep -vEi 'psk|preshared|private.?key|<PrivateKey>|token|password'`
+   (or grep the key tags you want, as in the rule summaries below). If a leak
+   does happen, say so in the reply and point at the rotation path — don't
+   quietly move on.
+7. **Complex parsing → filter locally, not with a remote awk program.**
+   `ssh host 'awk "..." /conf/config.xml'` needs `$0` escaped as `\$0`
+   through two shell layers, and `print a": "b | c` is a *pipe to a command*,
+   not concatenation — it fails with `awk: syntax error`. Prefer
+   `ssh host 'sed -n "A,Bp" file' | grep -E '<(tag1|tag2)>'` (local filter),
+   or `ssh host 'grep -nE "<tag" file'` for line numbers you then read with a
+   second `sed -n`. One ssh round trip, no quoting minefield.
 
 ## Box-specific quirks
 
@@ -85,6 +99,12 @@ order is **read-only, no changes**.
   forever on firewalled/dropped ports (the whole loop stalls, user has to
   abort). Use `curl -sk -o /dev/null -w '%{http_code}' --max-time 3
   http://host:PORT/` per port instead.
+- **king has no `traceroute` and no `mtr`** — only `tracepath`.
+  `command -v traceroute mtr tracepath` first; `tracepath -n -m 5 <ip>` is the
+  working path/MTU probe (a `pmtu 1420` hop = a WireGuard tunnel).
+- **`grep -c` with zero matches exits 1**, so a compound `ssh … 'grep -c …; …'`
+  reports `Command exited with code 1` even when the second half succeeded —
+  not a remote failure.
 - The XCP-ng migration changes this topology (new host, XOA VM); re-verify
   the table above after the swap.
 

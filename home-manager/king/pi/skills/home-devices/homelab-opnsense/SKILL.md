@@ -1,6 +1,6 @@
 ---
 name: homelab-opnsense
-description: "Use when working on the OPNsense router (192.168.5.1): reverse proxy / nginx app, ACME certificates, ports 80/443, reading /conf/config.xml, or why a router app won't start. Trigger signals: 'the router', 'opnsense', 'nginx on the router', 'reverse proxy', 'bpf.onl cert', 'ACME client', 'nginx won't start / flaps', 'port 443 in use'."
+description: "Use when working on the OPNsense router (192.168.5.1): reverse proxy / nginx app, ACME certificates, ports 80/443, reading /conf/config.xml, forward proxies / Squid, gateway pinning and egress path ('which gateway does my traffic use', 'traffic goes through the vpn', 'bypass the vpn for one site'), or why a router app won't start. Trigger signals: 'the router', 'opnsense', 'nginx on the router', 'reverse proxy', 'bpf.onl cert', 'ACME client', 'nginx won't start / flaps', 'port 443 in use', 'squid on the router', 'egress via proton', 'policy based routing'."
 ---
 
 # OPNsense router (192.168.5.1)
@@ -85,6 +85,78 @@ them through one object at a time.
   `http2` (http_server), HSTS/CSP via the `security_header` item type,
   TLS-to-upstream via `upstream.tls_enable` — **except X-Frame-Options:
   there is no field for it**; accepted as a known gap.
+
+## What non-admin ssh can and can't see
+
+Standing order is read-only, user `zachary`, so the visibility matrix drives
+what is even diagnosable:
+
+| Surface | Readable non-admin? |
+|---|---|
+| `/conf/config.xml` (all app state) | yes — primary surface |
+| `/usr/local/opnsense/mvc/app/models/...` (UI field defs) | yes |
+| `/usr/local/etc/nginx/nginx.conf` + fragments | yes (lags last start) |
+| `netstat -rn -f inet` (the FIB) | **yes** — cheapest routing truth |
+| `ifconfig <if>` / `ifconfig -a`, `route -n get <ip>` | yes — interface addrs, own egress iface |
+| `fetch -q -o - https://api.ipify.org` (from the router) | yes — the router's own public egress IP |
+| live pf ruleset / `route-to` | **no** (`/var/etc/pf.conf` is root-only) |
+| `sockstat`, `/var/log/*`, other users' `ps` | no |
+
+So: routing *decisions* (FIB, interface addrs) are verifiable; firewall
+*rule* effects are not. Say so instead of guessing.
+
+### config.xml vs. reality
+
+- **Saved config can contradict observed behavior.** A session saw king
+  egressing via the Proton tunnel while no saved rule pinned LAN→internet to
+  it and the FIB default was clean (`default → <isp> via igc0`) — i.e. the
+  running pf diverged from config.xml (leftover state after a router
+  incident). Never conclude "config is wrong" or "my reading is wrong":
+  measure the egress, report the divergence, and ask the user whether the
+  observed path is intended before anyone saves a change.
+- **Saving anything re-renders pf.** The moment the user enables an app or
+  adds a firewall rule, OPNsense re-renders the whole ruleset from
+  config.xml — invisible runtime state can vanish or flip. Always warn the
+  user and diff the egress IP before/after.
+- **Expect debris.** This router carries leftovers from failed attempts:
+  disabled app blocks (`<enabled>0</enabled>`), gateway groups whose tiers
+  point at nothing, 1:1 NAT rules against subnets that exist on no
+  interface, throwaway aliases (e.g. a `canary_test` host alias). Don't treat
+  a block as live because it's present — check `enabled`/references, and ask
+  "is this yours and still wanted?" A name in config.xml is not necessarily
+  a rule: e.g. **"Block Proxy Bypass" is a firewall *category*** (the
+  `<Category>` block), not a firewall rule — a `grep` hit there means nothing
+  about filtering.
+
+### Finding a field's real definition
+
+Don't guess the app directory. `grep -rln "<term>" /usr/local/opnsense/mvc/app/models/OPNsense/`
+— gateway groups, for instance, live under `Routing/GatewayGroups.xml` (tier
+fields `item2`…`item5`, plus a legacy `<item>` kept for inline migration),
+not under `Core/`.
+
+### Diagnosing the egress path (procedure)
+
+1. From king: `curl -s https://api.ipify.org`, then `tracepath -n -m 5 8.8.8.8`.
+   A `pmtu 1420` hop is the WireGuard tunnel (all WG instances here use MTU
+   1420) — that hop is the VPN, not the ISP.
+2. Attribute the exit IP: `curl -s https://ipinfo.io/<ip>` or `whois`.
+3. From the router: `netstat -rn -f inet | head` (FIB) and
+   `fetch -q -o - https://api.ipify.org` (its own egress). If the router's
+   own egress is the ISP while a LAN client's is the tunnel, the divergence
+   is in forwarding/pf, not in the FIB.
+4. `ssh opnsense 'grep -c "<rule uuid" /conf/config.xml'` bounds how many
+   rules exist — if you've enumerated that many gateway-pinned rules, stop.
+5. **Timebox it.** If the mechanism needs a privileged view you don't have,
+   state the divergence, hand the user the plan that doesn't depend on it,
+   and move on. Do not iterate a fifth hypothesis.
+
+Known state (Dec 2026): king (192.168.5.30, LAN) egresses via Proton
+WireGuard; the router's own egress is the ISP. Two Proton WG gateways
+(`WG_PROTON_GA_GW`, `..._2`) are pinned in 8 filter rules; `os-squid` is
+installed but disabled, and 80/443 belong to the nginx app — a forward proxy
+on **3128** is free. Squid's own fetches follow the router's FIB, so a
+router-side forward proxy egresses via the ISP by construction.
 
 ## Pitfalls
 
