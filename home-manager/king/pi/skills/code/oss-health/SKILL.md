@@ -1,6 +1,6 @@
 ---
 name: oss-health
-description: "Use when judging whether an open-source project is still maintained/abandoned, finding a project's real upstream or docs after its site died or repo moved, or drafting/porting a script in a language you don't use (live-test via nix shell if packaged, docs-verified draft if not); proving whether a language/tool has some feature; runtime-doesn't-match-docs; testing signal/TTY behavior. Trigger signals: 'is X still maintained', 'is X abandoned', 'still in development', 'project status', 'repo moved', 'archived?', 'Moved Permanently', 'website is down but project alive', 'rough draft in <language>', 'port the script to <language>', 'what do you think of <language/shell>', 'does X have <feature>', 'does it have something akin to <feature>', 'we're probably just missing it', 'is this a docs bug or a code bug'."
+description: "Use when judging whether an open-source project is still maintained/abandoned, finding a project's real upstream or docs after its site died or repo moved, or drafting/porting a script in a language you don't use (live-test via nix shell if packaged, docs-verified draft if not); proving whether a language/tool has some feature; runtime-doesn't-match-docs; testing signal/TTY behavior. Trigger signals: 'is X still maintained', 'is X abandoned', 'still in development', 'project status', 'repo moved', 'archived?', 'Moved Permanently', 'website is down but project alive', 'rough draft in <language>', 'port the script to <language>', 'what do you think of <language/shell>', 'does X have <feature>', 'does it have something akin to <feature>', 'we're probably just missing it', 'is this a docs bug or a code bug', 'is X packaged on <distro>', 'repo deleted', 'no longer available'."
 ---
 
 # oss-health
@@ -50,7 +50,20 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
    maintainer's blog for status narratives (funding, pauses, resumptions —
    e.g. Oils paused Mar 2026 for a family emergency, commits resumed
    Sep–Nov 2026).
-6. **Report honestly**: "alive but low-intensity / in a lull / abandoned"
+6. **Probing distro package-repo liveness when the vendor web UI blocks
+   you** (openSUSE case, Dec 2026): the OBS web (`build.opensuse.org`)
+   returns 403 bot-blocked to `web_url_read`, its search URLs 404, and
+   `api.opensuse.org/search/published/...` needs auth (401). Don't burn
+   turns on OBS web/API — probe the download mirror directory listings:
+   `curl -s https://download.opensuse.org/repositories/<Project>/<distro>/<arch>/`
+   and grep for `.rpm` hrefs. A "Resource is no longer available!" HTML
+   page or an empty listing (self-link only) = project deleted/emptied;
+   an rpm list = alive. **A 302 status code can hide a dead repo** — the
+   redirect lands on the 404 page; read the body, not just `http_code`.
+   Upstream README install pointers go stale too (pop-os/cosmic-epoch's
+   openSUSE section pointed at `X11:COSMIC:Factory`, already gone) —
+   verify the repo exists before recommending it.
+7. **Report honestly**: "alive but low-intensity / in a lull / abandoned"
    with the dates and release tags that justify it. Single-maintainer
    projects carry key-person risk — say so.
 
