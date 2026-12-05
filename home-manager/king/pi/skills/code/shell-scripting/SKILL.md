@@ -1,14 +1,14 @@
 ---
 name: shell-scripting
-description: "Use when writing shed shell scripts — king's POSIX shell for all repo scripting (xonsh migration complete). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, porting xonsh/.xsh to shed, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
+description: "Use when writing shed shell scripts — king's POSIX shell for all repo scripting (shed is the unified shell). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
 ---
 
 # shed Shell Scripting
 
 ## When to Use
 
-- Writing a shell script on king. **shed is king's script shell** — the xonsh migration is complete; xonsh remains only as the `queen` user's login shell and an emergency fallback.
-- Porting a bash/POSIX/xonsh script to shed, or debugging one that misbehaves under shed.
+- Writing a shell script on king. **shed is king's unified shell** — the login shell for both users and the interpreter for all repo scripts; xonsh is fully removed.
+- Porting a bash/POSIX script to shed, or debugging one that misbehaves under shed.
 - Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 
 Verified against **shed 0.49.1** on king (live runs + the help pages shipped in the package). shed is written in Rust; it aims to run POSIX `sh` and most bash idioms unchanged, and adds features neither provides. Syntax extensions make a script shed-specific — keep them where they earn their keep.
@@ -195,33 +195,3 @@ re="^([0-9]+)-([a-z]+)$"
 - Upstream: https://github.com/km-clay/shed — unreachable from king's network at writing time; prefer the installed pages.
 - Repo examples to study: `agent-nix-rebuild.sh` (subcommand guard, rootless/root split), `rebuild.sh`, `modules/*/update-hashes.sh` (restore-on-failure pattern).
 
-## xonsh fallback note
-
-The xonsh→shed migration is complete (2026-12): every repo script runs on
-shed. The old `.xsh` copies were removed (only `plasma-update.xsh` remains,
-pending a shed port); xonsh remains installed as the `queen` user's login
-shell and an emergency fallback. The earlier xonsh
-scripting notes (no usable `$?`, `XONSH_SUBPROC_RAISE_ERROR` defaults,
-`$(...)` keeps trailing newlines, write a bash shim for `"$@"`
-pass-through) are not covered here — recover them from this file's git
-history (`git show 8d9b560:home-manager/king/pi/skills/code/shell-scripting/SKILL.md`,
-the last pre-rewrite commit) if an `.xsh` script ever resurfaces.
-
-Failure semantics re-verified live on xonsh 0.25.0 (2026-12) — they are
-**syntax-dependent**, which is the trap:
-
-- A **bare failing command** in an `.xsh` script raises
-  `subprocess.CalledProcessError` and aborts the script. This is why the
-  old `rebuild.xsh` wrapped post-rebuild git housekeeping in
-  `subprocess.run(..., check=False)` + manual `.returncode` checks — a
-  flaky `git push` must not roll back a successful rebuild.
-- **`!(false)` does NOT raise** — it returns an object with
-  `.returncode = 1` and the script keeps going. Same logical operation,
-  two different failure semantics, decided purely by which syntax you
-  typed.
-- `$(...)` captures stdout as a string; `!().stdout` is a `BytesIO`
-  object (needs `.decode()`), not a string.
-- The repo's only surviving `.xsh` (`plasma-update.xsh`) is **pure
-  Python** — the only xonsh-isms are the shebang and `$HOME`; not one
-  `!()`/`$()`. A new "xonsh" script here would be Python plus an extra
-  runtime — prefer plain Python or shed unless there's a specific reason.

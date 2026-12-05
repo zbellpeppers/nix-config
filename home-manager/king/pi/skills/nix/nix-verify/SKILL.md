@@ -33,7 +33,7 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 ## Sudo quirks
 
 - Store `sudo` (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store cannot permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
-- Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). xonsh agent sessions are non-login and don't source /etc/profile, and the harness PATH lacks /run/wrappers/bin — plain `sudo` can resolve to the broken store binary. Always call the wrapper by full path.
+- Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). Agent sessions are non-login and don't source /etc/profile, and the harness PATH lacks /run/wrappers/bin — plain `sudo` can resolve to the broken store binary. Always call the wrapper by full path.
 - In agent sandboxes (NoNewPrivs) setuid wrappers cannot escalate at all: sudo fails with `no new privileges flag is set`. If `sudo /etc/agent-nix-rebuild` fails that way, fall back to the rootless `agent-nix-rebuild build`.
 - Root path: `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build|dry-activate|test>` — sudoers rule is NOPASSWD for zachary; it runs `nixos-rebuild --flake ~/nix-config` (no /etc/nixos sync). Policy for which of these to run: the modes table above (dry-activate primary; test only with expressed consent).
 

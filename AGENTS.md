@@ -10,7 +10,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- Login shell is **bash**; repo scripting runs on **shed** (`#!/usr/bin/env shed`, skill `shell-scripting`) — the xonsh migration is complete. Only `plasma-update.xsh` remains on xonsh (no shed port yet); xonsh is also kept as queen's login shell and an emergency fallback (shed config: `home-manager/common/configs/shed/default.nix`).
+- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`, skill `shell-scripting`). xonsh is fully removed; don't reintroduce it (shed config: `home-manager/common/configs/shed/default.nix`).
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data

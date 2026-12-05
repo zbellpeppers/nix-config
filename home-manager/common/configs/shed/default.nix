@@ -1,14 +1,14 @@
-# shed — POSIX shell for all repo scripting (xonsh migration complete).
-# Enabled via the upstream home-manager module (wired in hosts/default.nix
-# overlays for pkgs.shed). Renders ~/.config/shed/shedrc from the options
-# below. zachary's login shell is bash (queen's stays xonsh); every repo
-# script runs on shed, including the rebuild wrappers aliased below.
+# shed — POSIX shell for all repo scripting. Enabled via the upstream
+# home-manager module (wired in hosts/default.nix overlays for pkgs.shed).
+# Renders ~/.config/shed/shedrc from the options below. Both users' login
+# shells are shed; every repo script runs on shed, including the rebuild
+# wrappers aliased below.
 #
 # Revived from the pre-removal config (commit c19c7d9^,
 # home-manager/common/configs/shed/default.nix), updated to match the
-# current xonsh aliases.xsh (rebuild.sh / plasma-update.xsh paths) and
+# current aliases (rebuild.sh / plasma-update.sh paths) and
 # trimmed of aliases for software no longer installed (ferium, lazygit,
-# the Necesse server path). The xonsh-prewarmed wrappers were removed
+# the Necesse server path). The old prewarmed wrappers were removed
 # (2026-12); `zellij` resolves from PATH, so no alias is needed.
 { inputs, ... }:
 {
@@ -17,13 +17,13 @@
   programs.shed = {
     enable = true;
 
-    ## Environment (xonsh rc.xsh "Enviorment" section)
+    ## Environment
     environmentVars = {
       EDITOR = "hx";
       VISUAL = "zeditor";
     };
 
-    ## Settings (xonsh rc.xsh "Xonsh settings" section)
+    ## Settings
     shopts = {
       core.autocd = true;
       history.ignore_dupes = true;
@@ -32,7 +32,7 @@
       prompt.expand_aliases = false; # Stop aliases from being expanded into their full command
     };
 
-    ## Aliases (xonsh aliases.xsh, nixos host set)
+    ## Aliases (nixos host set)
     aliases = {
       # General
       wget = "wget -c";
@@ -81,7 +81,7 @@
       dockcrestart = "docker compose restart";
       dockupdate = "docker compose stop && docker compose pull && docker compose up -d";
 
-      # Ls (eza is in system/packages, so the xonsh runtime check is unneeded)
+      # Ls (eza is in system/packages, so no runtime check is needed)
       ls = "eza -al --color=always --group-directories-first --icons=always";
       la = "eza -a --color=always --group-directories-first --icons=always";
       ll = "eza -l --color=always --group-directories-first --icons=always";
@@ -95,10 +95,10 @@
       nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
       nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
-      upplasma = "/home/zachary/nix-config/plasma-update.xsh";
+      upplasma = "/home/zachary/nix-config/plasma-update.sh";
     };
 
-    ## Functions (xonsh rc.xsh _extract / _checkport, ported to POSIX)
+    ## Functions (_extract / _checkport, ported from the old rc to POSIX)
     functions = {
       extract = ''
         if [ -z "$1" ]; then
@@ -164,7 +164,7 @@
       '';
     };
 
-    ## PATH additions + starship prompt (xonsh rc.xsh)
+    ## PATH additions + starship prompt
     extraPreConfig = ''
       # NixOS puts /run/wrappers/bin FIRST in PATH so setuid wrappers
       # (sudo, su) resolve before the store binary, which Nix refuses to
@@ -177,7 +177,7 @@
       esac
       export PATH
 
-      # xonsh rc.xsh: $PATH.append(...) for each of these
+      # PATH.append(...) for each of these
       for _p in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin"; do
         case ":$PATH:" in
           *":$_p:"*) ;;
@@ -186,14 +186,14 @@
       done
       export PATH
 
-      # Starship (xonsh rc.xsh: execx($(starship init xonsh))).
+      # Starship prompt init.
       # shed re-expands PS1 before every prompt and evaluates command
       # substitutions each time, so no PROMPT_COMMAND-style hook is needed.
       # -s forwards the last exit status to starship's `status` module.
       PS1='$(starship prompt -s "$?") '
     '';
 
-    ## zoxide directory tracking — LEAVE AT THE END (as in the xonsh rc)
+    ## zoxide directory tracking — LEAVE AT THE END
     extraPostConfig = ''
       # Replaces the PROMPT_COMMAND hook that `zoxide init bash` installs:
       # record every successful cd in zoxide's database.

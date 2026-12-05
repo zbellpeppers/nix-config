@@ -1,7 +1,4 @@
 { pkgs, ... }:
-let
-  xonshZed = import ./xonsh.nix { inherit pkgs; };
-in
 {
   programs.zed-editor = {
     defaultEditor = true;
@@ -164,7 +161,6 @@ in
         rainbow-csv
         nu
         ion
-      ])
-      ++ [ xonshZed.xonshExtension ];
+      ]);
   };
 }

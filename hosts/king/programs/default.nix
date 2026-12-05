@@ -44,7 +44,7 @@ in
     }
   ];
   programs = {
-    # shed: POSIX shell for all repo scripting, migrated from xonsh (see flake.nix input).
+    # shed: POSIX shell for all repo scripting (see flake.nix input).
     # Enabled here, not in the hosts/default.nix registry — registry lists
     # modules, host policy lives here.
     shed.enable = true;

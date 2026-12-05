@@ -1,6 +1,6 @@
 ---
 name: modules-registry
-description: "Use when adding a module or package to ~/nix-config/modules, or self-maintaining a package ahead of nixpkgs. Trigger signals: 'add a module', 'modules registry', 'self-maintained package', 'without waiting on nixpkgs', 'package not in nixpkgs', 'no overlay'."
+description: "Use when adding a module or package to ~/nix-config/modules, or self-maintaining a package ahead of nixpkgs — incl. Rust/cargo package gotchas (alsa/oniguruma, cargo vendor, doCheck). Trigger signals: 'add a module', 'modules registry', 'self-maintained package', 'without waiting on nixpkgs', 'package not in nixpkgs', 'no overlay', 'alsa.pc not found', 'RUSTONIG', 'cargo vendor build fails in nix'."
 ---
 
 # modules registry
@@ -68,3 +68,50 @@ waiting on nixpkgs):
 4. Confirm the wiring: `nix eval --raw
    .#nixosConfigurations.king.config.home-manager.users.zachary.programs.<prog>.package`
    resolves to the store path, plus the usual toplevel eval smoke.
+
+## Rust/cargo packaging pitfalls (learned on helix-trainer, Dec 2026)
+
+Proven set from packaging a TUI app with ALSA + syntax-highlighting deps:
+
+1. **System libs the build needs go in `buildInputs`, never
+   `nativeBuildInputs`** (`alsa-lib`, `oniguruma`, `-dev` outputs).
+   Under `strictDeps=1` the pkg-config wrapper's setup hook skips native
+   deps, so their `.pc` files never land in `PKG_CONFIG_PATH` →
+   "Package alsa was not found" even though the dep looks present.
+   Mirror nixpkgs' own audio packages (ncspot, spotifyd).
+2. **nixpkgs' cargo setup hook exports `RUSTONIG_SYSTEM_LIBONIG=1`** —
+   any crate pulling `onig_sys` (syntect/`regex-onig` etc.) refuses its
+   vendored C build; add nixpkgs `oniguruma` to `buildInputs`.
+3. **`cargo vendor` trees don't carry files outside the crate dir** —
+   e.g. helix-loader's `languages.toml` lives at the repo root. Fetch it
+   separately (curl + `nix store prefetch-file` for the hash) and drop it
+   into the vendor tree in `preBuild`.
+4. **The vendor copy lives at `$NIX_BUILD_TOP/<name>-vendor`, while build
+   phases run with `cwd=$NIX_BUILD_TOP/source`.** Nix builders have
+   **nullglob on**, so a bad relative glob silently no-ops. Use absolute
+   paths in `preBuild` and add a loud existence check (`test -f … ||
+   exit 1`) after every drop/copy.
+5. **Runtime shared libs**: when the binary links a lib not in king's
+   `programs.nix-ld.libraries` (e.g. `libasound.so.2`), wrap with
+   `makeWrapper` + `LD_LIBRARY_PATH` in `postFixup` instead of changing
+   global nix-ld. Check the current list with
+   `nix eval --raw .#nixosConfigurations.king.config.programs.nix-ld.libraries`.
+6. **Sandbox-hostile upstream tests**: PID/lock tests ("another live
+   instance") can't pass under the build PID namespace. Set `doCheck =
+   false` and add an `installCheckPhase` that runs the binary and fails
+   only on an unresolved shared library — that's what the wrap actually
+   needs proving. Note some TUI apps init audio before arg parsing, so
+   `--help` is not a usable smoke test (always exits 1 without a TTY);
+   `script`/pty harnesses also fail (cursor-position queries unanswered).
+7. **Format before finishing**: run `nixfmt` on every file you touched —
+   repo CI expects it, and `nixfmt --check` may flag pre-existing files;
+   stash your changes and re-check to tell yours apart.
+
+## App configs that self-rewrite
+
+If an app rewrites its own `~/.config/<app>/config.json` on exit, a nix
+store symlink there hits `EROFS` and the app either errors or clobbers.
+Either leave it a plain user file or use `xdg.configFile` with
+`force = true` and accept the app can overwrite it. Verify which keys the
+app actually writes by reading its source (`fn save`/`ConfigStorage`) at
+the pinned version before wiring anything.
