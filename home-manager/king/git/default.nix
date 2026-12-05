@@ -33,6 +33,15 @@
       };
       push = {
         default = "simple";
+        # QoL for new remotes/branches: `git push` sets upstream automatically.
+        autoSetupRemote = true;
+      };
+      # GitHub-centric: clone/fetch own repos over SSH even when given HTTPS
+      # URLs. Scoped to zbellpeppers/* only — a global insteadOf would break
+      # anonymous HTTPS clones of third-party repos (no key auth for those).
+      url = {
+        "ssh://git@github.com/zbellpeppers/".insteadOf =
+          "https://github.com/zbellpeppers/";
       };
       init = {
         defaultBranch = "main";
