@@ -23,6 +23,10 @@ Mem0 semantic memory for pi on king. Wired in `home-manager/king/pi/default.nix`
   (matches Qwen3-Embedding-0.6B; probe with a
   `curl .../v1/embeddings` if the model ever changes). Default dbPath
   `~/.pi/agent/memories/mem0-vectors.db`.
+- `better-sqlite3` (`^12.6.2`, mem0ai's peer dep) is declared in the repo's
+  `packages` list. Pi **suppresses automatic peer-dep installation** for
+  managed npm packages, so without that entry the embedded store breaks with
+  `Cannot find package 'better-sqlite3'` on every extension reinstall.
 - `userId: "zachary"`, `memoryMode: "hybrid"`.
 
 ## mem0ai SDK quirks (v3.x, from trial and error)
