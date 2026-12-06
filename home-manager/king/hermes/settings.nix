@@ -30,7 +30,7 @@ in
 
     memory = {
       # Mnemosyne (local SQLite) is the memory provider.
-      provider = "mnemosyne";
+      # provider = "mnemosyne";
       memory_enabled = false;
       user_profile_enabled = false;
     };

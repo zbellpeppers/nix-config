@@ -66,18 +66,6 @@ in
       LCM_EMBEDDING_PROVIDER = "openai-compatible";
       LCM_EMBEDDING_MODEL = "qwen3-embedding";
       LCM_EMBEDDING_BASE_URL = "https://embed.bpf.onl/v1";
-      # Mnemosyne embeddings: the same sidecar, through the TLS reverse proxy
-      # — the plugin refuses credentialed calls over non-HTTPS (and redirects),
-      # so a loopback URL is unusable while a key is set. Key via
-      # /run/agenix/mnemosyne_api_env.
-      MNEMOSYNE_EMBEDDING_API_URL = "https://embed.bpf.onl/v1";
-      MNEMOSYNE_EMBEDDING_MODEL = "qwen3-embedding";
-      MNEMOSYNE_EMBEDDING_DIM = "1024";
-      # Mnemosyne write classifier in canary mode: noisy writes (empty,
-      # secrets, noise patterns, dump-shaped) are ALLOWED but logged with
-      # their reject reason, so we can measure the false-positive rate on
-      # real traffic before flipping to 'strict' (which drops them).
-      MNEMOSYNE_WRITE_CLASSIFIER = "warn";
       # Registers the /lcm slash commands (needed for the one-time
       # /lcm embed warmup).
       LCM_ENABLE_SLASH_COMMAND = "1";
@@ -109,7 +97,9 @@ in
     Service = {
       # The sealed venv's python (same package as the gateway); server.py is
       # stdlib-only and ships at the plugin tree's root.
-      ExecStart = "${hermesPackage}/bin/python3 ${pluginDefs."mnemosyne-dashboard".plugin}/server.py --host 0.0.0.0 --port 8765 --db ${config.home.homeDirectory}/.hermes/mnemosyne/data/mnemosyne.db";
+      ExecStart = "${hermesPackage}/bin/python3 ${
+        pluginDefs."mnemosyne-dashboard".plugin
+      }/server.py --host 0.0.0.0 --port 8765 --db ${config.home.homeDirectory}/.hermes/mnemosyne/data/mnemosyne.db";
       Environment = [ "HERMES_HOME=${config.home.homeDirectory}/.hermes" ];
       # Respawn on crash.
       Restart = "on-failure";
