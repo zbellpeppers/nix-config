@@ -25,14 +25,6 @@ in
     zachary
     king
   ];
-  "lcm_api_env.age".publicKeys = [
-    zachary
-    king
-  ];
-  "mnemosyne_api_env.age".publicKeys = [
-    zachary
-    king
-  ];
   "context7_api_env.age".publicKeys = [
     zachary
     king

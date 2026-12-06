@@ -31,18 +31,6 @@
         owner = "zachary";
         mode = "0400";
       };
-      lcm_api_env = {
-        file = ../../../secrets/lcm_api_env.age;
-        owner = "zachary";
-        mode = "0400";
-      };
-      # Mnemosyne embeddings: MNEMOSYNE_EMBEDDING_API_KEY (env format); same
-      # radiance endpoint/key as lcm_api_env.
-      mnemosyne_api_env = {
-        file = ../../../secrets/mnemosyne_api_env.age;
-        owner = "zachary";
-        mode = "0400";
-      };
       context7_api_env = {
         file = ../../../secrets/context7_api_env.age;
         owner = "zachary";

@@ -49,20 +49,11 @@ let
       )
     );
 
-  # The plugin registry, for the lcm-x bundled skill (keeps the plugin
-  # declared exactly once).
-  pluginDefs = import ../plugins { inherit lib pkgs; };
 in
 {
   home.file =
     (lib.listToAttrs skillFiles)
-    // skinFiles
-    // {
-      # Bundled hermes-lcm skill from the LCM-X plugin.
-      ".hermes/skills/hermes-lcm" = {
-        source = "${pluginDefs."lcm-x".src}/skills/hermes-lcm";
-      };
-    };
+    // skinFiles;
 
   # Wipe unmanaged skills on every switch, skills are declared or die.
   home.activation.skillsWipe = ''

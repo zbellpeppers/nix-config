@@ -4,19 +4,15 @@
 #
 # returns one attrset:  <key> -> { name; src; plugin }  where
 #   name   — the registered plugin name (from its plugin.yaml)
-#   src    — the raw source tree (for cross-refs: the lcm-x bundled
-#            skill)
+#   src    — the raw source tree
 #   plugin — the tree to hand to extraPlugins
 #
 # One directory per plugin; each plugins/<name>/default.nix takes { pkgs }
-# and returns the three values above. service.nix (extraPlugins),
-# settings.nix (plugins.enabled) and skills/ (hermes-lcm) all read from
-# here, so a plugin is declared exactly once.
+# and returns the three values above. service.nix (extraPlugins) and
+# settings.nix (plugins.enabled) both read from here, so a plugin is
+# declared exactly once.
 { lib, pkgs, ... }:
 lib.mapAttrs (_: pluginDir: import pluginDir { inherit pkgs; }) {
   "advanced-delegation" = ./advanced-delegation;
-  "lcm-x" = ./lcm-x;
-  "mnemosyne-nudge" = ./mnemosyne-nudge;
   "tokenjuice" = ./tokenjuice;
-  "mnemosyne-dashboard" = ./mnemosyne-dashboard;
 }

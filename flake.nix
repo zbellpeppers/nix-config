@@ -52,6 +52,11 @@
 
     hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.6";
 
+  # ai-memory: long-term memory server for hermes (lifecycle hooks + MCP).
+  # No nixpkgs.follows — ai-memory pins its own nixpkgs/rust toolchain for
+  # reproducible builds (same reasoning as hermes-agent and shed above).
+  ai-memory.url = "github:akitaonrails/ai-memory/v3.7.3";
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";

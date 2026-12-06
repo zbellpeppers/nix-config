@@ -1,6 +1,6 @@
 # MCP servers (rendered to config.yaml mcp_servers); tool schemas
 # auto-defer behind tool_search.
-{ lib, pkgs, ... }:
+{ lib, pkgs, inputs, ... }:
 {
   services.hermes-agent.mcpServers = {
     # Gateway PATH omits Nix profiles, so `nix`/`git` wouldn't resolve —
@@ -34,6 +34,20 @@
       env = {
         SEARXNG_URL = "https://searxng.bpf.onl";
       };
+    };
+    # ai-memory: long-term memory (git-backed wiki + derived index; the server
+    # is hosts/king/ai/ai-memory.nix). The stdio mcp-bridge forwards to the
+    # local tokenless server, so this entry carries no token. Hermes is a
+    # static MCP client — the routing skills (hermes/skills/ai-memory-*) tell
+    # the model to pass workspace/project on project-scoped calls.
+    "ai-memory" = {
+      command =
+        let
+          bridge = pkgs.writeShellScriptBin "ai-memory-mcp-bridge" ''
+            exec ${lib.getExe inputs.ai-memory.packages."x86_64-linux".default} mcp-bridge --no-session-id --server-url http://127.0.0.1:49374/mcp --data-dir /var/lib/ai-memory "$@"
+          '';
+        in
+        "${bridge}/bin/ai-memory-mcp-bridge";
     };
   };
 }

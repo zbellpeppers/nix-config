@@ -26,13 +26,12 @@ Agent-facing reference (the user reads the nix files directly). Dense on purpose
 | File | Owns | Kind |
 |---|---|---|
 | `default.nix` | nothing — imports the submodules below | map, no logic (~30 lines) |
-| `service.nix` | how hermes *runs*: gateway unit, CLI/desktop programs, `extraPackages`, ragenix env files, workspace, desktop link, LCM/MNEMOSYNE env | module → `services.hermes-agent` (core), `programs.hermes-agent`, one `home.activation` |
-| `settings.nix` | the app config: `services.hermes-agent.settings` → rendered `config.yaml` | module |
-| `mcp.nix` | `services.hermes-agent.mcpServers` (4 servers) | module |
-| `skills/default.nix` | **sole owner** of `home.file` for skills/skins/plugin-bundled skills + the `skillsWipe` activation | module |
-| `python.nix` | sealed-venv mnemosyne extras, built against the venv's locked interpreter | plain function `{hermesBase; extraPythonPackages}` |
-| `plugins/default.nix` | registry: maps the 5 plugin dirs to `{name; src; plugin}`; `plugins.enabled` is derived from it | plain function |
-| `plugins/<name>/default.nix` | one per plugin (advanced-delegation, lcm-x, mnemosyne-nudge, tokenjuice, mnemosyne-dashboard); returns `{name; src; plugin}` | plain function |
+| `service.nix` | how hermes *runs*: gateway unit, CLI/desktop programs, `extraPackages`, ragenix env files, workspace, desktop link | module → `services.hermes-agent` (core), `programs.hermes-agent` |
+| `settings.nix` | the app config: `services.hermes-agent.settings` → rendered `config.yaml` (model, memory, ai-memory hooks, plugins) | module |
+| `mcp.nix` | `services.hermes-agent.mcpServers` (5 servers, incl. ai-memory) | module |
+| `skills/default.nix` | **sole owner** of `home.file` for skills/skins + the `skillsWipe` activation | module |
+| `plugins/default.nix` | registry: maps the plugin dirs to `{name; src; plugin}`; `plugins.enabled` is derived from it | plain function |
+| `plugins/<name>/default.nix` | one per plugin (advanced-delegation, tokenjuice); returns `{name; src; plugin}` | plain function |
 | `tokenjuice/default.nix` | the tokenjuice CLI via `services.hermes-agent.extraPackages` | module |
 | `docs/` | SOUL.md, AGENTS.md (hermes-scoped docs installed to the workspace) | data |
 
@@ -45,7 +44,7 @@ Adjacent, outside the section but touched by it:
 ## Reasoning (why it is shaped this way)
 
 - **Single concern per file.** Each file declares exactly one option subtree. Nix merges definitions from several modules as long as they set *different* sub-keys — that is why three files can touch `services.hermes-agent` (core / `.settings` / `.mcpServers`) without conflict. Never widen a file's scope for convenience; split it.
-- **Module vs plain function.** A module (`{ config, pkgs, ... }:`) exists to *declare options*. A file that only computes a value feeding one option (python.nix, plugins/default.nix, each plugin) is a plain function in a let-in. Don't promote to module by reflex.
+- **Module vs plain function.** A module (`{ config, pkgs, ... }:`) exists to *declare options*. A file that only computes a value feeding one option (plugins/default.nix, each plugin) is a plain function in a let-in. Don't promote to module by reflex.
 - **The map has no logic.** Any logic in `default.nix` means a file is missing.
 - **Derived lists, not hand-kept lists.** `plugins.enabled = map (p: p.name) pluginDefs` — any list a registry already encodes is never hand-maintained.
 - **Per-plugin directories.** A plugin is `plugins/<name>/default.nix` returning `{name; src; plugin}`; adding one = new dir + one line in the `pluginDirs` attrset. Skill `install-plugin` has the pattern.
@@ -59,9 +58,9 @@ Adjacent, outside the section but touched by it:
 - **New files need `git add -N`.** The flake source is git-based; untracked files vanish from evaluation.
 - **`write_file` pagination guard:** a file previously read with offset/limit must be fully re-read before a rewrite; on refusal, do the full read, then retry.
 - **Eval paths are home-manager-level.** From the system flake: `.#nixosConfigurations.king.config.home-manager.users.zachary.{services,programs,home}.hermes-agent*` — not the NixOS-level `config.services.hermes-agent` (a different, empty namespace).
-- **Sealed venv:** python.nix's extras must build against the venv's locked interpreter — the reason it is a separate plain function, not a package list.
+- **Sealed venv:** any `extraPythonPackages` must build against the venv's locked interpreter (`hermesBase.passthru.python`); the venv builder silently drops packages built for a different interpreter. There are none right now — memory is ai-memory (a system service wired via hooks + MCP), not a venv package.
 - **`extraPackages` is the only channel to the gateway unit's PATH.** A plugin that shells out to a CLI needs the binary there; `home.packages` alone misses the unit.
-- **Plugin dir name ≠ registered name.** The registered name comes from the plugin's `plugin.yaml` (dir `lcm-x` registers as `hermes-lcm-x`). `plugins.enabled` derives from the `name` field — check the yaml, not the folder.
+- **Plugin dir name ≠ registered name.** The registered name comes from the plugin's `plugin.yaml` `name:` field, which need not match the directory name. `plugins.enabled` derives from that field — check the yaml, not the folder.
 - **Tag pins over commit hashes.** Prefer `rev = "vX.Y.Z"` when a tag exists; commit hashes only when no tag does.
 - **tokenjuice version lives in two places.** `version` in `modules/tokenjuice/default.nix` (npm tarball) and `rev`+`hash` in `plugins/tokenjuice/default.nix` (GitHub source of the python integration). Bump both.
 - **`home.activation` scripts run on the user-manager session PATH**, whose system-profile part is the *previous* generation mid-switch; use coreutils or `home.packages` tools in activation scripts, never system-profile packages added in the same switch.

@@ -7,6 +7,7 @@
 {
   imports = [
     ./agent_packages.nix
+    ./ai-memory.nix
   ];
   # Necessary for game access permissions
   boot.kernel.sysctl = {

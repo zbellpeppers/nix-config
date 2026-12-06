@@ -50,7 +50,7 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
    }
    ```
    The tree needs `plugin.yaml` **and** `__init__.py` at its root (the module asserts `plugin.yaml`; the loader requires `__init__.py`). `lib.getName` of the runCommand becomes the directory name under `$HERMES_HOME/plugins/nix-managed-<name>` — name the runCommand after the manifest `name:`.
-   The main `default.nix` wires everything in one place: a `pluginDirs` attrset (key → `./plugins/<dir>`), `pluginDefs = lib.mapAttrs (_: d: import d { inherit pkgs; }) pluginDirs`, then `extraPlugins = lib.attrValues (lib.mapAttrs (_: p: p.plugin) pluginDefs)` and `plugins.enabled = [ <bundled names> ] ++ lib.attrValues (lib.mapAttrs (_: p: p.name) pluginDefs)` — do NOT hand-maintain the enabled list. Cross-refs read `pluginDefs."<key>".src` (precedent: the lcm-x bundled skill).
+   The main `default.nix` wires everything in one place: a `pluginDirs` attrset (key → `./plugins/<dir>`), `pluginDefs = lib.mapAttrs (_: d: import d { inherit pkgs; }) pluginDirs`, then `extraPlugins = lib.attrValues (lib.mapAttrs (_: p: p.plugin) pluginDefs)` and `plugins.enabled = [ <bundled names> ] ++ lib.attrValues (lib.mapAttrs (_: p: p.name) pluginDefs)` — do NOT hand-maintain the enabled list.
 
 4. **Pattern A′** — category-selected directory plugins. `nix-managed-<name>` breaks `<category>.provider` lookup (resolved by directory name). Instead symlink the source under its bare name; activation only prunes `nix-managed-*`, so it survives:
    ```nix
@@ -91,19 +91,20 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 
 ## Pitfalls
 
-- **Repo-local plugins:** `extraPlugins` is typed as a list of `package`s — a bare source path fails evaluation ("not of type `package`"). Wrap it in the plugin's OWN `plugins/<name>/default.nix` as a runCommand: `cp -r ${./.}/. $out/`, with the tree (plugin.yaml + __init__.py) kept in the repo. Nix syntax gotcha: a bare `.` is NOT a valid path literal in value position (`src = .;` → "syntax error, unexpected '.'") — write `./.`. The runCommand name must match the manifest `name:`; the file's `name` field feeds `plugins.enabled` (no manual list entry). Precedent: `home-manager/king/hermes/plugins/mnemosyne-nudge/` (pre_llm_call context-injection nudge; `extraPlugins` entries land as `plugins/nix-managed-<name>`).
+- **Repo-local plugins:** `extraPlugins` is typed as a list of `package`s — a bare source path fails evaluation ("not of type `package`"). Wrap it in the plugin's OWN `plugins/<name>/default.nix` as a runCommand: `cp -r ${./.}/. $out/`, with the tree (plugin.yaml + __init__.py) kept in the repo. Nix syntax gotcha: a bare `.` is NOT a valid path literal in value position (`src = .;` → "syntax error, unexpected '.'") — write `./.`. The runCommand name must match the manifest `name:`; the file's `name` field feeds `plugins.enabled` (no manual list entry). Precedent: the `home-manager/king/hermes/plugins/<name>/` dirs (e.g. `advanced-delegation/`); `extraPlugins` entries land as `plugins/nix-managed-<name>`).
 - **Plugins that shell out to an external CLI** (tokenjuice): the binary must go in `services.hermes-agent.extraPackages = [ pkgs.<bin> ]` — the ONE channel that reaches the gateway unit's curated PATH (the unit does NOT inherit the system environment PATH; it only sees extraPackages + a fixed core set). `environment.systemPackages` or `home.packages` leave the plugin silently failing open with a one-time "binary not on PATH" warning. Precedent: `home-manager/king/hermes/tokenjuice/` (documents the topology).
 
-- **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first mnemosyne build.
+- **`pypaBuildPhase: Backend 'X' is not available`** (e.g. `setuptools.build_meta`): a `format = "pyproject"` build needs the build backend in `nativeBuildInputs` (`[ pyPkgs.setuptools ]`) — a bare `buildPythonPackage` does not pull it in. This is the failure that stalls a first `buildPythonPackage` build.
 - **Collision check:** the hermes package's `installPhase` walks the full `requiredPythonModules` closure of `extraPythonPackages` and fails the build if any dist-info name already exists in the sealed venv (e.g. `PyYAML`). Declare `propagatedBuildInputs` explicitly and omit deps the venv already has — they're present at runtime. Omitting a dep the wheel metadata declares then trips the package's own `python-runtime-deps-check-hook` — silence it with `dontCheckRuntimeDeps = true`.
 - **fetchFromGitHub hashes:** set `hash = ""`, build, take the SRI from the error; `nix-prefetch-url` output gets mangled in transcripts (truncated/wrong length).
 - `plugins.enabled` matches manifest `name:` / directory-name spellings, not the catalog id.
 - A directory plugin under `extraPlugins` named `nix-managed-<x>` is invisible to `<category>.provider` selection — use Pattern A′.
 - fastembed/onnxruntime-style heavy extras: skip them when an API endpoint covers the feature — the import is usually lazy and it shrinks the collision surface.
 
-## mnemosyne reference (Pattern B, memory provider)
+## ai-memory reference (system service + hooks/MCP — not a venv plugin)
 
-- Source: `mnemosyne-oss/mnemosyne` at the marketplace-pinned rev; repo root = `mnemosyne-memory` core, `integrations/hermes` = `mnemosyne-hermes` wrapper (both `buildPythonApplication`, one fetch).
-- Core propagates only `python3Packages."sqlite-vec"` (PyYAML is in the venv; fastembed/onnxruntime skipped — API mode).
-- `memory.provider = "mnemosyne"`; `memory_enabled = false` + `user_profile_enabled = false` (plugin README: off so the model doesn't split between stores).
-- Embeddings via radiance: `MNEMOSYNE_EMBEDDING_API_URL=http://127.0.0.1:8000/v1`, `MNEMOSYNE_EMBEDDING_MODEL`, `MNEMOSYNE_EMBEDDING_DIM`; key = `MNEMOSYNE_EMBEDDING_API_KEY` from a ragenix secret. A non-OpenRouter `MNEMOSYNE_EMBEDDING_API_URL` alone routes all models to the API.
+Memory is ai-memory (flake input `ai-memory`, pinned tag), wired as a **system service**, not a hermes plugin — none of the Patterns above apply, and there is no `memory.provider`:
+
+- **Server** — `hosts/king/ai/ai-memory.nix` (`services.ai-memory`): hardened systemd unit running as zachary (hermes' hooks/bridge share the user, so the tokenless loopback server's state is readable), data dir `/var/lib/ai-memory`. Consolidation LLM → radiance `qwen` via openai-compat (key from `llm_api_key_file = /run/agenix/radiance_api_key`); embeddings → the llama.cpp `qwen3-embedding` sidecar (`:9931`, 1024-dim).
+- **Hermes wiring** — lifecycle hooks + `hooks_auto_accept` (settings.nix), the `mcp-bridge` stdio MCP server (mcp.nix), routing skills (`skills/ai-memory-*`). `memory_enabled`/`user_profile_enabled` stay false (built-in flat-file memory off).
+- **Package/module** — `inputs.ai-memory.nixosModules.default` (registered in `hosts/default.nix` extraModules); binary is `inputs.ai-memory.packages."x86_64-linux".default`.

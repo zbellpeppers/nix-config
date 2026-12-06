@@ -5,15 +5,11 @@
 #
 #   service.nix   how hermes runs: the gateway unit, the CLI/desktop
 #                 program, packages on the unit's PATH, ragenix env files,
-#                 the mutable workspace, the mnemosyne-dashboard service
+#                 the mutable workspace
 #   settings.nix  services.hermes-agent.settings — the app config hermes
-#                 renders to config.yaml (model, memory, plugins, context)
+#                 renders to config.yaml (model, memory, plugins)
 #   mcp.nix       services.hermes-agent.mcpServers
-#   skills/       home.file for skills + skins + the lcm-x bundled skill,
-#                 and the skills-wipe activation
-#   python.nix    (plain function, not a module) the sealed-venv extras:
-#                 the mnemosyne packages, built against the venv's locked
-#                 interpreter
+#   skills/       home.file for skills + skins, and the skills-wipe activation
 #   plugins/      (plain function in plugins/default.nix) the registry:
 #                 one dir per external plugin, each { name; src; plugin }
 #   tokenjuice/   the tokenjuice CLI wrapper module
