@@ -1,9 +1,10 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHjMTwIjRNrDnpu+7xdtxcTuPmB8vY7v2Dm8POk1gUBA";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG3rq+h+lFsVVJcoxCaO+UGhm0CVDCmZli83Ooeyyy2q";
   # systems = [ king ];
-in {
+in
+{
   "github_access_token.age".publicKeys = [
     zachary
     king
