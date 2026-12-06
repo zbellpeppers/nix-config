@@ -27,6 +27,20 @@ For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill
 - Commit hygiene: new files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. The git-commit-nudge flow authorizes the agent to stage the relevant files, commit, and push — exclude machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`, `.pi/`). Activation (switch/boot) stays human-only (`./rebuild.sh`).
 - **Delegate, don't serialize**: for 3+ independent subtasks, use the `subagent` tool (pi-subagents) in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
 
+## Self-improvement review (background_review)
+
+- The review fork inherits this file verbatim with the parent's system prompt — these rules bind it.
+- This box is declarative: every system/user file is rendered from ~/nix-config. Never propose or
+  perform traditional-install changes (pip/npm installs, dotfile edits, `systemctl enable`, editing
+  live `~/.hermes/config.yaml` or `~/.config/*`) — they are reverted or wiped on the next switch.
+  Config changes belong in this repo.
+- Hermes skills: nix-managed skills are read-only store symlinks — never attempt to patch them.
+  `skill_manage`-created skills live in the live store and `skills-wipe` deletes them on the next
+  switch, so write one only for durable, class-level learning; the user promotes keepers to
+  `home-manager/king/hermes/skills/`.
+- Built-in memory (MEMORY.md/USER.md) is off — ai-memory is the memory system. No memory writes;
+  no autonomous ai-memory wiki pages.
+
 ## Output style
 
 The reader has ADHD. Shape every response so it can be acted on:

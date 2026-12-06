@@ -25,6 +25,11 @@ in
   services.hermes-agent.settings = {
     display = {
       skin = "dark-kanagawa";
+      # "verbose": the review fork's prose is never published — its tool writes
+      # surface as action lines, and verbose adds content previews so skill
+      # writes can be reviewed and promoted into the repo before skills-wipe
+      # removes them on the next switch.
+      memory_notifications = "verbose";
     };
 
     sessions = {
@@ -86,10 +91,15 @@ in
       };
     };
 
-    # Disable self-improvement review as it was disregarding nix-config
+    # Self-improvement review (background_review): re-enabled with ground rules.
+    # The fork inherits the workspace AGENTS.md verbatim with the parent's system
+    # prompt, so its "Self-improvement review" section (repo root) carries the
+    # NixOS rules: declarative box, read-only store-symlink skills, skills-wipe
+    # deletes undeclared skills, built-in memory off (ai-memory is the store).
+    # Previously disabled because the reviewer assumed a traditional install.
     auxiliary = {
       background_review = {
-        enabled = false;
+        enabled = true;
       };
     };
 

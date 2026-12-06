@@ -1,0 +1,21 @@
+# ai-memory project marker for nix-config.
+#
+# The `ai-memory hook` commands in home-manager/king/hermes/settings.nix read
+# the nearest .ai-memory.toml walking up from the session cwd (the hermes
+# workspace root = this repo) at hook runtime — so this file needs no rebuild;
+# the next session start picks it up.
+#
+# workspace/project pin the scope for static-MCP-client calls and hook capture
+# (matches the git-remote derivation: zbellpeppers/nix-config). [briefing]
+# inject_on_session_start makes the session-start hook prepend the
+# "🧭 ai-memory: project brief" block (pinned standing context + recent
+# activity); it stays silent while the wiki has no pages — an empty project
+# injects nothing rather than an empty scaffold.
+#
+# Keys per crates/ai-memory-cli/src/marker.rs (v3.7.3).
+
+workspace = "default"
+project = "zbellpeppers-nix-config"
+
+[briefing]
+inject_on_session_start = true

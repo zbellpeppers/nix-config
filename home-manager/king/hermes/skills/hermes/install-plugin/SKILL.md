@@ -106,5 +106,5 @@ Installing or setting up a Hermes plugin (marketplace page, catalog entry, or Gi
 Memory is ai-memory (flake input `ai-memory`, pinned tag), wired as a **system service**, not a hermes plugin — none of the Patterns above apply, and there is no `memory.provider`:
 
 - **Server** — `hosts/king/ai/ai-memory.nix` (`services.ai-memory`): hardened systemd unit running as zachary (hermes' hooks/bridge share the user, so the tokenless loopback server's state is readable), data dir `/var/lib/ai-memory`. Consolidation LLM → radiance `qwen` via openai-compat (key from `llm_api_key_file = /run/agenix/radiance_api_key`); embeddings → the llama.cpp `qwen3-embedding` sidecar (`:9931`, 1024-dim).
-- **Hermes wiring** — lifecycle hooks + `hooks_auto_accept` (settings.nix), the `mcp-bridge` stdio MCP server (mcp.nix), routing skills (`skills/ai-memory-*`). `memory_enabled`/`user_profile_enabled` stay false (built-in flat-file memory off).
+- **Hermes wiring** — lifecycle hooks + `hooks_auto_accept` (settings.nix), the `mcp-bridge` stdio MCP server (mcp.nix), routing skills (`skills/ai-memory/ai-memory-*`). `memory_enabled`/`user_profile_enabled` stay false (built-in flat-file memory off).
 - **Package/module** — `inputs.ai-memory.nixosModules.default` (registered in `hosts/default.nix` extraModules); binary is `inputs.ai-memory.packages."x86_64-linux".default`.

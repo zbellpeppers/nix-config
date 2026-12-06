@@ -38,7 +38,7 @@
     # ai-memory: long-term memory (git-backed wiki + derived index; the server
     # is hosts/king/ai/ai-memory.nix). The stdio mcp-bridge forwards to the
     # local tokenless server, so this entry carries no token. Hermes is a
-    # static MCP client — the routing skills (hermes/skills/ai-memory-*) tell
+    # static MCP client — the routing skills (hermes/skills/ai-memory/*) tell
     # the model to pass workspace/project on project-scoped calls.
     "ai-memory" = {
       command =
