@@ -9,4 +9,5 @@
   pi-coding-agent = import ./pi-coding-agent;
   rtk = import ./rtk;
   scalpel = import ./scalpel;
+  tokenjuice = import ./tokenjuice;
 }

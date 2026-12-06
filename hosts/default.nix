@@ -51,6 +51,7 @@ let
               imports =
                 [
                   ../home-manager/${hostname}
+                  inputs.hermes-agent.homeManagerModules.default
                   inputs.zed-extensions.homeManagerModules.default
                 ]
                 ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
@@ -74,6 +75,7 @@ let
 
       overlays = [
         inputs.zed-extensions.overlays.default
+        inputs.hermes-agent.overlays.default
         inputs.shed.overlays.default # pkgs.shed
         # CachyOS kernel variants (pinned overlay for binary cache)
         inputs.nix-cachyos-kernel.overlays.pinned
@@ -84,6 +86,7 @@ let
         inputs.home-manager.nixosModules.home-manager
         inputs.nix-flatpak.nixosModules.nix-flatpak
         inputs.ragenix.nixosModules.default
+        inputs.hermes-agent.nixosModules.default
         # nix-locate wrapper using the prebuilt weekly DB (overrides
         # programs.nix-index.package via mkDefault)
         inputs.nix-index-database.nixosModules.default

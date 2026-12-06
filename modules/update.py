@@ -11,6 +11,7 @@ Never compiles anything: hashes are fetched directly via nix-prefetch-url.
 On any failure the original files are restored.
 
 Modules:
+  tokenjuice        url     fetchurl sha256 of the npm tarball
   exiled-exchange   url     fetchurl hash of the AppImage
   scalpel           url     fetchurl hash of the AppImage
   drm-colortemp     github  fetchFromGitHub hash (cargoLock rides the tarball)
@@ -32,6 +33,7 @@ MODULES = {
     "scalpel":         ("modules/scalpel/default.nix",             "url",    "hash"),
     "drm-colortemp":   ("modules/drm-colortemp/drm-colortemp.nix", "github", "hash"),
     "dropshade":       ("modules/dropshade/package.nix",           "github", "hash"),
+    "tokenjuice":      ("modules/tokenjuice/default.nix",          "url",    "sha256"),
 }
 # modules whose vendored Cargo.lock is refreshed from the new tag
 LOCK_FILES = {"dropshade": "modules/dropshade/Cargo.lock"}
