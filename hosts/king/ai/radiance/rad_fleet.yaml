@@ -17,7 +17,7 @@ defaults:
 
 models:
   qwen:
-    model: /models/qwen4-df2-main.rad
+    model: /models/qwen4-stilldead-df2.rad
     override-chat-template: /chat-templates/qwen4_testing.jinja
     tp: 1
     max-num-seqs: 2

@@ -31,6 +31,11 @@
 
     # Loopback only — single-user box, never exposed to the LAN.
     bind = "127.0.0.1";
+    # Built-in web UI at /web (also mounts /api/v1) so the wiki pages and
+    # captured observations are browsable at http://127.0.0.1:49374/web.
+    # Same loopback + tokenless exposure as the MCP endpoint itself — no
+    # new attack surface on a single-user box.
+    enableWeb = true;
     # dataDir stays the module default (/var/lib/ai-memory, a StateDirectory),
     # so the wiki + index survive rebuilds and are never in the nix store.
 
