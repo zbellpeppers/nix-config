@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   modules,
@@ -98,6 +99,12 @@
   # array below. Update: re-run the installer, diff, re-vendor (see the file's
   # header note).
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source = ./extensions/ai-memory-pi.ts;
+
+  # Root bearer for the ai-memory server (now LAN-exposed). The pi extension
+  # reads the raw token from ~/.local/share/ai-memory/auth-token; symlink it to
+  # the agenix secret (out-of-store, so the token never enters the nix store).
+  home.file.".local/share/ai-memory/auth-token".source =
+    config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_auth_token";
 
   # hand-maintained pi MCP config; lib.getExe keeps paths fresh
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (

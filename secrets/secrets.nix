@@ -41,4 +41,14 @@ in
     zachary
     king
   ];
+  # ai-memory root bearer (LAN-exposed): env-format file for the service's
+  # EnvironmentFile, plus the raw token the pi extension reads.
+  "ai_memory_env.age".publicKeys = [
+    zachary
+    king
+  ];
+  "ai_memory_auth_token.age".publicKeys = [
+    zachary
+    king
+  ];
 }

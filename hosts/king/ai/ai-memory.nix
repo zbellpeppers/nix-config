@@ -9,11 +9,12 @@
 #
 # generates; re-run that adhoc after ai-memory bumps, diff, and re-vendor
 # (procedure in the file header). Pi auto-discovers extensions in
-# ~/.pi/agent/extensions/. Loopback bind => no auth token needed.
+# ~/.pi/agent/extensions/. Binds the LAN (firewall-scoped) behind a root
+# bearer so other harnesses (e.g. the wife's hermes) can reach it; pi itself
+# authenticates with the matching raw token (home-manager/king/pi).
 #
-# Local and private by design: loopback bind, no cloud, and both the LLM
-# (consolidation) and the embedder point at this box's own AI stack — radiance
-# vLLM + the llama.cpp embedding sidecar.
+# Still no cloud: both the LLM (consolidation) and the embedder point at this
+# box's own AI stack — radiance vLLM + the llama.cpp embedding sidecar.
 { ... }:
 {
   services.ai-memory = {
@@ -29,12 +30,15 @@
     # Do NOT point home at /var/lib/ai-models — that's the llama.cpp GGUF
     # model directory.
 
-    # Loopback only — single-user box, never exposed to the LAN.
-    bind = "127.0.0.1";
-    # Built-in web UI at /web (also mounts /api/v1) so the wiki pages and
-    # captured observations are browsable at http://127.0.0.1:49374/web.
-    # Same loopback + tokenless exposure as the MCP endpoint itself — no
-    # new attack surface on a single-user box.
+    # LAN-exposed so other harnesses can reach the MCP endpoint; the NixOS
+    # firewall scopes 49374 to 192.168.5.0/24 (hosts/king/network). A root
+    # bearer is mandatory for any non-loopback bind (module assertion) — the
+    # service reads it from agenix ai_memory_env; pi reads the matching raw
+    # token from ~/.local/share/ai-memory/auth-token so it keeps authenticating.
+    bind = "0.0.0.0";
+    ageSecret = "ai_memory_env";
+    # Built-in web UI at /web (also mounts /api/v1), now login-gated by the
+    # same root bearer; LAN-reachable only where the firewall allows 49374.
     enableWeb = true;
     # dataDir stays the module default (/var/lib/ai-memory, a StateDirectory),
     # so the wiki + index survive rebuilds and are never in the nix store.

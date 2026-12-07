@@ -54,6 +54,19 @@
         owner = "root";
         mode = "0400";
       };
+      # ai-memory root bearer. ai_memory_env is the EnvironmentFile the service
+      # reads (systemd parses it as root before setuid); ai_memory_auth_token is
+      # the raw token the pi extension symlinks to ~/.local/share/ai-memory/auth-token.
+      ai_memory_env = {
+        file = ../../../secrets/ai_memory_env.age;
+        owner = "root";
+        mode = "0400";
+      };
+      ai_memory_auth_token = {
+        file = ../../../secrets/ai_memory_auth_token.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
