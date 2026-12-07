@@ -62,6 +62,21 @@
       llm_max_concurrent = 2;
       llm_max_background_per_project = 1;
 
+      # Sleep-time "dream" pass: rewrites/merges cold page clusters while the
+      # operator is idle (cancelled the moment activity returns). Opt-in, off
+      # by default; pin it to radiance qwen explicitly so it can never drift to
+      # another provider if the global LLM settings change.
+      dream = {
+        enabled = true;
+        # All tuning knobs stay at their conservative defaults (hourly idle
+        # check, DBSCAN floors, bounded clusters per run).
+      };
+      llm.dream = {
+        provider = "openai-compat";
+        model = "qwen";
+        base_url = "http://127.0.0.1:8000/v1";
+      };
+
       # Hybrid-retrieval embeddings via the local llama.cpp sidecar
       # (Qwen3-Embedding-0.6B, 1024-dim) — the same endpoint Zed's AI uses.
       embedding_provider = "openai-compat";
