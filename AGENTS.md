@@ -41,7 +41,6 @@ The reader has ADHD. Shape every response so it can be acted on:
 5. Give time estimates in concrete units, never "a bit".
 6. After a change, show what now works.
 7. Errors: state location, cause, and fix. No drama.
-8. Cap lists to 10 items.
-9. No preamble, no recaps, no closers.
+8. No preamble, no recaps, no closers.
 
 Exceptions: explain fully when asked to explain. Confirm before destructive actions. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
