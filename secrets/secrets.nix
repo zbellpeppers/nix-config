@@ -1,7 +1,7 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG3rq+h+lFsVVJcoxCaO+UGhm0CVDCmZli83Ooeyyy2q";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOdxavG7+iTL/Zat1OXCSt4xgTPfeBBxKq+Nw79XmONG";
   # systems = [ king ];
 in
 {
@@ -22,6 +22,14 @@ in
     king
   ];
   "radiance_api_env.age".publicKeys = [
+    zachary
+    king
+  ];
+  "lcm_api_env.age".publicKeys = [
+    zachary
+    king
+  ];
+  "mnemosyne_api_env.age".publicKeys = [
     zachary
     king
   ];

@@ -13,14 +13,13 @@ section notes.
 - `agent-nix-rebuild.sh` — shed script behind `/etc/agent-nix-rebuild` (build/dry-build/dry-activate; NOPASSWD via `/run/wrappers/bin/sudo`).
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/radiance env + keys, opnsense api).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api).
 
 ## hosts/king — system configuration
 
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
-- `ai/ai-memory.nix` — ai-memory long-term memory server for hermes (`services.ai-memory`): hardened systemd unit, loopback/tokenless, radiance qwen LLM consolidation + llama.cpp qwen3-embedding sidecar; wired into hermes via hooks + MCP (see hermes section).
 - `ai/radiance/` — local vLLM "radiance" fleet: `rad_fleet.yaml` (models/defaults/scheduler, bind-mounted into the `radiance` container), `radiance.yaml` (container def), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (cachyos variants).

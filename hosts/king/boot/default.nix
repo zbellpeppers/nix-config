@@ -12,7 +12,7 @@
     # CachyOS latest, Zen4-tuned (Ryzen 9 7950X); binary cache via the
     # pinned overlay in hosts/default.nix. r8125 below follows via
     # config.boot.kernelPackages.
-    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-zen4;
+    kernelPackages = pkgs.linuxPackages_latest;
     # Realtek r8125 Ethernet driver (replaces the blacklisted r8169)
     extraModulePackages = [ config.boot.kernelPackages.r8125 ];
     blacklistedKernelModules = [ "r8169" ];
