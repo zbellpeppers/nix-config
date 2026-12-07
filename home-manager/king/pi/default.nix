@@ -93,6 +93,13 @@
 
   home.file.".pi/agent/soul.md".source = ./soul.md;
 
+  # ai-memory pi extension: vendored copy of the file `ai-memory install-hooks
+  # --agent pi --apply` generates (v3.7.3). Pi auto-discovers it in
+  # ~/.pi/agent/extensions/, so it is deliberately NOT in the extensions
+  # array below. Update: re-run the installer, diff, re-vendor (see the file's
+  # header note).
+  home.file.".pi/agent/extensions/ai-memory-pi.ts".source = ./extensions/ai-memory-pi.ts;
+
   # hand-maintained pi MCP config; lib.getExe keeps paths fresh
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
     builtins.toJSON {
