@@ -16,8 +16,6 @@
       "toml"
       "harper"
       "zed-rainbow-csv"
-      "nu"
-      "ion"
     ];
 
     userSettings = {
