@@ -46,6 +46,17 @@
     settings = {
       log_level = "info";
 
+      # DNS-rebinding defence. Setting this REPLACES the loopback-only Rust
+      # default, so loopback stays in the list (pi + local curl) alongside the
+      # public vhost and king's LAN IP for direct :49374 access.
+      allowed_hosts = [
+        "localhost"
+        "127.0.0.1"
+        "::1"
+        "aimemory.bpf.onl"
+        "192.168.5.30"
+      ];
+
       # LLM consolidation / auto-improve via the local radiance engine
       # (OpenAI-compatible). No api key file: radiance serves loopback with no
       # auth, and the old agenix key file was mode 400 (zachary-only) — the
