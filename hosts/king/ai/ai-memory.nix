@@ -57,6 +57,13 @@
         "192.168.5.30"
       ];
 
+      # Household privacy policy: new projects are restricted by default
+      # (root + creator + explicit grantees only). Existing projects keep
+      # their mode — restrict those with `ai-memory project access --mode
+      # restricted`. Note: root always sees everything; this is day-to-day
+      # lane separation, not a guarantee against the operator.
+      auth.new_projects_restricted = true;
+
       # LLM consolidation / auto-improve via the local radiance engine
       # (OpenAI-compatible). No api key file: radiance serves loopback with no
       # auth, and the old agenix key file was mode 400 (zachary-only) — the
