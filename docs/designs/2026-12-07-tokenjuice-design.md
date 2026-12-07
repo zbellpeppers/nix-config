@@ -52,3 +52,8 @@ bypasses compaction for one command.
   layer: tool-result compaction vs conversation compaction).
 - Vendored file is a build artifact of upstream — provenance is the header
   comment + this doc, not a lockfile.
+- `tokenjuice doctor pi` reports "disabled" — false negative: doctor probes
+  only the legacy `~/.pi/agent/extensions/tokenjuice.js` path from the
+  vendor installer, not our `extensions`-array store path. Authoritative
+  check: `/tj status` in a fresh session, or `pi -e <store file>
+  --list-models` loading clean.
