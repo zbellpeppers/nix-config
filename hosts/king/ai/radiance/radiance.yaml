@@ -26,3 +26,5 @@ models:
     ngram-placement: ram
     checkpoint-slots: 32
     num-speculative-tokens: 3
+    prefix-cache-mib: 8192
+    prefix-resume: nearest
