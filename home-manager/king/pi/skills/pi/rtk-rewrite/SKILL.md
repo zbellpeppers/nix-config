@@ -84,6 +84,16 @@ NOT rewritten (run raw): `fd`, `free`, `uptime`, `uname`, `env`, `ip`,
 8. **rtk replaced tokenjuice** (removed 2026-12-05): rtk now owns output
    compaction end-to-end. Old `tj_*` tokenjuice artifacts are dead weight;
    `rtk recall <id>` is the recovery path for rtk-elided output.
+9. **"rtk mangled my grep" is usually `rg -rn`, not rtk.** When search output
+   shows identifiers rewritten (e.g. `/run/agenix` → `n/`,
+   `home-manager` → `n`), check the command first: `rg -rn 'pat'` parses as
+   `--replace n` and rewrites every match to `n` (skill `pi-config`, Tool
+   quirks). rtk rewrites `rg` to `rtk rg` but doesn't touch matched text.
+   Diagnose before blaming rtk — and don't disable rtk over it (user
+   decision, Dec 2026: token savings clearly outweigh rare mangling). Note
+   for audit greps: phrases quoted in-session (user quote + thinking + the
+   grep command itself + echoed output) self-inflate any match count — count
+   genuine events, not raw occurrences.
 
 ## Verify
 

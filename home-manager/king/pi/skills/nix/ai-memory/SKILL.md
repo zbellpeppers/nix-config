@@ -55,6 +55,58 @@ pi reaches it through the vendored extension
   `min_cold_pages` if needed) in `hosts/king/ai/ai-memory.nix`, rebuild +
   restart `ai-memory`, wait one quiet window, then revert. There is no
   one-shot command.
+- **First tick fires ~`interval_secs` (default 1 h) after service start** —
+  the scheduler loop sleeps the interval *before* its first idle check, so a
+  10-minute post-rebuild check always shows nothing; that's normal, not a
+  failure. Watch with
+  `journalctl -u ai-memory -f -o cat | grep -i dream` and look for
+  `dream pass tick completed` — `merged=0, superseded=0` is also a success
+  signal (pass ran, nothing cold enough to merge).
+- Any memory tool call from any pi session bumps the shared activity clock
+  and skips/cancels the tick.
+- To check whether the dream config is live at all, grep the **running**
+  rendered config (store path from `systemctl cat ai-memory`) for the key —
+  committed-but-not-activated config shows 0 matches there even after the
+  nix commit (activation is human-only).
+
+## Exposing to the LAN with auth (root bearer)
+
+Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
+
+- **The module asserts** `isLoopback || secretsFile != null` — any non-loopback
+  `bind` *requires* `ageSecret`/`sopsSecret`/`environmentFile`; eval fails
+  without it. It also asserts no secret keys inside `settings.auth`.
+- **Two ragenix secrets carry one token value, different formats**: an
+  env-format file `AI_MEMORY_AUTH_TOKEN=<token>` for the service's
+  `EnvironmentFile` (agenix owner `root` mode `0400` — systemd parses
+  EnvironmentFile as root before setuid), and a **raw** `<token>` file for the
+  pi extension (owner `zachary` `0400`). The extension trims whole-file
+  content as the bearer — it does not parse `KEY=value`.
+- **pi extension token resolution** (per request): embedded TOKEN →
+  `AI_MEMORY_AUTH_TOKEN` env → `<XDG_DATA_HOME|~/.local/share>/ai-memory/auth-token`.
+  Hand it the token declaratively with a home-manager out-of-store symlink:
+  `home.file.".local/share/ai-memory/auth-token".source =
+  config.lib.file.mkOutOfStoreSymlink "/run/agenix/<secret>";`. A plain
+  `.source` on a runtime path tries to copy it into the nix store (secret
+  leak + build failure since the target doesn't exist at build time);
+  `mkOutOfStoreSymlink` lives under HM's lib (`config.lib`), not nixpkgs `lib`
+  — the module function needs `config` in its args.
+- **Lockout risk**: enabling a root bearer without giving the pi extension
+  the same token makes every pi request 401. Ship both in one change; the
+  gap window is seconds and self-healing (pi re-resolves per request; hook
+  captures spool offline). home-manager here is a **NixOS module** (single
+  `./rebuild.sh` activates system + HM together — no separate step).
+- **Firewall**: NixOS firewall drops inbound by default — `bind = "0.0.0.0"`
+  alone exposes nothing. The module's `openFirewall` opens the port to
+  *everyone*; for subnet scoping add a
+  `networking.firewall.extraInputRules` rule (one string, `\n`-separated
+  rules, pattern proven in `hosts/king/network/default.nix`).
+- **Memory isolation for a second agent/human**: scope is workspace/project
+  auto-derived from cwd — a distinct repo/project never mixes memories on a
+  shared server. Add per-user `aim_` credentials (audit attribution) and
+  per-project `restricted` flags for stronger isolation (upstream
+  `docs/users.md`); the default deployment is tokenless-anonymous, so never
+  expose it without auth.
 
 ## Reading upstream source (pinned)
 

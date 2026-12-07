@@ -184,15 +184,19 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   against its own registry). When a count is stale, delete the count rather
   than maintaining it.
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
-- **Creating a new agenix secret** (procedure proven for `restic_backup_password`, Dec 2026):
-  `age` accepts SSH ed25519 public keys as recipients. Generate → pipe directly into
-  `age -r <zachary-pubkey> -r <king-pubkey>` (plaintext never printed, never hits disk unencrypted).
-  Verify structurally only: valid `age-encryption.org/v1` header + exactly the expected
+- **Creating a new agenix secret** (procedure proven for `restic_backup_password`, Dec 2026; LAN-exposure variant Dec 2026):
+  `age` accepts SSH ed25519 public keys as recipients (`age -r <pub1> -r <pub2> -o out.age` via stdin; there is no standalone `rage` binary — `ragenix` only does `--edit`/`--rekey`). Generate → pipe directly into
+  `age -r <zachary-pubkey> -r <king-pubkey>` (plaintext never printed, never hits disk unencrypted — king is btrfs so `shred`/`rm` don't reliably zero blocks; stdin piping avoids the temp file entirely).
+  Validate the encrypt→decrypt roundtrip with a throwaway dummy string first. Verify structurally only: valid `age-encryption.org/v1` header + exactly the expected
   recipient-stanza count. Then prove decryptability with a round-trip through the identity
-  key, printing only the decrypted byte/char count. Declare in `secrets/secrets.nix` AND
+  key, printing only the decrypted byte/char count — for multi-file consistency, compare
+  `sha256sum` of the decrypted payloads and print MATCH/DIFFER, never the value.
+  Declare in `secrets/secrets.nix` AND
   `hosts/king/secrets/default.nix` (`file = ../../../secrets/<name>.age` + owner/mode);
   new `.age` files need `git add -N` or flake eval fails with an "add -N" hint — and check
   `git check-ignore secrets/<name>.age` is empty first. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
+- **Secret masking is nondeterministic and hits generation too** (`TOKEN=*** got rewritten to `TOKEN=*** same `)` syntax error; a moment later the identical construction in a probe survived). Don't fight it with a live secret: **offer the user a copy-pasteable snippet to run in their own shell** (users often volunteer — accepting is the clean division of labor), and wire up all token-independent config (declarations, service/firewall/symlink edits reference only secret *names*) in parallel, then validate once the `.age` files exist. Path-literal `.age` references fail eval/parse until the files exist — `nix-instantiate --parse` each edited file as an early syntax check, deferring files that reference the missing secrets.
+- **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (rtk, pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
