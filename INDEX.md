@@ -56,7 +56,7 @@ section notes.
 - `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed); NOTE: pi uses its own hand-maintained `~/.pi/agent/mcp.json` — the two can drift.
-- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup), vendored ai-memory pi extension (`king/pi/extensions/`, home.file-mapped, auto-discovered), skills import.
+- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup, vendored tokenjuice), vendored ai-memory pi extension (`king/pi/extensions/`, home.file-mapped, auto-discovered), skills import.
 - `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the repo skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — skill catalog (code, home-devices, modules, nix, pi, radiance-fleet); see each SKILL.md frontmatter for triggers.
 - `king/pi/self-review/index.ts` — self-review nudge extension: periodic reviewer subagent patches/creates skills AND keeps this INDEX.md current.
@@ -77,6 +77,7 @@ section notes.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's mcp.json (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi CLI (npm @earendil-works/pi-coding-agent), tracked ahead of nixpkgs.
+- `tokenjuice/default.nix` — tokenjuice output-compaction CLI (npm tarball, bundled dist, zero runtime deps); not in nixpkgs. Companion vendored pi extension: `home-manager/king/pi/tokenjuice/tokenjuice.js`.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web, prebuilt .next tarball).
 - `update.py` — shared update helper for module packages.
 

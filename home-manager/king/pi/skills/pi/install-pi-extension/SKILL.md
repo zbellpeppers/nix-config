@@ -28,12 +28,16 @@ Complements the `pi-config` skill (the map); this is the procedure.
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
    For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
-   Third path — CLI-driven file installs (pattern proven with tokenjuice,
-   since removed from king): no `pi` manifest key in package.json, so
-   `pi install git:` won't expose it; run the vendor's installer
-   (`tokenjuice install pi`) which drops a live file into
-   `~/.pi/agent/extensions/`. That dir is pi-owned and survives rebuilds;
-   re-run the installer after upgrading the CLI package.
+   Third path — CLI-driven file installs (pattern proven with tokenjuice):
+   some CLIs generate a self-contained extension file (`tokenjuice install
+   pi` → one ESM `tokenjuice.js`, no pi manifest key). Generate it adhoc
+   with the agent dir redirected (`PI_CODING_AGENT_DIR=$(mktemp -d) …
+   install pi`), vendor the file into `home-manager/king/pi/<name>/`, and
+   wire `"${./<name>/<file>.js}"` in `extensions` — declarative, and removal
+   is one array entry. Regenerate + diff on version bumps (procedure in the
+   module header). Avoid the vendor's own live-file installer
+   (`tokenjuice install pi` writing straight into `~/.pi/agent/extensions/`):
+   that dir is pi-owned and survives rebuilds, so it drifts from the repo.
 5. **Validate** — `agent-nix-rebuild build` (inert).
 6. **Activate (human)** — `./rebuild.sh`, then
    `systemctl --user restart pi-web`. Extensions load at process start;
