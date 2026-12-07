@@ -4,7 +4,7 @@
 # StateDirectory as well as the user's Desktop. The repo is a plain directory
 # on the NAS — no daemon on the TrueNAS side; restore with `restic` anywhere
 # the share is mounted plus the agenix password.
-{ pkgs, ... }:
+{ ... }:
 {
   services.restic.backups.king = {
     paths = [
