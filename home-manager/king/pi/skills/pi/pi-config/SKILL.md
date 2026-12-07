@@ -208,6 +208,10 @@ is never loaded.
   there" from `total_count: 0`; fetch the file raw (GitHub contents API
   via searxng `web_url_read`, or a shallow clone) and grep locally —
   faster than paginating the search API anyway.
+- **`ask_user_question` wants `questions` as a real array of objects** — a
+  JSON-serialized *string* fails validation ("expected object, got
+  string"). Same rule for any tool argument: don't double-serialize nested
+  JSON.
 - **searxng's duckduckgo engine is routinely CAPTCHA-blocked** — results
   carry a "Some search engines were unavailable: duckduckgo (CAPTCHA)"
   banner; treat rankings as partial. Ambiguous single terms pull noise

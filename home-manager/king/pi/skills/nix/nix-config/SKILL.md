@@ -157,12 +157,42 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   a wrong `ExecStart` binary name** — verify the binary exists in the package
   (`nix eval` the store path + `ls bin/`, or grep the built package) and
   confirm with `systemctl is-active <unit>` after activation.
+- **NixOS systemd facts** (verified against pinned nixpkgs + `man systemd.service`, Dec 2026):
+  list options like `systemd.services.<name>.after` **merge** — your addition does not
+  clobber the module's defaults (check with
+  `nix eval --json '.#nixosConfigurations.king.config.systemd.services.<name>.after'`).
+  `postStop` maps to `ExecStopPost`, which fires **even when ExecStart fails** — a reliable
+  cleanup path (e.g. restart a stopped service after a failed backup). When eval shows
+  `preStart`/`postRun` referencing `…-backupPrepareCommand`-style store paths, those are
+  wrapped scripts that don't exist on disk until built — eval the option value itself
+  (e.g. `services.restic.backups.<host>.backupPrepareCommand`) to inspect the content.
+- **Don't verify systemd behavior by running it from an agent session**: `systemd-run`
+  transient units fail with polkit "Access denied … interactive authentication", and
+  `/bin/false` doesn't exist (immutable store; `command -v false` returns the shell
+  builtin, not a path). Authoritative fallback: `man systemd.service` and reading the
+  module source at the pinned nixpkgs path (see "Inspecting a pinned flake input's source").
+- **restic backup**: `hosts/king/services/restic.nix` (imported by `services/default.nix`)
+  backs up `/var/lib/ai-memory` + `~/Desktop/All` daily to the TrueNAS NFS mount
+  `/mnt/nfs`; unit is `restic-backups-king` (module names the service
+  **plural** `restic-backups-<host>`), timer 03:30 + Persistent + RandomizedDelay.
+  restic runs as **root** by default — that's why it can read root-owned StateDirectories.
+  `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
+  tier**.
 - Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (skill `shell-scripting`, pitfall 20).
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
   than maintaining it.
-- Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
+- Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript.
+- **Creating a new agenix secret** (procedure proven for `restic_backup_password`, Dec 2026):
+  `age` accepts SSH ed25519 public keys as recipients. Generate → pipe directly into
+  `age -r <zachary-pubkey> -r <king-pubkey>` (plaintext never printed, never hits disk unencrypted).
+  Verify structurally only: valid `age-encryption.org/v1` header + exactly the expected
+  recipient-stanza count. Then prove decryptability with a round-trip through the identity
+  key, printing only the decrypted byte/char count. Declare in `secrets/secrets.nix` AND
+  `hosts/king/secrets/default.nix` (`file = ../../../secrets/<name>.age` + owner/mode);
+  new `.age` files need `git add -N` or flake eval fails with an "add -N" hint — and check
+  `git check-ignore secrets/<name>.age` is empty first. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (rtk, pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.

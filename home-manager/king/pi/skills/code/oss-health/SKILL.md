@@ -137,6 +137,10 @@ hard before asserting):
    verified all three by hand (and said "don't reverify") — the trees API
    confirms they exist. When the user states they checked something
    themselves, apply their answer instead of re-running the check.
+   Tree entries can also be **submodule pointers** (mode `160000`,
+   type `commit` — e.g. Zed's `r` extension): the source lives in a
+   separate repo, find it via the registry repo's `.gitmodules`;
+   direct contents/raw fetches on such a path 404.
 3. **Docs-vs-runtime contradiction → verify in source at the pinned
    version.** If the docs list a feature the runtime rejects (murex
    `onSignalReceived` docs list SIGTERM; the parser rejects it because

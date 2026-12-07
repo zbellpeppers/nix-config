@@ -51,6 +51,11 @@ NOT rewritten (run raw): `fd`, `free`, `uptime`, `uname`, `env`, `ip`,
    `[+N hidden: rtk recall <id>]`. Recover the elided part with
    `rtk recall <id>` (`--full`, `--grep <re>`, `--lines N`, `--list`).
    Never conclude "the directory has N entries" from a bare `rtk ls`.
+   Large search result sets are elided the same way (`rg`/`grep` reports
+   e.g. "80 matches in 1 file" and hides the rest): recover with
+   `rtk recall <id>`, or redirect the search into a file
+   (`rg … > /tmp/pi-scratch/x.txt`) and read the file — more reliable
+   than recall when you need the full list.
 2. **Pipeline rewriting is inconsistent.** rtk rewrites one segment of a
    pipeline, sometimes not the one you'd expect: `ps aux | head` → rewrites
    `ps`; `git log | grep pi` → rewrites `grep` only; `ls | grep f1` →
