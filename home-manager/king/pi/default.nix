@@ -23,11 +23,7 @@
           models = [
             {
               id = "qwen";
-              contextWindow = 262144;
-            }
-            {
-              id = "qwen4";
-              contextWindow = 262144;
+              contextWindow = 327680;
             }
           ];
         };
