@@ -44,7 +44,7 @@
     user = "1000:100";
     cmd = [
       "--config"
-      "/etc/radiance/rad_fleet.yaml"
+      "/etc/radiance/radiance.yaml"
     ];
     ports = [ "0.0.0.0:8000:8000" ];
     # Not secret (matches the compose file).
@@ -60,7 +60,7 @@
     log-driver = "json-file";
     volumes = [
       "/var/lib/ai-models:/models:ro"
-      "/home/zachary/nix-config/hosts/king/ai/radiance/rad_fleet.yaml:/etc/radiance/rad_fleet.yaml:ro"
+      "/home/zachary/nix-config/hosts/king/ai/radiance/radiance.yaml:/etc/radiance/radiance.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
     ];

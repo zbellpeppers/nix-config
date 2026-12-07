@@ -1,10 +1,3 @@
-# Only utilized with keptn's ktq model
-server:
-  host: 0.0.0.0
-  port: 8000
-  kernels: "libr4d_qwen4moe,libr4d,libavx,ktqi,spechub"
-# Only utilized with keptn's ktq model
-
 memory:
   gpu-headroom-mib: 1024 # per card, as before
   queue-reserve: 2 # hardware queues each card keeps ready; each costs ~41 MiB of the card
