@@ -12,7 +12,8 @@
       "/home/zachary/Desktop/All"
     ];
 
-    repository = "file:///mnt/nfs/backup/king-restic";
+    # restic has no file:// scheme — local repos are plain paths or local:.
+    repository = "local:/mnt/nfs/backup/king-restic";
     passwordFile = "/run/agenix/restic_backup_password";
     # Seed the repo on first run rather than requiring a manual `restic init`.
     initialize = true;
