@@ -29,11 +29,15 @@
     # (non-zero prepare => preStart fails => backup never starts). The `&&`
     # means ai-memory is only stopped once the mount is confirmed present.
     #
+    # Guard uses the mount UNIT, not `mountpoint(1)`: the service's PATH has
+    # no util-linux, so `mountpoint` is not found (exit 127 — hit in testing);
+    # systemctl IS on the PATH.
+    #
     # ai-memory is stopped around the backup so the SQLite/git snapshot is
     # consistent; backupCleanupCommand restarts it via ExecStopPost, which
     # systemd guarantees runs even when ExecStart fails (systemd.service(5)).
     backupPrepareCommand = ''
-      mountpoint -q /mnt/nfs && systemctl stop ai-memory.service
+      systemctl is-active --quiet mnt-nfs.mount && systemctl stop ai-memory.service
     '';
     backupCleanupCommand = "systemctl start ai-memory.service";
 
