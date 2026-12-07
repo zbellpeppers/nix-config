@@ -24,11 +24,10 @@ Lets break down each section!
    - or install from scratch with `sudo nixos-install --flake .#king`
      The `?` (null defaults) in `mkHost` means that if a field like `desktop` is left as `null`, it defaults to what follows. The `hosts/king/` folder itself is split into sub-folders (ai, boot, docker, environment, flatpak, gaming, hardware, network, packages, programs, secrets, services) so the per-host config stays organized. (There's also an additional SSH-authorized `queen` user for remote access, but it's not a separate host/flake target.)
 
-4. **modules:** This is where my custom NixOS modules and self-maintained packages live. There are currently **four**:
+4. **modules:** This is where my custom NixOS modules and self-maintained packages live:
    - **`conf-to-nix`** — a small Python tool (built via `buildPythonApplication`) that converts a JSON or TOML settings file (e.g. Zed's `settings.json`) into valid Nix syntax, preserving key order, and auto-detecting the format when the extension is missing. Installed as a system package (see the Zed round-trip note in section 2).
    - **`drm-colortemp`** — a NixOS module + derivation for [drm-colortemp](https://github.com/jjo/drm-colortemp), DRM color temperature for COSMIC. COSMIC doesn't implement `wlr-gamma-control-unstable-v1`, so the daemon watches for VT switches (when the compositor briefly releases DRM master) and re-applies the gamma LUT, keeping a fixed warm temperature persistent across Wayland sessions. Config is written via `environment.etc` and the daemon picks up changes live on `nixos-rebuild switch`.
-   - **`exiled-exchange`** (Exiled Exchange 2) and **`scalpel`** — [AppImage](https://appimage.org/) wrappers (`appimageTools.wrapType2`) for desktop apps that aren't in `nixpkgs`. They let me bundle a specific AppImage version as a proper system package.
-      (Earlier modules `goose`, `pi-web`, and `dwarftherapist` were moved to `archive/` when those tools left the system.)
+      (Earlier modules `goose`, `pi-web`, `dwarftherapist`, `exiled-exchange`, and `scalpel` were moved to `archive/` when those tools left the system.)
 
 5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **one** overlay:
    - **`rust-app-deps.nix`** — adds shared Rust build dependencies for other apps (this also absorbed `path-of-building.nix`, which merged in with the rust dependency fixes).

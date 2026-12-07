@@ -15,13 +15,16 @@ or figuring out how the `modules.<name>` bindings work.
 `modules/default.nix` is the central registry for everything in that
 directory. Each key maps to the `default.nix` entrypoint of a subdirectory.
 Some entrypoints are NixOS modules (conf-to-nix, nix-iso); others are package
-definitions (exiled-exchange, scalpel, dropshade, ...).
+definitions (dropshade, ...).
+
+(The registry is retired-with-the-tool: archived modules like `scalpel` and
+`exiled-exchange` live under `archive/` and are removed from this registry.)
 
 The registry is exposed via `specialArgs`, so it's available as a bare
 `modules` binding in every module. Reference it as `modules.<name>`:
 
 - NixOS module: `modules.conf-to-nix`
-- package: `modules.scalpel` (in `environment.systemPackages`)
+- package: `modules.dropshade` (in `environment.systemPackages`)
 
 No call sites ever need to know about the relative path.
 

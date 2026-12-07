@@ -9,8 +9,6 @@
     goverlay
     lutris
     rusty-path-of-building
-    (callPackage ../../../modules/exiled-exchange/default.nix { })
-    (callPackage ../../../modules/scalpel/default.nix { })
     # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
   ];
 

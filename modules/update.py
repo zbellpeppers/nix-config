@@ -11,8 +11,6 @@ Never compiles anything: hashes are fetched directly via nix-prefetch-url.
 On any failure the original files are restored.
 
 Modules:
-  exiled-exchange   url     fetchurl hash of the AppImage
-  scalpel           url     fetchurl hash of the AppImage
   drm-colortemp     github  fetchFromGitHub hash (cargoLock rides the tarball)
   dropshade         github  fetchFromGitHub hash + refresh vendored Cargo.lock
 """
@@ -28,8 +26,6 @@ REPO = Path(__file__).resolve().parent.parent
 
 # module -> (nix file, kind, hash field)
 MODULES = {
-    "exiled-exchange": ("modules/exiled-exchange/default.nix",     "url",    "hash"),
-    "scalpel":         ("modules/scalpel/default.nix",             "url",    "hash"),
     "drm-colortemp":   ("modules/drm-colortemp/drm-colortemp.nix", "github", "hash"),
     "dropshade":       ("modules/dropshade/package.nix",           "github", "hash"),
 }
