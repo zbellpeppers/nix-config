@@ -11,7 +11,8 @@
 # (procedure in the file header). Pi auto-discovers extensions in
 # ~/.pi/agent/extensions/. Binds the LAN (firewall-scoped) behind a root
 # bearer so other harnesses (e.g. the wife's hermes) can reach it; pi itself
-# authenticates with the matching raw token (home-manager/king/pi).
+# authenticates with its own user-scoped aim_ key (home-manager/king/pi), so
+# its writes attribute to zachary and root-tier endpoints stay closed to it.
 #
 # Still no cloud: both the LLM (consolidation) and the embedder point at this
 # box's own AI stack — radiance vLLM + the llama.cpp embedding sidecar.
@@ -33,8 +34,9 @@
     # LAN-exposed so other harnesses can reach the MCP endpoint; the NixOS
     # firewall scopes 49374 to 192.168.5.0/24 (hosts/king/network). A root
     # bearer is mandatory for any non-loopback bind (module assertion) — the
-    # service reads it from agenix ai_memory_env; pi reads the matching raw
-    # token from ~/.local/share/ai-memory/auth-token so it keeps authenticating.
+    # service reads it from agenix ai_memory_env, sealed root-only (emergencies
+    # via sudo). pi authenticates with a user-scoped aim_ key (agenix
+    # ai_memory_pi_key → ~/.local/share/ai-memory/auth-token).
     bind = "0.0.0.0";
     ageSecret = "ai_memory_env";
     # Built-in web UI at /web (also mounts /api/v1), now login-gated by the
