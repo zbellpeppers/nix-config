@@ -102,11 +102,16 @@
       };
 
       # Hybrid-retrieval embeddings via the local llama.cpp sidecar
-      # (Qwen3-Embedding-0.6B, 1024-dim) — the same endpoint Zed's AI uses.
+      # (Qwen3-Embedding-8B Q8_0, 4096-dim native — no MRL truncation in
+      # llama-server 1.1.0, so dim must match the model's full output).
+      # Query prefix is the model card's instruction format (+1-5% on
+      # queries); documents embed raw, so no document prefix.
       embedding_provider = "openai-compat";
-      embedding_model = "qwen3-embedding";
+      embedding_model = "qwen3-embedding-8b";
       embedding_base_url = "http://127.0.0.1:9931/v1";
-      embedding_dim = 1024;
+      embedding_dim = 4096;
+      embedding_query_prefix =
+        "Instruct: Given a search query, retrieve relevant pages and sessions from long-term memory\nQuery:";
     };
   };
 }
