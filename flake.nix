@@ -28,11 +28,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Prebuilt weekly nix-index database for nix-locate. Local `nix-index`
     # DB builds fail on this box (the nix-env query step breaks when spawned
     # by the nix-index binary — coqPackages eval error not reproducible

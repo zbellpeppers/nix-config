@@ -561,8 +561,7 @@
         "nur": "nur",
         "plasma-manager": "plasma-manager",
         "ragenix": "ragenix",
-        "shed": "shed",
-        "zed-extensions": "zed-extensions"
+        "shed": "shed"
       }
     },
     "rust-analyzer-src": {
@@ -681,27 +680,6 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "rev": "4ca2963243427cb86bd6b4d9ca6010db0162a619",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_6": {
-      "inputs": {
-        "nixpkgs": [
-          "zed-extensions",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796256626,
-        "narHash": "sha256-/L4uvDrichl8boKZs0QaqdlSAeOezITK6Mhj8bAicAE=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "65e6dc6424233dc80372f78d01e284978058c139",
         "type": "github"
       },
       "original": {
@@ -838,27 +816,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "zed-extensions": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay_6"
-      },
-      "locked": {
-        "lastModified": 1796470377,
-        "narHash": "sha256-h6K6OW9odRtTEHyb1P4GGKsoHp0yY+8XFaLd3C4Hb90=",
-        "owner": "SwornSystems",
-        "repo": "nix-zed-extensions",
-        "rev": "32545a259f5428f7c4a73d65482a4082f72f9944",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SwornSystems",
-        "repo": "nix-zed-extensions",
         "type": "github"
       }
     }

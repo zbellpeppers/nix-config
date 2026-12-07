@@ -49,10 +49,7 @@ let
             backupFileExtension = "bak";
             users.${username} = {
               imports =
-                [
-                  ../home-manager/${hostname}
-                  inputs.zed-extensions.homeManagerModules.default
-                ]
+                [ ../home-manager/${hostname} ]
                 ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
             extraSpecialArgs = {
@@ -73,7 +70,6 @@ let
       desktop = "cosmic";
 
       overlays = [
-        inputs.zed-extensions.overlays.default
         inputs.shed.overlays.default # pkgs.shed
       ];
 
