@@ -1,3 +1,10 @@
+# Only utilized with keptn's ktq model
+server:
+  host: 0.0.0.0
+  port: 8080
+  kernels: "libr4d_qwen4moe,libr4d,libavx,ktqi,spechub"
+# Only utilized with keptn's ktq model
+
 memory:
   gpu-headroom-mib: 1024 # per card, as before
   queue-reserve: 2 # hardware queues each card keeps ready; each costs ~41 MiB of the card
@@ -17,23 +24,38 @@ defaults:
 
 models:
   qwen:
-    model: /models/qwen4-gostar-iq5r-mtp.rad
-    tp: 1 # one R9700; tp-wire/p2p moot, dropped
-    ngram-placement: disk
-    kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
+    model: /models/qwen4-ktq-m464-df2.rad
+    tp: 1
     max-model-len: 262144
-    max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
-    max-num-batched-tokens: 6144 # 6144 × 262144 / 4 = 402M ≤ 512M plane cap
-    num-speculative-tokens: 6
-    draft-window: fixed
-    draft-depth: adaptive
-    draft-depth-load: on
+    max-num-batched-tokens: 4096
+    max-num-seqs: 3
+    kv-cache-dtype: i8
+    ngram-placement: ram
+    num-speculative-tokens: 7
+    draft-short-from: 4
     draft-coupling: on
-    prefix-cache-mib: 8192 # gostar's number; host RAM, ~700K tokens of finished-conversation KV
-    prefix-resume: nearest
-    checkpoint-policy: tip-only
-    checkpoint-slots: 32
-    mm-max-patches: 0
+    draft-verify: traversal
+    draft-window: adaptive
+    draft-depth0: on
+
+  # qwen:
+  #   model: /models/qwen4-gostar-iq5r-mtp.rad
+  #   tp: 1 # one R9700; tp-wire/p2p moot, dropped
+  #   ngram-placement: disk
+  #   kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
+  #   max-model-len: 262144
+  #   max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
+  #   max-num-batched-tokens: 6144 # 6144 × 262144 / 4 = 402M ≤ 512M plane cap
+  #   num-speculative-tokens: 6
+  #   draft-window: fixed
+  #   draft-depth: adaptive
+  #   draft-depth-load: on
+  #   draft-coupling: on
+  #   prefix-cache-mib: 8192 # gostar's number; host RAM, ~700K tokens of finished-conversation KV
+  #   prefix-resume: nearest
+  #   checkpoint-policy: tip-only
+  #   checkpoint-slots: 32
+  #   mm-max-patches: 0
 
   # qwen:
   #   model: /models/qwen4-stilldead-df2.rad
