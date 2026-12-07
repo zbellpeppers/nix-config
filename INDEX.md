@@ -20,7 +20,7 @@ section notes.
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
-- `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input pinned v3.7.3): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), loopback/tokenless + web UI, radiance qwen LLM consolidation + llama.cpp qwen3-embedding sidecar; pi reaches it via the generated `~/.pi/agent/extensions/ai-memory-pi.ts` extension (`ai-memory install-hooks --agent pi --apply`), repo scope pinned by root `.ai-memory.toml`.
+- `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input pinned v3.7.3): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), loopback/tokenless + web UI, radiance qwen LLM consolidation + llama.cpp qwen3-embedding sidecar; pi reaches it via the vendored `king/pi/extensions/ai-memory-pi.ts` extension (regenerate adhoc with `ai-memory install-hooks --agent pi --apply`, then re-vendor), repo scope pinned by root `.ai-memory.toml`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `rad_fleet.yaml` (models/defaults/scheduler, bind-mounted into the `radiance` container), `radiance.yaml` (container def), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (cachyos variants).
@@ -54,7 +54,7 @@ section notes.
 - `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed); NOTE: pi uses its own hand-maintained `~/.pi/agent/mcp.json` — the two can drift.
-- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup), skills import.
+- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup), vendored ai-memory pi extension (`king/pi/extensions/`, home.file-mapped, auto-discovered), skills import.
 - `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the repo skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — skill catalog (code, home-devices, modules, nix, pi, radiance-fleet); see each SKILL.md frontmatter for triggers.
 - `king/pi/self-review/index.ts` — self-review nudge extension: periodic reviewer subagent patches/creates skills AND keeps this INDEX.md current.

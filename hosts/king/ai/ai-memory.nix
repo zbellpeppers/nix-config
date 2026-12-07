@@ -1,14 +1,15 @@
 # ai-memory — long-term memory for pi (and any future agent on this box).
 #
 # One self-contained Rust binary as a hardened systemd service. It is NOT a
-# pi extension from Nix: pi reaches it through the generated extension
-# `~/.pi/agent/extensions/ai-memory-pi.ts` (lifecycle capture + HTTP MCP
-# bridge), created once after the first rebuild with:
+# pi extension from Nix: pi reaches it through the vendored extension
+# `home-manager/king/pi/extensions/ai-memory-pi.ts` (lifecycle capture + HTTP
+# MCP bridge), a nix-managed copy of what
 #
 #   ai-memory install-hooks --agent pi --apply
 #
-# Pi auto-discovers extensions in ~/.pi/agent/extensions/; the extension is
-# live state, not nix-managed. Loopback bind => no auth token needed.
+# generates; re-run that adhoc after ai-memory bumps, diff, and re-vendor
+# (procedure in the file header). Pi auto-discovers extensions in
+# ~/.pi/agent/extensions/. Loopback bind => no auth token needed.
 #
 # Local and private by design: loopback bind, no cloud, and both the LLM
 # (consolidation) and the embedder point at this box's own AI stack — radiance
