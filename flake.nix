@@ -38,15 +38,11 @@
     # by the nix-index binary — coqPackages eval error not reproducible
     # standalone), so we use the prebuilt DB instead. No nixpkgs.follows:
     # keeping upstream's pin makes the DB derivation match their CI binary
-    # cache (same reasoning as nix-cachyos-kernel).
+    # cache.
     nix-index-database.url = "github:nix-community/nix-index-database";
 
     # ---- host tooling ----------------------------------------------------
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
-
-    # CachyOS kernel: Zen4-tuned variants with binary cache on the release
-    # branch. No nixpkgs.follows — upstream requires its own nixpkgs pin
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     ragenix.url = "github:yaxitech/ragenix";
 

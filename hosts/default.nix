@@ -75,8 +75,6 @@ let
       overlays = [
         inputs.zed-extensions.overlays.default
         inputs.shed.overlays.default # pkgs.shed
-        # CachyOS kernel variants (pinned overlay for binary cache)
-        inputs.nix-cachyos-kernel.overlays.pinned
       ];
 
       extraModules = [

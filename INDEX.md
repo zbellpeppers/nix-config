@@ -7,7 +7,7 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-cachyos-kernel, nix-index-database, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.sh` — human-only activation entrypoint (switch/boot). Agents never run it.
 - `agent-nix-rebuild.sh` — shed script behind `/etc/agent-nix-rebuild` (build/dry-build/dry-activate; NOPASSWD via `/run/wrappers/bin/sudo`).
@@ -24,7 +24,7 @@ section notes.
 - `ai/nix-agent.nix` — nix-agent MCP server (flake input pinned v0.15.0, low-trust): NixOS/HM operations against this flake (build, diff, eval_config, locate_option, check, generations); `programs.nix-agent.flake` pinned to the repo, `privilegedAutomation` deliberately off (activation stays human-only); registered in pi's mcp.json via `/run/current-system/sw/bin/nix-agent`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `rad_fleet.yaml` (models/defaults/scheduler, bind-mounted into the `radiance` container), `radiance.yaml` (container def), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
-- `boot/default.nix` — bootloader, supported filesystems, kernel choice (cachyos variants).
+- `boot/default.nix` — bootloader, supported filesystems, kernel choice (linuxPackages_latest).
 - `docker/default.nix` — docker enablement.
 - `environment/default.nix` — session variables (e.g. goose MOIM file path).
 - `flatpak/default.nix` — nix-flatpak: flathub remote, per-app installs, update-on-activation.
