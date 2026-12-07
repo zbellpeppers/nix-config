@@ -62,10 +62,11 @@ them through one object at a time.
   `dig @192.168.5.1 <host>` after adding an override.
 - **opnsense-mcp server** (king-side, self-maintained nix package
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
-  tools, wired in pi's `mcp.json` via `lib.getExe modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
-  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only by default
-  (`OPNSENSE_ALLOW_WRITES=false` — it was flipped to `true` for the nginx
-  vhost migration batch in `pi/default.nix`; revert when done). It covers
+  tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
+  `modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
+  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only
+  (`OPNSENSE_ALLOW_WRITES=false` in `pi/default.nix` — it was flipped to
+  `true` for the nginx vhost migration, reverted 2026-12-07). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
   the nginx app must be driven via the MVC REST API directly.
 - **API auth on this 26.7 build is HTTP Basic** (key as username, secret as

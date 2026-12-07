@@ -160,8 +160,8 @@
             OPNSENSE_API_KEY = "!grep API_KEY /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_API_SECRET = "!grep API_SECRET /run/agenix/opnsense_api | cut -d= -f2";
             OPNSENSE_VERIFY_SSL = "false";
-            # writes enabled for vhost migration — revert when done
-            OPNSENSE_ALLOW_WRITES = "true";
+            # read-only; vhost migration finished 2026-12-07
+            OPNSENSE_ALLOW_WRITES = "false";
           };
           exposure = "deferred";
           description = "Manage the OPNsense router via REST API: 81 tools across system, firewall, network, DNS, DHCP, VPN, services, diagnostics; read-only by default, reboot/halt/firmware endpoints hard-blocked";
