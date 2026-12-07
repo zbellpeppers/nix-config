@@ -65,7 +65,6 @@
         "npm:pi-soul"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
-        "npm:pi-rtk-rewrite"
         "npm:@narumitw/pi-plan-mode"
       ];
       extensions = [
@@ -83,8 +82,6 @@
         "pi-soul"
         "pi-background-tasks"
         "pi-smart-compact"
-        # rtk: auto-rewrites bash calls to token-efficient rtk commands
-        "rtk-rewrite"
         # plan mode: read-only /plan exploration + approved-plan handoff
         "pi-plan-mode"
       ];

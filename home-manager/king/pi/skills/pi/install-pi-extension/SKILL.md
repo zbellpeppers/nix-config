@@ -18,7 +18,7 @@ Complements the `pi-config` skill (the map); this is the procedure.
    skim the source, and check community reports (r/PiCodingAgent,
    awesome-pi lists). Say the risk to the user before installing.
 3. **Find external binary dependencies** — if the extension shells out to
-   a CLI (e.g. pi-rtk-optimizer → `rtk`), add that binary to
+   a CLI (e.g. `pi-foo` → a `foo` binary), add that binary to
    `home.packages` in `home-manager/common/default.nix`. Both the pi CLI
    and the pi-web unit see the home-manager user profile, so this covers
    both. A missing binary often fails *open* (silent degradation), not loud.
@@ -40,7 +40,7 @@ Complements the `pi-config` skill (the map); this is the procedure.
    a running session needs `/reload` (CLI) or a restart (pi-web).
 7. **Verify live** — clean pi startup (extension load failures print
    warnings); run the extension's own status command if it has one
-   (e.g. `/rtk verify`, `/rtk show`).
+   (e.g. the extension's `/name status` command).
 8. `git add -N` new files; never commit/push (human-only).
 
 ## Removal (full procedure)
@@ -63,8 +63,8 @@ Removing takes three surfaces, not one:
 
 Verify after removal: `command -v <bin>` returns nothing, and run one
 command the extension used to intercept and confirm raw output (e.g.
-after removing rtk: `git log --oneline | wc -l` prints the true count,
-no capped banner).
+after removing a rewrite extension: the command prints its true, unrewritten
+output).
 
 ## Pitfalls
 
@@ -77,23 +77,25 @@ no capped banner).
   without packages** = load failure. They come as a pair.
 - The extension name is not always the npm name — check the package
   manifest/README when a name doesn't load.
-- **Lossy output rewriting** (RTK compaction and similar) can change what
-  the agent sees and has caused corrupted assumptions in the wild. Start
-  with rewrite notifications on; for audit/debug sessions disable lossy
-  stages in the extension's config.
+- **Lossy output rewriting** (output-compaction extensions and similar)
+  can change what the agent sees and has caused corrupted assumptions in
+  the wild — and can silently mangle mission-critical commands. pi-rtk-rewrite
+  was removed from king 2026-12 for exactly that reason. When evaluating a
+  rewrite extension, start with rewrite notifications on; for audit/debug
+  sessions disable lossy stages in its config.
 - Extension config files (`~/.pi/agent/extensions/<name>/config.json`) are
   live user data: if the user tunes settings via the extension's UI, nix-managing
   the file means a rebuild clobbers those UI edits. Exception: deliberately
-  chosen *defaults* the user wants persistent (e.g. pi-rtk-optimizer's
-  `showRewriteNotifications: false`) can be a **partial** config under
+  chosen *defaults* the user wants persistent (e.g. suppressing an
+  extension's notification toggle) can be a **partial** config under
   `home.file` — extensions merge partial files over built-in defaults — but
   warn that any UI edits to that file are lost on the next rebuild.
-- **Two compaction/rewrite extensions at once** (pi-rtk-optimizer /
-  pi-rtk-rewrite plus an output compactor like tokenjuice) both
-  rewrite/replace bash results — expect interference. On king tokenjuice
-  was removed 2026-12: rtk owns output compaction end-to-end (skill
-  `rtk-rewrite`). If stacking layers is intentional, keep one as the
-  default and toggle the other (`/rtk` modal).
+- **Two compaction/rewrite extensions at once** (any rewrite extension
+  plus an output compactor like tokenjuice) both rewrite/replace bash
+  results — expect interference. On king both tokenjuice (2026-12) and
+  pi-rtk-rewrite (2026-12) were removed; no output rewriting runs by
+  default. If stacking layers is ever intentional, keep one as the
+  default and toggle the other.
 - **Extensions that replace a built-in** (pi-voluntary-compaction replaces
   the built-in auto-compact): disable the built-in in `pi/default.nix`
   `settings` (VC: `compaction = { enabled = false; }`) or two compaction
