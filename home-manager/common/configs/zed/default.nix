@@ -11,11 +11,17 @@
     extensions = [
       "nix"
       "dockerfile"
+      "docker-compose"
       "material-icon-theme"
       "one-dark-pro"
       "toml"
       "harper"
+      "markdownlint"
       "zed-rainbow-csv"
+      "java"
+      "sql"
+      "powershell"
+      "r"
     ];
 
     userSettings = {
