@@ -109,6 +109,13 @@
           description = "Query NixOS system configuration, services, and options";
           exposure = "deferred";
         };
+        "nix-agent" = {
+          # installed system-wide by the nix-agent NixOS module
+          # (hosts/king/ai/nix-agent.nix); NIX_AGENT_FLAKE pinned there too
+          command = "/run/current-system/sw/bin/nix-agent";
+          description = "Operate on this NixOS/Home Manager config: build, diff, eval_config, locate_option, check, generations";
+          exposure = "deferred";
+        };
         "context7" = {
           command = lib.getExe pkgs.context7-mcp;
           description = "Fetch up-to-date documentation for libraries and frameworks";

@@ -18,6 +18,8 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** (live MCP data) — reach for it before guessing, over `nix search`, search.nixos.org, `gh api`.
 
+For operating on **this** config (not nixpkgs): the **nix-agent** MCP server — `eval_config` (merged attr value), `locate_option` (which file sets it), structured `diff` vs the running closure, `generations` list/rollback, `check` (statix/deadnix lint, dry-build, dry-activate). It is low-trust: no passwordless sudo, so activation stays human-only — use the `agent-nix-rebuild` path for dry-activate.
+
 # Working agreements
 
 - Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR; `duckdb` for ad-hoc SQL.
