@@ -1,6 +1,6 @@
 ---
 name: oss-health
-description: "Use when judging whether an open-source project is still maintained/abandoned, finding a project's real upstream or docs after its site died or repo moved, or drafting/porting a script in a language you don't use (live-test via nix shell if packaged, docs-verified draft if not); proving whether a language/tool has some feature; runtime-doesn't-match-docs; testing signal/TTY behavior. Trigger signals: 'is X still maintained', 'is X abandoned', 'still in development', 'project status', 'repo moved', 'archived?', 'Moved Permanently', 'website is down but project alive', 'rough draft in <language>', 'port the script to <language>', 'what do you think of <language/shell>', 'does X have <feature>', 'does it have something akin to <feature>', 'we're probably just missing it', 'is this a docs bug or a code bug', 'is X packaged on <distro>', 'repo deleted', 'no longer available'."
+description: "Use when judging whether an open-source project is still maintained/abandoned, finding a project's real upstream or docs after its site died or repo moved, or drafting/porting a script in a language you don't use (live-test via nix shell if packaged, docs-verified draft if not); proving whether a language/tool has some feature; runtime-doesn't-match-docs; testing signal/TTY behavior. Trigger signals: 'is X still maintained', 'is X abandoned', 'still in development', 'project status', 'repo moved', 'archived?', 'Moved Permanently', 'website is down but project alive', 'rough draft in <language>', 'port the script to <language>', 'what do you think of <language/shell>', 'does X have <feature>', 'does it have something akin to <feature>', 'we're probably just missing it', 'is this a docs bug or a code bug', 'is X packaged on <distro>', 'repo deleted', 'no longer available', 'is it in the registry/list', 'X is not in the list'."
 ---
 
 # oss-health
@@ -125,6 +125,18 @@ hard before asserting):
    complete ~68-command builtin list, all 7 event types — no
    defer/trap/finally/onexit anywhere; `exit` documented "not scope
    aware"). A full enumeration beats absence-of-evidence.
+   **GitHub contents API silently truncates big directory listings.**
+   `GET /repos/<o>/<r>/contents/<dir>?per_page=1000` returns at most 1000
+   entries and **ignores `page=2`** (identical first page back — verified
+   Dec 2026 on zed-industries/extensions, 1614 entries). A name missing
+   from that listing is NOT proof of absence. Use the git trees API:
+   `GET /repos/<o>/<r>/git/trees/<branch>` → take the directory's `sha` →
+   `GET /repos/<o>/<r>/git/trees/<sha>` and confirm `truncated: false`.
+   Real case: a Zed extension registry check wrongly concluded
+   one-dark-pro/toml/rainbow-csv were "not in the registry"; the user
+   verified all three by hand (and said "don't reverify") — the trees API
+   confirms they exist. When the user states they checked something
+   themselves, apply their answer instead of re-running the check.
 3. **Docs-vs-runtime contradiction → verify in source at the pinned
    version.** If the docs list a feature the runtime rejects (murex
    `onSignalReceived` docs list SIGTERM; the parser rejects it because

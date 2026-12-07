@@ -8,12 +8,14 @@
     enableMcpIntegration = true;
 
     # Zed registry names; merged into settings.json as auto_install_extensions.
-    # one-dark-pro / toml / rainbow-csv dropped — not in the registry yet.
     extensions = [
       "nix"
       "dockerfile"
       "material-icon-theme"
+      "one-dark-pro"
+      "toml"
       "harper"
+      "zed-rainbow-csv"
       "nu"
       "ion"
     ];

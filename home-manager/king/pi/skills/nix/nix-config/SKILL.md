@@ -1,6 +1,6 @@
 ---
 name: nix-config
-description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update, reviving archived/removed config. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check', 'revive my deleted config', 'from git history', 'archive/'"
+description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update, reviving archived/removed config, retiring/archiving modules. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check', 'revive my deleted config', 'from git history', 'archive/', 'archive this module', 'retire module', 'move to archive'"
 ---
 
 # nix-config repo workflow
@@ -32,6 +32,16 @@ Personal flake monorepo at `~/nix-config`.
   `nix build --impure --no-link --print-build-logs --expr 'let flake = builtins.getFlake (toString ./.); pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux; in pkgs.callPackage ./modules/<name>/<file>.nix { }'`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
+- **Inspecting a pinned flake input's source**: HM program options (e.g.
+  `programs.zed-editor`) are NOT visible under
+  `nixosConfigurations.king.options` — they live in the home-manager input's
+  module source. Get its store path with
+  `nix eval --raw --impure --expr '(builtins.getFlake
+  "/home/zachary/nix-config").inputs.<input>.outPath'` and grep inside
+  (`rg -n '<option>' $PATH/modules/programs/<name>.nix`).
+  `builtins.readFile` directly on `f.outputs.<attr>` fails (outputs aren't
+  file paths); for GitHub-hosted inputs, reading the raw file (searxng
+  `web_url_read` on raw.githubusercontent.com) works too.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
 
 ## Reviving archived/removed config
@@ -77,6 +87,25 @@ hard way:
 3. Undo with reverse `git mv` (back to `archive/`) + edit-out of every
    wiring point, `nix flake lock --update-input` for removed inputs, then
    the eval smoke test. Leave the undo **uncommitted** for user review.
+
+## Retiring config to archive/
+
+Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
+
+1. `git mv modules/<name> archive/<name>` — history preserved as a rename.
+   Move the module's pi skill too (e.g. to `archive/<name>/pi-skill/`).
+2. Unwire every reference — find them with
+   `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
+   entry, `callPackage` lines in the host file (e.g.
+   `hosts/king/gaming/default.nix`), the `modules/update.py` MODULES dict +
+   docstring, README/INDEX lines, and examples in other skills.
+3. Eval smoke test, then commit. **`archive/` is gitignored** — a plain
+   `git add archive/` fails ("paths are ignored"); the `git mv` renames are
+   already staged, so just `git add` the *modified* files (use `-f` only for
+   genuinely new files under `archive/`).
+4. An archived skill's `~/.agents/skills/<name>` symlink dangles until the
+   next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
+   on its own; don't hand-fix the live dir.
 
 ## Rebuilds
 
@@ -129,6 +158,10 @@ hard way:
   (`nix eval` the store path + `ls bin/`, or grep the built package) and
   confirm with `systemctl is-active <unit>` after activation.
 - Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (skill `shell-scripting`, pitfall 20).
+- **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
+  soon as the tree changes (observed: a README module count was already wrong
+  against its own registry). When a count is stale, delete the count rather
+  than maintaining it.
 - Secrets via ragenix: read from `/run/agenix/<name>`, never commit values, never print secret contents into the transcript. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.

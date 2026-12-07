@@ -18,7 +18,9 @@ Some entrypoints are NixOS modules (conf-to-nix, nix-iso); others are package
 definitions (dropshade, ...).
 
 (The registry is retired-with-the-tool: archived modules like `scalpel` and
-`exiled-exchange` live under `archive/` and are removed from this registry.)
+`exiled-exchange` live under `archive/` and are removed from this registry —
+full retire procedure incl. the `archive/`-is-gitignored pitfall: skill
+`nix-config`, "Retiring config to archive/".)
 
 The registry is exposed via `specialArgs`, so it's available as a bare
 `modules` binding in every module. Reference it as `modules.<name>`:

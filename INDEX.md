@@ -49,7 +49,7 @@ section notes.
 - `common/configs/shed/default.nix` — shed shell config (login shell + repo scripting; renders `~/.config/shed/shedrc`).
 - `common/configs/starship/default.nix` — starship prompt.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).
-- `common/configs/zed/default.nix` — zed editor (default editor, MCP integration).
+- `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
 - `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
@@ -95,5 +95,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack, old system modules). See skill `nix-config` ("revive my deleted config").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack, old system modules, exiled-exchange + scalpel). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
