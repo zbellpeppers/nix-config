@@ -75,7 +75,7 @@ section notes.
 - `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell). Skill: `dropshade`.
 - `exiled-exchange/default.nix` — PoE2 trading app (AppImage); update via `modules/update.py`.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
-- `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist); not in nixpkgs; wired in pi's mcp.json (replaced the ad-hoc uv-tool install).
+- `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's mcp.json (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi CLI (npm @earendil-works/pi-coding-agent), tracked ahead of nixpkgs.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web, prebuilt .next tarball).
 - `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs.
