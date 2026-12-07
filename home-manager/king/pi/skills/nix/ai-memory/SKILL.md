@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run. Trigger signals: 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task'."
 ---
 
 # ai-memory
@@ -32,6 +32,54 @@ pi reaches it through the vendored extension
   enumerated in upstream `LlmTask::from_config_key` (consolidation, rerank,
   auto_improve, bootstrap, lint, dream, …); an unknown name fails at load
   with `unknown LLM task llm.<name>`.
+
+## Embeddings & swapping the embedding model
+
+Embeddings are served by a separate llama.cpp CPU sidecar (defined in
+`hosts/king/ai/default.nix`, port 9931, GGUFs in `/var/lib/ai-models`),
+not radiance vLLM.
+
+- **Swapping the model is a first-class operation — no DB rebuild.** Every
+  embedding row in `page_embeddings` carries its `(provider, model, dim)`
+  triple (denormalised, migration V61), so changing
+  `embedding_model`/`embedding_dim`/`embedding_base_url` in
+  `hosts/king/ai/ai-memory.nix` + the sidecar model flag in
+  `hosts/king/ai/default.nix`, rebuilding, and backfilling is the whole
+  migration. Backfill via the `ai-memory embed` CLI or `POST /admin/embed`
+  (supports `reembed`/`dry_run`, and purges stale rows whose triple no
+  longer matches) — source: `crates/ai-memory-consolidate/src/embed.rs`,
+  shared by CLI + endpoint + scheduler.
+- **The openai-compat embedder hard-checks the returned vector length
+  against `embedding_dim`** (fails with "expected dim X, got Y") and does
+  **not** send OpenAI's `dimensions` truncation param; llama.cpp 1.1.0 has
+  no MRL-truncation flag either. The model's native dim must equal
+  `embedding_dim` (e.g. Qwen3-Embedding-8B Q8_0 → 4096).
+- **Qwen3-Embedding is instruction-aware**: set
+  `embedding_query_prefix` (e.g. the card's `Instruct: …\nQuery:` text) and
+  leave `embedding_document_prefix` unset (doc side takes no prefix). Keys
+  are raw prepended strings; real newlines render fine — the module uses
+  `pkgs.formats.toml`, which emits a multiline `"""…"""` string.
+- **Model availability**: Qwen publishes official GGUFs for the whole
+  Qwen3-Embedding family (0.6B/4B/8B repos on HF), so GGUF isn't the
+  blocker it appears. For embedders with no GGUF, the expected path is a
+  safetensors-native server (vLLM `--task embed`, HF TEI, Infinity) —
+  GGUF is only a llama.cpp/ollama thing.
+- **Benchmarking a candidate before swapping**: download the GGUF to
+  `/tmp/pi-scratch` (real disk on this box, not tmpfs), run a scratch
+  `llama-server` on a spare port (9932), probe `/v1/embeddings` with a
+  short + page-sized input, then `bg_kill` the scratch server between
+  candidates so benchmarks aren't contended. Measured baselines (7950X,
+  CPU-only, Dec 2026): 0.6B Q8_0 ~520 tok/s / 2560-dim 4B ~139 / 8B Q8_0
+  ~85 tok/s.
+- **Readiness-wait pitfall**: llama-server answers `503
+  {"Loading model"}` while loading — and `curl` exits 0 on any HTTP
+  response, so a `curl … && ready` loop accepts the 503 and the next call
+  fails. Gate on the status code: `curl -s -o /dev/null -w '%{http_code}'`
+  must equal 200 before probing.
+- **Before swapping an endpoint's model, verify who actually consumes it**
+  (grep the consumers' real configs, not repo comments — a stale comment in
+  `ai-memory.nix` once claimed Zed shared the endpoint; Zed's settings had
+  no reference to it).
 
 ## "Sleep settings" = the dream pass
 
