@@ -109,7 +109,10 @@
       embeddings = true;
       host = "0.0.0.0";
       port = 9931;
-      ctx-size = 8192;
+      # llama.cpp divides ctx-size across --parallel slots: 32768/4 = 8192 a
+      # slot. The old 8192/4 = 2048 per slot made every ai-memory embed fail
+      # (session pages run 4k+ tokens).
+      ctx-size = 32768;
       parallel = 4;
     };
   };

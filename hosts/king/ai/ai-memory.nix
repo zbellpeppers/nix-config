@@ -42,17 +42,25 @@
     settings = {
       log_level = "info";
 
-      # LLM consolidation / auto-improve via the local radiance vLLM
-      # (OpenAI-compatible). The key is read at runtime from the existing
-      # radiance agenix file — llm_api_key_file holds a PATH, never the secret,
-      # so nothing lands in the nix store and no new secret is needed.
+      # LLM consolidation / auto-improve via the local radiance engine
+      # (OpenAI-compatible). No api key file: radiance serves loopback with no
+      # auth, and the old agenix key file was mode 400 (zachary-only) — the
+      # service user could not read it, so every scheduled LLM call died with
+      # class=auth.
       llm_provider = "openai-compat";
       llm_model = "qwen";
       llm_base_url = "http://127.0.0.1:8000/v1";
-      llm_api_key_file = "/run/agenix/radiance_api_key";
-      # radiance serves a Qwen-class model on vLLM; suppress the thinking pass
-      # so structured consolidation JSON is not truncated mid-payload.
+      # Suppress the thinking pass (sent as chat_template_kwargs
+      # {"enable_thinking": false}, which radiance accepts) so structured
+      # consolidation JSON is not truncated mid-payload.
       llm_compat_disable_thinking = true;
+      # Consolidation runs ~100k tokens in / up to 32k out; at radiance decode
+      # speeds that brushes the 300 s default timeout.
+      llm_timeout_secs = 900;
+      # radiance caps in-flight requests at max-num-seqs (2) and the card is
+      # shared with the interactive agent — keep background LLM work small.
+      llm_max_concurrent = 2;
+      llm_max_background_per_project = 1;
 
       # Hybrid-retrieval embeddings via the local llama.cpp sidecar
       # (Qwen3-Embedding-0.6B, 1024-dim) — the same endpoint Zed's AI uses.
