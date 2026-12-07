@@ -19,22 +19,22 @@ models:
   qwen:
     model: /models/qwen4-gostar-iq5r-mtp.rad
     tp: 1 # one R9700; tp-wire/p2p moot, dropped
-    ngram-placement:
-      disk # 38 GiB table via page cache — pinning it in RAM
-      # (38 GiB) + prefix-cache + host pool busts 61 GB
+    ngram-placement: disk
     kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
-    max-model-len: 295000
+    max-model-len: 262144
     max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
-    max-num-batched-tokens: 3840 # 3840 × 524288 / 4 = 480M ≤ 512M plane cap
+    max-num-batched-tokens: 6144 # 3840 × 524288 / 4 = 480M ≤ 512M plane cap
     num-speculative-tokens: 6
     draft-window: fixed
     draft-depth: adaptive
     draft-depth-load: on
     draft-coupling: on
-    prefix-cache-mib: 2048 # 8 GiB is a 2-card/128 GB machine's number
-    prefix-resume: nearest
+    # prefix-cache-mib: 2048 # 8 GiB is a 2-card/128 GB machine's number
+    # prefix-resume: nearest
     checkpoint-policy: tip-only
     checkpoint-slots: 32
+    mm-max-patches: 0
+
   # qwen:
   #   model: /models/qwen4-stilldead-df2.rad
   #   override-chat-template: /chat-templates/qwen4_testing.jinja
