@@ -184,6 +184,7 @@ is never loaded.
 
 ## Tool quirks
 
+- **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
 - **Very large `write` tool calls can be truncated by the output token limit** —
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and

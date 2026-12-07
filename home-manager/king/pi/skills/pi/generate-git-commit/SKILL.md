@@ -54,3 +54,9 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
   skill `git-signing-hang`), and stop the queue on any failure.
 - If the only dirty files are machine-generated churn, say the tree has no
   commit-worthy change rather than inventing one.
+- **Concurrent sessions share the working tree**: dirty files may be another
+  live session's in-flight work (observed Dec 2026: a radiance.yaml model
+  switch mid-edit sat dirty next to an unrelated ai-memory change). Commit
+  only this change's files (`git add <paths>`), never revert or stash the
+  other session's dirty files, and tell the user what was left uncommitted
+  and why.
