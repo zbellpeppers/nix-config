@@ -39,35 +39,6 @@
       defaultProvider = "radiance";
       defaultModel = "qwen";
 
-      # embedded, fully local; embedder = llama-cpp sidecar (:9931)
-      pi-memory-mem0 = {
-        mode = "embedded";
-        memoryMode = "hybrid";
-        userId = "zachary";
-        oss = {
-          llm = {
-            provider = "radiance";
-            config = {
-              model = "qwen";
-            };
-          };
-          embedder = {
-            provider = "openai";
-            config = {
-              apiKey = "llama.cpp";
-              baseURL = "http://127.0.0.1:9931/v1";
-              model = "qwen3-embedding";
-            };
-          };
-          vectorStore = {
-            provider = "memory";
-            config = {
-              dimension = 1024;
-            };
-          };
-        };
-      };
-
       # pi-smart-compact: verified compaction + recoverable cleanup.
       # background strategy precomputes summaries at idle boundaries,
       # hiding compaction latency on the local GPU (precompact's niche,
@@ -95,12 +66,9 @@
         "npm:@juicesharp/rpiv-workflow"
         "npm:@juicesharp/rpiv-btw"
         "npm:pi-soul"
-        "npm:@amaster.ai/pi-memory-mem0"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
         "npm:pi-rtk-rewrite"
-        # better-sqlite3: pi suppresses peer-dep installs for managed npm
-        "npm:better-sqlite3@^12.6.2"
       ];
       extensions = [
         # in-repo: self-review nudge
@@ -115,7 +83,6 @@
         "rpiv-workflow"
         "rpiv-btw"
         "pi-soul"
-        "pi-memory-mem0"
         "pi-background-tasks"
         "pi-smart-compact"
         # rtk: auto-rewrites bash calls to token-efficient rtk commands
