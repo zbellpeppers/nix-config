@@ -37,4 +37,8 @@ in
     zachary
     king
   ];
+  "restic_backup_password.age".publicKeys = [
+    zachary
+    king
+  ];
 }

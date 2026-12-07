@@ -1,5 +1,7 @@
 { lib, pkgs, ... }:
 {
+  imports = [ ./restic.nix ];
+
   services = {
     # Kill the largest process before the kernel OOM-kills the desktop
     # session — vLLM model loads can spike past RAM+zram headroom.
