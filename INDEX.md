@@ -20,6 +20,7 @@ section notes.
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
+- `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input pinned v3.7.3): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), loopback/tokenless + web UI, radiance qwen LLM consolidation + llama.cpp qwen3-embedding sidecar; pi reaches it via the generated `~/.pi/agent/extensions/ai-memory-pi.ts` extension (`ai-memory install-hooks --agent pi --apply`), repo scope pinned by root `.ai-memory.toml`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `rad_fleet.yaml` (models/defaults/scheduler, bind-mounted into the `radiance` container), `radiance.yaml` (container def), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (cachyos variants).

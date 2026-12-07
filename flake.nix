@@ -50,6 +50,11 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
+    # ai-memory: long-term memory server for pi (lifecycle capture + MCP bridge).
+    # Pinned to a release tag. No nixpkgs.follows — ai-memory pins its own
+    # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).
+    ai-memory.url = "github:akitaonrails/ai-memory/v3.7.3";
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";

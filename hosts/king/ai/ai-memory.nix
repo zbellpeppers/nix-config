@@ -1,0 +1,64 @@
+# ai-memory — long-term memory for pi (and any future agent on this box).
+#
+# One self-contained Rust binary as a hardened systemd service. It is NOT a
+# pi extension from Nix: pi reaches it through the generated extension
+# `~/.pi/agent/extensions/ai-memory-pi.ts` (lifecycle capture + HTTP MCP
+# bridge), created once after the first rebuild with:
+#
+#   ai-memory install-hooks --agent pi --apply
+#
+# Pi auto-discovers extensions in ~/.pi/agent/extensions/; the extension is
+# live state, not nix-managed. Loopback bind => no auth token needed.
+#
+# Local and private by design: loopback bind, no cloud, and both the LLM
+# (consolidation) and the embedder point at this box's own AI stack — radiance
+# vLLM + the llama.cpp embedding sidecar.
+{ ... }:
+{
+  services.ai-memory = {
+    enable = true;
+
+    # Dedicated system user (module default: `ai-memory`, createUser=true).
+    # ProtectHome is a non-issue here: the module sets the user's home to the
+    # data dir (/var/lib/ai-memory), outside ProtectHome's masked paths
+    # (/home, /root, /run/user), so systemd's HOME=<dataDir> stays readable
+    # inside the sandbox and libgit2 sees "no global .gitconfig" instead of
+    # crashing on an inaccessible one (the failure mode that broke the older
+    # User=zachary arrangement, where HOME=/home/zachary was masked).
+    # Do NOT point home at /var/lib/ai-models — that's the llama.cpp GGUF
+    # model directory.
+
+    # Loopback only — single-user box, never exposed to the LAN.
+    bind = "127.0.0.1";
+    # Built-in web UI at /web (also mounts /api/v1) so the wiki pages and
+    # captured observations are browsable at http://127.0.0.1:49374/web.
+    # Same loopback + tokenless exposure as the MCP endpoint itself — no
+    # new attack surface on a single-user box.
+    enableWeb = true;
+    # dataDir stays the module default (/var/lib/ai-memory, a StateDirectory),
+    # so the wiki + index survive rebuilds and are never in the nix store.
+
+    settings = {
+      log_level = "info";
+
+      # LLM consolidation / auto-improve via the local radiance vLLM
+      # (OpenAI-compatible). The key is read at runtime from the existing
+      # radiance agenix file — llm_api_key_file holds a PATH, never the secret,
+      # so nothing lands in the nix store and no new secret is needed.
+      llm_provider = "openai-compat";
+      llm_model = "qwen";
+      llm_base_url = "http://127.0.0.1:8000/v1";
+      llm_api_key_file = "/run/agenix/radiance_api_key";
+      # radiance serves a Qwen-class model on vLLM; suppress the thinking pass
+      # so structured consolidation JSON is not truncated mid-payload.
+      llm_compat_disable_thinking = true;
+
+      # Hybrid-retrieval embeddings via the local llama.cpp sidecar
+      # (Qwen3-Embedding-0.6B, 1024-dim) — the same endpoint Zed's AI uses.
+      embedding_provider = "openai-compat";
+      embedding_model = "qwen3-embedding";
+      embedding_base_url = "http://127.0.0.1:9931/v1";
+      embedding_dim = 1024;
+    };
+  };
+}
