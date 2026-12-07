@@ -151,8 +151,9 @@
           description = "Metasearch the web via a self-hosted SearXNG instance";
         };
         "opnsense" = {
-          # PyPI (not nixpkgs); absolute path
-          command = "/home/zachary/.local/bin/opnsense-mcp";
+          # self-maintained nix package (not in nixpkgs): modules/opnsense-mcp-server
+          # (python-scope callPackage: explicit-arg nixpkgs style)
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server { });
           env = {
             # API rides the web server on :8443; self-signed cert
             OPNSENSE_URL = "https://192.168.5.1:8443/api";

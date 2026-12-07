@@ -60,9 +60,9 @@ them through one object at a time.
   only after every domain has an override. Specific local records take
   precedence over the wildcard — verify with
   `dig @192.168.5.1 <host>` after adding an override.
-- **opnsense-mcp server** (king-side, `uv tool install
-  opnsense-mcp-server`, binary `~/.local/bin/opnsense-mcp`, v0.4.2, 81
-  tools, wired in pi's `mcp.json` — `OPNSENSE_URL=https://192.168.5.1:8443/api`,
+- **opnsense-mcp server** (king-side, self-maintained nix package
+  `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
+  tools, wired in pi's `mcp.json` via `lib.getExe modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
   `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only by default
   (`OPNSENSE_ALLOW_WRITES=false` — it was flipped to `true` for the nginx
   vhost migration batch in `pi/default.nix`; revert when done). It covers
@@ -71,10 +71,11 @@ them through one object at a time.
 - **API auth on this 26.7 build is HTTP Basic** (key as username, secret as
   password) — not the HMAC `X-Auth-Key`/`X-Auth-Sig` scheme. 25.7+ renamed
   endpoints camelCase → snake_case; the MCP package ships the mapping:
-  `ENDPOINT_REGISTRY` in
-  `~/.local/share/uv/tools/opnsense-mcp-server/lib/python3.15/site-packages/opnsense_mcp/api_client.py`
-  (logical name → (pre-25.7, 25.7+) paths). Read it before hand-rolling API
-  calls. **Resolved:** the `/api` prefix on `:8443` is correct and HTTP Basic
+  `ENDPOINT_REGISTRY` in `opnsense_mcp/api_client.py` (logical name →
+  (pre-25.7, 25.7+) paths) — find it with
+  `fd -H 'api_client.py' /nix/store | rg opnsense` or read the upstream repo
+  (github.com/lucamarien/opnsense-mcp-server). Read it before hand-rolling
+  API calls. **Resolved:** the `/api` prefix on `:8443` is correct and HTTP Basic
   auth works (`/api/acmeclient/certificates/search` → 200 JSON). The 404s on
   `/api/nginx/…` in the migration session were *not* auth — they were
   nginx's all-lowercase action names; see skill `opnsense-nginx-vhosts`. The
@@ -253,11 +254,13 @@ Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
   port changes — e.g. it still carries `router.bpf.onl → :80`, which is nginx
   itself now (GUI lives on :8443 https); re-verify every backend port against live
   state before generating vhosts from it.
-- **The MCP binary can vanish.** `opnsense-mcp` is a uv tool, not
-  nix-managed — a `~/.local` cleanup emptied `uv tool list` and took the
-  binary with it, which reads exactly like "MCP server down". If the opnsense
-  MCP tools disappear, check `ls ~/.local/bin/opnsense-mcp` and
-  `uv tool list` first; reinstall with `uv tool install opnsense-mcp-server`.
+- **The opnsense MCP server is nix-managed now** (`modules/opnsense-mcp-server`,
+  wired in pi's `mcp.json`) — it can no longer vanish the way the old uv-tool
+  install did (a `~/.local` cleanup emptied `uv tool list` and took the binary
+  with it in Dec 2026, which reads exactly like "MCP server down"). If the
+  opnsense MCP tools disappear, check the entry in
+  `home-manager/king/pi/default.nix` and whether `./rebuild.sh` has run since —
+  not `uv tool list`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.
