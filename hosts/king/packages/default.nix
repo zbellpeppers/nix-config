@@ -40,6 +40,7 @@
     fd
     jq
     mdbook
+    restic
 
     # Programming
     harper
