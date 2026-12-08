@@ -72,6 +72,9 @@
         auto_prune = true;
         retention_days = 90; # only ENDED sessions; open/pinned untouched
       };
+      # Per-model reasoning effort: qwen -> xhigh (docs/hermes-yaml-reference.yml,
+      # agent.reasoning_overrides; checked before global agent.reasoning_effort).
+      agent.reasoning_overrides = { qwen = "xhigh"; };
       # Toolsets: drop web (no cloud keys), image gen and TTS everywhere.
       # video (video_analyze) is default-off -> explicit cli pin (what
       # `hermes tools` writes) layers it on the hermes-cli composite.
@@ -82,6 +85,13 @@
       memory = {
         memory_enabled = false;
         user_profile_enabled = false;
+      };
+      # Plugins are opt-in: plugins.enabled is the allow-list, plugins.disabled
+      # wins over it. Nix owns these lists — activation replaces the desktop
+      # app's runtime toggles. Bundled backends/platforms auto-load regardless.
+      plugins = {
+        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" ];
+        disabled = [ "google" "qqbot" "weixin" ];
       };
     };
   };
