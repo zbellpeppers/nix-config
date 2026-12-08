@@ -91,7 +91,10 @@ is never loaded.
    `!grep VAR /run/agenix/<secret> | cut -d= -f2` is format-agnostic — it
    works with plain `VAR=value` files too; don't force a shape on the user.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
-   (radiance = local vLLM at 127.0.0.1:8000).
+   (radiance = local vLLM at 127.0.0.1:8000). Keep the radiance entry's
+   `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
+   (327680 as of 2026-12) — pi compacts early against a window smaller than
+   the server's; raising the server alone doesn't help pi.
 7. **Never run `./rebuild.sh`** — activation is human-only. Git stage/commit/push
    IS authorized via the git-commit-nudge flow (skill `generate-git-commit`);
    machine-generated churn (cosmic-settings.json, `.pi/` bg-job logs) stays out
@@ -184,7 +187,7 @@ is never loaded.
 
 ## Tool quirks
 
-- **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
+- **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. The corruption gets **misattributed to the source**: `rg -rln 'batched'` rendered `max-num-batched-tokens` as `max-num-ln-tokens` and a session concluded "the mirror garbles strings" (Dec 2026) — check your rg flags before blaming a mirror/checkout. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
 - **Very large `write` tool calls can be truncated by the output token limit** —
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
@@ -194,7 +197,7 @@ is never loaded.
   A subagent/delegate whose reply exceeds it dies with max-output truncation —
   a delegate that "died before making any changes" with no other error is a
   truncation victim; raise `maxTokens` on the model (the qwen entry sets
-  262144 since the fleet carries two full sessions) and/or instruct the agent
+  327680 since the fleet carries two full sessions) and/or instruct the agent
   to keep messages short.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
@@ -222,6 +225,11 @@ is never loaded.
   JSON.
 - **searxng's duckduckgo engine is routinely CAPTCHA-blocked** — results
   carry a "Some search engines were unavailable: duckduckgo (CAPTCHA)"
-  banner; treat rankings as partial. Ambiguous single terms pull noise
+  banner (brave can fail with an HTTP error in the same banner); treat
+  rankings as partial. Ambiguous single terms pull noise
   (e.g. "cosmic" → Hubble / Cosmic Cube / parallel-computing PDFs) — add
   qualifying words to the query.
+- **`web_url_read` on JS-rendered docs sites (e.g. docs.openclaw.ai) returns
+  only the site nav** — no article body, no error. Fetch the project's raw
+  markdown from its GitHub repo instead
+  (`raw.githubusercontent.com/<org>/<repo>/main/docs/...`).

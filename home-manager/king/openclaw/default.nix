@@ -1,18 +1,57 @@
 {
   inputs,
+  lib,
+  pkgs,
   ...
 }:
+let
+  aiMemory = inputs.ai-memory.packages.${pkgs.system}.default;
+  # Generated like pi's extension (home-manager/king/pi/default.nix):
+  # install-hooks writes the OpenClaw plugin package; the runtime
+  # `openclaw plugins install --link` step is skipped (no CLI in the
+  # sandbox) and replaced by config.plugins.load.paths below.
+  aiMemoryOpenclawPlugin = pkgs.runCommand "ai-memory-openclaw-plugin" { } ''
+    mkdir -p $TMP/home $TMP/plugin
+    HOME=$TMP/home ${lib.getExe aiMemory} \
+      install-hooks --agent openclaw --apply \
+      --server-url http://127.0.0.1:49374 \
+      --config-file $TMP/plugin
+    mkdir -p $out
+    cp $TMP/plugin/package.json $TMP/plugin/openclaw.plugin.json $TMP/plugin/index.ts $out/
+  '';
+in
 {
   imports = [ inputs.nix-openclaw.homeManagerModules.openclaw ];
 
+  # Nothing else references the generated plugin derivation (raw load.paths
+  # are plain strings), so pin it here or it never gets built.
+  home.packages = [ aiMemoryOpenclawPlugin ];
+
+  # Home-scope ai-memory marker: the OpenClaw plugin's hook ctx carries only
+  # workspaceDir (~/.openclaw/workspace), so its marker walk never reaches
+  # ~/nix-config and captures would land in default/workspace. The
+  # [routes.path] entry pins the monorepo to zbellpeppers-nix-config, the
+  # same project pi uses. pi reads this file only as a fallback (its repo
+  # marker wins), so pi behavior is unchanged.
+  home.file.".ai-memory.toml".source = ./ai-memory-home-marker.toml;
+
+  # nix-openclaw renders the unit without an [Install] section, so nothing
+  # starts it after activation; wire the boot target ourselves. After the
+  # next rebuild: systemctl --user enable --now openclaw-gateway
+  systemd.user.services.openclaw-gateway.Unit.WantedBy = [ "default.target" ];
+
   programs.openclaw = {
     enable = true;
+
+    # The generated plugin's lifecycle hooks run `ai-memory` for capture;
+    # runtimePackages makes it visible to the gateway without touching PATH.
+    runtimePackages = [ aiMemory ];
 
     # The gateway wrapper reads these at runtime: values that look like file
     # paths are read unless the variable name ends in _FILE.
     environment = {
       RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
-      OPENCLAW_GATEWAY_TOKEN = "***";
+      OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
     };
 
     workspace.bootstrapFiles = {
@@ -38,6 +77,11 @@
 
       agents.defaults.model.primary = "radiance/qwen";
 
+      # Session working directory = the monorepo; workspace stays at
+      # ~/.openclaw/workspace for bootstrap/memory files (SOUL.md, AGENTS.md,
+      # MEMORY.md). Distinct cwd requires unsandboxed runs (sandbox is off).
+      agents.defaults.cwd = "~/nix-config";
+
       models.providers.radiance = {
         baseUrl = "http://127.0.0.1:8000/v1";
         api = "openai-completions";
@@ -55,6 +99,38 @@
             input = [ "text" ]; # text-only fleet entry (mm-max-patches: 0)
           }
         ];
+      };
+
+      # Lifecycle capture + handoff injection (session start/end, tool calls,
+      # compaction). Declarative stand-in for `openclaw plugins install --link`.
+      plugins = {
+        # Config-loaded plugins need an allow entry to register hooks;
+        # allowing loads it, it does not make it "trusted" (fine: we generate it).
+        allow = [ "ai-memory" ];
+        load.paths = [ "${aiMemoryOpenclawPlugin}" ];
+        entries.ai-memory = {
+          enabled = true;
+          # Handoff injection (before_prompt_build) and agent_end capture need
+          # conversation-read access for non-bundled plugins.
+          hooks.allowConversationAccess = true;
+        };
+      };
+
+      # Memory tools (memory_query, memory_handoff_*, ...) through the stdio
+      # bridge. The bridge resolves its bearer at runtime from
+      # ~/.local/share/ai-memory/auth-token (out-of-store symlink to the
+      # agenix aim_ key), so no secret lands in the nix store. cwd pins the
+      # bridge's process into the monorepo so session-less MCP calls resolve
+      # project scope from the repo's .ai-memory.toml marker.
+      mcp.servers.ai-memory = {
+        transport = "stdio";
+        command = lib.getExe aiMemory;
+        args = [
+          "mcp-bridge"
+          "--no-session-id"
+        ];
+        cwd = "~/nix-config";
+        env.AI_MEMORY_SERVER_URL = "http://127.0.0.1:49374";
       };
     };
   };

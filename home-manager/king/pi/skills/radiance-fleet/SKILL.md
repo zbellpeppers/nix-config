@@ -1,17 +1,17 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass'."
 ---
 
 # Radiance fleet config (king)
 
 ## When to Use
 
-- Editing `rad_fleet.yaml` (models, defaults, scheduler, parking/eviction) for the local radiance fleet.
+- Editing the fleet YAML (models, defaults, scheduler, parking/eviction) for the local radiance fleet — `radiance.yaml` is the live config since 2026-12-07; `rad_fleet.yaml` is the legacy multi-model file, no longer mounted.
 - Debugging a radiance config validation error from the running service.
 - Reasoning about container conversion (`rad-convert`, recipes, drafters, `--reuse`).
 
-The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mounted read-only into the docker container `radiance` at `/etc/radiance/rad_fleet.yaml` (see `hosts/king/ai/default.nix`). Edits to the repo file are visible to the running container immediately; the live service only picks them up on reload.
+The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (single-model since commit 9e0097f, 2026-12-07), bind-mounted read-only into the docker container `radiance` at `/etc/radiance/radiance.yaml` (see `hosts/king/ai/default.nix`). The old `rad_fleet.yaml` is no longer mounted — `--check` against it fails with `cannot read the configuration: No such file or directory`. When a documented container path 404s, verify the mounts first: `docker inspect radiance --format '{{json .Mounts}}' | jq -r '.[] | "\(.Source) -> \(.Destination)"'`. Edits to the repo file are visible to the running container immediately; the live service only picks them up on reload.
 
 **Radiance is purely GPU-bound on the R9700** (user correction) — token generation never touches the CPU scheduler. Don't pitch CPU-side performance work (scx/sched-ext slices, cgroup CPU weights) as speeding up inference; its CPU footprint is tiny bursty glue, and the heavy phases (safetensors→VRAM, rad-convert) are memory/IO bound — `ionice`/`IOWeight` on the load path is the lever there, not core slicing.
 
@@ -21,7 +21,7 @@ The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mou
 2. **Edit the repo file.** `defaults:` keys apply to every model; a model's own keys override them (defaults are the base layer).
 3. **Validate before calling it done:**
    ```
-   docker exec radiance radiance --config /etc/radiance/rad_fleet.yaml --check
+   docker exec radiance radiance --config /etc/radiance/radiance.yaml --check
    ```
    `--check` is read-only: it parses, prints the resolved models, serves nothing. Never report a config change as done until `--check` exits 0.
 4. **Apply live only when asked.** Hot reload = `POST /admin/reload` on loopback (container runs `--network=host`, port 8000) or SIGHUP to the container. It drains in-flight requests of any evicted model — a live-service change, so do it only on direct instruction.
@@ -31,7 +31,7 @@ The fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mou
 - **Always pass absolute container paths** (`/models/...`, never `./models/...`). The container's workdir is `/data`; a relative argument resolves against `/data`, not the mount point. The resulting error is misleading: the index lookup misses silently and the tool reports `E ./models/X/model.safetensors: No such file or directory` even when shards + index are all present. Don't rename shards or trust that error at face value — check the path first, and confirm the index (`model.safetensors.index.json` + every shard it names) is intact.
 - **Recipes with `$NAME` placeholders refuse to load when the env var is unset**, even if the matching rule would never run (recipe.cpp's `expand()` rejects unset names rather than expanding to empty). A placeholder `-e CALIB=/nonexistent` satisfies the parser — but see the next point before actually converting.
 - **`--reuse` compares each rule's canonical options text, `calib=` included.** If the CALIB value differs from the string baked into the source container (e.g. `/nonexistent` vs the original author's path), every gptq weight fails to match and is re-quantized fresh — and with no gram files in the placeholder dir, gptq silently degrades to nearest rounding (`libquant: no calibration ... rounding it to nearest`). Fix: set `CALIB` to the exact string recorded in the source container — recover it from `rad-info --recipe <container>` (the recipe text with `calib=` paths is baked in).
-- **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (262144 for the qwen entries as of 2026-12).
+- **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (327680 for the live qwen entry as of 2026-12).
 - **Building our own container from a recipe** (recipe-family choice, one-shot
   `docker run` with the rad-convert entrypoint, mmapped-shard memory reality,
   CPU-only calibration + transformers version pin, corpus format): read
@@ -142,6 +142,7 @@ Source-verified against the radiance repo clone in `/tmp/pi-scratch/radiance`.
   TTFT — idle decode is unchanged, and with a warm prefix cache agent workloads
   barely notice. Raising it costs VRAM 1:1 — user vetoed raising it (VRAM-bound
   box).
+- **`draft pass -N at X token(s)` log lines are the drafter's speculation window, not the batch budget** — they never move when you change `max-num-batched-tokens` (the window comes from `draft-window: adaptive` / speculative-token settings). To confirm a config edit took effect, read the startup log's resolved-flag echo (`I   --max-num-batched-tokens  2048  [models.qwen.max-num-batched-tokens]`) or the activation-arena size — not the draft-pass lines.
 - **`checkpoint-policy: tip-only` alone saves nothing** when `checkpoint-slots`
   is set explicitly: the store allocates slots × per-slot bytes in pinned host
   RAM regardless of policy; the policy only changes retention within the fixed
@@ -186,6 +187,7 @@ Source-verified against the radiance repo clone in `/tmp/pi-scratch/radiance`.
   `qwen4_moe` architecture at all. Check capability by listing the built package's
   contents, then pin with a `venv --system-site-packages` over nix torch +
   `pip install <pkg>==<pinned>`.
+- **The radiance container image is minimal** — no `rg` inside (`sh: rg: not found`); use `grep`/`strings` via `docker exec`, with absolute paths (`/opt/radiance/bin/radiance`). Some exec contexts lack even `ls` on PATH.
 
 ## Pitfalls
 

@@ -65,3 +65,13 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
   only this change's files (`git add <paths>`), never revert or stash the
   other session's dirty files, and tell the user what was left uncommitted
   and why.
+- **When the collision is *inside one file*** (another session's hunks mixed
+  with yours in the same file — observed Dec 2026: pi/default.nix carried a
+  trailing-space strip + an ai-memory reformat from a live session next to
+  this session's contextWindow edit), `git add <file>` would absorb their
+  work. Stage only your hunks: `git diff <file> > /tmp/pi-scratch/x.diff`,
+  keep the 4-line header + your `@@` ranges (sed/awk by hunk header), then
+  `git apply --cached` the patch. Verify with `git status` (file shows `MM`
+  = your part staged, theirs still in the worktree) and
+  `git diff --cached --stat` before committing; leave their hunks untouched
+  and mention them in the report.

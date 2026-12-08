@@ -4,7 +4,7 @@
   pkgs,
   modules,
   inputs,
-  ... 
+  ...
 }:
 {
   imports = [ ./skills ];
@@ -107,14 +107,15 @@
   # auto-discovers it in ~/.pi/agent/extensions/, so it is deliberately NOT
   # in the extensions array below.
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
-    pkgs.runCommand "ai-memory-pi-extension" { } ''
-      mkdir -p $TMP/home $TMP/agent
-      HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
-        ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
-        install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
-      mkdir -p $out
-      cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
-    '';
+    pkgs.runCommand "ai-memory-pi-extension" { }
+      ''
+        mkdir -p $TMP/home $TMP/agent
+        HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
+          ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
+          install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
+        mkdir -p $out
+        cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
+      '';
 
   # User-scoped ai-memory credential for the pi extension (reads
   # ~/.local/share/ai-memory/auth-token). Out-of-store symlink so the key
