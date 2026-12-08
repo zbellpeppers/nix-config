@@ -6,11 +6,14 @@ description: "Use when configuring or operating the ai-memory long-term memory s
 # ai-memory
 
 The long-term memory server for pi (and any agent on this box): one Rust
-binary as a hardened systemd service, pinned via flake input
-(`github:akitaonrails/ai-memory/v3.7.3` in `flake.nix`). NixOS module:
+binary as a hardened systemd service, tracking upstream `main` via the
+`github:akitaonrails/ai-memory/main` flake input (refresh with
+`nix flake lock --update-input ai-memory`). NixOS module:
 `hosts/king/ai/ai-memory.nix` (there is no top-level `ai/` directory).
-pi reaches it through the vendored extension
-`home-manager/king/pi/extensions/ai-memory-pi.ts`.
+pi reaches it through `home-manager/king/pi/extensions/ai-memory-pi.ts`,
+which home-manager generates at build time by running the flake input's
+`install-hooks --agent pi --apply` — ai-memory bumps regenerate it
+automatically; there is no committed copy to re-vendor.
 
 ## Config surface
 
@@ -156,12 +159,12 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `docs/users.md`); the default deployment is tokenless-anonymous, so never
   expose it without auth.
 
-## Reading upstream source (pinned)
+## Reading upstream source (at the locked rev)
 
-Verify schemas against the pinned source instead of guessing:
+Verify schemas against the locked source instead of guessing:
 
 ```
-cd $(nix eval --raw --impure --expr '(builtins.getFlake "github:akitaonrails/ai-memory/v3.7.3").packages.x86_64-linux.default.src')
+cd $(nix eval --raw --impure --expr '(builtins.getFlake "/home/zachary/nix-config").inputs.ai-memory.packages.x86_64-linux.default.src')
 ```
 
 Key files: `crates/ai-memory-cli/src/config.rs` (schema),

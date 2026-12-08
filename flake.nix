@@ -42,9 +42,10 @@
     ragenix.url = "github:yaxitech/ragenix";
 
     # ai-memory: long-term memory server for pi (lifecycle capture + MCP bridge).
-    # Pinned to a release tag. No nixpkgs.follows — ai-memory pins its own
+    # Tracks upstream main (unpinned 2026-12); refresh with nix flake lock
+    # --update-input ai-memory. No nixpkgs.follows — ai-memory pins its own
     # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).
-    ai-memory.url = "github:akitaonrails/ai-memory/v3.7.3";
+    ai-memory.url = "github:akitaonrails/ai-memory/main";
 
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
     # locate_option, check, generations) against this flake. Paired with

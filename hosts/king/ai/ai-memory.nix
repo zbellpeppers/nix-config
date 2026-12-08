@@ -1,14 +1,14 @@
 # ai-memory — long-term memory for pi (and any future agent on this box).
 #
 # One self-contained Rust binary as a hardened systemd service. It is NOT a
-# pi extension from Nix: pi reaches it through the vendored extension
+# pi extension from Nix: pi reaches it through the extension
 # `home-manager/king/pi/extensions/ai-memory-pi.ts` (lifecycle capture + HTTP
-# MCP bridge), a nix-managed copy of what
+# MCP bridge), which home-manager GENERATES AT BUILD TIME by running
 #
 #   ai-memory install-hooks --agent pi --apply
 #
-# generates; re-run that adhoc after ai-memory bumps, diff, and re-vendor
-# (procedure in the file header). Pi auto-discovers extensions in
+# from the flake input's own package — every ai-memory bump regenerates it,
+# no manual re-vendoring. Pi auto-discovers extensions in
 # ~/.pi/agent/extensions/. Binds the LAN (firewall-scoped) behind a root
 # bearer so other harnesses (e.g. the wife's hermes) can reach it; pi itself
 # authenticates with its own user-scoped aim_ key (home-manager/king/pi), so

@@ -3,7 +3,8 @@
   lib,
   pkgs,
   modules,
-  ...
+  inputs,
+  ... 
 }:
 {
   imports = [ ./skills ];
@@ -93,12 +94,22 @@
 
   home.file.".pi/agent/soul.md".source = ./soul.md;
 
-  # ai-memory pi extension: vendored copy of the file `ai-memory install-hooks
-  # --agent pi --apply` generates (v3.7.3). Pi auto-discovers it in
-  # ~/.pi/agent/extensions/, so it is deliberately NOT in the extensions
-  # array below. Update: re-run the installer, diff, re-vendor (see the file's
-  # header note).
-  home.file.".pi/agent/extensions/ai-memory-pi.ts".source = ./extensions/ai-memory-pi.ts;
+  # ai-memory pi extension: generated at build time by the ai-memory
+  # installer (`install-hooks --agent pi --apply`) from the flake input's
+  # package, so every ai-memory bump regenerates it — no manual re-vendoring.
+  # Pure local generation; the bearer token resolves at runtime from
+  # ~/.local/share/ai-memory/auth-token, so no secret enters the store. Pi
+  # auto-discovers it in ~/.pi/agent/extensions/, so it is deliberately NOT
+  # in the extensions array below.
+  home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
+    pkgs.runCommand "ai-memory-pi-extension" { } ''
+      mkdir -p $TMP/home $TMP/agent
+      HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
+        ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
+        install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
+      mkdir -p $out
+      cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
+    '';
 
   # User-scoped ai-memory credential for the pi extension (reads
   # ~/.local/share/ai-memory/auth-token). Out-of-store symlink so the key
