@@ -47,6 +47,10 @@
     # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
 
+    # hermes-agent: NousResearch personal agent. HM module = user service + CLI.
+    # No nixpkgs.follows: their uv2nix python pin is tied to their pinned nixpkgs.
+    hermes-agent.url = "github:NousResearch/hermes-agent";
+
     # nix-agent: MCP server
 
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,

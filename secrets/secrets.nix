@@ -53,4 +53,12 @@ in
     zachary
     king
   ];
+  # hermes: env-format file for the gateway's environmentFiles — carries
+  # AI_MEMORY_TOKEN, the bearer for hermes' ai-memory MCP connection. For now
+  # it reuses pi's user-scoped aim_ key (attribution caveat); a dedicated
+  # hermes key is a follow-up.
+  "hermes_env.age".publicKeys = [
+    zachary
+    king
+  ];
 }

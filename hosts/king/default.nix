@@ -26,6 +26,9 @@
     isNormalUser = true;
     description = "Zachary Bell Peppers";
     uid = 1000;
+    # hermes gateway runs as a user service; linger keeps the user manager
+    # (and the gateway) alive after logout.
+    linger = true;
     shell = pkgs.shed;
     extraGroups = [
       "networkmanager"

@@ -1,0 +1,45 @@
+# hermes-agent (NousResearch) — personal agent running alongside pi.
+# HM module from the hermes-agent flake input: user services, no root.
+# Model: local radiance (OpenAI-compatible; loopback needs no auth).
+# Long-term memory: ai-memory over HTTP MCP — the bearer is rendered at
+# connect time from the process environment (${AI_MEMORY_TOKEN}, loaded from
+# the agenix env file), so the token never enters the nix store.
+# Attribution caveat: the token is currently pi's user-scoped aim_ key, so
+# hermes writes land as pi; a dedicated aim_hermes key is a follow-up.
+{ inputs, ... }:
+{
+  imports = [ inputs.hermes-agent.homeManagerModules.default ];
+
+  # CLI on PATH (+ HERMES_HOME for the interactive session).
+  programs.hermes-agent.enable = true;
+
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true; # session hub; unit: hermes-agent
+    backend.mode = "dashboard"; # + hermes-backend unit, admin panel on :9119
+    backend.port = 9119;
+
+    environmentFiles = [ "/run/agenix/hermes_env" ];
+
+    settings = {
+      model = {
+        base_url = "http://127.0.0.1:8000/v1";
+        default = "qwen";
+      };
+      # keep auxiliary/compression LLM calls on radiance too (the default
+      # summary model would reach for OpenRouter, which has no key here).
+      compression.summary_model = "qwen";
+      webapp = {
+        enabled = true;
+        host = "127.0.0.1";
+        port = 9120;
+      };
+    };
+
+    mcpServers.ai-memory = {
+      url = "http://127.0.0.1:49374/mcp";
+      # \${...} is hermes' connect-time env rendering, NOT Nix interpolation.
+      headers.Authorization = "Bearer \${AI_MEMORY_TOKEN}";
+    };
+  };
+}
