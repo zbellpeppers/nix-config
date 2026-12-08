@@ -99,8 +99,12 @@
       # another provider if the global LLM settings change.
       dream = {
         enabled = true;
-        # All tuning knobs stay at their conservative defaults (hourly idle
-        # check, DBSCAN floors, bounded clusters per run).
+        # Consider a run every 15 min instead of hourly; the idle gate (300 s
+        # quiet, activity cancels) still protects interactive use. More ticks
+        # = faster backlog drain of cold-page merges (8 clusters/run cap).
+        interval_secs = 900;
+        # DBSCAN floors and per-run cap stay at conservative defaults: eps is
+        # the accuracy-vs-compaction dial, deliberately tight upstream.
       };
       llm.dream = {
         provider = "openai-compat";
