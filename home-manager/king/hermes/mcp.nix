@@ -49,11 +49,12 @@
       env = {
         SEARXNG_URL = "https://searxng.bpf.onl";
       };
-      # Meta tools are rarely needed (pi pins them to codemode; hermes has
-      # no exposure tiers, so hide them outright).
+      # Suggestions are rarely needed (pi pins them to codemode; hermes has
+      # no exposure tiers, so hide them outright). instance_info stays
+      # exposed: it's the native engine/category discovery path, and
+      # web_url_read can't reach the instance (private address).
       tools.exclude = [
         "searxng_search_suggestions"
-        "searxng_instance_info"
       ];
     };
 
