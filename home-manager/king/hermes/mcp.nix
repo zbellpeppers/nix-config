@@ -33,10 +33,6 @@
       command = lib.getExe pkgs.context7-mcp;
     };
 
-    "codebase-memory" = {
-      command = lib.getExe pkgs.codebase-memory-mcp;
-    };
-
     docker = {
       # not in nixpkgs — npx fetches at spawn; absolute path
       command = "${pkgs.nodejs}/bin/npx";
