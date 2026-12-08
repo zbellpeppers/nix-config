@@ -17,6 +17,10 @@ in
     zachary
     king
   ];
+  "openclaw_gateway_token.age".publicKeys = [
+    zachary
+    king
+  ];
   "radiance_oci_env.age".publicKeys = [
     zachary
     king

@@ -71,6 +71,7 @@ let
 
       overlays = [
         inputs.shed.overlays.default # pkgs.shed
+        inputs.nix-openclaw.overlays.default # pkgs.openclaw (gateway)
       ];
 
       extraModules = [
