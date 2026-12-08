@@ -159,6 +159,21 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `docs/users.md`); the default deployment is tokenless-anonymous, so never
   expose it without auth.
 
+## Bumping the flake input (tracking main)
+
+- Flow: `nix flake lock --update-input ai-memory` → eval smoke → build the new
+  package → verify our rendered config parses under the new binary (migrations
+  + scheduler init, no unknown-key errors) → dry-activate. Schema drift fails
+  loudly at startup (unknown keys refuse boot) — that's the guard, but land
+  bumps with a rebuild test, not just a lock update.
+- **Config-compat test pitfall**: `nix eval` prints the config TOML store path
+  without realizing it — running the new binary against an unrealized path
+  silently exercises *defaults*, not our config. Realize it first
+  (`nix build --no-link --print-out-paths <config-drv>` or via the build) and
+  point `--config` at the real file.
+- Before repointing across a big drift, schema-check our keys against the new
+  rev's `config.rs` (procedure below) — don't discover a renamed key at boot.
+
 ## Reading upstream source (at the locked rev)
 
 Verify schemas against the locked source instead of guessing:

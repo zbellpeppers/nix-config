@@ -31,11 +31,16 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
    correction, Dec 2026): stage + commit each intent, confirm it
    landed, then the next — never batch a multi-commit queue into one
    run.
-4. Stage only the files belonging to this change (`git add <paths>`;
+4. **Check the staged list before every commit** (`git status --short`):
+   leftovers from earlier operations — e.g. a `git rm` deletion staged in a
+   previous change — get absorbed silently into whatever commit you make
+   next. If a staged entry doesn't belong to this intent, unstage it and
+   commit it as its own intent first.
+5. Stage only the files belonging to this change (`git add <paths>`;
    machine-generated churn stays out — see Pitfalls). New files must be
    fully added, not just `git add -N`.
-5. `git commit -m '<message>'` then `git push`.
-6. If commit or push hangs (GPG signing/auth blocked on a passphrase with
+6. `git commit -m '<message>'` then `git push`.
+7. If commit or push hangs (GPG signing/auth blocked on a passphrase with
    no reachable pinentry — skill `git-signing-hang`), kill the hung
    gpg/git processes, report it, and leave the commit for the user. Never
    retry with `--no-gpg-sign`.

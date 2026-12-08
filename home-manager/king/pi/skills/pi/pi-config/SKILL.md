@@ -189,6 +189,13 @@ is never loaded.
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
   concatenate/assemble with a script, instead of one huge `write`.
+- **Per-model `maxTokens` defaults to 16384** (`models` entries in
+  `pi/default.nix` need it explicitly; `contextWindow` alone doesn't raise it).
+  A subagent/delegate whose reply exceeds it dies with max-output truncation —
+  a delegate that "died before making any changes" with no other error is a
+  truncation victim; raise `maxTokens` on the model (the qwen entry sets
+  262144 since the fleet carries two full sessions) and/or instruct the agent
+  to keep messages short.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
   markers can kill a pi turn silently (assistant text stops mid-task, no error).

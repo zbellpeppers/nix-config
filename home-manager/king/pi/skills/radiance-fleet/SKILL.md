@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode'."
 ---
 
 # Radiance fleet config (king)
@@ -123,6 +123,48 @@ result, thinking on/off. Lessons:
   signal; once testing is done remove the override line and reload so the
   engine returns to the bundled template (the running engine keeps the
   test template only until the next reload).
+
+## Memory & VRAM capacity tuning
+
+Source-verified against the radiance repo clone in `/tmp/pi-scratch/radiance`.
+
+- **The startup log's `kv:` line is the capacity signal** — it prints the KV
+  cache as a % of worst case (`max-num-seqs` × `max-model-len` tokens). The
+  request log is a different thing (cache hit rates); don't answer capacity
+  questions from it. Headroom trims and chunk-size changes show up there after
+  reload — verify the % moved (e.g. 88% → 100%).
+- **`gpu-headroom-mib` is 1:1 into the KV cache** (2048→1024 frees ~1 GiB).
+  Caveat: the card also drives the COSMIC desktop — compositor draw eats the
+  margin; stutter under load is the signal to restore headroom.
+- **`max-num-batched-tokens` scales the activation arena near-linearly**
+  (arena size in the startup log; the budget error text says "the arena scales
+  with it"). Lowering 4096→2048 frees ~1 GiB for KV; it costs only cold-prefill
+  TTFT — idle decode is unchanged, and with a warm prefix cache agent workloads
+  barely notice. Raising it costs VRAM 1:1 — user vetoed raising it (VRAM-bound
+  box).
+- **`checkpoint-policy: tip-only` alone saves nothing** when `checkpoint-slots`
+  is set explicitly: the store allocates slots × per-slot bytes in pinned host
+  RAM regardless of policy; the policy only changes retention within the fixed
+  slots. To save RAM, use `checkpoint-slots: auto` or a lower count first.
+  Fewer retained snapshots also slow prefix-resume (source carries a measured
+  regression: 424–521 t/s vs 738–754).
+- **`state-cache-dtype: f16`** halves recurrent-state memory (host RAM, not the
+  i8 KV pool); the plugin must declare `state_f16_ok` or startup is refused.
+  No published loss numbers — the only honest measurement is the built-in KLD
+  harness: `kld-record: DIR` (baseline) then `kld-ref: DIR` + f16; both modes
+  are prefill-only, no serving.
+- **Prefill saturation A/B**: `diagnose: <dir>` + `diagnose-runs: N` runs a
+  fixed prefill sweep instead of serving and reports tokens/s with
+  run-to-run `spread_pct`; add `deterministic: true` for a rigorous A/B. It
+  takes the model off the API for the duration — the user must drive the
+  edit/reload/revert loop.
+- **`prefill-room-gate: on`** admits a prompt only when it fits idle, avoiding
+  mid-prefill preemption → full recompute (matters at `max-num-seqs: 2` with
+  full-length context).
+- **`POST /admin/reload` drains in-flight requests.** If the agent session is
+  running on the model being reloaded, firing it can kill the agent's own turn
+  mid-reply — never fire it mid-turn on that model; hand the command to the
+  user instead.
 
 ## Tool & environment one-offs on king
 
