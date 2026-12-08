@@ -62,11 +62,13 @@ in
       inherit hooks;
     };
 
-    # One hermesHomeFiles key per skill dir (skills are SKILL.md-only today;
-    # revisit if upstream skills grow supporting files).
+    # Install each generated skill to skills/<name>/SKILL.md. hermesHomeFiles
+    # writes STRING values as file content (paths are copied), so readFile the
+    # generated SKILL.md — a bare "${drv}/..." string would write the path
+    # itself as the file content (the old bug: junk files at HERMES_HOME root).
     hermesHomeFiles = builtins.listToAttrs (map (name: {
-      inherit name;
-      value = "${ai-memory-hermes-skills}/${name}/SKILL.md";
+      name = "skills/${name}/SKILL.md";
+      value = builtins.readFile "${ai-memory-hermes-skills}/${name}/SKILL.md";
     }) (builtins.filter (n: builtins.match "ai-memory-.*" n != null) skillNames));
   };
 

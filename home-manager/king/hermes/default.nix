@@ -115,6 +115,16 @@
         memory_enabled = false;
         user_profile_enabled = false;
       };
+      # Repo-managed skills (./skills: nix-config, nix-verify, ...): pinned
+      # into the store via external_dirs, which hermes treats READ-ONLY —
+      # skill_manage creation still lands in ~/.hermes/skills/, so declarative
+      # skills cannot drift. Edit the repo copy + rebuild to change them.
+      # write_approval gates every skill_manage mutation (foreground turns AND
+      # the background review fork) behind /skills pending -> diff -> approve.
+      skills = {
+        external_dirs = [ "${./skills}" ];
+        write_approval = true;
+      };
       # Plugins are opt-in: plugins.enabled is the allow-list, plugins.disabled
       # wins over it. Nix owns these lists — activation replaces the desktop
       # app's runtime toggles. Bundled backends/platforms auto-load regardless.
