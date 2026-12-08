@@ -45,6 +45,29 @@
       gnumake
     ];
 
+    # Advanced Delegation: model_map / profile_routes backends for
+    # delegate_task. Catalog plugin pinned to the sha this hermes release's
+    # plugin-catalog ships; the repo keeps it in a subdirectory, but
+    # extraPlugins wants plugin.yaml + __init__.py at the package root.
+    extraPlugins = [
+      (pkgs.stdenvNoCC.mkDerivation {
+        pname = "advanced-delegation";
+        version = "1.2.0";
+        src = pkgs.fetchFromGitHub {
+          owner = "NousResearch";
+          repo = "hermes-official-plugins";
+          rev = "610da681bc9d1ce86b7ce600ace33d3e614d09c9";
+          hash = "sha256-Jdq7RHXyyBrXOdItVBLtXYbY/okv5hKpddZA2h1Yf8k=";
+        };
+        installPhase = ''
+          runHook preInstall
+          mkdir -p $out
+          cp -r $src/advanced-delegation/. $out/
+          runHook postInstall
+        '';
+      })
+    ];
+
     hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
 
     environmentFiles = [ "/run/agenix/hermes_env" ];
@@ -89,8 +112,10 @@
       # Plugins are opt-in: plugins.enabled is the allow-list, plugins.disabled
       # wins over it. Nix owns these lists — activation replaces the desktop
       # app's runtime toggles. Bundled backends/platforms auto-load regardless.
+      # advanced-delegation installs via extraPlugins above; matched by its
+      # manifest name (flat-tree plugins key on the manifest name:).
       plugins = {
-        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" ];
+        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" ];
         disabled = [ "google" "qqbot" "weixin" ];
       };
     };
