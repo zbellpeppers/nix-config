@@ -20,7 +20,7 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   `extraPackages`, `extraPlugins`, `settings` block)
 - `ai-memory.nix` — lifecycle hooks + generated routing skills (flake input)
 - `mcp.nix` — MCP server declarations for the gateway
-- `skills/` — repo-managed skills (nix-config, nix-verify, hermes-config)
+- `skills/` — repo-managed skills (nix-config, nix-verify, hermes-config, hermes-skills)
 - `docs/SOUL.md` — installed via hermesHomeFiles;
   `docs/hermes-yaml-reference.yml` — vendored full settings-key schema
 
@@ -35,6 +35,13 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
 - Deep-merge recurses only into dicts: a list nix declares (`plugins.enabled`,
   …) REPLACES the on-disk list wholesale, never appends — declared lists are
   re-asserted over desktop-app runtime toggles at every activation.
+- Deep-merge NEVER DELETES: a key nix stops declaring stays in the live file
+  forever (proved with the codebase-memory MCP server, Dec 2026 — removed
+  from hermes/mcp.nix, still spawned-and-failing at every gateway start until
+  hand-deleted). Removing a setting = delete it from nix AND from the live
+  config (backup first; restart hermes afterwards). Hand-deleting such a
+  leftover is the one sanctioned exception to "never hand-edit" — the merge
+  preserves absences, so the deletion survives future activations.
 - Consult `docs/hermes-yaml-reference.yml` before guessing key names (it
   documents e.g. per-model `agent.reasoning_overrides`). Settings whose keys
   contain dots (`reasoning_overrides` entries) have no `hermes config set`
