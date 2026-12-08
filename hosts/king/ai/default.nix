@@ -50,6 +50,7 @@
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
+      RADIANCE_HOME = "/plugins:/opt/radiance/share/radiance";
     };
     devices = [
       "/dev/kfd:/dev/kfd"
@@ -63,6 +64,7 @@
       "/home/zachary/nix-config/hosts/king/ai/radiance/radiance.yaml:/etc/radiance/radiance.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
+      "/home/zachary/Downloads/oot-plugins:/plugins:ro"
     ];
     # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
