@@ -4,8 +4,8 @@
 # Long-term memory: ai-memory over HTTP MCP — the bearer is rendered at
 # connect time from the process environment (${AI_MEMORY_TOKEN}, loaded from
 # the agenix env file), so the token never enters the nix store.
-# Attribution caveat: the token is currently pi's user-scoped aim_ key, so
-# hermes writes land as pi; a dedicated aim_hermes key is a follow-up.
+# Attribution: the aim_ key is zachary's own user-scoped ai-memory account
+# (restricted to his projects by design); hermes reuses it (see ai-memory.nix).
 { inputs, pkgs, ... }:
 {
   imports = [
@@ -32,6 +32,11 @@
     gateway.enable = true; # session hub; unit: hermes-agent
     backend.mode = "dashboard"; # + hermes-backend unit, admin panel on :9119
     backend.port = 9119;
+
+    # Repo cwd: hook payloads carry Path.cwd(), so events resolve
+    # ~/nix-config/.ai-memory.toml (local marker → project pinning +
+    # session-start briefing). Also renders terminal.cwd in config.yaml.
+    workingDirectory = "/home/zachary/nix-config";
 
     # Tools for the gateway unit's curated PATH (it omits nix profiles).
     extraPackages = with pkgs; [
