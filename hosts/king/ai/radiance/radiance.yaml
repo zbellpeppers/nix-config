@@ -14,7 +14,7 @@ server:
   kernels: "libr4d_qwen4moe,libr4d,libavx,ktqi,spechub" # Kernel set for ktq model
 
 memory:
-  gpu-headroom-mib: 2048
+  gpu-headroom-mib: 1024 # 2048 left the KV cache at 88% of the 2x262144 worst case (1.8 sessions); 1024 covers 2
 
 scheduler:
   load-timeout: 60s
