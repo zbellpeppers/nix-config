@@ -11,9 +11,8 @@
 # Auth: the hook CLI reads [auth] bearer_token_file = auth-tokens/default in
 # the data dir. It is an out-of-store symlink to the user-scoped aim_ key
 # (agenix ai_memory_pi_key — the same credential pi's extension uses), so no
-# secret enters the store and key rotation needs no rebuild. Caveat inherited
-# from pi: writes attribute to that key's user until a dedicated aim_hermes
-# key is minted (see mcp.nix's ai-memory entry).
+# secret enters the store and key rotation needs no rebuild. Writes attribute
+# to that key's user (zachary's own account) — by design; hermes and pi share it.
 #
 # `ai-memory setup` does NOT write hermes' hooks itself (its own output says
 # "ai-memory does not write that file") — the hooks: block below is the block
