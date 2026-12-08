@@ -72,9 +72,11 @@
         auto_prune = true;
         retention_days = 90; # only ENDED sessions; open/pinned untouched
       };
-      agent = {
-        disabled_toolsets = [ "web" ]; # no cloud keys here; dead weight
-      };
+      # Toolsets: drop web (no cloud keys), image gen and TTS everywhere.
+      # video (video_analyze) is default-off -> explicit cli pin (what
+      # `hermes tools` writes) layers it on the hermes-cli composite.
+      agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
+      platform_toolsets.cli = [ "hermes-cli" "video" ];
       # Built-in memory stores off — long-term memory is ai-memory via MCP
       # (./ai-memory.nix). Keys: docs/hermes-yaml-reference.yml (memory section).
       memory = {
