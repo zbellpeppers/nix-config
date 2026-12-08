@@ -101,10 +101,14 @@
         enabled = true;
         # Consider a run every 15 min instead of hourly; the idle gate (300 s
         # quiet, activity cancels) still protects interactive use. More ticks
-        # = faster backlog drain of cold-page merges (8 clusters/run cap).
+        # = faster backlog drain of cold-page merges.
         interval_secs = 900;
-        # DBSCAN floors and per-run cap stay at conservative defaults: eps is
-        # the accuracy-vs-compaction dial, deliberately tight upstream.
+        # 16 clusters/run (default 8): runs only fire while the box is idle,
+        # so the wider fan-out costs nothing interactive; the LLM stays polite
+        # via llm_max_background_per_project = 1.
+        max_clusters_per_run = 16;
+        # DBSCAN floors stay at conservative defaults: eps is the
+        # accuracy-vs-compaction dial, deliberately tight upstream.
       };
       llm.dream = {
         provider = "openai-compat";
