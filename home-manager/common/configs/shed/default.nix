@@ -174,6 +174,17 @@
       # starship; shed re-expands PS1 each prompt (no hook needed);
       # -s forwards exit status.
       PS1='$(starship prompt -s "$?") '
+
+      # ai-memory CLI (finalize-session, admin endpoints): the root bearer,
+      # parsed out of the service's EnvironmentFile (owner zachary). Guarded:
+      # other users can't read the file and simply get no token.
+      if [ -r /run/agenix/ai_memory_env ]; then
+        _aim_token=$(sed -n 's/^AI_MEMORY_AUTH_TOKEN=//p' /run/agenix/ai_memory_env | head -n 1)
+        if [ -n "$_aim_token" ]; then
+          export AI_MEMORY_AUTH_TOKEN="$_aim_token"
+        fi
+        unset _aim_token
+      fi
     '';
 
     ## zoxide tracking — LEAVE AT THE END

@@ -56,13 +56,14 @@
       };
       # ai-memory secrets. ai_memory_env is the EnvironmentFile the service
       # reads (systemd parses it as root before setuid): root bearer, recovery
-      # token, token pepper, secure-cookie flag — sealed, root-only. The root
-      # bearer has NO user-readable copy anymore; emergencies go through this
-      # file with sudo. ai_memory_pi_key is the user-scoped aim_ credential
-      # the pi extension symlinks to ~/.local/share/ai-memory/auth-token.
+      # token, token pepper, secure-cookie flag. Owner zachary (0400) so the
+      # user shell can export AI_MEMORY_AUTH_TOKEN for root-tier CLI admin
+      # calls (finalize-session etc.) — systemd reads it as root regardless.
+      # ai_memory_pi_key is the user-scoped aim_ credential the pi extension
+      # symlinks to ~/.local/share/ai-memory/auth-token.
       ai_memory_env = {
         file = ../../../secrets/ai_memory_env.age;
-        owner = "root";
+        owner = "zachary";
         mode = "0400";
       };
       ai_memory_pi_key = {
