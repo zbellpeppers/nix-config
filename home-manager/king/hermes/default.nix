@@ -103,6 +103,12 @@
       # `hermes tools` writes) layers it on the hermes-cli composite.
       agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
       platform_toolsets.cli = [ "hermes-cli" "video" ];
+      # Post-turn self-improvement review: report WHAT it changed (content
+      # previews from the review's tool calls) instead of the generic
+      # "Skill 'x' patched" line. The desktop renders these as persistent
+      # transcript rows (review.summary), not transients.
+      display.memory_notifications = "verbose";
+
       # Built-in memory stores off — long-term memory is ai-memory via MCP
       # (./ai-memory.nix). Keys: docs/hermes-yaml-reference.yml (memory section).
       memory = {
