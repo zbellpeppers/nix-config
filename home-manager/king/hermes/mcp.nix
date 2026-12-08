@@ -14,6 +14,10 @@
     # Long-term memory. \${...} is hermes' connect-time env rendering, NOT
     # Nix interpolation — AI_MEMORY_TOKEN comes from environmentFiles
     # (/run/agenix/hermes_env) in the gateway's process environment.
+    # PARKED (2026-12-08): the sealed token is stale — server answers 401.
+    # /run/agenix/ai_memory_pi_key was verified working (HTTP 200); fix is
+    # re-sealing hermes_env.age with a valid token (pi's or a new
+    # aim_hermes key) once the attribution question is settled.
     ai-memory = {
       url = "http://127.0.0.1:49374/mcp";
       headers.Authorization = "Bearer \${AI_MEMORY_TOKEN}";
