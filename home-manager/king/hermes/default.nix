@@ -92,6 +92,10 @@
     ];
 
     hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
+    # TUI/desktop theme, placed at $HERMES_HOME/skins/dark-kanagawa.yaml and
+    # selected by display.skin in settings below. Restored from the pre-wipe
+    # config (old settings.nix set skin = "dark-kanagawa").
+    hermesHomeFiles."skins/dark-kanagawa.yaml" = ./skins/dark-kanagawa.yaml;
 
     environmentFiles = [ "/run/agenix/hermes_env" ];
 
@@ -126,6 +130,8 @@
       # `hermes tools` writes) layers it on the hermes-cli composite.
       agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
       platform_toolsets.cli = [ "hermes-cli" "video" ];
+      # Theme: skins/dark-kanagawa.yaml (placed via hermesHomeFiles above).
+      display.skin = "dark-kanagawa";
       # Post-turn self-improvement review: report WHAT it changed (content
       # previews from the review's tool calls) instead of the generic
       # "Skill 'x' patched" line. The desktop renders these as persistent
