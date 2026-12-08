@@ -118,6 +118,42 @@
         enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" ];
         disabled = [ "google" "qqbot" "weixin" ];
       };
+      # Model-routes ladder (advanced-delegation model_map backend): one local
+      # model, so routes differ only in reasoning effort — cheap tiers keep
+      # background subagents off the interactive session's GPU queue (radiance
+      # caps at max-num-seqs=2). Cheapest first; `default` serves tasks that
+      # pick no route. Schema: plugin model_map.py ROUTE_FIELDS (name,
+      # description, model + provider|base_url; no named provider here, so
+      # each route targets radiance directly).
+      delegation = {
+        backend = "model_map";
+        backends.model_map = {
+          options = [
+            {
+              name = "fast";
+              description = "Fully specified, verifiable work: renames, reformatting, bulk edits.";
+              base_url = "http://127.0.0.1:8000/v1";
+              model = "qwen";
+              reasoning_effort = "low";
+            }
+            {
+              name = "standard";
+              description = "Specified feature slice or bug fix with tests.";
+              base_url = "http://127.0.0.1:8000/v1";
+              model = "qwen";
+              reasoning_effort = "medium";
+            }
+            {
+              name = "deep";
+              description = "Cross-module work, hard debugging, final review.";
+              base_url = "http://127.0.0.1:8000/v1";
+              model = "qwen";
+              reasoning_effort = "high";
+            }
+          ];
+          default = "standard";
+        };
+      };
     };
   };
 }
