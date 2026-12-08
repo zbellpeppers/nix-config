@@ -26,6 +26,9 @@
             {
               id = "qwen";
               contextWindow = 327680;
+              # Default 16384 truncated long subagent reviews; the fleet now
+              # carries two full sessions, so a large output cap is safe.
+              maxTokens = 262144;
             }
           ];
         };
