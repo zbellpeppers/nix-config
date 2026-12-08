@@ -6,7 +6,7 @@
 # the agenix env file), so the token never enters the nix store.
 # Attribution: the aim_ key is zachary's own user-scoped ai-memory account
 # (restricted to his projects by design); hermes reuses it (see ai-memory.nix).
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, modules, ... }:
 {
   imports = [
     inputs.hermes-agent.homeManagerModules.default
@@ -43,6 +43,8 @@
       ripgrep
       fd
       gnumake
+      # rtk binary the rtk-rewrite plugin shells out to (rtk rewrite).
+      (callPackage modules.rtk { })
     ];
 
     # Advanced Delegation: model_map / profile_routes backends for
@@ -63,6 +65,27 @@
           runHook preInstall
           mkdir -p $out
           cp -r $src/advanced-delegation/. $out/
+          runHook postInstall
+        '';
+      })
+      # rtk-rewrite: pre_tool_call adapter rewriting terminal commands
+      # through `rtk rewrite` (upstream installer: rtk init --agent hermes).
+      # Thin Python shim — all rewrite logic is in the rtk binary, which
+      # rides along via extraPackages. Pinned to the v1.3.0 tag modules/rtk
+      # builds; same tree, so the fetch hash matches that module's src.
+      (pkgs.stdenvNoCC.mkDerivation {
+        pname = "rtk-rewrite";
+        version = "0.1.0"; # plugin manifest version, not the rtk release
+        src = pkgs.fetchFromGitHub {
+          owner = "rtk-ai";
+          repo = "rtk";
+          rev = "b3693b49c56ce2bf8d6529600a8a586345a6f226"; # tag v1.3.0
+          hash = "sha256-xLHs8+kw9hSGbenKBryCSpkLsYB5LseqBpLV/XCyAd0=";
+        };
+        installPhase = ''
+          runHook preInstall
+          mkdir -p $out
+          cp -r $src/hooks/hermes/rtk-rewrite/. $out/
           runHook postInstall
         '';
       })
@@ -128,10 +151,11 @@
       # Plugins are opt-in: plugins.enabled is the allow-list, plugins.disabled
       # wins over it. Nix owns these lists — activation replaces the desktop
       # app's runtime toggles. Bundled backends/platforms auto-load regardless.
-      # advanced-delegation installs via extraPlugins above; matched by its
-      # manifest name (flat-tree plugins key on the manifest name:).
+      # advanced-delegation and rtk-rewrite install via extraPlugins above;
+      # matched by their manifest names (flat-tree plugins key on the
+      # manifest name:).
       plugins = {
-        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" ];
+        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" "rtk-rewrite" ];
         disabled = [ "google" "qqbot" "weixin" ];
       };
       # Model-routes ladder (advanced-delegation model_map backend): one local

@@ -59,7 +59,7 @@ section notes.
 - `king/hermes/default.nix` — hermes-agent (NousResearch) via its flake's HM module (pinned v1.0.0): gateway + dashboard :9119 user services + Electron desktop app, radiance/qwen backend, SOUL.md seed, hygiene settings, CLI via `programs.hermes-agent`.
 - `king/hermes/ai-memory.nix` — ai-memory lifecycle hooks (6 shell-hook events, `hooks_auto_accept`) + routing skills generated at build time from the flake input's `setup --agent hermes`; hook CLI auth via out-of-store symlink to the agenix aim_ key. Server = the system service (:49374), `--no-service`.
 - `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + pi-fleet mirror: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
-- `king/hermes/skills/<name>/SKILL.md` — repo-managed hermes skills (nix-config, nix-verify); loaded READ-ONLY via `skills.external_dirs` (store-pinned, edit repo + rebuild). `skills.write_approval` gates every skill_manage mutation (foreground + background review fork) behind /skills approve.
+- `king/hermes/skills/<name>/SKILL.md` — repo-managed hermes skills (nix-config, nix-verify, hermes-config); loaded READ-ONLY via `skills.external_dirs` (store-pinned, edit repo + rebuild). `skills.write_approval` gates every skill_manage mutation (foreground + background review fork) behind /skills approve.
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4, contextWindow/maxTokens 327680), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup, vendored tokenjuice), ai-memory pi extension generated at build time (`install-hooks` from the flake input, no committed copy), skills import.
 - `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the repo skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — skill catalog (code, home-devices, modules, nix, pi, radiance-fleet); see each SKILL.md frontmatter for triggers.
@@ -83,6 +83,7 @@ section notes.
 - `pi-coding-agent/default.nix` — pi CLI (npm @earendil-works/pi-coding-agent), tracked ahead of nixpkgs.
 - `tokenjuice/default.nix` — tokenjuice output-compaction CLI (npm tarball, bundled dist, zero runtime deps); not in nixpkgs. Companion vendored pi extension: `home-manager/king/pi/tokenjuice/tokenjuice.js`.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web, prebuilt .next tarball).
+- `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs. Feeds hermes' rtk-rewrite plugin (`home-manager/king/hermes/default.nix`: extraPackages + extraPlugins).
 - `update.py` — shared update helper for module packages.
 
 ## overlays

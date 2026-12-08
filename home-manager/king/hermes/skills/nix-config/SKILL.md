@@ -66,6 +66,9 @@ revived — commit 668e45a). Revival procedure:
    Check `ls archive/` first — the config may still be there intact.
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
    the flake's git-snapshot imports then see the files tracked.
+   Truly-deleted variant (no archive copy; e.g. rtk, Dec 2026):
+   `git checkout <retiring-commit>^ -- <path>` restores the file from
+   before the deletion and stages it — then re-wire as below.
 3. Re-wire every removal point, reading the retiring commit's diff for
    the exact lines (`git show <c> -- flake.nix hosts/ ...`): flake input
    in `flake.nix`, HM import (`home-manager/<host>/default.nix`), and in
@@ -160,26 +163,10 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   Before wiring a batch
   of new settings, present a placement plan (target file per change) for
   sign-off — the user wants the tree organized and may relocate items.
-- **hermes-agent config is declarative**: `services.hermes-agent.settings` in
-  `home-manager/king/hermes/default.nix` (freeform attrset; dotted paths like
-  `agent.disabled_toolsets` are fine). At activation the module deep-merges these keys into
-  `~/.hermes/config.yaml` — Nix keys win, runtime keys the nix block never declares are
-  preserved — and hermes runs in managed mode (`.managed` marker), refusing to write the file
-  itself. Never hand-edit the live file. Deep-merge recurses only into dicts: a list nix declares (`plugins.enabled`, …) REPLACES the on-disk list wholesale, never appends — declared lists are re-asserted over desktop-app runtime toggles at every activation. Full key schema: the vendored
-  `home-manager/king/hermes/docs/hermes-yaml-reference.yml` — consult it before guessing key
-  names (it documents e.g. per-model `agent.reasoning_overrides`). Settings whose keys contain
-  dots (`reasoning_overrides` entries) have no `hermes config set` CLI support — the
-  declarative block is the only path. Merge behavior can be verified without activating: run
-  the store's `hermes-config-merge` script (built alongside the generation) over a temp copy of
-  the live `~/.hermes/config.yaml` + the built `hermes-config.yaml` JSON. Find that built JSON by content — `rg -l '<new-key>' /nix/store/*-hermes-config.yaml` — every store path carries an epoch mtime, so `ls -t` finds stale files.
-- **hermesHomeFiles vs home.file for HERMES_HOME files**: `hermesHomeFiles` keys are paths
-  relative to `$HERMES_HOME` (the module creates subdirectories); use path literals for repo
-  files (`"SOUL.md" = ./docs/SOUL.md`). **String values are written as literal file content** —
-  passing an interpolated store path as a string installs a junk file whose content is the path
-  text, not the file. Install files from store derivations (generated skills, etc.) with
-  `home.file."<path-under-HERMES_HOME>".source = "<store path>"`, and verify by reading the
-  installed file back at its target path — an eval/build pass does not catch a wrong install
-  location.
+- **hermes-agent config**: declarative `services.hermes-agent.settings` +
+  managed config-file merge, plugins (`extraPlugins`/`extraPackages`/
+  allow-list) and HERMES_HOME files — all moved to skill `hermes-config`
+  (`home-manager/king/hermes/skills/hermes-config/SKILL.md`), Dec 2026.
 - **Hand-written systemd units — check for an official NixOS option first**
   (user correction: asked to verify a module option existed before
   re-rolling a hand-written unit; `services.scx-loader` did). Query options
