@@ -21,12 +21,6 @@
         owner = "zachary";
         mode = "0400";
       };
-      openclaw_gateway_token = {
-        file = ../../../secrets/openclaw_gateway_token.age;
-        # gateway auth token; the openclaw wrapper reads it as zachary.
-        owner = "zachary";
-        mode = "0400";
-      };
       radiance_oci_env = {
         file = ../../../secrets/radiance_oci_env.age;
         owner = "zachary";

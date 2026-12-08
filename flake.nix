@@ -47,14 +47,7 @@
     # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
 
-    # openclaw: self-hosted AI assistant gateway, trialed alongside pi.
-    # nix-openclaw is its golden-path packaging (HM module + pkgs overlay).
-    # Tracks upstream main; refresh with nix flake lock --update-input nix-openclaw.
-    nix-openclaw = {
-      url = "github:openclaw/nix-openclaw";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
+    # nix-agent: MCP server
 
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
     # locate_option, check, generations) against this flake. Paired with

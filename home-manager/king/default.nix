@@ -8,7 +8,6 @@
     ../common
     ./git
     ./mcp.nix
-    ./openclaw
     ./pi
     ./pi-web
   ]
