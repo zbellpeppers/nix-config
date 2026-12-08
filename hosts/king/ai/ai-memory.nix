@@ -99,10 +99,7 @@
       # another provider if the global LLM settings change.
       dream = {
         enabled = true;
-        # Consider a run every 15 min instead of hourly; the idle gate (300 s
-        # quiet, activity cancels) still protects interactive use. More ticks
-        # = faster backlog drain of cold-page merges.
-        interval_secs = 900;
+        interval_secs = 3600;
         # 16 clusters/run (default 8): runs only fire while the box is idle,
         # so the wider fan-out costs nothing interactive; the LLM stays polite
         # via llm_max_background_per_project = 1.
@@ -125,8 +122,7 @@
       embedding_model = "qwen3-embedding-8b";
       embedding_base_url = "http://127.0.0.1:9931/v1";
       embedding_dim = 4096;
-      embedding_query_prefix =
-        "Instruct: Given a search query, retrieve relevant pages and sessions from long-term memory\nQuery:";
+      embedding_query_prefix = "Instruct: Given a search query, retrieve relevant pages and sessions from long-term memory\nQuery:";
     };
   };
 }
