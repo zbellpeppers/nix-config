@@ -89,6 +89,24 @@
           runHook postInstall
         '';
       })
+      # self-review: pi-style periodic session self-review. post_llm_call
+      # gate (turn interval + user-correction/tool-failure signals) spends
+      # the turn's side_question_token on ctx.fork_session; the reviewer
+      # fork edits the repo skills under ./skills (never skill_manage, never
+      # commits). Replaces the built-in auxiliary.background_review fork,
+      # disabled in settings below. Needs the llm.session_fork capability
+      # grant + fork_tools (plugins.entries below).
+      (pkgs.stdenvNoCC.mkDerivation {
+        pname = "self-review";
+        version = "0.1.0";
+        src = ./plugins/self-review;
+        installPhase = ''
+          runHook preInstall
+          mkdir -p $out
+          cp plugin.yaml __init__.py $out/
+          runHook postInstall
+        '';
+      })
     ];
 
     hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
@@ -137,11 +155,16 @@
       agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
       platform_toolsets.cli = [ "hermes-cli" "video" ];
       display.skin = "dark-kanagawa";
-      # Post-turn self-improvement review: report WHAT it changed (content
-      # previews from the review's tool calls) instead of the generic
-      # "Skill 'x' patched" line. The desktop renders these as persistent
-      # transcript rows (review.summary), not transients.
+      # Memory-save notices (/refine; the built-in background review is off,
+      # see auxiliary below): report WHAT changed (content previews from the
+      # tool calls) instead of the generic "Skill 'x' patched" line. The
+      # desktop renders these as persistent transcript rows (review.summary),
+      # not transients.
       display.memory_notifications = "verbose";
+      # Built-in post-turn review OFF: the self-review plugin (extraPlugins
+      # above) replaces it with a pi-style signal-gated fork that edits repo
+      # skills instead of ~/.hermes state. /refine still works.
+      auxiliary.background_review.enabled = false;
 
       # Built-in memory stores off — long-term memory is ai-memory via MCP
       # (./ai-memory.nix). Keys: docs/hermes-yaml-reference.yml (memory section).
@@ -166,8 +189,15 @@
       # matched by their manifest names (flat-tree plugins key on the
       # manifest name:).
       plugins = {
-        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" "rtk-rewrite" ];
+        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" "rtk-rewrite" "self-review" ];
         disabled = [ "google" "qqbot" "weixin" ];
+        # self-review needs the session-fork lease capability (declared in its
+        # manifest) plus the core tools its reviewer fork may call: repo skill
+        # editing (read/search/patch/write) and `git add -N` via terminal.
+        entries.self-review = {
+          granted_capabilities = [ "llm.session_fork" ];
+          fork_tools = [ "read_file" "search_files" "patch" "write_file" "terminal" ];
+        };
       };
       # Model-routes ladder (advanced-delegation model_map backend): one local
       # model, so routes differ only in reasoning effort — cheap tiers keep
