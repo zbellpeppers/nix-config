@@ -66,6 +66,13 @@
       # lane separation, not a guarantee against the operator.
       auth.new_projects_restricted = true;
 
+      # Server-side idle auto-end: sessions with no activity for 24 h (crashed
+      # harness, closed terminal) get the full SessionEnd effects — summary
+      # page + consolidation job, never a handoff — from the maintenance tick
+      # (every 15 min, ≤25 sessions/tick, active managed runs excluded), so
+      # they stop showing up as still-active in briefings/handoff notices.
+      sessions.idle_end_after_hours = 24;
+
       # LLM consolidation / auto-improve via the local radiance engine
       # (OpenAI-compatible). No api key file: radiance serves loopback with no
       # auth, and the old agenix key file was mode 400 (zachary-only) — the
