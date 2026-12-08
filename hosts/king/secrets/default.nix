@@ -17,7 +17,8 @@
       };
       radiance_api_key = {
         file = ../../../secrets/radiance_api_key.age;
-        # pi reads this via `!cat` in models.json; must be user-owned.
+        # No live consumer since pi's 2026-12-08 retirement (radiance serves
+        # loopback no-auth); mount kept — removal pending user decision.
         owner = "zachary";
         mode = "0400";
       };
@@ -59,8 +60,9 @@
       # token, token pepper, secure-cookie flag. Owner zachary (0400) so the
       # user shell can export AI_MEMORY_AUTH_TOKEN for root-tier CLI admin
       # calls (finalize-session etc.) — systemd reads it as root regardless.
-      # ai_memory_pi_key is the user-scoped aim_ credential the pi extension
-      # symlinks to ~/.local/share/ai-memory/auth-token.
+      # ai_memory_pi_key is the user-scoped aim_ credential hermes' hook CLI
+      # symlinks to ~/.local/share/ai-memory/auth-tokens/default (legacy name:
+      # pi was the original consumer; hermes shares the key).
       ai_memory_env = {
         file = ../../../secrets/ai_memory_env.age;
         owner = "zachary";

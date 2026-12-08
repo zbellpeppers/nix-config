@@ -2,11 +2,10 @@
 # self-maintained ahead of nixpkgs. The published tarball ships a fully
 # esbuild-bundled dist/ with ZERO runtime deps (only Node >= 22), so this is
 # a plain unpack+wrap, not buildNpmPackage.
-# Update: bump version + src hash, then regenerate the vendored pi extension
-# (home-manager/king/pi/tokenjuice/tokenjuice.js):
-#   PI_CODING_AGENT_DIR=$(mktemp -d) nix run .#tokenjuice -- install pi  (or
-#   run the built binary directly), diff the generated file, replace the
-#   vendored copy, re-verify pi loads it (pi -e ... --list-models).
+# Update: bump version + src hash, then build via callPackage against the
+# flake's nixpkgs (pattern: skill modules-registry) → copy got: values back.
+# (The vendored pi extension this CLI generated went to archive/pi/ with pi
+# on 2026-12-08; the CLI itself stays.)
 {
   lib,
   stdenvNoCC,

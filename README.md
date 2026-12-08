@@ -15,7 +15,7 @@ Lets break down each section!
 
 2. **home-manager:** Here we have the shared + host-specific home-manager setups.
    - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.), organized under `common/configs/` (alacritty, helix, starship, shed, yazi, zed, zellij).
-   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `mcp.nix`, `pi`, and — only when `desktop = "plasma"` — the `plasma/` folder.
+   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `hermes`, `mcp.nix`, and — only when `desktop = "plasma"` — the `plasma/` folder.
      Note: this will NOT enable the home-manager commands. You don't run `home-manager switch` to update home-manager — it's managed through `nixos-rebuild` instead. I built two near-identical PCs so I didn't need to delegate a separate section per host.
      **Zed round-trip:** the `conf-to-nix` binary (built from `modules/conf-to-nix/`, installed as a system package) converts a JSON _or_ TOML settings file into valid Nix. If you change a Zed setting in the editor, run the new JSON through it and update `common/configs/zed/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). It takes a path argument, or — run bare — pops a file-picker dialog (kdialog) to select any `.json`/`.toml` file (auto-detecting the format if the extension is missing); with no GUI it falls back to a prompt, then to `~/.config/zed/settings.json`. The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
 
@@ -27,7 +27,7 @@ Lets break down each section!
 4. **modules:** This is where my custom NixOS modules and self-maintained packages live:
    - **`conf-to-nix`** — a small Python tool (built via `buildPythonApplication`) that converts a JSON or TOML settings file (e.g. Zed's `settings.json`) into valid Nix syntax, preserving key order, and auto-detecting the format when the extension is missing. Installed as a system package (see the Zed round-trip note in section 2).
    - **`drm-colortemp`** — a NixOS module + derivation for [drm-colortemp](https://github.com/jjo/drm-colortemp), DRM color temperature for COSMIC. COSMIC doesn't implement `wlr-gamma-control-unstable-v1`, so the daemon watches for VT switches (when the compositor briefly releases DRM master) and re-applies the gamma LUT, keeping a fixed warm temperature persistent across Wayland sessions. Config is written via `environment.etc` and the daemon picks up changes live on `nixos-rebuild switch`.
-      (Earlier modules `goose`, `pi-web`, `dwarftherapist`, `exiled-exchange`, and `scalpel` were moved to `archive/` when those tools left the system.)
+      (Earlier modules `goose`, `pi-web`, `dwarftherapist`, `exiled-exchange`, and `scalpel` were moved to `archive/` when those tools left the system; the pi coding-agent stack — CLI, extensions, skill catalog, and pi-web — followed to `archive/pi/` on 2026-12-08.)
 
 5. **overlays:** This section is for overriding packages when something needs a build fix or a hardening patch. I currently use **one** overlay:
    - **`rust-app-deps.nix`** — adds shared Rust build dependencies for other apps (this also absorbed `path-of-building.nix`, which merged in with the rust dependency fixes).

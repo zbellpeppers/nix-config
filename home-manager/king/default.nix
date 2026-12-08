@@ -9,8 +9,6 @@
     ./git
     ./hermes
     ./mcp.nix
-    ./pi
-    ./pi-web
   ]
   ++ lib.optionals (desktop == "plasma") [
     ./plasma

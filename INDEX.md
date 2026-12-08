@@ -20,8 +20,8 @@ section notes.
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
-- `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input tracks upstream `main`): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), LAN bind 0.0.0.0 behind root-bearer auth (agenix `ai_memory_env`; firewall scopes 49374 to 192.168.5.0/24) + login-gated web UI, radiance qwen LLM consolidation (incl. dream pass) + llama.cpp qwen3-embedding sidecar; pi reaches it via `king/pi/extensions/ai-memory-pi.ts`, generated at build time from the flake input's `install-hooks --agent pi --apply` (bumps regenerate it, no re-vendoring; authenticates with user-scoped aim_ key `ai_memory_pi_key` out-of-store-symlinked to `~/.local/share/ai-memory/auth-token` — root bearer stays sealed in `ai_memory_env`, no user-readable copy), repo scope pinned by root `.ai-memory.toml`.
-- `ai/nix-agent.nix` — nix-agent MCP server (flake input pinned v0.15.0, low-trust): NixOS/HM operations against this flake (build, diff, eval_config, locate_option, check, generations); `programs.nix-agent.flake` pinned to the repo, `privilegedAutomation` deliberately off (activation stays human-only); registered in pi's mcp.json via `/run/current-system/sw/bin/nix-agent`.
+- `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input tracks upstream `main`): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), LAN bind 0.0.0.0 behind root-bearer auth (agenix `ai_memory_env`; firewall scopes 49374 to 192.168.5.0/24) + login-gated web UI, radiance qwen LLM consolidation (incl. dream pass) + llama.cpp qwen3-embedding sidecar; hermes reaches it via generated hooks + routing skills (`king/hermes/ai-memory.nix`, bumps regenerate, no re-vendoring; authenticates with user-scoped aim_ key `ai_memory_pi_key` out-of-store-symlinked to `~/.local/share/ai-memory/auth-tokens/default` — root bearer stays sealed in `ai_memory_env`, no user-readable copy), repo scope pinned by root `.ai-memory.toml`.
+- `ai/nix-agent.nix` — nix-agent MCP server (flake input pinned v0.15.0, low-trust): NixOS/HM operations against this flake (build, diff, eval_config, locate_option, check, generations); `programs.nix-agent.flake` pinned to the repo, `privilegedAutomation` deliberately off (activation stays human-only); registered in hermes' MCP fleet via `/run/current-system/sw/bin/nix-agent`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `radiance.yaml` (live single-model fleet config, bind-mounted into the `radiance` container since 2026-12-07), `rad_fleet.yaml` (legacy multi-model file, no longer mounted), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (linuxPackages_latest).
@@ -53,22 +53,14 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + hermes + mcp (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
-- `king/mcp.nix` — declarative MCP for HM-managed programs (zed); NOTE: pi uses its own hand-maintained `~/.pi/agent/mcp.json` — the two can drift.
+- `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
 - `king/hermes/default.nix` — hermes-agent (NousResearch) via its flake's HM module (pinned v1.0.0): gateway + dashboard :9119 user services + Electron desktop app, radiance/qwen backend, SOUL.md + dark-kanagawa skin seeds, hygiene settings, CLI via `programs.hermes-agent`.
 - `king/hermes/ai-memory.nix` — ai-memory lifecycle hooks (6 shell-hook events, `hooks_auto_accept`) + routing skills generated at build time from the flake input's `setup --agent hermes`; hook CLI auth via out-of-store symlink to the agenix aim_ key. Server = the system service (:49374), `--no-service`.
-- `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + pi-fleet mirror: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
+- `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + MCP fleet: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
 - `king/hermes/skills/<name>/SKILL.md` — repo-managed hermes skills (nix-config, nix-verify, hermes-config, hermes-skills, coding, find-docs, install-plugin, mcp-nixos, radiance-fleet, homelab-ssh, homelab-opnsense, opnsense-nginx-vhosts); loaded READ-ONLY via `skills.external_dirs` (store-pinned, edit repo + rebuild). `skills.write_approval` gates every skill_manage mutation (foreground + background review fork) behind /skills approve.
 - `king/hermes/plugins/self-review/` — repo-managed hermes plugin (extraPlugins + plugins.enabled): pi-style periodic session self-review. post_llm_call watermark gate (user-turn interval + user-correction/tool-failure signals) spends the turn's side_question_token on ctx.fork_session; the reviewer fork edits the repo skills above + INDEX.md directly (never skill_manage, never commits). Replaces the built-in auxiliary.background_review fork (disabled in default.nix); needs plugins.entries.self-review granted_capabilities (llm.session_fork) + fork_tools.
-- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4, contextWindow/maxTokens 327680), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup, vendored tokenjuice), ai-memory pi extension generated at build time (`install-hooks` from the flake input, no committed copy), skills import.
-- `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the repo skill tree (read-only store: edit repo copies).
-- `king/pi/skills/<category>/<name>/SKILL.md` — skill catalog (code, home-devices, modules, nix, pi, radiance-fleet); see each SKILL.md frontmatter for triggers.
-- `king/pi/self-review/index.ts` — self-review nudge extension: periodic reviewer subagent patches/creates skills AND keeps this INDEX.md current.
-- `king/pi/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files).
-- `king/pi/disk-cleanup/index.ts` — scratch-file janitor (`/disk-cleanup`; sweeps `/tmp/pi-scratch` after 24h).
-- `king/pi-web/default.nix` — pi-web HM systemd user service (LAN 0.0.0.0:8504, no auth — trusted network).
-- `king/soul.md` — pi soul/persona file.
 - `king/plasma/default.nix` — plasma HM root: imports plasma-manager + desktop entries.
 - `king/plasma/plasma-manager.nix` — plasma-manager: shortcuts, kwin, panel, workspace rules.
 - `king/plasma/kde-desktop-entries/default.nix` — xdg desktop entries (dbeaver, …).
@@ -80,10 +72,8 @@ section notes.
 - `drm-colortemp/` — fixed DRM color temperature for COSMIC (wlr-gamma workaround); `default.nix` = module, `drm-colortemp.nix` = package. Skill: `drm-colortemp`.
 - `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell). Skill: `dropshade`.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
-- `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's mcp.json (replaced the ad-hoc uv-tool install).
-- `pi-coding-agent/default.nix` — pi CLI (npm @earendil-works/pi-coding-agent), tracked ahead of nixpkgs.
-- `tokenjuice/default.nix` — tokenjuice output-compaction CLI (npm tarball, bundled dist, zero runtime deps); not in nixpkgs. Companion vendored pi extension: `home-manager/king/pi/tokenjuice/tokenjuice.js`.
-- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web, prebuilt .next tarball).
+- `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in hermes' MCP fleet (replaced the ad-hoc uv-tool install).
+- `tokenjuice/default.nix` — tokenjuice output-compaction CLI (npm tarball, bundled dist, zero runtime deps); not in nixpkgs. (Its vendored pi extension went to `archive/pi/` with pi.)
 - `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs. Feeds hermes' rtk-rewrite plugin (`home-manager/king/hermes/default.nix`: extraPackages + extraPlugins).
 - `update.py` — shared update helper for module packages.
 
@@ -102,5 +92,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack, old system modules, exiled-exchange + scalpel). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack [revived], old system modules, exiled-exchange, scalpel, pi coding-agent stack). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.

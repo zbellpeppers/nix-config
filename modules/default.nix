@@ -6,8 +6,6 @@
   drm-colortemp = import ./drm-colortemp;
   helix-trainer = import ./helix-trainer;
   opnsense-mcp-server = import ./opnsense-mcp-server;
-  pi-coding-agent = import ./pi-coding-agent;
-  pi-subagents = import ./pi-subagents;
   rtk = import ./rtk;
   tokenjuice = import ./tokenjuice;
 }

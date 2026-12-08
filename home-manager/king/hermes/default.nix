@@ -1,4 +1,4 @@
-# hermes-agent (NousResearch) — personal agent running alongside pi.
+# hermes-agent (NousResearch) — the box's personal agent.
 # HM module from the hermes-agent flake input: user services, no root.
 # Model: local radiance (OpenAI-compatible; loopback needs no auth).
 # Long-term memory: ai-memory over HTTP MCP — the bearer is rendered at

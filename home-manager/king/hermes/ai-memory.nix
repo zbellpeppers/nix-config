@@ -1,7 +1,6 @@
 # ai-memory for hermes — lifecycle hooks + routing skills, generated from the
-# flake input's own installer at build time (same pattern as the pi extension
-# in ../pi/default.nix: every ai-memory bump regenerates, no manual
-# re-vendoring).
+# flake input's own installer at build time (every ai-memory bump
+# regenerates, no manual re-vendoring).
 #
 # The server is the system service (hosts/king/ai/ai-memory.nix, :49374), so
 # no per-user service: setup runs with --no-service. Its self-check needs the
@@ -10,9 +9,9 @@
 #
 # Auth: the hook CLI reads [auth] bearer_token_file = auth-tokens/default in
 # the data dir. It is an out-of-store symlink to the user-scoped aim_ key
-# (agenix ai_memory_pi_key — the same credential pi's extension uses), so no
-# secret enters the store and key rotation needs no rebuild. Writes attribute
-# to that key's user (zachary's own account) — by design; hermes and pi share it.
+# (agenix ai_memory_pi_key — legacy name; pi was the original consumer), so
+# no secret enters the store and key rotation needs no rebuild. Writes
+# attribute to that key's user (zachary's own account) — by design.
 #
 # `ai-memory setup` does NOT write hermes' hooks itself (its own output says
 # "ai-memory does not write that file") — the hooks: block below is the block
@@ -72,7 +71,7 @@ in
     }) (builtins.filter (n: builtins.match "ai-memory-.*" n != null) skillNames));
   };
 
-  # Hook CLI auth (see header). Mirrors pi's auth-token symlink.
+  # Hook CLI auth (see header).
   home.file.".local/share/ai-memory/auth-tokens/default".source =
     config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
 }

@@ -1,5 +1,4 @@
 # Declarative MCP for home-manager programs.mcp (~/.config/mcp/mcp.json, e.g. zed).
-# NOTE: pi uses its own hand-maintained ~/.pi/agent/mcp.json — these can drift.
 
 {
   lib,

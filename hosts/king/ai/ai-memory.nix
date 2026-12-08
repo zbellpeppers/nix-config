@@ -1,18 +1,14 @@
-# ai-memory — long-term memory for pi (and any future agent on this box).
+# ai-memory — long-term memory for hermes (and any agent on this box).
 #
-# One self-contained Rust binary as a hardened systemd service. It is NOT a
-# pi extension from Nix: pi reaches it through the extension
-# `home-manager/king/pi/extensions/ai-memory-pi.ts` (lifecycle capture + HTTP
-# MCP bridge), which home-manager GENERATES AT BUILD TIME by running
-#
-#   ai-memory install-hooks --agent pi --apply
-#
-# from the flake input's own package — every ai-memory bump regenerates it,
-# no manual re-vendoring. Pi auto-discovers extensions in
-# ~/.pi/agent/extensions/. Binds the LAN (firewall-scoped) behind a root
-# bearer so other harnesses (e.g. the wife's hermes) can reach it; pi itself
-# authenticates with its own user-scoped aim_ key (home-manager/king/pi), so
-# its writes attribute to zachary and root-tier endpoints stay closed to it.
+# One self-contained Rust binary as a hardened systemd service. Hermes
+# reaches it through lifecycle hooks + generated routing skills
+# (home-manager/king/hermes/ai-memory.nix), which home-manager GENERATES AT
+# BUILD TIME from the flake input's own installer — every ai-memory bump
+# regenerates them, no manual re-vendoring. Binds the LAN (firewall-scoped)
+# behind a root bearer so other harnesses can reach it; hermes authenticates
+# with its own user-scoped aim_ key (agenix ai_memory_pi_key →
+# ~/.local/share/ai-memory/auth-tokens/default), so its writes attribute to
+# zachary and root-tier endpoints stay closed to it.
 #
 # Still no cloud: both the LLM (consolidation) and the embedder point at this
 # box's own AI stack — radiance vLLM + the llama.cpp embedding sidecar.
@@ -35,8 +31,9 @@
     # firewall scopes 49374 to 192.168.5.0/24 (hosts/king/network). A root
     # bearer is mandatory for any non-loopback bind (module assertion) — the
     # service reads it from agenix ai_memory_env, sealed root-only (emergencies
-    # via sudo). pi authenticates with a user-scoped aim_ key (agenix
-    # ai_memory_pi_key → ~/.local/share/ai-memory/auth-token).
+    # via sudo). hermes authenticates with a user-scoped aim_ key (agenix
+    # ai_memory_pi_key → ~/.local/share/ai-memory/auth-tokens/default; legacy
+    # name — pi was the original consumer).
     bind = "0.0.0.0";
     ageSecret = "ai_memory_env";
     # Built-in web UI at /web (also mounts /api/v1), now login-gated by the
@@ -49,7 +46,7 @@
       log_level = "info";
 
       # DNS-rebinding defence. Setting this REPLACES the loopback-only Rust
-      # default, so loopback stays in the list (pi + local curl) alongside the
+      # default, so loopback stays in the list (hermes + local curl) alongside the
       # public vhost and king's LAN IP for direct :49374 access.
       allowed_hosts = [
         "localhost"

@@ -41,7 +41,8 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
-    # ai-memory: long-term memory server for pi (lifecycle capture + MCP bridge).
+    # ai-memory: long-term memory server for the box's agents (hermes hooks +
+    # routing skills; pi consumed it until its 2026-12 retirement).
     # Tracks upstream main (unpinned 2026-12); refresh with nix flake lock
     # --update-input ai-memory. No nixpkgs.follows — ai-memory pins its own
     # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).

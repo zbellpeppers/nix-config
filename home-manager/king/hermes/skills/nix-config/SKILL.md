@@ -11,7 +11,7 @@ Any time you edit, debug, or validate anything under `~/nix-config` — the repo
 
 Personal flake monorepo at `~/nix-config`.
 
-> Provenance: adapted 2026-12-08 from the pi copy (`home-manager/king/pi/skills/nix/nix-config/SKILL.md`). Capability-dependent claims (sudo paths, skill references) verified against the live Hermes session; pi-tree skills referenced below are not installed here.
+> Provenance: adapted 2026-12-08 from the pi copy (`archive/pi/home-manager/king/pi/skills/nix/nix-config/SKILL.md` — pi retired 2026-12-08). Capability-dependent claims (sudo paths, skill references) verified against the live Hermes session; archived pi-tree skills referenced below are not installed here.
 
 **Nix:** this box runs **Nix** as its Nix implementation. Every `nix`/`nix-*` command on this system resolves to Nix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged.
 
@@ -106,7 +106,10 @@ hard way:
 Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 
 1. `git mv modules/<name> archive/<name>` — history preserved as a rename.
-   Move the module's pi skill too (e.g. to `archive/<name>/pi-skill/`).
+   (The pi stack retired 2026-12-08 as one umbrella: `archive/pi/` with
+   mirrored subpaths — `home-manager/king/{pi,pi-web}` + `modules/*` — plus a
+   README.md revival map; `git add -f` the README since `archive/` is
+   gitignored.)
 2. Unwire every reference — find them with
    `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
    entry, `callPackage` lines in the host file (e.g.
@@ -116,10 +119,10 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
    `git add archive/` fails ("paths are ignored"); the `git mv` renames are
    already staged, so just `git add` the *modified* files (use `-f` only for
    genuinely new files under `archive/`).
-4. A pi skill's `~/.agents/skills/<name>` symlink dangles until the
-   next `./rebuild.sh` (the pi skills module `readDir`s the tree) — it disappears
-   on its own; don't hand-fix the live dir. Hermes skills (`~/.hermes/skills/`)
-   are manual copies — delete the Hermes copy when archiving.
+4. Hermes skills (`~/.hermes/skills/`) are manual copies — delete the
+   Hermes copy when archiving. (The old pi `~/.agents/skills/*` symlink
+   mechanism retired with pi on 2026-12-08; HM removes any leftover
+   symlinks on the next switch.)
 
 ## Rebuilds
 
@@ -142,12 +145,12 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   message, then runs `git add . && git commit && git push` — check `git status` before
   recommending it: unrelated churn (exclusion list below) rides along in that commit; commit
   or stash it first.
-- Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
+- Commits: the commit flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
-  machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`,
-  `.pi/` bg-job logs). Commit-flow skills live in the pi tree, not installed here:
-  `home-manager/king/pi/skills/pi/generate-git-commit` and
-  `home-manager/king/pi/skills/nix/git-signing-hang` (kill+report on a
+  machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`).
+  Commit-flow skills live in the archive (pi retired 2026-12-08), not installed here:
+  `archive/pi/home-manager/king/pi/skills/pi/generate-git-commit` and
+  `archive/pi/home-manager/king/pi/skills/nix/git-signing-hang` (kill+report on a
   GPG-pinentry hang; never `--no-gpg-sign`).
 
 ## Conventions
@@ -174,7 +177,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 - **Hand-written systemd units — check for an official NixOS option first**
   (user correction: asked to verify a module option existed before
   re-rolling a hand-written unit; `services.scx-loader` did). Query options
-  via the nixos MCP tools (`mcp__nixos__*`; pi-tree skill `nix/mcp-nixos`) or the
+  via the nixos MCP tools (`mcp__nixos__*`; skill `mcp-nixos`) or the
   option manual before writing a custom `systemd.services.*` entry.
 - **Hand-written systemd units**: unit directives live under `serviceConfig`
   (`ConditionPathExists`, `Restart`, …) — there is no top-level
@@ -206,7 +209,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (pi-tree skill `shell-scripting` at `home-manager/king/pi/skills/code/shell-scripting`, pitfall 20).
+- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (archived pi skill `shell-scripting` at `archive/pi/home-manager/king/pi/skills/code/shell-scripting`, pitfall 20).
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
@@ -227,7 +230,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 - **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); use the setuid wrapper `/run/wrappers/bin/sudo` — but in NoNewPrivs sessions (Hermes desktop) sudo cannot escalate at all: use rootless `agent-nix-rebuild build` and hand root work to the user (skill `nix-verify`).
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
-- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
+- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (shed, tokenjuice, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
 
 ## Validation
 

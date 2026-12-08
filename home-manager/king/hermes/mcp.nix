@@ -1,13 +1,11 @@
 # Declarative MCP servers for the hermes gateway — merged into config.yaml's
 # mcp_servers by the hermes-agent HM module (services.hermes-agent.mcpServers).
 #
-# Mirrors the pi fleet's mcp.json (../pi/default.nix); the two can drift.
-# Schema differences from pi:
-# - pi's exposure/toolExposure has no hermes equivalent; rarely-needed tools
-#   are hidden with tools.exclude instead.
-# - pi's `!cmd` secret prefix has no hermes equivalent; agenix secrets are
-#   read at spawn time by the wrapper scripts below, so no secret enters
-#   the nix store or config.yaml.
+# The box's MCP fleet (pi's hand-maintained mcp.json was retired to
+# archive/pi/ on 2026-12-08). Schema notes:
+# - rarely-needed tools are hidden with tools.exclude.
+# - agenix secrets are read at spawn time by the wrapper scripts below, so
+#   no secret enters the nix store or config.yaml.
 { lib, pkgs, modules, ... }:
 {
   services.hermes-agent.mcpServers = {
