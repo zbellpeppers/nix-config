@@ -70,6 +70,12 @@
       agent = {
         disabled_toolsets = [ "web" ]; # no cloud keys here; dead weight
       };
+      # Built-in memory stores off — long-term memory is ai-memory via MCP
+      # (./ai-memory.nix). Keys: docs/hermes-yaml-reference.yml (memory section).
+      memory = {
+        memory_enabled = false;
+        user_profile_enabled = false;
+      };
     };
   };
 }
