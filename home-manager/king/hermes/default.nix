@@ -11,7 +11,12 @@
   imports = [ inputs.hermes-agent.homeManagerModules.default ];
 
   # CLI on PATH (+ HERMES_HOME for the interactive session).
-  programs.hermes-agent.enable = true;
+  programs.hermes-agent = {
+    enable = true;
+    # Electron desktop app + launcher; without a sessionTokenFile it runs
+    # its own backend against the shared HERMES_HOME.
+    desktop.enable = true;
+  };
 
   services.hermes-agent = {
     enable = true;
@@ -24,6 +29,15 @@
     backend.mode = "dashboard"; # + hermes-backend unit, admin panel on :9119
     backend.port = 9119;
 
+    # Tools for the gateway unit's curated PATH (it omits nix profiles).
+    extraPackages = with pkgs; [
+      ripgrep
+      fd
+      gnumake
+    ];
+
+    hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
+
     environmentFiles = [ "/run/agenix/hermes_env" ];
 
     settings = {
@@ -34,10 +48,18 @@
       # keep auxiliary/compression LLM calls on radiance too (the default
       # summary model would reach for OpenRouter, which has no key here).
       compression.summary_model = "qwen";
-      webapp = {
-        enabled = true;
-        host = "127.0.0.1";
-        port = 9120;
+      webapp.enabled = false; # desktop app replaces the browser webapp
+      updates.check = false; # declarative box: no self-update checks
+      telemetry.shared_metrics = {
+        enabled = false;
+        send = false;
+      };
+      sessions = {
+        auto_prune = true;
+        retention_days = 90; # only ENDED sessions; open/pinned untouched
+      };
+      agent = {
+        disabled_toolsets = [ "web" ]; # no cloud keys here; dead weight
       };
     };
 
