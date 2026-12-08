@@ -41,7 +41,9 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   hand-deleted). Removing a setting = delete it from nix AND from the live
   config (backup first; restart hermes afterwards). Hand-deleting such a
   leftover is the one sanctioned exception to "never hand-edit" — the merge
-  preserves absences, so the deletion survives future activations.
+  preserves absences, so the deletion survives future activations. (`hermes
+  mcp remove <name>` prints "✓ Removed" but cannot save in managed mode —
+  verify with grep, never trust that success line.)
 - Consult `docs/hermes-yaml-reference.yml` before guessing key names (it
   documents e.g. per-model `agent.reasoning_overrides`). Settings whose keys
   contain dots (`reasoning_overrides` entries) have no `hermes config set`
