@@ -14,8 +14,6 @@
     # Long-term memory. \${...} is hermes' connect-time env rendering, NOT
     # Nix interpolation — AI_MEMORY_TOKEN comes from environmentFiles
     # (/run/agenix/hermes_env) in the gateway's process environment.
-    # Token re-sealed 2026-12-08 from ai_memory_pi_key (the previous one
-    # 401'd); takes effect after system activation + gateway restart.
     ai-memory = {
       url = "http://127.0.0.1:49374/mcp";
       headers.Authorization = "Bearer \${AI_MEMORY_TOKEN}";
@@ -68,7 +66,7 @@
         opnsense-mcp = pkgs.writeShellScript "opnsense-mcp" ''
           # API rides the web server on :8443; self-signed cert
           export OPNSENSE_URL="https://192.168.5.1:8443/api"
-          # read-only; vhost migration finished 2026-12-07
+          # read-only
           export OPNSENSE_ALLOW_WRITES=false
           export OPNSENSE_VERIFY_SSL=false
           while IFS='=' read -r key value || [ -n "$key" ]; do
