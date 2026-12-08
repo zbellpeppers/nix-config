@@ -8,7 +8,10 @@
 # hermes writes land as pi; a dedicated aim_hermes key is a follow-up.
 { inputs, pkgs, ... }:
 {
-  imports = [ inputs.hermes-agent.homeManagerModules.default ];
+  imports = [
+    inputs.hermes-agent.homeManagerModules.default
+    ./mcp.nix # MCP server declarations
+  ];
 
   # CLI on PATH (+ HERMES_HOME for the interactive session).
   programs.hermes-agent = {
@@ -61,12 +64,6 @@
       agent = {
         disabled_toolsets = [ "web" ]; # no cloud keys here; dead weight
       };
-    };
-
-    mcpServers.ai-memory = {
-      url = "http://127.0.0.1:49374/mcp";
-      # \${...} is hermes' connect-time env rendering, NOT Nix interpolation.
-      headers.Authorization = "Bearer \${AI_MEMORY_TOKEN}";
     };
   };
 }
