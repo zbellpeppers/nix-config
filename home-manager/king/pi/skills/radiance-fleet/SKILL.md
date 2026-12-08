@@ -97,15 +97,14 @@ result, thinking on/off. Lessons:
   macros resolving variables `set` later in the template, the `boolean` test,
   and the `items` filter. Strip `{%- generation -%}`/`{%- endgeneration -%}`
   tags in the harness (they only carry loss-mask semantics, not text).
-- **Don't leave a test template wired into a production model.** A
-  model's `override-chat-template` pointing at an experimental jinja file
-  made `/v1/chat/completions` reject that model (user-observed; the
-  qwen/qwen4 entries carried `override-chat-template: /
-  chat-templates/qwen4_new.jinja` and were reverted by deleting the key,
-  falling back to the model's bundled template). When a radiance model
-  misbehaves after a fleet edit, check `override-chat-template` on its
-  entry first; test candidate templates on a scratch entry, and remove the
-  override as soon as it misbehaves.
+- **`override-chat-template` on a production entry is fine.** An earlier
+  theory blamed an experimental override for `/v1/chat/completions`
+  rejecting qwen; thorough testing (user correction, confirmed) showed the
+  **base model** was the problem, not the template. Don't strip overrides
+  as a reflex fix. Still wire candidate templates through a scratch entry
+  first, and when a model misbehaves after a fleet edit, check the entry's
+  `override-chat-template` — but suspect the container/base model before
+  the jinja.
 - **Custom template kwargs ride inside `chat_template_kwargs`, never at
   top level.** Top-level unknown request fields are silently dropped by
   radiance's request parser — only `reasoning_effort`/`reasoning`/`thinking`
