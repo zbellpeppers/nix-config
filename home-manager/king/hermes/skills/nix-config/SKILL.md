@@ -238,6 +238,31 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
 
+## Reviewing & managing skills (self-improvement)
+
+The post-turn self-improvement review fork inherits this repo's SOUL.md and
+may want to save or update skills. Rules it (and you) must follow:
+
+- **Repo-managed skills are READ-ONLY.** Skills under
+  `home-manager/king/hermes/skills/` load via `skills.external_dirs`
+  (store-pinned, read-only). `skill_manage` patches against them fail —
+  never edit them in place. A skill improvement is a repo change: edit the
+  SKILL.md, keep `INDEX.md` current, commit; the user activates.
+- **Runtime skill changes are approval-gated.** `skills.write_approval`
+  stages every `skill_manage` mutation — foreground turns and the review
+  fork alike — behind `/skills pending` → `/skills diff <id>` →
+  `/skills approve|reject <id>`. Nothing applies silently; don't route
+  around the gate.
+- **Don't shadow repo skills.** A profile-local copy in `~/.hermes/skills/`
+  that duplicates a repo skill can mask repo edits. Keep one source of
+  truth: the repo. To add a skill, create
+  `home-manager/king/hermes/skills/<name>/SKILL.md` (dir with SKILL.md =
+  skill; dir without = category) — it loads via `external_dirs` after a
+  rebuild.
+- **Generated skills are build artifacts.** `ai-memory-*` skills are
+  installed by `ai-memory.nix` from the flake input — never hand-edit the
+  installed copy; change the input or the generation.
+
 ## Validation
 
 Validate config changes with rootless `agent-nix-rebuild build` (full toplevel closure + nvd diff; no sudo needed), starting with the eval smoke test. `test`/`dry-activate` need root — in NoNewPrivs sessions (Hermes desktop) they are human-only; hand them to the user. Decision table: skill `nix-verify`.
