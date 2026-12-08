@@ -15,6 +15,7 @@ retiring commit's diff for the exact lines):
     git mv archive/pi/modules/pi-coding-agent  modules/pi-coding-agent
     git mv archive/pi/modules/pi-subagents     modules/pi-subagents
     git mv archive/pi/modules/pi-web           modules/pi-web
+    git mv archive/pi/modules/tokenjuice       modules/tokenjuice
 
 Wiring points removed at retirement:
 
@@ -31,12 +32,17 @@ Notes:
   generated hooks (`home-manager/king/hermes/ai-memory.nix`).
 - The `ai_memory_pi_key` agenix secret (user-scoped aim_) is shared —
   legacy name; hermes still uses it (`auth-tokens/default` symlink).
-- `radiance_api_key` mount: pi was its only consumer; left mounted
-  pending a removal decision (asked 2026-12-08).
+- The `radiance_api_key` mount was removed 2026-12-08 (pi was its only
+  consumer; radiance serves loopback no-auth). The `.age` file and its
+  `secrets/secrets.nix` recipient entry are kept for revival.
 - The pi skill catalog (28 SKILL.md files) lives here; hermes' adapted
   copies are at `home-manager/king/hermes/skills/`.
-- tokenjuice CLI (system package) stays; only its vendored pi extension
-  (`tokenjuice/tokenjuice.js`) went with the tree.
+- tokenjuice CLI was shelved 2026-12-08 too — rtk-rewrite won the
+  one-slot token-cost decision (first-party hermes plugin, already
+  enabled). Revival: `git mv archive/pi/modules/tokenjuice
+  modules/tokenjuice` + re-add to `modules/default.nix` registry +
+  `hosts/king/ai/default.nix` systemPackages. Its vendored pi
+  extension rides with the pi tree above.
 - Runtime-state backup: `~/Desktop/All/pi-runtime-backup-2026-12-08.tar.zst`.
 
 Retired 2026-12-08 with user approval ("Lets go ahead and shelf pi").

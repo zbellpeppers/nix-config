@@ -4,8 +4,11 @@
 # a plain unpack+wrap, not buildNpmPackage.
 # Update: bump version + src hash, then build via callPackage against the
 # flake's nixpkgs (pattern: skill modules-registry) → copy got: values back.
-# (The vendored pi extension this CLI generated went to archive/pi/ with pi
-# on 2026-12-08; the CLI itself stays.)
+# (2026-12-08: shelved — rtk-rewrite won the one-slot token-cost decision
+# for hermes. The vendored pi extension went to
+# archive/pi/home-manager/king/pi/tokenjuice/ with pi. Revival: git mv back
+# to modules/tokenjuice + modules/default.nix registry + ai/default.nix
+# systemPackages.)
 {
   lib,
   stdenvNoCC,

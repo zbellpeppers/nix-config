@@ -7,5 +7,4 @@
   helix-trainer = import ./helix-trainer;
   opnsense-mcp-server = import ./opnsense-mcp-server;
   rtk = import ./rtk;
-  tokenjuice = import ./tokenjuice;
 }

@@ -30,7 +30,6 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
-    (pkgs.callPackage modules.tokenjuice { }) # self-maintained: ahead of nixpkgs (not packaged)
     (pkgs.callPackage modules.rtk { }) # self-maintained: tracks upstream (1.3.0) ahead of nixpkgs
 
     graphviz # network/ER/state diagrams (dot -> svg/png)

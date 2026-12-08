@@ -73,8 +73,7 @@ section notes.
 - `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell). Skill: `dropshade`.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in hermes' MCP fleet (replaced the ad-hoc uv-tool install).
-- `tokenjuice/default.nix` — tokenjuice output-compaction CLI (npm tarball, bundled dist, zero runtime deps); not in nixpkgs. (Its vendored pi extension went to `archive/pi/` with pi.)
-- `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs. Feeds hermes' rtk-rewrite plugin (`home-manager/king/hermes/default.nix`: extraPackages + extraPlugins).
+- `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs. Feeds hermes' rtk-rewrite plugin (`home-manager/king/hermes/default.nix`: extraPackages + extraPlugins). Won the one-slot token-cost decision 2026-12-08 (tokenjuice shelved — see `archive/pi/README.md`).
 - `update.py` — shared update helper for module packages.
 
 ## overlays

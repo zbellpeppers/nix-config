@@ -15,13 +15,6 @@
         owner = "zachary";
         mode = "0400";
       };
-      radiance_api_key = {
-        file = ../../../secrets/radiance_api_key.age;
-        # No live consumer since pi's 2026-12-08 retirement (radiance serves
-        # loopback no-auth); mount kept — removal pending user decision.
-        owner = "zachary";
-        mode = "0400";
-      };
       radiance_oci_env = {
         file = ../../../secrets/radiance_oci_env.age;
         owner = "zachary";
