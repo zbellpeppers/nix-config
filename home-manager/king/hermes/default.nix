@@ -10,6 +10,7 @@
 {
   imports = [
     inputs.hermes-agent.homeManagerModules.default
+    ./ai-memory.nix # lifecycle hooks + routing skills from the ai-memory flake input
     ./mcp.nix # MCP server declarations
   ];
 

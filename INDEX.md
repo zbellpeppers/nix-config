@@ -57,6 +57,7 @@ section notes.
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed); NOTE: pi uses its own hand-maintained `~/.pi/agent/mcp.json` — the two can drift.
 - `king/hermes/default.nix` — hermes-agent (NousResearch) via its flake's HM module (pinned v1.0.0): gateway + dashboard :9119 user services + Electron desktop app, radiance/qwen backend, SOUL.md seed, hygiene settings, CLI via `programs.hermes-agent`.
+- `king/hermes/ai-memory.nix` — ai-memory lifecycle hooks (6 shell-hook events, `hooks_auto_accept`) + routing skills generated at build time from the flake input's `setup --agent hermes`; hook CLI auth via out-of-store symlink to the agenix aim_ key. Server = the system service (:49374), `--no-service`.
 - `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + pi-fleet mirror: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen/qwen4, contextWindow/maxTokens 327680), settings, in-repo extensions (self-review, git-commit-nudge, disk-cleanup, vendored tokenjuice), ai-memory pi extension generated at build time (`install-hooks` from the flake input, no committed copy), skills import.
 - `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the repo skill tree (read-only store: edit repo copies).
