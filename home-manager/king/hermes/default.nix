@@ -6,7 +6,7 @@
 # the agenix env file), so the token never enters the nix store.
 # Attribution caveat: the token is currently pi's user-scoped aim_ key, so
 # hermes writes land as pi; a dedicated aim_hermes key is a follow-up.
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [ inputs.hermes-agent.homeManagerModules.default ];
 
@@ -15,6 +15,11 @@
 
   services.hermes-agent = {
     enable = true;
+    # The flake never passes `version` to the package (it defaults to
+    # "0.0.0"), so pin the release version explicitly.
+    package = inputs.hermes-agent.packages.${pkgs.system}.default.override {
+      version = "1.0.0";
+    };
     gateway.enable = true; # session hub; unit: hermes-agent
     backend.mode = "dashboard"; # + hermes-backend unit, admin panel on :9119
     backend.port = 9119;
