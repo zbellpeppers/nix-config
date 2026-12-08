@@ -56,7 +56,12 @@
       };
       # keep auxiliary/compression LLM calls on radiance too (the default
       # summary model would reach for OpenRouter, which has no key here).
-      compression.summary_model = "qwen";
+      # threshold 0.8: compact at 80% of the window (default 0.50; also
+      # overrides the 0.75 floor for sub-512K windows).
+      compression = {
+        summary_model = "qwen";
+        threshold = 0.8;
+      };
       webapp.enabled = false; # desktop app replaces the browser webapp
       updates.check = false; # declarative box: no self-update checks
       telemetry.shared_metrics = {
