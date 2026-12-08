@@ -104,9 +104,19 @@ in
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
       plugins = {
-        # Config-loaded plugins need an allow entry to register hooks;
-        # allowing loads it, it does not make it "trusted" (fine: we generate it).
-        allow = [ "ai-memory" ];
+        # Non-empty allowlist restricts loading to these ids (memory-core is
+        # exempt as the selected memory plugin). Anything not listed stays
+        # unloaded even if its entry below is enabled.
+        allow = [
+          "ai-memory"
+          "browser"
+          "deep-research"
+          "document-extract"
+          "llm-task"
+          "skill-workshop"
+          "web-readability"
+          "advisor"
+        ];
         load.paths = [ "${aiMemoryOpenclawPlugin}" ];
         entries.ai-memory = {
           enabled = true;
@@ -114,6 +124,19 @@ in
           # conversation-read access for non-bundled plugins.
           hooks.allowConversationAccess = true;
         };
+        # Stock bundled plugins, enabled by id (no packaging needed).
+        entries.browser.enabled = true;
+        entries.deep-research.enabled = true;
+        entries.document-extract.enabled = true;
+        entries.llm-task.enabled = true;
+        entries.skill-workshop = {
+          enabled = true;
+          # Background learning saves drafts only; review with /learn drafts
+          # and promote keepers into the declarative skills config.
+          config.autonomous.mode = "propose";
+        };
+        entries.web-readability.enabled = true;
+        entries.advisor.enabled = true;
       };
 
       # Memory tools (memory_query, memory_handoff_*, ...) through the stdio
