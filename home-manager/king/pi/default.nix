@@ -25,7 +25,7 @@
           models = [
             {
               id = "qwen";
-              contextWindow = 327680;
+              contextWindow = 262144; # radiance max-model-len; 327680 overstated it
               # Default 16384 truncated long subagent reviews; the fleet now
               # carries two full sessions, so a large output cap is safe.
               maxTokens = 262144;
