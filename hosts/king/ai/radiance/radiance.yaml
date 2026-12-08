@@ -20,35 +20,15 @@ scheduler:
   load-timeout: 60s
 
 models:
-  # qwen:
-  #   model: /models/qwen4-gostar-iq5r-mtp.rad
-  #   override-chat-template: /chat-templates/qwen4_testing.jinja
-  #   tp: 1 # one R9700; tp-wire/p2p moot, dropped
-  #   ngram-placement: disk
-  #   kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
-  #   max-model-len: 262144
-  #   max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
-  #   max-num-batched-tokens: 2048 # Necessary for context size
-  #   num-speculative-tokens: 6
-  #   draft-window: fixed
-  #   draft-depth: adaptive
-  #   draft-depth-load: on
-  #   draft-coupling: on
-  #   prefix-cache-mib: 8192
-  #   prefix-resume: nearest
-  #   checkpoint-slots: 32
-  #   mm-max-patches: 0
-
   qwen:
-    model: /models/qwen4-ktq-m464-df2.rad
+    model: /models/qwen4-stilldead-iq4r-v4-df2.rad
     override-chat-template: /chat-templates/qwen4_testing.jinja
     tp: 1
-    max-model-len: 262144 # reduce to 262144 on single 32 GiB GPU (65536 for m594 TP1)
-    max-num-batched-tokens: 4096 # do not raise: VRAM-bound, headroom already tight
-    prefill-room-gate: on
-    max-num-seqs: 2
-    kv-cache-dtype: i8
     ngram-placement: ram
+    kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
+    max-model-len: 262144
+    max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
+    max-num-batched-tokens: 4096 # Necessary for context size
     num-speculative-tokens: 7
     draft-short-from: 4
     draft-coupling: on
@@ -59,3 +39,24 @@ models:
     prefix-resume: nearest
     checkpoint-slots: 32
     mm-max-patches: 0
+
+  # qwen:
+  #   model: /models/qwen4-ktq-m464-df2.rad
+  #   override-chat-template: /chat-templates/qwen4_testing.jinja
+  #   tp: 1
+  #   max-model-len: 262144 # reduce to 262144 on single 32 GiB GPU (65536 for m594 TP1)
+  #   max-num-batched-tokens: 4096 # do not raise: VRAM-bound, headroom already tight
+  #   prefill-room-gate: on
+  #   max-num-seqs: 2
+  #   kv-cache-dtype: i8
+  #   ngram-placement: ram
+  #   num-speculative-tokens: 7
+  #   draft-short-from: 4
+  #   draft-coupling: on
+  #   draft-verify: traversal
+  #   draft-window: adaptive
+  #   draft-depth0: on
+  #   prefix-cache-mib: 8192
+  #   prefix-resume: nearest
+  #   checkpoint-slots: 32
+  #   mm-max-patches: 0
