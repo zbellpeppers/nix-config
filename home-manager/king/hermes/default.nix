@@ -101,6 +101,10 @@
       model = {
         base_url = "http://127.0.0.1:8000/v1";
         default = "qwen";
+        # Pin radiance's real window (radiance.yaml max-model-len; the live probe
+        # reads it from /v1/models but is 3s-capped and falls back on a miss).
+        # NOT model_overrides: that's keyed by model.provider, unset here.
+        context_length = 327680;
       };
       # keep auxiliary/compression LLM calls on radiance too (the default
       # summary model would reach for OpenRouter, which has no key here).
@@ -112,6 +116,10 @@
       };
       webapp.enabled = false; # desktop app replaces the browser webapp
       updates.check = false; # declarative box: no self-update checks
+      # Declarative box: nothing installs or fetches at runtime outside the store.
+      model_catalog.enabled = false; # model picker lists from the in-repo snapshot
+      security.allow_lazy_installs = false; # no PyPI lazy-installs of backend extras
+      lsp.install_strategy = "manual"; # language servers from PATH only, never npm-installed
       telemetry.shared_metrics = {
         enabled = false;
         send = false;
