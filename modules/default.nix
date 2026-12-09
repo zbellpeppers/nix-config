@@ -1,6 +1,6 @@
 # Central registry for the self-maintained modules in this directory.
 # Each key -> the subdirectory's default.nix, exposed as `modules` via
-# specialArgs; reference it as modules.<name>. See skill `modules-registry`.
+# specialArgs; reference it as modules.<name>. See `modules/README.md`.
 {
   conf-to-nix = import ./conf-to-nix;
   drm-colortemp = import ./drm-colortemp;

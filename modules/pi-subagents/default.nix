@@ -2,7 +2,7 @@
 # multi-agent workflows (npm: pi-subagents). Self-maintained so the king
 # delivery fix (defer subagent completion wakes while the parent is mid-run —
 # see defer-wake-while-busy.mjs) applies at every build and survives
-# reinstalls. Pattern: skill `modules-registry`.
+# reinstalls. Pattern: `modules/README.md`.
 #
 # Update: bump version → src hash → npmDepsHash "" → build (fill got values).
 # Watch: the patch script locates createParentWake by content in the rollup

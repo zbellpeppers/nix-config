@@ -1,6 +1,6 @@
 # dropshade (https://github.com/samuelba/dropshade) — drop-down terminal for
 # COSMIC (wlr-layer-shell); opening it once from the launcher registers F12.
-# See skill `dropshade` for update steps and RUNPATH/Cargo.lock pitfalls.
+# See `modules/README.md` for update steps and RUNPATH/Cargo.lock pitfalls.
 {
   lib,
   fetchFromGitHub,

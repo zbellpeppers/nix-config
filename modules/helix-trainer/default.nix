@@ -1,6 +1,6 @@
 # helix-trainer — TUI drilling Helix keybindings (FSRS). Not in nixpkgs.
 # Build quirks (edition 2024, helix-tag languages.toml, RUSTONIG_SYSTEM_LIBONIG,
-# alsa/oniguruma belong in buildInputs): see skill modules-registry.
+# alsa/oniguruma belong in buildInputs): see `modules/README.md`.
 # Update: bump version+rev, recompute hash+cargoHash; check if helix tag moved.
 
 {

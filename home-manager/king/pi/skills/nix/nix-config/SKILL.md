@@ -137,8 +137,8 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
   lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). See skills
-  `generate-git-commit` and `git-signing-hang`
-  (kill+report on a GPG-pinentry hang; never `--no-gpg-sign`).
+  `generate-git-commit`. On a GPG-pinentry/signing hang: kill+report, never
+  `--no-gpg-sign` (diagnosis: ai-memory page `procedures/git-signing-hang.md`).
 
 ## Conventions
 

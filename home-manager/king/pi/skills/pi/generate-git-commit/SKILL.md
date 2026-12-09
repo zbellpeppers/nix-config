@@ -37,7 +37,8 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
    fully added, not just `git add -N`.
 6. `git commit -m '<message>'` then `git push`.
 7. If commit or push hangs (GPG signing/auth blocked on a passphrase with
-   no reachable pinentry — skill `git-signing-hang`), kill the hung
+   no reachable pinentry — ai-memory page `procedures/git-signing-hang.md`),
+   kill the hung
    gpg/git processes, report it, and leave the commit for the user. Never
    retry with `--no-gpg-sign`.
 
@@ -52,7 +53,7 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
 - When a queue has several commit candidates, guard each step
   (`if ! timeout 60 git commit …; then echo FAIL; exit 1; fi`), probe
   signing first (`echo test | timeout 20 gpg --batch -bsa`, stdin — see
-  skill `git-signing-hang`), and stop the queue on any failure.
+  ai-memory page `procedures/git-signing-hang.md`), and stop the queue on any failure.
 - If the only dirty files are machine-generated churn, say the tree has no
   commit-worthy change rather than inventing one.
 - **Concurrent sessions share the working tree**: dirty files may be another

@@ -2,7 +2,7 @@
 # npm tarball, which ships prebuilt .next/ (npm build skipped).
 # Update: bump version → tarball sha256 → regenerate package-lock.json
 # (npm install --package-lock-only --ignore-scripts) → npmDepsHash="" + build
-# via callPackage against the flake's nixpkgs (pattern: skill modules-registry)
+# via callPackage against the flake's nixpkgs (pattern: `modules/README.md`)
 # → copy the got: sha256 back in.
 
 {

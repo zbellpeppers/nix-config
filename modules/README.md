@@ -1,40 +1,22 @@
----
-name: modules-registry
-description: "Use when adding a module or package to ~/nix-config/modules, or self-maintaining a package ahead of nixpkgs — incl. Rust/cargo package gotchas (alsa/oniguruma, cargo vendor, doCheck) and cherry-picking a package out of an external flake (chaotic-nyx, wrapFirefox passthru). Trigger signals: 'add a module', 'modules registry', 'self-maintained package', 'without waiting on nixpkgs', 'package not in nixpkgs', 'no overlay', 'alsa.pc not found', 'RUSTONIG', 'cargo vendor build fails in nix', 'cherry-pick from a flake', 'import one package from chaotic-nyx', 'wrapFirefox'."
----
+# modules/ — registry, patterns, and packaging gotchas
 
-# modules registry
+This directory holds self-maintained packages and NixOS modules tracked
+ahead of nixpkgs. `default.nix` is the central registry: each key maps to
+a subdirectory's `default.nix` entrypoint. Some entrypoints are NixOS
+modules (conf-to-nix); others are package definitions. The registry is
+exposed via `specialArgs`, so it's available as a bare `modules` binding
+in every module — reference it as `modules.<name>` (module or package,
+e.g. in `environment.systemPackages`). No call site ever needs the
+relative path.
 
-## When to Use
+Home-manager side: `modules` is wired into the HM `extraSpecialArgs`
+(`hosts/default.nix` mkHost), but each HM module must destructure it
+explicitly (`home-manager/common/default.nix` historically took only
+`{ pkgs, ... }`).
 
-Creating a new self-maintained module or package under `~/nix-config/modules/`,
-or figuring out how the `modules.<name>` bindings work.
-
-## The pattern
-
-`modules/default.nix` is the central registry for everything in that
-directory. Each key maps to the `default.nix` entrypoint of a subdirectory.
-Some entrypoints are NixOS modules (conf-to-nix, nix-iso); others are package
-definitions (dropshade, ...).
-
-(The registry is retired-with-the-tool: archived modules like `scalpel` and
-`exiled-exchange` live under `archive/` and are removed from this registry —
-full retire procedure incl. the `archive/`-is-gitignored pitfall: skill
-`nix-config`, "Retiring config to archive/".)
-
-The registry is exposed via `specialArgs`, so it's available as a bare
-`modules` binding in every module. Reference it as `modules.<name>`:
-
-- NixOS module: `modules.conf-to-nix`
-- package: `modules.dropshade` (in `environment.systemPackages`)
-
-No call sites ever need to know about the relative path.
-
-**Home-manager side:** `modules` is passed in the NOS `specialArgs`
-(`hosts/default.nix` mkHost) but was historically NOT in the
-home-manager `extraSpecialArgs`. To use `modules.<name>` from a
-home-manager module you must add `modules` to the HM `extraSpecialArgs`
-in `hosts/default.nix` (it is now wired).
+The registry is retired-with-the-tool: archived modules live under
+`archive/` and are removed from the registry (retire procedure incl. the
+`archive/`-is-gitignored pitfall: skill `nix-config`).
 
 ## Adding a new module/package
 
@@ -42,34 +24,28 @@ in `hosts/default.nix` (it is now wired).
 2. Add one line to `modules/default.nix`.
 3. `git add -N` the new directory — a flake can't see untracked files, so
    evaluation fails until it's tracked.
-
-## Pitfalls
-
-- Don't import module subdirectories by relative path from call sites —
-  always go through `modules.<name>` so the registry stays the single
-  source of truth.
+4. Don't import module subdirectories by relative path from call sites —
+   always go through `modules.<name>` so the registry stays the single
+   source of truth.
 
 ## Self-maintaining a package ahead of nixpkgs (no overlay)
 
-Pattern proven with `pi-coding-agent` (track upstream releases without
-waiting on nixpkgs):
+Pattern proven with `pi-coding-agent`:
 
 1. Copy nixpkgs' `package.nix` into `modules/<name>/default.nix`
    (`buildNpmPackage` etc.) and register it in `modules/default.nix`.
 2. Don't overlay it — point the program's package option at the
-   derivation instead: nixpkgs/home-manager module options like
-   `programs.pi-coding-agent.package` are `mkPackageOption`, so
-   `programs.pi-coding-agent.package = pkgs.callPackage
-   modules.pi-coding-agent { };` in the HM config replaces the
-   nixpkgs package with zero overlay machinery. (Verify the option
+   derivation instead: options like `programs.pi-coding-agent.package`
+   are `mkPackageOption`, so `programs.pi-coding-agent.package =
+   pkgs.callPackage modules.pi-coding-agent { };` in the config replaces
+   the nixpkgs package with zero overlay machinery. (Verify the option
    exists by grepping the module source in the nixpkgs store path.)
 3. Build standalone to fill/verify hashes:
    `nix build --impure --no-link --print-build-logs --expr 'let flake =
    builtins.getFlake (toString ./.); pkgs =
    flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
    in pkgs.callPackage ./modules/<name> { }'`
-   — a failed build prints the expected hash. `installCheckPhase`
-   (`pi --version`) then passes inside the build.
+   — a failed build prints the expected hash.
 4. Confirm the wiring: `nix eval --raw
    .#nixosConfigurations.king.config.home-manager.users.zachary.programs.<prog>.package`
    resolves to the store path, plus the usual toplevel eval smoke.
@@ -97,10 +73,6 @@ while wrapping a `wrapFirefox`-based browser:
 - **Module layout**: split a fetchurl derivation from the wrapper
   (`unwrapped.nix` + `default.nix`) when upstream does; a module's
   `default.nix` is one derivation.
-- **HM files need explicit destructuring**: `home-manager/common/default.nix`
-  only took `{ pkgs, ... }` — using `modules.<name>` there requires adding
-  `modules` to the function args (it's wired into HM extraSpecialArgs,
-  but each module must destructure it).
 - **Debugging buried nix errors**: `nix eval`/`nix build` tracebacks often
   point at framework internals; re-run piping through
   `grep -B2 -A4 'error:'` or read the full stderr head — the actionable
@@ -108,14 +80,12 @@ while wrapping a `wrapFirefox`-based browser:
 
 ## Rust/cargo packaging pitfalls (learned on helix-trainer, Dec 2026)
 
-Proven set from packaging a TUI app with ALSA + syntax-highlighting deps:
-
 1. **System libs the build needs go in `buildInputs`, never
    `nativeBuildInputs`** (`alsa-lib`, `oniguruma`, `-dev` outputs).
    Under `strictDeps=1` the pkg-config wrapper's setup hook skips native
    deps, so their `.pc` files never land in `PKG_CONFIG_PATH` →
-   "Package alsa was not found" even though the dep looks present.
-   Mirror nixpkgs' own audio packages (ncspot, spotifyd).
+   "Package alsa was not found" / "alsa.pc not found" even though the dep
+   looks present. Mirror nixpkgs' own audio packages (ncspot, spotifyd).
 2. **nixpkgs' cargo setup hook exports `RUSTONIG_SYSTEM_LIBONIG=1`** —
    any crate pulling `onig_sys` (syntect/`regex-onig` etc.) refuses its
    vendored C build; add nixpkgs `oniguruma` to `buildInputs`.
@@ -136,13 +106,12 @@ Proven set from packaging a TUI app with ALSA + syntax-highlighting deps:
 6. **Sandbox-hostile upstream tests**: PID/lock tests ("another live
    instance") can't pass under the build PID namespace. Set `doCheck =
    false` and add an `installCheckPhase` that runs the binary and fails
-   only on an unresolved shared library — that's what the wrap actually
-   needs proving. Note some TUI apps init audio before arg parsing, so
-   `--help` is not a usable smoke test (always exits 1 without a TTY);
-   `script`/pty harnesses also fail (cursor-position queries unanswered).
-   **Prefer surgical `checkFlags` skips over full `doCheck = false`** when
-   only specific tests are hostile (rtk 1.3.0: two `exec_equivalence_test`
-   tests skipped, rest still run). Classic tell: test helper stubs with a
+   only on an unresolved shared library. Some TUI apps init audio before
+   arg parsing, so `--help` is not a usable smoke test (always exits 1
+   without a TTY); `script`/pty harnesses also fail. **Prefer surgical
+   `checkFlags` skips over full `doCheck = false`** when only specific
+   tests are hostile (rtk 1.3.0: two `exec_equivalence_test` tests
+   skipped, rest still run). Classic tell: test helper stubs with a
    `#!/usr/bin/env bash` shebang never execute in the Nix sandbox (no
    `/usr/bin/env`) — traces come back empty and equivalence assertions
    panic, or "empty on both sides" tests pass vacuously. Verify against

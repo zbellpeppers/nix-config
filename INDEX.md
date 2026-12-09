@@ -76,10 +76,10 @@ section notes.
 
 ## modules — self-maintained packages/NixOS modules (registry: `modules/default.nix`)
 
-- `default.nix` — central registry: key → subdirectory, exposed as `modules` via specialArgs. Skill: `modules-registry`.
+- `default.nix` — central registry: key → subdirectory, exposed as `modules` via specialArgs. Docs/patterns/gotchas: `README.md` in this directory.
 - `conf-to-nix/` — python tool converting conf files to nix (acquire/main/setup + package).
-- `drm-colortemp/` — fixed DRM color temperature for COSMIC (wlr-gamma workaround); `default.nix` = module, `drm-colortemp.nix` = package. Skill: `drm-colortemp`.
-- `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell). Skill: `dropshade`.
+- `drm-colortemp/` — fixed DRM color temperature for COSMIC (wlr-gamma workaround); `default.nix` = module, `drm-colortemp.nix` = package.
+- `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell).
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in hermes' MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent 1.8.0); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.

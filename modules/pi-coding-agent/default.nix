@@ -2,7 +2,7 @@
 # self-maintained to track upstream ahead of nixpkgs. Adapted from nixpkgs
 # pkgs/by-name/pi/pi-coding-agent.
 # Update: bump version → hashes to "" + build via callPackage against the
-# flake's nixpkgs (pattern: skill modules-registry) → copy got: values back
+# flake's nixpkgs (pattern: `modules/README.md`) → copy got: values back
 # (src, modelData, npmDepsHash). Watch: npmWorkspace layout, build:offline
 # renames, jiti postPatch target, postInstall workspace-dep list.
 
