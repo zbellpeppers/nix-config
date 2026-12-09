@@ -279,8 +279,11 @@ layout: pi-subagents `docs/observability.md` (in the npm package).
   JSON.
 - **searxng's duckduckgo engine is routinely CAPTCHA-blocked** — results
   carry a "Some search engines were unavailable: duckduckgo (CAPTCHA)"
-  banner (brave can fail with an HTTP error in the same banner); treat
-  rankings as partial. Ambiguous single terms pull noise
+  banner (brave can fail with an HTTP error or "Suspended: too many
+  requests" when queries fire back-to-back); treat rankings as partial.
+  An empty/degraded result is not absence — retry with a reworded query
+  before concluding anything (a Dec 2026 research session found its
+  target product only after the first pass came back degraded). Ambiguous single terms pull noise
   (e.g. "cosmic" → Hubble / Cosmic Cube / parallel-computing PDFs) — add
   qualifying words to the query.
 - **`web_url_read` on JS-rendered docs sites (e.g. docs.openclaw.ai) returns
