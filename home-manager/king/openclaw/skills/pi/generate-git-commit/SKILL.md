@@ -7,17 +7,21 @@ description: "Use when asked for a git commit message, when the git-commit nudge
 
 Produce ONE concise, descriptive commit line for the current changes in
 `~/nix-config`, then stage the relevant files, commit with that message,
-and push. Activation (`./rebuild.sh`) stays human-only — never run it.
+and push. The commit flow is authorized for agent sessions (AGENTS.md);
+activation is NOT part of committing — when activation is asked for,
+verify with nix-agent `dry-activate` and apply with `switch` only after
+Zachary asks (skill `nix-verify`); `./rebuild.sh` stays the human
+entrypoint.
 
 ## Procedure
 
 1. `git -C ~/nix-config status --short` — the change inventory.
    Intent-to-add files (staged as `A `) are included in `git diff`, so one
    `git -C ~/nix-config diff` covers both modified and new files.
-   **Exclude `.pi/tasks/`** — pi-background-tasks runtime job logs
-   and metadata, machine-generated when jobs run. If they show up staged
-   (`A ` entries), flag it and suggest `git rm --cached .pi/tasks/...`
-   rather than committing them.
+   **Exclude `.pi/`** — pi-background-tasks runtime job logs and metadata
+   (` .pi/tasks/` among them), machine-generated when pi jobs run. If they
+   show up staged (`A ` entries), flag it and suggest
+   `git rm --cached .pi/tasks/...` rather than committing them.
 2. Read the diff and find the *dominant intent* — what the change is FOR —
    not a file-by-file enumeration. Group related hunks under that intent.
 3. Write one line: imperative mood, descriptive, ≤ ~72 chars, no body,

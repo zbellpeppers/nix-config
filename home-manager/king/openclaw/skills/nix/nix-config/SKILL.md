@@ -40,8 +40,8 @@ Personal flake monorepo at `~/nix-config`.
   "/home/zachary/nix-config").inputs.<input>.outPath'` and grep inside
   (`rg -n '<option>' $PATH/modules/programs/<name>.nix`).
   `builtins.readFile` directly on `f.outputs.<attr>` fails (outputs aren't
-  file paths); for GitHub-hosted inputs, reading the raw file (searxng
-  `web_url_read` on raw.githubusercontent.com) works too.
+  file paths); for GitHub-hosted inputs, reading the raw file (plain
+  `curl`/`web_fetch` on raw.githubusercontent.com) works too.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
 
 ## Reviving archived/removed config
@@ -151,8 +151,10 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
   is re-selected. When a ported/regeneration script produces suspicious output,
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
-- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot)
-  — activation stays human-only; the agent never runs it.
+- Human entrypoint: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+  Agent-run activation is restored (see Rebuilds policy above): verify with
+  `dry-activate`, apply with `switch` only when Zachary asks — confirm any
+  switch he hasn't asked for.
 - Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
@@ -210,7 +212,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (skill `shell-scripting`, pitfall 20).
+- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 (reproduces on 0.49.3) — use `trap ... EXIT` (skill `shell-scripting`, pitfall 21).
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
@@ -235,7 +237,13 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
 
 ## Validation
 
-Validate config changes rootless before calling them done: nix-agent `check('dry-build')` + `diff()` (skill `nix-verify`). `switch`/`dry-activate`/rollback are sudo-gated with no NOPASSWD rule — human-only (`./rebuild.sh`, or `nixos-rebuild <cmd> --flake ~/nix-config` in your own shell).
+Validate config changes before calling them done: nix-agent `check('dry-build')` + `diff()` (skill `nix-verify`). `switch`/`dry-activate`/rollback are sudo-gated via the NOPASSWD rules (restored ca74114, live after activation): policy is verify with `dry-activate`, apply with `switch` when Zachary asked for the change, confirm any switch he hasn't asked for; `./rebuild.sh` stays the human entrypoint.
+
+> **openclaw note (verified 2026-12-09):** the nix-agent MCP server is NOT
+> wired into this openclaw gateway (pi fleet only). From openclaw: rootless
+> verification via `exec` + the nix CLI (eval smoke test, `nix build
+> --no-link --dry-run`, nvd); sudo-gated ops via `/run/wrappers/bin/sudo`
+> full path — same confirm-first policy.
 
 ## Large refactors (draft-first)
 
@@ -244,6 +252,8 @@ For repo-wide restructuring (flake inputs, host layout):
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-5. Verify rootless with nix-agent `check('dry-build')` + `diff()`; report the "would change" list to the user (dry-activate/switch are human-only).
+5. Verify rootless with `check('dry-build')` + `diff()`; report the "would
+   change" list to the user (apply via `switch` only when Zachary asks;
+   confirm unasked-for switches).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).

@@ -18,6 +18,20 @@ locate, check, and manage generations of the **real** config at
 Every result is a compact JSON envelope. Read the envelope — it already
 holds what you would re-fetch by hand (see Envelope discipline).
 
+> **Availability on this openclaw gateway (verified 2026-12-09):** the
+> nix-agent MCP server is NOT wired into openclaw (`mcp.servers` carries
+> ai-memory only) — it lives in pi's `mcp.json`. The tool reference below
+> stays valid for pi sessions and for restoring the wiring (`mcp.servers.
+> nix-agent` in `home-manager/king/openclaw/default.nix`, spawned through a
+> wrapper prepending `/run/wrappers/bin` to PATH so sudo hits the setuid
+> wrapper). From an openclaw session, the fallbacks via `exec`:
+> - eval smoke test: `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s)
+> - dry-build: `nix build --no-link --dry-run` against the flake target
+> - generations: `nix-env --list-generations -p /nix/var/nix/profiles/system`
+> - sudo-gated ops: `/run/wrappers/bin/sudo` full path (NOPASSWD rules for
+>   dry-activate/switch pinned to this flake) — confirm before switch/
+>   rollback unless Zachary asked (soul.md); skill `nix-verify`.
+
 ## Privilege boundary on king (agent-run activation restored 2026-12-09)
 
 `programs.nix-agent` is enabled with the flake pinned to
@@ -103,8 +117,10 @@ the tool retries that spelling if you pass the bare attr).
 3. `check("lint")` — fix findings worth fixing.
 4. `check("dry-build")` — catches eval/build errors cheaply.
 5. `diff()` — report the changeset in the reply.
-6. **Stop.** Activation is the user's: hand off with the `diff()`
-   summary and point at `./rebuild.sh`. Never `switch` yourself.
+6. Verify with `check("dry-activate")`, then either apply with `switch` —
+   only when Zachary has asked for the change (confirm any switch he
+   hasn't asked for; soul.md) — or hand off with the `diff()` summary and
+   point at `./rebuild.sh`.
 
 For trivial edits, steps 3–5 are judgment calls; the eval smoke test
 (`nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`)

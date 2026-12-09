@@ -10,10 +10,18 @@ binary as a hardened systemd service, tracking upstream `main` via the
 `github:akitaonrails/ai-memory/main` flake input (refresh with
 `nix flake lock --update-input ai-memory`). NixOS module:
 `hosts/king/ai/ai-memory.nix` (there is no top-level `ai/` directory).
-pi reaches it through `home-manager/king/pi/extensions/ai-memory-pi.ts`,
-which home-manager generates at build time by running the flake input's
-`install-hooks --agent pi --apply` — ai-memory bumps regenerate it
-automatically; there is no committed copy to re-vendor. The generated
+pi reaches it through the generated `ai-memory-pi` extension (live at
+`~/.pi/agent/extensions/ai-memory-pi.ts`, a store symlink), built at build
+time by running the flake input's `install-hooks --agent pi --apply`
+(`king/pi/default.nix`) — ai-memory bumps regenerate it automatically;
+there is no committed copy to re-vendor. **openclaw reaches it two ways**
+(`home-manager/king/openclaw/default.nix`): the generated plugin (same
+`install-hooks --agent openclaw`, wired via `config.plugins.load.paths` +
+a home-scope `.ai-memory.toml` project marker pinning the monorepo) and
+the `mcp.servers.ai-memory` stdio bridge (`mcp-bridge --no-session-id`;
+bearer resolved at runtime from
+`~/.local/share/ai-memory/auth-token`, an out-of-store symlink to the
+agenix `ai_memory_pi_key` — no secret in the store). The generated pi
 `.source` must point at the **file inside `$out`**, not the runCommand
 output directory — a directory symlink at the extensions path is silently
 ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
@@ -116,12 +124,12 @@ not radiance vLLM.
   `journalctl -u ai-memory -f -o cat | grep -i dream` and look for
   `dream pass tick completed` — `merged=0, superseded=0` is also a success
   signal (pass ran, nothing cold enough to merge).
-- Any memory tool call from any pi session bumps the shared activity clock
-  and skips/cancels the tick.
+- Any memory tool call from any agent session (pi, openclaw) bumps the
+  shared activity clock and skips/cancels the tick.
 - To check whether the dream config is live at all, grep the **running**
   rendered config (store path from `systemctl cat ai-memory`) for the key —
   committed-but-not-activated config shows 0 matches there even after the
-  nix commit (activation is human-only).
+  nix commit (a switch applies it — skill `nix-verify`).
 
 ## Exposing to the LAN with auth (root bearer)
 
@@ -191,7 +199,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 `nix/settings-options.nix` (typed NixOS options). Same procedure as skill
 `nix-config` "Inspecting a pinned flake input's source".
 
-## Writing pages from pi (tool quirks)
+## Writing pages from any agent (tool quirks)
 
 - **A `memory_write_page` client-side timeout does not mean failure** — the
   write often lands anyway (observed Dec 2026: the call timed out, but
@@ -206,9 +214,11 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 ## Verification
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
-2. nix-agent `check('dry-build')` + `diff()` — rootless verification (skill `nix-verify`); dry-activate/switch are human-only (`./rebuild.sh`).
+2. nix-agent `check('dry-build')` + `diff()` — rootless verification (skill
+   `nix-verify`); apply with `switch` when Zachary asks (confirm switches he
+   hasn't asked for); `./rebuild.sh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server
-   attaches at session start, so a running pi session needs a restart to see
-   server-side changes.
+   attaches at session start, so a running pi/openclaw session needs a
+   restart to see server-side changes.

@@ -41,9 +41,10 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
    then fetch `…/-/raw/<branch>/<path>` — a wrong raw path saves an
    HTML 404 page (~88 lines) that looks like a real markdown file;
    `head`/`wc -c` what you fetched.
-5. **Website dark ≠ project dead.** searxng `web_url_read` on a dead site
-   returns `🚫 Website Error (404): Page not found`; don't conclude
-   abandonment. Look for: the repo's own `doc/` dir
+5. **Website dark ≠ project dead.** A fetch of a dead site returns a 404
+   error body (searxng `web_url_read` renders
+   `🚫 Website Error (404): Page not found`; here, `web_fetch`/`curl` error
+   pages) — don't conclude abandonment from the fetch tool alone. Look for: the repo's own `doc/` dir
    (`api.github.com/repos/<o>/<r>/contents/doc`, then read via
    `raw.githubusercontent.com/<o>/<r>/master/doc/<file>.md`), a moved site
    (oilshell.org went dark 2016–2024 archive; new home oils.pub), and the
@@ -52,7 +53,7 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
    Sep–Nov 2026).
 6. **Probing distro package-repo liveness when the vendor web UI blocks
    you** (openSUSE case, Dec 2026): the OBS web (`build.opensuse.org`)
-   returns 403 bot-blocked to `web_url_read`, its search URLs 404, and
+   returns 403 bot-blocked to any fetcher, its search URLs 404, and
    `api.opensuse.org/search/published/...` needs auth (401). Don't burn
    turns on OBS web/API — probe the download mirror directory listings:
    `curl -s https://download.opensuse.org/repositories/<Project>/<distro>/<arch>/`
@@ -69,10 +70,11 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
 
 ## Procedure — drafting in a language you don't use
 
-1. **Check installability first**:
-   `mcp__mcp_nixos__nix {"action":"info","query":"<pkg>"}`. A NOT_FOUND
+1. **Check installability first** (skill `mcp-nixos` — note: the mcp-nixos
+   MCP server is NOT wired into this openclaw gateway; use the fallbacks it
+documents, or `nix eval` against the flake's nixpkgs input). A NOT_FOUND
    on the bare name is not proof of absence — try `<name>-bin` variants
-   (skill `mcp-nixos`) — and check the local machine first
+   and check the local machine first
    (`command -v <exe>`, `ls /run/current-system/sw/bin/`): the user may
    already have it installed (a wrong "mojo not packaged" premise — it
    ships as `mojo-bin`, already on PATH — produced a whole wrong analysis).
@@ -198,9 +200,10 @@ hard before asserting):
   `|`, `>` are not interpreted (fails "unable to execute …: No such file
   or directory"). For anything but a single simple command, wrap:
   `nix shell nixpkgs#fish -c bash -c '…'`.
-- `gh` CLI is **not authenticated on king** (exit 4, "gh auth login").
-  Public repo metadata: the `curl` API calls above, or the github-mcp
-  MCP tools — don't spend a turn on `gh api`.
+- `gh` CLI **is authenticated on king** (zbellpeppers via keyring, verified
+  2026-12-09): `gh api repos/<o>/<r>` / `gh repo view` work for the metadata
+  calls above; raw `curl` needs no auth but hits unauthenticated rate limits
+  on heavy querying.
 
 ## Verification
 

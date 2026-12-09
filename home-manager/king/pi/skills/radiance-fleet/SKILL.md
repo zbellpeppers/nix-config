@@ -31,7 +31,7 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (sing
 - **Always pass absolute container paths** (`/models/...`, never `./models/...`). The container's workdir is `/data`; a relative argument resolves against `/data`, not the mount point. The resulting error is misleading: the index lookup misses silently and the tool reports `E ./models/X/model.safetensors: No such file or directory` even when shards + index are all present. Don't rename shards or trust that error at face value — check the path first, and confirm the index (`model.safetensors.index.json` + every shard it names) is intact.
 - **Recipes with `$NAME` placeholders refuse to load when the env var is unset**, even if the matching rule would never run (recipe.cpp's `expand()` rejects unset names rather than expanding to empty). A placeholder `-e CALIB=/nonexistent` satisfies the parser — but see the next point before actually converting.
 - **`--reuse` compares each rule's canonical options text, `calib=` included.** If the CALIB value differs from the string baked into the source container (e.g. `/nonexistent` vs the original author's path), every gptq weight fails to match and is re-quantized fresh — and with no gram files in the placeholder dir, gptq silently degrades to nearest rounding (`libquant: no calibration ... rounding it to nearest`). Fix: set `CALIB` to the exact string recorded in the source container — recover it from `rad-info --recipe <container>` (the recipe text with `calib=` paths is baked in).
-- **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (327680 for the live qwen entry as of 2026-12).
+- **Declare at the fleet's context length, not the checkpoint's.** Conversion declares the QSA score plane from `--max-model-len`; the checkpoint's full training context (e.g. 1048576) can blow the budget → `E ...: rad_arch_declare returned unsupported` with "the QSA score plane would be N MiB — lower either". Pass `--max-ctx` matching the fleet entry's `max-model-len` (262144 for the live qwen entry as of 2026-12).
 - **Building our own container from a recipe** (recipe-family choice, one-shot
   `docker run` with the rad-convert entrypoint, mmapped-shard memory reality,
   CPU-only calibration + transformers version pin, corpus format): read
@@ -71,9 +71,10 @@ result, thinking on/off. Lessons:
 - **Special tokens and think markers are "radioactive" to the agent** (user
   correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
   think open/close markers in assistant output (or even discussing them inline)
-  gets them stripped or treated as generation terminators — pi turns die
-  silently mid-task ("I think you stopped early"), and re-reading a template
-  verbatim re-triggers it. Safe pipeline for template authoring/porting:
+  gets them stripped or treated as generation terminators — agent turns (pi or
+  openclaw, both run on this fleet) die silently mid-task ("I think you stopped
+  early"), and re-reading a template verbatim re-triggers it. Safe pipeline for
+  template authoring/porting:
   1. Never type or echo raw tokens. Make a masked copy first
      (`re.sub(r'<\|([^<>|]*)\|>', lambda m: '<<'+m.group(1)+'>>', s)` →
      /tmp file) and read/inspect only the masked copy; report token *names*
@@ -114,9 +115,10 @@ result, thinking on/off. Lessons:
   effect) may be a request-wiring bug, not a template bug — check the
   request shape against that parser before blaming the jinja.
 - **A live template test on the serving model tests the agent itself.** If
-  the pi session generates on the model whose `override-chat-template` you
-  just rewired (e.g. `PI_MODEL=qwen` while editing the `qwen` entry), the
-  fleet edit rewrites the agent's own chat template mid-session — flag this
+  the agent session (pi or openclaw) generates on the model whose
+  `override-chat-template` you just rewired (e.g. your model id is `qwen`
+  while editing the `qwen` entry), the fleet edit rewrites the agent's own
+  chat template mid-session — flag this
   to the user first (user correction, Dec 2026: prefer a direct API probe
   over force-overriding your own template). Only wire it with explicit
   go-ahead; garbled agent replies after the reload are the pull-the-override

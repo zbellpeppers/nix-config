@@ -14,6 +14,15 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 ## Privilege picture (agent-run activation restored 2026-12-09)
 
+> **openclaw note (verified 2026-12-09):** the nix-agent MCP server is NOT
+> wired into this openclaw gateway (pi fleet only). Steps below that name
+> nix-agent tools (`check`, `build`, `diff`, `generations`, `switch`) are
+> pi-side; from openclaw use `exec` + the nix CLI (step 0's eval smoke test,
+> `nix build --no-link --dry-run`, `nix-env --list-generations -p
+> /nix/var/nix/profiles/system`) and `/run/wrappers/bin/sudo` by full path
+> for the sudo-gated ops — confirm before switch/rollback unless Zachary
+> asked.
+
 - **Agent-run activation via nix-agent is back** (commit ca74114): `programs.nix-agent.privilegedAutomation` is re-enabled for zachary — NOPASSWD sudoers rules for `dry-activate`/`switch` pinned to this flake + rollback/generation-switch. The rules only exist after `./rebuild.sh` + a pi restart, and nix-agent's bare `sudo` must resolve to the setuid wrapper (the pi MCP entry prepends `/run/wrappers/bin` to PATH — `home-manager/king/pi/default.nix`). Policy (soul.md is the user's official position): verify with `dry-activate`, apply with `switch`, confirm any switch Zachary hasn't asked for.
 - The `nixbld` group has nothing to do with sudo/activation — it backs the nix daemon's build users.
 - nix-agent MCP split — callable rootless: `build`, `diff`, `eval_config`, `locate_option`, `check lint`, `check dry-build`, `generations list`; sudo-path (need the wrapper + live rules): `switch`, `check dry-activate`, `generations rollback`. Tool surface and envelope detail: skill `nix-agent`.
@@ -34,8 +43,16 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 2. `check('lint')` if style matters; `check('dry-build')` — catches eval + build-plan errors cheaply. dry-build realizes nothing, so it never prints a closure diff.
 3. `build()` — or rootless `nix build .#nixosConfigurations.king.config.system.build.toplevel`, which leaves the `~/nix-config/result` symlink (gitignored) — when you need to INSPECT what was generated: units live under `<toplevel>/systemd/` in this layout; `fd -H 'pattern' ~/nix-config/result` finds unit files, etc/ entries, bins. Zero hits where a change should land = the change is not in effect.
 4. `diff()` — report the changeset (adds/removes/version bumps + closure size). A large removed list or shrinking closure means investigate before calling it done.
-5. Hand off: the change is verified and the user runs `./rebuild.sh switch`. Home-manager-side outputs (e.g. `~/.pi/agent/mcp.json`, skill symlinks) render only at that point — system-side builds never show them.
-6. Regret after activation is a user action: boot the previous generation, or `sudo nixos-rebuild switch --flake ~/nix-config --rollback`. (Agent-side `generations rollback` is sudo-gated.)
+5. Apply: the change is verified — apply with `switch` when Zachary has
+   asked for it (confirm any switch he hasn't asked for; nix-agent in pi,
+   wrapper-sudo from openclaw), or hand off with the changeset and point at
+   `./rebuild.sh`. Home-manager-side outputs (e.g. `~/.pi/agent/mcp.json`,
+   skill symlinks) render only at activation — system-side builds never
+   show them.
+6. Regret after activation: boot the previous generation, or `sudo
+   nixos-rebuild switch --flake ~/nix-config --rollback` (agent paths:
+   nix-agent `generations rollback` in pi; wrapper-sudo from openclaw,
+   after confirming).
 
 ## Sudo quirks
 
@@ -50,7 +67,13 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 - **`nix eval` takes exactly ONE positional attr path** — a second `.#...` attr fails with `error: unexpected argument`. Evaluate attrs one at a time, or bundle with `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in { a = f.nixosConfigurations.king.config.<attr>.<leaf1>; b = ...; }'`.
 - **Never `nix build` a bare .drv file**: `nix build /nix/store/<name>.drv` fails "don't know how to build these paths … there is no substituter that can build it". Build through a flake reference instead — or nix-agent `build()`, which realizes the whole closure; afterward `cat` the rendered outputs directly. To find a rendered config file: `nix eval --raw .#nixosConfigurations.king.config.systemd.services.<svc>.serviceConfig.ExecStart | grep -o '/nix/store/[^"]*<file-suffix>'`. The `--impure --expr` getFlake route around ExecStart hits string-context errors ("expected a list but found a string with context", `unsafeDiscardStringContext` failures) — the plain flake-attr eval + grep is the reliable form.
 - `nix path-info <file.drv>` returns the drv path, not its outputs. Read the `Derive([("out","/nix/store/...` line at the top of the drv file to get the output path.
-- This box's Nix (fork) `builtins.getFlake` does not expose standard flake attributes (`.inputs`/`.name` fail). To find the current system's nixpkgs source: `nix path-info -rS /run/current-system | grep -oE '/nix/store/[a-z0-9]+-source'`.
+- **`builtins.getFlake` forms differ** — the path form works and is the
+  standard way in: `(builtins.getFlake "/home/zachary/nix-config").inputs.<name>…`
+  (verified repeatedly 2026-12-09). Other contexts hit string-context
+  errors (`expected a list but found a string with context`,
+  `unsafeDiscardStringContext` failures) — for rendered file contents prefer
+  the plain flake-attr eval + grep route shown above.
+- To find the current system's nixpkgs source: `nix path-info -rS /run/current-system | grep -oE '/nix/store/[a-z0-9]+-source'`.
 - Store path lookup by name: `fd -H 'pattern' /nix/store` (sub-second to ~9s, always current). plocate is not in the config. Never `find /nix/store` — the tree is huge and the scan hangs until the user aborts.
 - **`nix-locate` DB is prebuilt — use it, don't build locally.** The DB comes from the **nix-index-database** flake input (weekly upstream; NixOS module in `hosts/default.nix` overrides `programs.nix-index.package` with a wrapper pointing at the prebuilt store DB). A *local* `nix-index` DB build fails on this box in its package-query step (`nix-env … attribute 'coqPackages' not found` — a deprecated-alias eval break; the identical nix-env command succeeds standalone, cause unresolved — Nix-fork quirk when nix-env runs as a grandchild of the nix-index binary). Coverage caveat: the prebuilt DB indexes nixpkgs packages — self-maintained/overlay packages (pi-web, shed) are absent; use `fd -H 'pattern' /nix/store` for those. Refresh: `nix flake update nix-index-database`.
 - Store `bin/` executables are bash wrapper scripts that rewrite PATH, prepending their own dependency store paths — so a `PATH=/shim:$PATH` prefix does NOT intercept the nested tools they spawn (`command -v` inside the wrapper still resolves the store copy). To debug what a store binary actually invokes, `head` the wrapper script or shim by editing the wrapper, not PATH.

@@ -23,15 +23,22 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
 - Runtime: `openclaw-gateway` systemd **user** service, 0.0.0.0:18789 —
   LAN-visible, token auth via agenix `openclaw_gateway_token` (env
   `OPENCLAW_GATEWAY_TOKEN`) is the only gate; reverse-proxied by OPNsense as
-  `openclaw.bpf.onl`. Model: `radiance/qwen` via
-  `models.providers.radiance` (127.0.0.1:8000).
+  `openclaw.bpf.onl`. Model: `vllm/qwen` via
+  `models.providers.vllm` (radiance vLLM at 127.0.0.1:8000). The provider id
+  must be `vllm`: the qwen chat-template thinking ladder is wired into the
+  bundled vllm provider extension; a custom id gets binary thinking at best.
 - Workspace bootstrap: `home-manager/king/openclaw/workspace/` (AGENTS,
   TOOLS, IDENTITY, USER); SOUL.md is pi's `king/pi/soul.md` verbatim.
+- Skills: `home-manager/king/openclaw/skills/` is copied into one store
+  bundle and loaded via `skills.load.extraDirs` — the LOWEST precedence tier
+  (workspace > project `.agents/skills` > `~/.agents/skills` > managed >
+  workshop > bundled shadow same names). Adding a skill = adding a directory;
+  no Nix edit needed (the bundle is a plain `cp -r`).
 
 ## Operating rules
 
-- `OPENCLAW_NIX_MODE=1`: the gateway cannot mutate `~/.openclaw` — config
-  changes are repo edits + rebuild, never CLI-side writes.
+- `OPENCLAW_NIX_MODE=1` is set by the module (`instance.nix`): config is
+  nix-managed — changes are repo edits + rebuild, never CLI-side writes.
 - **`programs.openclaw.environment` entries are exported inside the gateway
   wrapper script**, not in the unit's `Environment=` — values that look like
   file paths are read at runtime unless the var name ends in `_FILE`. Verify
@@ -40,13 +47,17 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
   (`nix/generated/openclaw-config-options.nix` in the flake input, ~300 KB);
   hand-written module options live in
   `nix/modules/home-manager/openclaw/`. Grep those; docs.openclaw.ai returns
-  only nav to `web_url_read` (skill `pi-config`).
+  only site nav — read the docs bundled with the gateway package instead
+  (`<openclaw-gateway store path>/lib/node_modules/openclaw/docs`; find it
+  with `fd -H 'openclaw-gateway' /nix/store`).
 - Verify without activating: eval the rendered unit —
   `nix eval --raw .#nixosConfigurations.king.config.home-manager.users.zachary.systemd.user.services.openclaw-gateway.Service.ExecStart`
-  (or `.Service` as `--json`). After the human runs `./rebuild.sh`, check
-  `systemctl --user status openclaw-gateway`.
-- First build of the gateway package (pnpm/rolldown) takes minutes — run
-  `agent-nix-rebuild build` via `bg_run`, not inline.
+  (or `.Service` as `--json`). Inert validation: nix-agent `dry-activate`;
+  apply with `switch` (confirm first when Zachary hasn't asked for the
+  switch — soul.md); `./rebuild.sh` stays the human entrypoint. After
+  activation check `systemctl --user status openclaw-gateway`.
+- First build of the gateway package (pnpm/rolldown) takes minutes — run it
+  through the nix-agent `build` tool or a background exec, not inline.
 - Security: nixpkgs flags openclaw `knownVulnerabilities` (an LLM parses
   untrusted input with full user access; it runs as zachary) — keep the
   workspace scoped.

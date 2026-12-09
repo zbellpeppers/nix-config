@@ -11,7 +11,7 @@ description: "Use when writing shed shell scripts — king's POSIX shell for all
 - Porting a bash/POSIX script to shed, or debugging one that misbehaves under shed.
 - Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 
-Verified against **shed 0.49.1** on king (live runs + the help pages shipped in the package). shed is written in Rust; it aims to run POSIX `sh` and most bash idioms unchanged, and adds features neither provides. Syntax extensions make a script shed-specific — keep them where they earn their keep.
+Verified against **shed 0.49.1** on king (live runs + the help pages shipped in the package); spot-checked against 0.49.3 — the defer+pipe panic (pitfall 21) still reproduces. shed is written in Rust; it aims to run POSIX `sh` and most bash idioms unchanged, and adds features neither provides. Syntax extensions make a script shed-specific — keep them where they earn their keep.
 
 ## Environment
 
@@ -21,7 +21,7 @@ Verified against **shed 0.49.1** on king (live runs + the help pages shipped in 
 - `shed help <topic>` needs an interactive TTY — it fails non-interactively (`Failed to open 'help'`). Offline/scripted reading: the same pages ship as text at `<pkg>/share/shed/help/*.txt` — resolve with `readlink -f "$(command -v shed)"` → `../share/shed/help` (store path rots on rebuild; re-resolve). Topics: `scripting`, `builtin`, `commands`, `redirect`, `param`, `arith`, `variables`, `glob`, `compat` (extensions + deviations catalog), `tips`, `functions`, `jobs`, `ex`, `prompt`, `keybinds`, `autocmd`, `socket`.
 - No syntax-check/lint mode was found (no `-n` behavior). Parse errors surface at run time — smoke-test every script (`shed --no-rc script.sh ...` equivalent: run it and check the exit status).
 - Per-user live state (NOT nix-managed): `~/.local/state/shed/shed_hist.db` (SQLite — king has **no `sqlite3` CLI**; inspect with `python3 -c 'import sqlite3,…'` or duckdb). `rebuild.sh` backs it up to `~/.local/state/shed-backups/`, but the DB is per-HOME live state: recreating it resets everything below, and each account (e.g. queen) has its own copy.
-- The interactive **welcome box is a DB flag**: shed runs `SELECT value FROM meta WHERE key='show_welcome'` at interactive start — no row → prints "Welcome to shed!"; row `'0'` → silent. To silence it, insert the row shed itself writes: `INSERT INTO meta (key, value) VALUES ('show_welcome', '0') ON CONFLICT(key) DO UPDATE SET value='0'` (via python3 sqlite3). Verify with an emulated-TTY run (pitfall 21). `shed -w` force-prints the welcome; if the box returns after a DB wipe, re-run the insert.
+- The interactive **welcome box is a DB flag**: shed runs `SELECT value FROM meta WHERE key='show_welcome'` at interactive start — no row → prints "Welcome to shed!"; row `'0'` → silent. To silence it, insert the row shed itself writes: `INSERT INTO meta (key, value) VALUES ('show_welcome', '0') ON CONFLICT(key) DO UPDATE SET value='0'` (via python3 sqlite3). Verify with an emulated-TTY run (pitfall 22). `shed -w` force-prints the welcome; if the box returns after a DB wipe, re-run the insert.
 
 ## Anatomy of a script
 
@@ -75,7 +75,7 @@ foo() {
 ```
 
 - Fires when the **current scope** exits: function body, brace group, compound-command body, or shell top level. LIFO order.
-- **shed 0.49.1 bug — never combine `defer` with piped command substitutions**: a later `$(a | b)` after a `defer` either panics the subshell (`ast.rs:138, "Id does not match Ast"`) or runs the deferred body *inside* the substitution, capturing its output into your variable. A direct `a | b` pipe before a top-level defer can also panic at scope exit. `trap ... EXIT` is unaffected — use it for cleanup in any script that pipes.
+- **shed 0.49.1 bug (reproduces on 0.49.3) — never combine `defer` with piped command substitutions**: a later `$(a | b)` after a `defer` either panics the subshell (`ast.rs:138, "Id does not match Ast"`) or runs the deferred body *inside* the substitution, capturing its output into your variable. A direct `a | b` pipe before a top-level defer can also panic at scope exit. `trap ... EXIT` is unaffected — use it for cleanup in any script that pipes.
 - **Expansion is eager** — the body captures values at registration time. For lazy (trigger-time) capture wrap in eval: `defer eval 'echo "$x"'`.
 - Inside a loop body, a defer fires **each iteration**, not at loop end.
 - A failing deferred command does not abort the scope; for fatal cleanup: `defer { cleanup || exit 1; }`.
@@ -130,7 +130,7 @@ x=^(echo "$HOME")               # behaves like single quotes at runtime
 
 ## Builtins worth knowing in scripts
 
-- `thru` — fork-free `cat`/`tee`: `thru file`, `thru -t dest` (tee), `-S/-T` byte slices, `-F/-U` delimiter slices, `-c` byte count. Delimiters must be a **single byte**; NUL works via `$'\0'` (pitfall 12).
+- `thru` — fork-free `cat`/`tee`: `thru file`, `thru -t dest` (tee), `-S/-T` byte slices, `-F/-U` delimiter slices, `-c` byte count. Delimiters must be a **single byte**; NUL works via `$'\0'` (pitfall 13).
 - `len` — byte (`-b`), character (`-c`), or display width (`-w`) of text; wide/combining aware.
 - `flog` — formatted log to stderr: `flog warn "message"` (level is **positional**, not `-l`); levels error/warn/info/debug/trace — **only `error` shows by default**: set `FLOG_LEVEL` (e.g. `debug`) to see lower levels; `-p '%L %S:%l'` prefix with file/line/timestamp codes.
 - `printf` extensions: `%3r` repeats the argument (count in the **width slot**, not after it), `%h` human-readable IEC byte count, `%q` shell-quoted output, `%(fmt)T` strftime date.
@@ -179,18 +179,18 @@ re="^([0-9]+)-([a-z]+)$"
 8. **`<@name` re-reads from the start each evaluation** — infinite loops in `while` bodies; hold an `exec` descriptor instead.
 9. **Regex groups**: unquoted `(` in `=~` is unreliable — parse error *or* silent no-match depending on the pattern (only literal groups like `^(abc)$` match); quoting the pattern makes it literal. Variable-indirection is the reliable form; captures are in `$SHED_REMATCH`, not `BASH_REMATCH` (docs stale).
 10. **A pipe masks the producer's exit code** — `long_build | tail` reports the pipe's status (tail's 0), so a failed build looks successful (observed: bg build reported exit 0 with the package absent from the store; only `$PIPESTATUS` or a direct run revealed the truth). For status-critical commands, don't pipe: redirect output to a file and check `$?` directly.
-10. **`printf %r` count goes in the width slot** — `%3r` repeats 3×; a trailing `3` after `%r` is literal text.
-11. **`flog` level is positional** — `flog warn "msg"`, not `flog -l warn`; and `warn`/`info`/`debug`/`trace` are silently dropped unless `FLOG_LEVEL` is set (default shows `error` only).
-12. **`thru -U/-F` need exactly one byte** — an empty delimiter is an `Invalid option` error; NUL delimiters **do work** via `$'\0'` (unlike bash, shed holds NUL in a word: `printf "a\000b" | thru -F $'\0' -U 1` → `b`, verified 0.49.1). External commands can't take a NUL argument (argv is NUL-terminated); builtins can.
-13. **`read -q` without `-a` yields a scalar** — use `read -q -a arr` to decode fields into an array.
-14. **`local` outside a function errors**; `export -f` doesn't exist — functions are visible to the shell itself; `declare -f name` inspects, `autoload` defers.
-15. **shed doesn't source `/etc/profile`** — PATH additions (sudo wrappers at `/run/wrappers/bin`) live in the HM rc; don't assume interactive PATH in scripts.
-16. **Allocated-fd variables outlive the descriptor** — `$fd` keeps its number after `exec {fd}>&-`; reads then fail with `Bad file descriptor`.
-17. **`exit` inside a defer skips the rest of the defer stack** (deliberate hard stop; EXIT trap still runs).
-18. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
-19. **Standalone `split` is gone** — the help pages still show `split : "$PATH" | ...` examples, but it now raises `split has been replaced; use 'str split' instead`. The delimiter is a **flag**, not a positional: `str split -d : "$PATH"` (the bare `str split : "x:y"` form misbehaves).
-20. **`defer` + pipes = panic or silent corruption (0.49.1)** — `defer` followed by any `$(... | ...)` panics (`ast.rs:138`) or executes the deferred body inside the substitution (its output lands in your variable, and cleanup like `rm -rf` runs early); even a bare `a | b` before a top-level defer can panic at exit. Use `trap cleanup EXIT` instead — verified unaffected.
-21. **Testing interactive-only behavior without a TTY** — shed's interactive features (welcome box, prompts) don't trigger under plain pipes; emulate a TTY with `printf 'exit\n' | script -qec shed /dev/null` (or `shed -c …`). But `shed -i` inside `script` can hang after the input ends — wrap in `timeout` and `pkill -f 'shed -i'` if needed. `shed help` remains unreachable even there; use the offline `.txt` pages (pitfall 1).
+11. **`printf %r` count goes in the width slot** — `%3r` repeats 3×; a trailing `3` after `%r` is literal text.
+12. **`flog` level is positional** — `flog warn "msg"`, not `flog -l warn`; and `warn`/`info`/`debug`/`trace` are silently dropped unless `FLOG_LEVEL` is set (default shows `error` only).
+13. **`thru -U/-F` need exactly one byte** — an empty delimiter is an `Invalid option` error; NUL delimiters **do work** via `$'\0'` (unlike bash, shed holds NUL in a word: `printf "a\000b" | thru -F $'\0' -U 1` → `b`, verified 0.49.1). External commands can't take a NUL argument (argv is NUL-terminated); builtins can.
+14. **`read -q` without `-a` yields a scalar** — use `read -q -a arr` to decode fields into an array.
+15. **`local` outside a function errors**; `export -f` doesn't exist — functions are visible to the shell itself; `declare -f name` inspects, `autoload` defers.
+16. **shed doesn't source `/etc/profile`** — PATH additions (sudo wrappers at `/run/wrappers/bin`) live in the HM rc; don't assume interactive PATH in scripts.
+17. **Allocated-fd variables outlive the descriptor** — `$fd` keeps its number after `exec {fd}>&-`; reads then fail with `Bad file descriptor`.
+18. **`exit` inside a defer skips the rest of the defer stack** (deliberate hard stop; EXIT trap still runs).
+19. Version drift: re-verify against `shed --version` after upgrades; the `compat` page is the authoritative extensions/deviations catalog.
+20. **Standalone `split` is gone** — the help pages still show `split : "$PATH" | ...` examples, but it now raises `split has been replaced; use 'str split' instead`. The delimiter is a **flag**, not a positional: `str split -d : "$PATH"` (the bare `str split : "x:y"` form misbehaves).
+21. **`defer` + pipes = panic or silent corruption (0.49.1; reproduces on 0.49.3)** — `defer` followed by any `$(... | ...)` panics (`ast.rs:138`) or executes the deferred body inside the substitution (its output lands in your variable, and cleanup like `rm -rf` runs early); even a bare `a | b` before a top-level defer can panic at exit. Use `trap cleanup EXIT` instead — verified unaffected.
+22. **Testing interactive-only behavior without a TTY** — shed's interactive features (welcome box, prompts) don't trigger under plain pipes; emulate a TTY with `printf 'exit\n' | script -qec shed /dev/null` (or `shed -c …`). But `shed -i` inside `script` can hang after the input ends — wrap in `timeout` and `pkill -f 'shed -i'` if needed. `shed help` remains unreachable even there; use the offline `.txt` pages (pitfall 1).
 
 ## Reference
 

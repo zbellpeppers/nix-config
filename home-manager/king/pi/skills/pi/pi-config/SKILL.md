@@ -29,9 +29,10 @@ Live side (`~/.pi/agent/`):
 | `settings.json`, `mcp.json`, `soul.md` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
 | `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
-| `npm/` | pi package installs (the `packages = [...]` npm entries land here) |
-| `pi-hermes-memory/`, `projects-memory/` | pi-hermes-memory extension data (live) |
-| `auth.json`, `models.json`, `models-store.json`, `open-tui.json`, `pi-web-*.json` | pi runtime state (live) |
+| `npm/` | pi package installs (the `packages = [...]` npm entries land here; nix-loaded extensions like pi-subagents leave stale remnants) |
+| `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here) |
+| `memories/`, `missions/`, `pi-plan-mode/`, `pi-subagents/`, `pi-web-run/` | extension runtime data (live) |
+| `auth.json`, `models.json`, `models-store.json`, `self-review-watermarks.json`, `web-push.json`, `pi-web-session-*.json`, `mcp.log` | pi runtime state (live) |
 
 ## Native Markdown files (what pi loads on its own)
 
@@ -93,12 +94,14 @@ is never loaded.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000). Keep the radiance entry's
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
-   (327680 as of 2026-12) — pi compacts early against a window smaller than
+   (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
-7. **Never run `./rebuild.sh`** — activation is human-only. Git stage/commit/push
-   IS authorized via the git-commit-nudge flow (skill `generate-git-commit`);
-   machine-generated churn (`.pi/` bg-job logs) stays out
-   of commits.
+7. **`./rebuild.sh` is the human entrypoint** — agents verify with nix-agent
+   `dry-activate` and may `switch` when Zachary asks (confirm switches he
+   hasn't asked for; NOPASSWD rules pinned to this flake, skill `nix-verify`).
+   Git stage/commit/push IS authorized via the commit flow (skill
+   `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
+   out of commits.
 
 ## Authoring local (in-repo) extensions
 
@@ -211,7 +214,7 @@ is never loaded.
   A subagent/delegate whose reply exceeds it dies with max-output truncation —
   a delegate that "died before making any changes" with no other error is a
   truncation victim; raise `maxTokens` on the model (the qwen entry sets
-  327680 since the fleet carries two full sessions) and/or instruct the agent
+  262144 since the fleet carries two full sessions) and/or instruct the agent
   to keep messages short.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
@@ -232,16 +235,20 @@ is never loaded.
 
 ## pi-subagents agent roster (this box)
 
-Builtins live at `~/.pi/agent/npm/node_modules/pi-subagents/agents/`:
+Builtins ship with the self-maintained nix package (`modules/pi-subagents`,
+loaded from `<store>/lib/node_modules/pi-subagents/agents/` via
+`pkgs.callPackage` in `pi/default.nix` — NOT the stale
+`~/.pi/agent/npm/node_modules/pi-subagents` remnant):
 `delegate` (generic, inherits parent model — the default choice),
 `reviewer` (diffs/plans), `worker` (implementation), `researcher`
 (web briefs), `oracle` (decision-consistency), `scout` (codebase recon),
+`evidence-auditor` (independent evidence review of research claims),
 plus external-CLI agents (`claude-code`, `codex-exec`, `cursor-agent` +
 `-writer` variants — need their own auth; avoid unless asked). There is
 **no `default` agent** — `agent: "default"` fails with `Unknown agent:
 default` and the error lists the valid names; read that list instead of
-guessing. New builtins appear after a pi-subagents package bump (a
-`packages` change in `pi/default.nix`).
+guessing. New builtins appear after a pi-subagents package bump (update
+`modules/pi-subagents` via `modules/update.py`).
 
 ### Watching a live subagent run
 
@@ -259,7 +266,7 @@ watchable live (user ask, Dec 2026 — raw JSON is not human-friendly):
 
 Note the field names: tool args live under `.args` (not `.arguments`);
 `message_end` nests the child message under `.message`. Full artifact
-layout: pi-subagents `docs/observability.md` (in the npm package).
+layout: pi-subagents `docs/observability.md` (in the nix package).
 
 ### Configured MCP servers
 

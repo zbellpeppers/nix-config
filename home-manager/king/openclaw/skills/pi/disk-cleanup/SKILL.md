@@ -5,9 +5,12 @@ description: "Use when writing throwaway test scripts, probe captures, temp outp
 
 # disk-cleanup
 
-In-repo pi extension (`home-manager/king/pi/disk-cleanup/index.ts`) —
+In-repo **pi** extension (`home-manager/king/pi/disk-cleanup/index.ts`) —
 Hermes-style scratch janitor, dedicated-root scope. No tracking state:
-everything under the scratch root is ephemeral by definition.
+everything under the scratch root is ephemeral by definition. The sweeper
+runs in pi, but the scratch-root convention covers **every** agent session
+on this box, openclaw included — files written here get swept when a pi
+session shuts down or someone runs `/disk-cleanup`.
 
 ## Procedure
 
@@ -15,13 +18,16 @@ everything under the scratch root is ephemeral by definition.
    temp outputs — under `/tmp/pi-scratch/` (never project trees, never
    bare `/tmp`). Subdirectories are fine; the sweeper prunes them when
    empty.
-2. Nothing else to do. On `session_shutdown` and via
+2. Nothing else to do. On pi's `session_shutdown` and via
    `/disk-cleanup clean`, files older than the retention window are
    deleted without prompts.
 3. Inspect when curious:
-   - `/disk-cleanup status` — root contents, sizes, oldest entry
-   - `/disk-cleanup dry-run` — what a sweep would delete
-   - `/disk-cleanup clean-all` — confirm-gated full wipe
+   - `ls /tmp/pi-scratch` + `dust` for sizes/oldest entries — works from
+     any session, including openclaw.
+   - `/disk-cleanup status`, `/disk-cleanup dry-run`,
+     `/disk-cleanup clean-all` — **pi-side slash commands only**; openclaw
+     sessions cannot trigger a sweep. Ask the user to run them in pi if
+     cleanup is needed.
 
 ## Config
 
@@ -41,10 +47,10 @@ everything under the scratch root is ephemeral by definition.
    `/tmp/pi-scratch` is never touched by this extension; don't expect
    cleanup for files written elsewhere.
 4. The sweep is best-effort and silent: a failed deletion never surfaces
-   as an error in-session. Use `/disk-cleanup status` to verify.
+   as an error in-session. Verify with `ls /tmp/pi-scratch`.
 
 ## Verification
 
 - `ls /tmp/pi-scratch` exists after any pi session start.
-- Plant `touch -d "25 hours ago" /tmp/pi-scratch/x` then start/end a
-  session: `x` is gone, younger files remain.
+- Plant `touch -d "25 hours ago" /tmp/pi-scratch/x` then end a pi session
+  (or run `/disk-cleanup clean` there): `x` is gone, younger files remain.

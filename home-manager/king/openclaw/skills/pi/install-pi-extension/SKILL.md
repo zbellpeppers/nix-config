@@ -27,7 +27,7 @@ Complements the `pi-config` skill (the map); this is the procedure.
    - `extensions = [ "<ext-name>" ]` — enables it
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
-   For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
+   For git sources: `packages = [ "git:github.com/<org>/<repo>" ]`.
    Third path — CLI-driven file installs: some CLIs generate a
    self-contained extension file (one ESM `.js`, no pi manifest key).
    Generate it adhoc with the agent dir redirected
@@ -39,13 +39,16 @@ Complements the `pi-config` skill (the map); this is the procedure.
    `~/.pi/agent/extensions/`: that dir is pi-owned and survives
    rebuilds, so it drifts from the repo.
 5. **Validate** — nix-agent `check('dry-build')` (inert).
-6. **Activate (human)** — `./rebuild.sh`, then
+6. **Activate** — nix-agent `dry-activate` to verify, `switch` to apply
+   (confirm first when Zachary hasn't asked for the switch); `./rebuild.sh`
+   stays the human entrypoint. Then
    `systemctl --user restart pi-web`. Extensions load at process start;
    a running session needs `/reload` (CLI) or a restart (pi-web).
 7. **Verify live** — clean pi startup (extension load failures print
    warnings); run the extension's own status command if it has one
    (e.g. the extension's `/name status` command).
-8. `git add -N` new files; never commit/push (human-only).
+8. `git add -N` new files; committing/pushing is authorized through the
+   normal commit flow (skill `generate-git-commit`).
 
 ## Removal (full procedure)
 

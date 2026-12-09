@@ -198,9 +198,10 @@ hard before asserting):
   `|`, `>` are not interpreted (fails "unable to execute …: No such file
   or directory"). For anything but a single simple command, wrap:
   `nix shell nixpkgs#fish -c bash -c '…'`.
-- `gh` CLI is **not authenticated on king** (exit 4, "gh auth login").
-  Public repo metadata: the `curl` API calls above, or the github-mcp
-  MCP tools — don't spend a turn on `gh api`.
+- `gh` CLI **is authenticated on king** (zbellpeppers via keyring, verified
+  2026-12-09): `gh api repos/<o>/<r>` / `gh repo view` work for the metadata
+  calls above; raw `curl` needs no auth but hits unauthenticated rate limits
+  on heavy querying.
 
 ## Verification
 

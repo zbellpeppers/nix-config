@@ -103,8 +103,10 @@ the tool retries that spelling if you pass the bare attr).
 3. `check("lint")` — fix findings worth fixing.
 4. `check("dry-build")` — catches eval/build errors cheaply.
 5. `diff()` — report the changeset in the reply.
-6. **Stop.** Activation is the user's: hand off with the `diff()`
-   summary and point at `./rebuild.sh`. Never `switch` yourself.
+6. Verify with `check("dry-activate")`, then either apply with `switch` —
+   only when Zachary has asked for the change (confirm any switch he
+   hasn't asked for; soul.md) — or hand off with the `diff()` summary and
+   point at `./rebuild.sh`.
 
 For trivial edits, steps 3–5 are judgment calls; the eval smoke test
 (`nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`)

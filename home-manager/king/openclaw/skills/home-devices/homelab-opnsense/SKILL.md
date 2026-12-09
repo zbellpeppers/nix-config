@@ -64,7 +64,11 @@ them through one object at a time.
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
   tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
   `modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
-  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only
+  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): **pi fleet only** —
+  this openclaw gateway has no MCP entry for it (verified 2026-12-09), so
+  from an openclaw session drive its domains via the router REST API
+  (`/api/<app>/…`, skill `opnsense-nginx-vhosts` for the pattern) instead.
+  It is read-only
   (`OPNSENSE_ALLOW_WRITES=false` in `pi/default.nix` — it was flipped to
   `true` for the nginx vhost migration, reverted 2026-12-07). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
