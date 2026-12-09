@@ -22,7 +22,7 @@ scheduler:
 models:
   qwen:
     model: /models/qwen4-35b-a3b-ktq-v1-m464-mtp.rad
-    override-chat-template: /chat-templates/qwen4_ponzles.jinja
+    override-chat-template: /chat-templates/qwen4_testing_v2.jinja
     tp: 1
     ngram-placement: ram
     kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
