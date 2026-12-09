@@ -13,7 +13,7 @@ until the skill is loaded, so it does all the routing.
 
 - Repo copy (the only writable location):
   `~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md`
-  (categories: `nix/`, `modules/`, `code/`, `pi/`, `home-devices/`; a few
+  (categories: `nix/`, `code/`, `pi/`, `home-devices/`; a few
   skills sit flat at `skills/<name>/`). The skills module links both forms —
   pi discovers skill directories recursively.
 - Choosing the category: `nix/` for nixpkgs/NixOS/system matters,
@@ -103,3 +103,25 @@ Rules:
 - **Moving a skill directory** (e.g. into a new category): `git mv` keeps
   history as a rename; routing is unaffected because skill names come from
   frontmatter, not paths — only the `<location>` changes after the rebuild.
+- **Deleting a skill** (user-driven audit, Dec 2026): `git rm -rq` the dir,
+  then (1) fold any content still worth keeping into a surviving skill and
+  **move the deleted skill's trigger phrases into that skill's
+  `description`** — routing dies with the skill if the triggers don't move
+  (e.g. `pi-agent-roster`'s "Unknown agent: default" pitfall → `pi-config`
+  roster section); (2) sweep references with `rg -ln '<skill-name>'` across
+  the repo, **including other skills' prose** — retired skills are often
+  cited as examples (create-skills once cited `pi-agent-roster` as its
+  rename-eval name) and must be repointed. Skills are store symlinks
+  `readDir`'d at eval time: after the next activation the `hm_*` links
+  vanish from `~/.agents/skills/<category>/` on their own — verify with
+  `ls`, never hand-fix the live dir.
+- **Not everything belongs in a skill** — pick the home by how it's found
+  (Dec 2026 conversions): directory-local reference knowledge (registry
+  patterns, per-module gotchas) → a `README.md` beside the code, since
+  anyone editing that dir opens it anyway and it needs no trigger routing
+  (`modules-registry` → `modules/README.md`). A rare diagnostic procedure
+  (one exact failure + fix) → an **unpinned** ai-memory `procedure` page
+  carrying the literal error strings as searchable content (`git-signing-hang`
+  → `procedures/git-signing-hang.md`). Do **not** pin the page: pinned pages
+  inject at every session start — the same permanent cost as a skill, which
+  defeats moving it out. Repoint any skill/comment that cited the old home.

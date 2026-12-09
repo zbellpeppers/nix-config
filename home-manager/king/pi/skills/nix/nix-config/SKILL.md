@@ -94,10 +94,14 @@ hard way:
 
 ## Retiring config to archive/
 
-Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
+Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshade (Dec 2026):
 
-1. `git mv modules/<name> archive/<name>` — history preserved as a rename.
-   Move the module's pi skill too (e.g. to `archive/<name>/pi-skill/`).
+1. `git mv modules/<name> archive/<name>` — history preserved as a rename
+   (system modules live under `archive/system/`, e.g. dropshade). Move the
+   module's pi skill too (e.g. to `archive/<name>/pi-skill/`), and any
+   desktop-envs/DE config slice with it — nest it under the archive dir and
+   unwire the DE's `home.nix` (dropshade's COSMIC config went to
+   `archive/system/dropshade/cosmic-config/`).
 2. Unwire every reference — find them with
    `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
    entry, `callPackage` lines in the host file (e.g.
@@ -113,6 +117,9 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 4. An archived skill's `~/.agents/skills/<name>` symlink dangles until the
    next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.
+5. After activation, confirm removal: `command -v <name>` is empty and HM
+   deleted the stale `~/.config/<name>` store symlinks (dropshade verified
+   Dec 2026 — no manual cleanup needed).
 
 ## Rebuilds
 

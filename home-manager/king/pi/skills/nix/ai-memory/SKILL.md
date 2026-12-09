@@ -191,6 +191,18 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 `nix/settings-options.nix` (typed NixOS options). Same procedure as skill
 `nix-config` "Inspecting a pinned flake input's source".
 
+## Writing pages from pi (tool quirks)
+
+- **A `memory_write_page` client-side timeout does not mean failure** — the
+  write often lands anyway (observed Dec 2026: the call timed out, but
+  `procedures/git-signing-hang.md` was written and searchable). Verify with
+  `memory_query` for the page title/path before retrying; a blind retry
+  creates duplicate pages.
+- **Pinned pages inject into every session start** — same permanent context
+  cost as a skill description. When moving a skill into memory to shed
+  per-session weight, keep the page unpinned; make it discoverable by
+  putting the literal error strings in the body instead.
+
 ## Verification
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.

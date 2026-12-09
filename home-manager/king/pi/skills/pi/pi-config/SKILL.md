@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking'."
 ---
 
 # pi-config
@@ -16,7 +16,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 | Repo path | What it owns |
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
-| `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `modules/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
+| `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/soul.md` | Persona file for pi-soul — the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
 | `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
@@ -241,6 +241,24 @@ plus external-CLI agents (`claude-code`, `codex-exec`, `cursor-agent` +
 default` and the error lists the valid names; read that list instead of
 guessing. New builtins appear after a pi-subagents package bump (a
 `packages` change in `pi/default.nix`).
+
+### Watching a live subagent run
+
+Async runs mirror everything under
+`/tmp/pi-subagents-uid-1000/async-subagent-runs/<runId>/`:
+`events.jsonl` (every event), `output-<n>.log` (human-readable tail),
+`status.json`, `mission.json`. `events.jsonl` carries wrapper events
+**plus the child's own Pi events**, so both tool calls and thinking are
+watchable live (user ask, Dec 2026 — raw JSON is not human-friendly):
+
+- Tool calls as they happen:
+  `tail -f -n 0 <runDir>/events.jsonl | jq -r 'select(.type=="tool_execution_start") | "\(.toolName): \((.args.command // .args.path // (.args|tostring)) | tostring | gsub("\n";" ") | .[0:110])"'`
+- Child thinking + visible replies (same file):
+  `tail -f -n 0 <runDir>/events.jsonl | jq -r 'select(.type=="message_end" and .message.role=="assistant") | .message.content[]? | if .type=="thinking" then "🧠 " + (.thinking // .text) elif .type=="text" then "💬 " + .text else empty end'`
+
+Note the field names: tool args live under `.args` (not `.arguments`);
+`message_end` nests the child message under `.message`. Full artifact
+layout: pi-subagents `docs/observability.md` (in the npm package).
 
 ### Configured MCP servers
 
