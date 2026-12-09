@@ -26,6 +26,18 @@
             {
               id = "qwen";
               input = [ "text" "image" ];
+              reasoning = true;
+              # qwen4 template accepts only xhigh/high/low/off; medium is
+              # pi's startup default so it maps to the nearest supported level
+              thinkingLevelMap = {
+                off = "off";
+                minimal = null;
+                low = "low";
+                medium = "high";
+                high = "high";
+                xhigh = "xhigh";
+                max = null;
+              };
               contextWindow = 262144; # radiance max-model-len (2 full sessions in the KV pool)
               # Default 16384 truncated long subagent reviews; the fleet now
               # carries two full sessions, so a large output cap is safe.
