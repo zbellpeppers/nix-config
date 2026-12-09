@@ -49,21 +49,14 @@ in
       # privilegedAutomation rules in hosts/king/ai/nix-agent.nix.
       # /bin/<name> string form: the config option is typed string, so the
       # writeShellScript derivation itself won't coerce.
-      command =
-        "${
-          pkgs.writeShellScript "nix-agent-mcp" ''
-            export PATH=/run/wrappers/bin:$PATH
-            exec /run/current-system/sw/bin/nix-agent "$@"
-          ''
-        }/bin/nix-agent-mcp";
+      command = "${pkgs.writeShellScript "nix-agent-mcp" ''
+        export PATH=/run/wrappers/bin:$PATH
+        exec /run/current-system/sw/bin/nix-agent "$@"
+      ''}/bin/nix-agent-mcp";
     };
 
     context7 = {
       command = lib.getExe pkgs.context7-mcp;
-    };
-
-    codebase-memory = {
-      command = lib.getExe pkgs.codebase-memory-mcp;
     };
 
     docker = {
@@ -86,27 +79,21 @@ in
       # vhost migration finished 2026-12-07. API rides the web server on :8443
       # with a self-signed cert. Wrapper keeps the agenix secrets out of the
       # store (resolved at spawn; gateway runs as zachary, which owns them).
-      command =
-        "${
-          pkgs.writeShellScript "opnsense-mcp" ''
-            export OPNSENSE_URL="https://192.168.5.1:8443/api"
-            export OPNSENSE_API_KEY="$(${pkgs.gnugrep}/bin/grep '^OPNSENSE_API_KEY=' /run/agenix/opnsense_api | cut -d= -f2-)"
-            export OPNSENSE_API_SECRET="$(${pkgs.gnugrep}/bin/grep '^OPNSENSE_API_SECRET=' /run/agenix/opnsense_api | cut -d= -f2-)"
-            export OPNSENSE_VERIFY_SSL="false"
-            export OPNSENSE_ALLOW_WRITES="false"
-            exec ${lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server { })} "$@"
-          ''
-        }/bin/opnsense-mcp";
+      command = "${pkgs.writeShellScript "opnsense-mcp" ''
+        export OPNSENSE_URL="https://192.168.5.1:8443/api"
+        export OPNSENSE_API_KEY="$(${pkgs.gnugrep}/bin/grep '^OPNSENSE_API_KEY=' /run/agenix/opnsense_api | cut -d= -f2-)"
+        export OPNSENSE_API_SECRET="$(${pkgs.gnugrep}/bin/grep '^OPNSENSE_API_SECRET=' /run/agenix/opnsense_api | cut -d= -f2-)"
+        export OPNSENSE_VERIFY_SSL="false"
+        export OPNSENSE_ALLOW_WRITES="false"
+        exec ${lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server { })} "$@"
+      ''}/bin/opnsense-mcp";
     };
 
     github = {
-      command =
-        "${
-          pkgs.writeShellScript "github-mcp" ''
-            export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /run/agenix/github_access_token)"
-            exec ${lib.getExe pkgs.github-mcp-server} stdio "$@"
-          ''
-        }/bin/github-mcp";
+      command = "${pkgs.writeShellScript "github-mcp" ''
+        export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /run/agenix/github_access_token)"
+        exec ${lib.getExe pkgs.github-mcp-server} stdio "$@"
+      ''}/bin/github-mcp";
     };
   };
 }
