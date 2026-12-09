@@ -11,7 +11,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 - **Repo map: `INDEX.md`** — one line per host/module/home-manager file (what it configures, where). Read it before exploring the tree to find "where does X live"; it beats grep-scanning. Maintenance is owned by the self-review pass.
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`). (shed config: `home-manager/common/configs/shed/default.nix`; archived skill: `archive/pi/home-manager/king/pi/skills/code/shell-scripting`.)
+- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`). (shed config: `home-manager/common/configs/shed/default.nix`; shell-scripting skill: `home-manager/king/pi/skills/code/shell-scripting` — pi's catalog, revived 2026-12-09.)
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data

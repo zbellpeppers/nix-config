@@ -1,8 +1,8 @@
 # Declarative MCP servers for the hermes gateway — merged into config.yaml's
 # mcp_servers by the hermes-agent HM module (services.hermes-agent.mcpServers).
 #
-# The box's MCP fleet (pi's hand-maintained mcp.json was retired to
-# archive/pi/ on 2026-12-08). Schema notes:
+# The box's MCP fleet. pi keeps its own ~/.pi/agent/mcp.json (rendered from
+# ../pi/default.nix) — the two fleets can drift. Schema notes:
 # - rarely-needed tools are hidden with tools.exclude.
 # - agenix secrets are read at spawn time by the wrapper scripts below, so
 #   no secret enters the nix store or config.yaml.

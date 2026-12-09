@@ -2,7 +2,7 @@
 
 Replaces the built-in ``auxiliary.background_review`` fork (which this box
 disables in nix-config) with a signal-gated reviewer, ported from pi's
-self-review extension (archive/pi/home-manager/king/pi/self-review/index.ts):
+self-review extension (home-manager/king/pi/self-review/index.ts):
 
 - ``post_llm_call`` counts user turns per session against a persisted
   watermark; when enough turns passed since the last review AND the window

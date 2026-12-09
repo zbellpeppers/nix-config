@@ -52,7 +52,7 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + hermes + mcp (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + hermes + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
 - `king/hermes/default.nix` — hermes-agent (NousResearch) root wiring via its flake's HM module (pinned v1.0.0): CLI + Electron desktop app (`programs.hermes-agent`), gateway + dashboard :9119 user services, package pin, radiance/qwen workingDirectory, SOUL.md + dark-kanagawa skin seeds, environmentFiles, general extraPackages; imports the slices (settings.nix, plugins/, mcp.nix, ai-memory.nix). Gateway/backend units override upstream `NoNewPrivileges=true` (mkForce false) — necessary but insufficient: the hermes gateway self-sandboxes into a user namespace (uid 0 unmapped) that blocks all agent-side sudo; activation is human-only.
@@ -63,6 +63,13 @@ section notes.
 - `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + MCP fleet: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
 - `king/hermes/skills/<name>/SKILL.md` — repo-managed hermes skills (nix-config, nix-verify, hermes-config, hermes-skills, coding, find-docs, install-plugin, mcp-nixos, nix-agent, radiance-fleet, homelab-ssh, homelab-opnsense, opnsense-nginx-vhosts, memory, brainstorming); loaded READ-ONLY via `skills.external_dirs` (store-pinned, edit repo + rebuild). `skills.write_approval` gates every skill_manage mutation (foreground + background review fork) behind /skills approve.
 - `king/hermes/plugins/self-review/` — repo-managed hermes plugin (extraPlugins + plugins.enabled): pi-style periodic session self-review. post_llm_call watermark gate (user-turn interval + user-correction/tool-failure signals) spends the turn's side_question_token on ctx.fork_session; the reviewer fork edits the repo skills above + INDEX.md directly (never skill_manage, never commits). Replaces the built-in auxiliary.background_review fork (disabled in settings.nix); needs plugins.entries.self-review granted_capabilities (llm.session_fork) + fork_tools.
+- `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow/maxTokens 327680; apiKey via `!cat /run/agenix/radiance_api_key`), settings (smart-compact background strategy), npm packages + in-repo extensions (self-review nudge, git-commit-nudge, disk-cleanup, vendored tokenjuice — self-contained bundle, no CLI needed), ai-memory pi extension generated at build time (`install-hooks --agent pi` from the flake input, no committed copy); shares the ai-memory server/key/data-dir with hermes — the auth-token symlink is owned by `king/hermes/ai-memory.nix` (one declaration site). Revived from `archive/pi/` 2026-12-09.
+- `king/pi/skills/default.nix` — owns `~/.agents/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies). pi-only discovery: hermes does NOT read `~/.agents` (its external_dirs is the hermes skills dir).
+- `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (code, home-devices, modules, nix, pi, radiance-fleet); hermes' adapted copies live at `king/hermes/skills/`.
+- `king/pi/self-review/index.ts` — self-review nudge extension (the hermes plugin is the port; both edit repo skills — overlapping reviewers by design).
+- `king/pi/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files in pi sessions).
+- `king/pi/disk-cleanup/index.ts` — scratch-file janitor (`/disk-cleanup`; sweeps `/tmp/pi-scratch` after 24h — never hermes' scratch root).
+- `king/pi-web/default.nix` — pi-web HM systemd user service (LAN 0.0.0.0:8504, no auth — trusted network; firewall opens 8504).
 - `king/plasma/default.nix` — plasma HM root: imports plasma-manager + desktop entries.
 - `king/plasma/plasma-manager.nix` — plasma-manager: shortcuts, kwin, panel, workspace rules.
 - `king/plasma/kde-desktop-entries/default.nix` — xdg desktop entries (dbeaver, …).
@@ -75,6 +82,9 @@ section notes.
 - `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell). Skill: `dropshade`.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in hermes' MCP fleet (replaced the ad-hoc uv-tool install).
+- `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent 1.8.0); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
+- `pi-subagents/default.nix` — pi delegation extension (npm pi-subagents 0.90.0, prebuilt bundle) + the king defer-wake-while-busy delivery fix (patch script fails loudly if upstream reshapes the bundle).
+- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.21.0; tarball ships prebuilt .next, npm build skipped); callPackage'd directly by `king/pi-web` (not in the modules registry).
 - `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs. Feeds hermes' rtk-rewrite plugin (`home-manager/king/hermes/plugins/rtk-rewrite.nix`: extraPackages + extraPlugins). Won the one-slot token-cost decision 2026-12-08 (tokenjuice shelved — see `archive/pi/README.md`).
 - `update.py` — shared update helper for module packages.
 
@@ -93,5 +103,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack [revived], old system modules, exiled-exchange, scalpel, pi coding-agent stack). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack [revived], pi coding-agent stack [revived 2026-12-09 — only tokenjuice remains archived], old system modules, exiled-exchange, scalpel). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.

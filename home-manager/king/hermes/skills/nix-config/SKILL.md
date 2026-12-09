@@ -11,7 +11,7 @@ Any time you edit, debug, or validate anything under `~/nix-config` — the repo
 
 Personal flake monorepo at `~/nix-config`.
 
-> Provenance: adapted 2026-12-08 from the pi copy (`archive/pi/home-manager/king/pi/skills/nix/nix-config/SKILL.md` — pi retired 2026-12-08). Capability-dependent claims (sudo paths, skill references) verified against the live Hermes session; archived pi-tree skills referenced below are not installed here.
+> Provenance: adapted 2026-12-08 from the pi copy (`home-manager/king/pi/skills/nix/nix-config/SKILL.md`, archived then — pi retired 2026-12-08, revived 2026-12-09). Capability-dependent claims (sudo paths, skill references) verified against the live Hermes session; pi-tree skills are not installed in hermes (pi discovers its own catalog from `~/.agents/skills`).
 
 **Nix:** this box runs **Nix** as its Nix implementation. Every `nix`/`nix-*` command on this system resolves to Nix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged.
 
@@ -109,7 +109,8 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
    (The pi stack retired 2026-12-08 as one umbrella: `archive/pi/` with
    mirrored subpaths — `home-manager/king/{pi,pi-web}` + `modules/*` — plus a
    README.md revival map; `git add -f` the README since `archive/` is
-   gitignored.)
+   gitignored. Revived 2026-12-09 via the same map; only
+   `modules/tokenjuice` remains archived.)
 2. Unwire every reference — find them with
    `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
    entry, `callPackage` lines in the host file (e.g.
@@ -149,9 +150,9 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 - Commits: the commit flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`).
-  Commit-flow skills live in the archive (pi retired 2026-12-08), not installed here:
-  `archive/pi/home-manager/king/pi/skills/pi/generate-git-commit` and
-  `archive/pi/home-manager/king/pi/skills/nix/git-signing-hang` (kill+report on a
+  Commit-flow skills live in pi's catalog (revived 2026-12-09), not installed
+  in hermes: `home-manager/king/pi/skills/pi/generate-git-commit` and
+  `home-manager/king/pi/skills/nix/git-signing-hang` (kill+report on a
   GPG-pinentry hang; never `--no-gpg-sign`).
 
 ## Conventions
@@ -210,7 +211,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (archived pi skill `shell-scripting` at `archive/pi/home-manager/king/pi/skills/code/shell-scripting`, pitfall 20).
+- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (pi skill `shell-scripting` at `home-manager/king/pi/skills/code/shell-scripting`, pitfall 20).
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather

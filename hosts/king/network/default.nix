@@ -15,6 +15,7 @@
       enable = true;
       allowedTCPPorts = [
         8000 # for radiance engine
+        8504 # for pi-web dashboard
       ];
       # SSH: only the wife's box. ai-memory 49374: whole LAN (her hermes and
       # other harnesses); access is gated by the ai-memory root bearer, not this.

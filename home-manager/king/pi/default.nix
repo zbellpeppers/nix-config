@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   modules,
@@ -117,13 +116,10 @@
         cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
       '';
 
-  # User-scoped ai-memory credential for the pi extension (reads
-  # ~/.local/share/ai-memory/auth-token). Out-of-store symlink so the key
-  # never enters the nix store. pi writes attribute to user `zachary` and
-  # root-tier endpoints stay closed to it; the root bearer is sealed in
-  # /run/agenix/ai_memory_env (service-only, no user-readable copy).
-  home.file.".local/share/ai-memory/auth-token".source =
-    config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
+  # Auth for the generated extension: ~/.local/share/ai-memory/auth-token
+  # (singular) is declared by ../hermes/ai-memory.nix — shared data dir, one
+  # declaration site (both agents share the user-scoped aim_ key). Do not
+  # re-declare it here.
 
   # hand-maintained pi MCP config; lib.getExe keeps paths fresh
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (

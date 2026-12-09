@@ -7,7 +7,7 @@ description: "Use when verifying or activating nix-config changes."
 
 Verify nix-config changes with agent rebuilds; know which rebuild paths exist and which need sudo.
 
-> Provenance: adapted 2026-12-08 from the pi copy (`archive/pi/home-manager/king/pi/skills/nix/nix-verify/SKILL.md`; pi retired 2026-12-08). Rewritten 2026-12-09 for the activation policy change; same-day finding: the hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`, uid 0 unmapped) that blocks all agent-side sudo — activation is human-only. `agent-nix-rebuild` is removed. Facts verified against the live Hermes session.
+> Provenance: adapted 2026-12-08 from the pi copy (`home-manager/king/pi/skills/nix/nix-verify/SKILL.md`, archived then — pi retired 2026-12-08, revived 2026-12-09). Rewritten 2026-12-09 for the activation policy change; same-day finding: the hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`, uid 0 unmapped) that blocks all agent-side sudo — activation is human-only. `agent-nix-rebuild` is removed. Facts verified against the live Hermes session.
 
 ## When to Use
 
