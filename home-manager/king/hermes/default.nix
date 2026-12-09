@@ -155,6 +155,9 @@
       agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
       platform_toolsets.cli = [ "hermes-cli" "video" ];
       display.skin = "dark-kanagawa";
+      # Desktop tapbacks: enables the react_to_message tool (desktop_ui
+      # toolset); off by default upstream.
+      display.message_reactions = true;
       # Memory-save notices (/refine; the built-in background review is off,
       # see auxiliary below): report WHAT changed (content previews from the
       # tool calls) instead of the generic "Skill 'x' patched" line. The
