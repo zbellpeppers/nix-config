@@ -154,7 +154,7 @@ in
 
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
-      plugins = import ./plugins { inherit aiMemoryOpenclawPlugin; };
+      plugins = import ./plugins { inherit aiMemoryOpenclawPlugin pkgs; };
     };
   };
 }

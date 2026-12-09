@@ -1,6 +1,6 @@
 # programs.openclaw.config.plugins, split out of ../default.nix (Dec 2026).
 # aiMemoryOpenclawPlugin (generated there) is passed in by the caller.
-{ aiMemoryOpenclawPlugin }:
+{ aiMemoryOpenclawPlugin, pkgs }:
 {
   # Non-empty allowlist restricts loading to these ids (memory-core is
   # exempt as the selected memory plugin). Anything not listed stays
@@ -15,6 +15,8 @@
     "web-readability"
     "advisor"
     "rtk-rewrite"
+    "diffs"
+    "diffs-language-pack"
   ];
   load.paths = [
     "${aiMemoryOpenclawPlugin}"
@@ -22,6 +24,12 @@
     # modules/rtk); the gateway needs rtk on its runtime PATH too
     # (../default.nix runtimePackages).
     "${./rtk-rewrite}"
+    # Official catalog plugins packaged by the nix-openclaw overlay
+    # (pkgs.openclawRuntimePlugins, locked to the flake input's release);
+    # same wiring the module's runtimePlugins option does, spelled out
+    # because raw load.paths above can't be mixed with that option.
+    "${pkgs.openclawRuntimePlugins.diffs}"
+    "${pkgs.openclawRuntimePlugins."diffs-language-pack"}"
   ];
   entries.ai-memory = {
     enabled = true;
@@ -45,4 +53,7 @@
   # Rewrites exec tool calls to `rtk <subcommand>` equivalents (token
   # savings); defaults: enabled = true, verbose = false.
   entries.rtk-rewrite.enabled = true;
+  # Read-only diff viewer + its syntax-highlighting language pack.
+  entries.diffs.enabled = true;
+  entries.diffs-language-pack.enabled = true;
 }
