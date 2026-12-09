@@ -2,10 +2,14 @@
   inputs,
   lib,
   pkgs,
+  modules,
   ...
 }:
 let
   aiMemory = inputs.ai-memory.packages.${pkgs.system}.default;
+  # Same self-maintained rtk the host installs system-wide; the gateway
+  # wrapper needs it on PATH for the rtk-rewrite plugin (plugins/).
+  rtk = pkgs.callPackage modules.rtk { };
   # Generated like pi's extension (home-manager/king/pi/default.nix):
   # install-hooks writes the OpenClaw plugin package; the runtime
   # `openclaw plugins install --link` step is skipped (no CLI in the
@@ -56,7 +60,8 @@ in
 
     # The generated plugin's lifecycle hooks run `ai-memory` for capture;
     # runtimePackages makes it visible to the gateway without touching PATH.
-    runtimePackages = [ aiMemory ];
+    # rtk likewise serves the rtk-rewrite plugin's `rtk rewrite` delegate.
+    runtimePackages = [ aiMemory rtk ];
 
     # The gateway wrapper reads these at runtime: values that look like file
     # paths are read unless the variable name ends in _FILE.
@@ -149,41 +154,7 @@ in
 
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
-      plugins = {
-        # Non-empty allowlist restricts loading to these ids (memory-core is
-        # exempt as the selected memory plugin). Anything not listed stays
-        # unloaded even if its entry below is enabled.
-        allow = [
-          "ai-memory"
-          "browser"
-          "deep-research"
-          "document-extract"
-          "llm-task"
-          "skill-workshop"
-          "web-readability"
-          "advisor"
-        ];
-        load.paths = [ "${aiMemoryOpenclawPlugin}" ];
-        entries.ai-memory = {
-          enabled = true;
-          # Handoff injection (before_prompt_build) and agent_end capture need
-          # conversation-read access for non-bundled plugins.
-          hooks.allowConversationAccess = true;
-        };
-        # Stock bundled plugins, enabled by id (no packaging needed).
-        entries.browser.enabled = true;
-        entries.deep-research.enabled = true;
-        entries.document-extract.enabled = true;
-        entries.llm-task.enabled = true;
-        entries.skill-workshop = {
-          enabled = true;
-          # Background learning saves drafts only; review with /learn drafts
-          # and promote keepers into the declarative skills config.
-          config.autonomous.mode = "propose";
-        };
-        entries.web-readability.enabled = true;
-        entries.advisor.enabled = true;
-      };
+      plugins = import ./plugins { inherit aiMemoryOpenclawPlugin; };
     };
   };
 }
