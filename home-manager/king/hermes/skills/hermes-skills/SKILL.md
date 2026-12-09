@@ -43,7 +43,7 @@ A dir containing `SKILL.md` is a skill; a dir without one is a category
 
 ## skills.write_approval
 
-`skills.write_approval = true` (declared in `default.nix`) stages EVERY
+`skills.write_approval = true` (declared in `settings.nix`) stages EVERY
 `skill_manage` mutation — foreground turns and the background review fork
 alike — behind `/skills pending` → `/skills diff <id>` →
 `/skills approve|reject <id>`. Nothing applies silently; don't bypass the

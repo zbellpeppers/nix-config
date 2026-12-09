@@ -15,9 +15,19 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
 
 ## Layout
 
-- `default.nix` — `programs.hermes-agent` (CLI + desktop app) +
-  `services.hermes-agent` (package pin, gateway/backend units,
-  `extraPackages`, `extraPlugins`, `settings` block)
+- `default.nix` — root wiring: `programs.hermes-agent` (CLI + desktop app) +
+  `services.hermes-agent` skeleton (package pin, gateway/backend units,
+  `workingDirectory`, general `extraPackages`, `hermesHomeFiles`,
+  `environmentFiles`); imports the slices below
+- `settings.nix` — the `settings` block except `plugins.*` (model, hygiene,
+  toolsets, display, skills, delegation ladder)
+- `plugins/default.nix` — imports the per-plugin modules; single declaration
+  site for the `plugins.enabled`/`disabled` allow-list (the settings
+  deep-merge REPLACES lists — declaring one in two files makes the winner
+  depend on module order)
+- `plugins/<name>.nix` — one HM module per plugin: its `extraPlugins`
+  derivation + `settings.plugins.entries` grants + companion binaries (rtk
+  rides in `rtk-rewrite.nix`)
 - `ai-memory.nix` — lifecycle hooks + generated routing skills (flake input)
 - `mcp.nix` — MCP server declarations for the gateway
 - `skills/` — repo-managed skills (nix-config, nix-verify, hermes-config, hermes-skills)

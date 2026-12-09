@@ -11,7 +11,7 @@
 # - Edit live settings with `hermes config set section.key value`; on this box
 #   the file is managed declaratively — nix-config `services.hermes-agent.settings`
 #   deep-merges into config.yaml at activation
-#   (home-manager/king/hermes/default.nix).
+#   (home-manager/king/hermes/settings.nix; plugins.* in plugins/default.nix).
 # - Secrets/API keys do NOT go here: they live in $HERMES_HOME/.env (agenix on
 #   this box). Env-var catalogue: OPTIONAL_ENV_VARS in config_defaults.py.
 # - The document is one YAML flow mapping (it mirrors the Python literal).
