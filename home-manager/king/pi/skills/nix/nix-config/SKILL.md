@@ -111,10 +111,12 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 
 - Agent verification (all rootless, nix-agent MCP): `check('dry-build')`,
   `diff()`, `build()`, `eval_config` — inert, no activation
-  - `switch`/`dry-activate`/rollback are sudo-gated (no NOPASSWD rule) —
-    human-only: `./rebuild.sh`, or `nixos-rebuild <cmd> --flake ~/nix-config`
-    in the user's own shell
-- `plasma-update.sh` (shed; alias `upplasma`) regenerates
+  - `dry-activate`/`switch`/rollback run via sudo; privilegedAutomation
+    rules are restored (2026-12-09, ca74114) but only live after
+    `./rebuild.sh` — until then they fail. Policy: verify with
+    `dry-activate`, apply with `switch`, confirm unasked-for switches
+    (soul.md). Human entrypoint stays `./rebuild.sh`.
+  - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
   the dump yields an empty skeleton and a big phantom diff. Pre-existing
@@ -215,4 +217,4 @@ For repo-wide restructuring (flake inputs, host layout):
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
 5. Verify rootless with nix-agent `check('dry-build')` + `diff()`; report the "would change" list to the user (dry-activate/switch are human-only).
 
-Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes.
+Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).

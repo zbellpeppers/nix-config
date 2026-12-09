@@ -12,11 +12,11 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 - After editing the nix-config flake (hosts/king, home-manager/king, modules/, overlays/), before calling the change done.
 - When it is unclear whether a sudo/activation path is available in an agent session.
 
-## Privilege picture (verified 2026-12-09, post hermes retirement)
+## Privilege picture (agent-run activation restored 2026-12-09)
 
-- **No passwordless path for config operations exists.** The only NOPASSWD sudoers rule is `shutdown`. The `agent-nix-rebuild` wrapper and nix-agent's `privilegedAutomation` bundle were removed as unnecessary — sudo from an agent session prompts for a password and fails.
-- **Activation is human-only**: the user runs `./rebuild.sh [boot|switch|test]` from their own terminal.
-- nix-agent MCP split — callable rootless: `build`, `diff`, `eval_config`, `locate_option`, `check lint`, `check dry-build`, `generations list`; sudo-gated (fail cleanly with a `privilege` diagnosis): `switch`, `check dry-activate`, `generations rollback`. Tool surface and envelope detail: skill `nix-agent`.
+- **Agent-run activation via nix-agent is back** (commit ca74114): `programs.nix-agent.privilegedAutomation` is re-enabled for zachary — NOPASSWD sudoers rules for `dry-activate`/`switch` pinned to this flake + rollback/generation-switch. The rules only exist after `./rebuild.sh` + a pi restart, and nix-agent's bare `sudo` must resolve to the setuid wrapper (the pi MCP entry prepends `/run/wrappers/bin` to PATH — `home-manager/king/pi/default.nix`). Policy (soul.md is the user's official position): verify with `dry-activate`, apply with `switch`, confirm any switch Zachary hasn't asked for.
+- The `nixbld` group has nothing to do with sudo/activation — it backs the nix daemon's build users.
+- nix-agent MCP split — callable rootless: `build`, `diff`, `eval_config`, `locate_option`, `check lint`, `check dry-build`, `generations list`; sudo-path (need the wrapper + live rules): `switch`, `check dry-activate`, `generations rollback`. Tool surface and envelope detail: skill `nix-agent`.
 
 ## The human entrypoint
 
@@ -41,7 +41,7 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 - Store `sudo` (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store cannot permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
 - Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). Agent sessions are non-login and don't source /etc/profile, and the harness PATH lacks /run/wrappers/bin — plain `sudo` can resolve to the broken store binary. Always call the wrapper by full path.
-- Even with the wrapper, agent-initiated config operations cannot escalate: no NOPASSWD rule exists (password prompt → fails non-interactively). In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even authorized sudo cannot escalate.
+- Even with the wrapper, escalation needs NOPASSWD rules that exist on the **running** system (sudoers renders at activation): before a rebuild, `sudo -n` still fails — a setuid-bit error means the wrapper wasn't used; "a password is required" means the rules aren't live yet. In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even authorized sudo cannot escalate.
 - Any other sudo or system-wide change: confirm with the user first.
 
 ## Pitfalls

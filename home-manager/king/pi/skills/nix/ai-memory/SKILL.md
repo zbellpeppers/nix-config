@@ -13,7 +13,10 @@ binary as a hardened systemd service, tracking upstream `main` via the
 pi reaches it through `home-manager/king/pi/extensions/ai-memory-pi.ts`,
 which home-manager generates at build time by running the flake input's
 `install-hooks --agent pi --apply` — ai-memory bumps regenerate it
-automatically; there is no committed copy to re-vendor.
+automatically; there is no committed copy to re-vendor. The generated
+`.source` must point at the **file inside `$out`**, not the runCommand
+output directory — a directory symlink at the extensions path is silently
+ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 
 ## Config surface
 

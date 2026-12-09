@@ -17,7 +17,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `modules/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
-| `pi/soul.md` | Persona file for pi-soul |
+| `pi/soul.md` | Persona file for pi-soul — the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
 | `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like cosmic-settings.json to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
@@ -122,6 +122,15 @@ is never loaded.
   plus `pi -e <path> --list-models` (below) and the eval smoke test.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
+- **home.file `.source` on a runCommand `$out` links the *directory*.** A
+  `runCommand` that `cp`s the file into `$out` yields a directory output;
+  home-manager then symlinks that whole directory to the target path.
+  pi's extension loader only picks up `extensions/*.ts` **files**,
+  `*/index.ts`, or manifest subdirs — a directory sitting at
+  `~/.pi/agent/extensions/ai-memory-pi.ts` is silently ignored: the
+  extension never loads, its MCP tools never register, and the only trace
+  is a "MCP tool discovery failed" line in the session log. Fix: point
+  `.source` at the file inside `$out` (`"${ext}/ai-memory-pi.ts"`).
 
 ## Activation & verification
 
@@ -161,7 +170,10 @@ is never loaded.
    JSON-RPC: newline-delimited `initialize` (id 1) →
    `notifications/initialized` → `tools/list` (id 2). A banner-on-stderr +
    immediate exit means a startup crash (missing env vars); read the full
-   stderr, not the banner.
+   stderr, not the banner. If the server probes healthy but its tools are
+   absent from the session, suspect the wiring: `readlink`
+   `~/.pi/agent/extensions/*` — a directory target means pi's loader
+   silently skipped the extension.
 
 ## pi-background-tasks (durable bg jobs)
 

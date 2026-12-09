@@ -18,24 +18,37 @@ locate, check, and manage generations of the **real** config at
 Every result is a compact JSON envelope. Read the envelope — it already
 holds what you would re-fetch by hand (see Envelope discipline).
 
-## Privilege boundary on king (verified 2026-12-09)
+## Privilege boundary on king (agent-run activation restored 2026-12-09)
 
 `programs.nix-agent` is enabled with the flake pinned to
-`/home/zachary/nix-config` (`hosts/king/ai/nix-agent.nix`). There is **no**
-privilegedAutomation: the only NOPASSWD sudoers rule on this box is
-`shutdown`.
+`/home/zachary/nix-config` (`hosts/king/ai/nix-agent.nix`), and
+`privilegedAutomation` is **re-enabled** for zachary (commit ca74114).
+It emits five NOPASSWD sudoers rules: `nixos-rebuild switch --rollback`,
+`nix-env --switch-generation *`, `switch-to-configuration switch`, and
+`dry-activate`/`switch` pinned to `--flake /home/zachary/nix-config*`.
 
 - Callable and unrestricted: `build`, `diff`, `eval_config`,
   `locate_option`, `check("lint")`, `check("dry-build")`,
   `generations(action="list")`.
-- Sudo-gated (`sudo -n`): `switch`, `check("dry-activate")`,
-  `generations(action="rollback")`. They fail with a `privilege`
-  diagnosis (`sudo: a password is required`). **Do not attempt them; do
-  not suggest workarounds.** Activation is human-only: the user runs
-  `./rebuild.sh`. `generations list` still works for inspecting history.
-- AGENTS.md may still claim "agents may activate" — that text is stale
-  (predates the 2026-12-09 hermes-retirement commit that removed the
-  NOPASSWD bundle). The module file and live sudoers are authoritative.
+- `switch`, `check("dry-activate")`, `generations(action="rollback")` go
+  through `sudo -n` — but nix-agent shells out to **bare `sudo`**, and the
+  store sudo is not setuid-capable. The pi MCP entry now spawns via a
+  wrapper prepending `/run/wrappers/bin` to PATH
+  (`home-manager/king/pi/default.nix`), so sudo resolves to the setuid
+  wrapper. The rules only exist after `./rebuild.sh` + a pi restart; until
+  then those calls still fail (setuid error or password-required).
+- `check("dry-activate")` only *evaluates* what would change — it activates
+  nothing, so probing it is safe.
+- sudoers trailing-`*` pins match **any remaining arguments**; the module's
+  own docs call it "an anti-footgun, not a security boundary". Acceptable
+  for this single-user box, but state it as the honest risk.
+- Policy (soul.md is the user's official position): agents verify with
+  `dry-activate` and apply with `switch`; confirm any switch Zachary hasn't
+  asked for. Until the AGENTS.md consolidation lands, AGENTS.md's
+  "human-only" text is the stale artifact — the module file + live sudoers
+  are authoritative.
+- The `nixbld` group is **irrelevant** to any of this — it backs the nix
+  daemon's build users, not sudo or activation.
 
 ## Tool surface
 
