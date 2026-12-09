@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break'."
 ---
 
 # pi-config
@@ -218,6 +218,16 @@ is never loaded.
   When a turn dies repeatedly with no error, suspect such strings in recent tool
   output or the assistant's own text; switch to masked copies + scripted token
   injection (procedure: skill `radiance-fleet`).
+- **pi-hang-guard's idle watchdog only judges non-self-timed commands**: a
+  command that bounds itself (`timeout 110 sleep 110`) is classified
+  SELF_TIMED and measured against the much longer runtime threshold — it
+  never trips the 90 s idle-silence warning (defaults with no config file:
+  observe mode, warn 90 s / critical 150 s). To test the watchdog, run a
+  plain `sleep 100` and let it pass the threshold. Proof it fired is a
+  `"customType":"pi-hang-guard"` custom message in the session jsonl — an
+  extension name merely appearing in the transcript is not evidence it
+  loaded or fired. pi-break's `/break` SIGKILLs the in-flight call
+  (exit 137, "Broken by /break"); the turn continues.
 
 ### Configured MCP servers
 

@@ -80,7 +80,10 @@ output).
 - **packages without extensions** = installed but inert; **extensions
   without packages** = load failure. They come as a pair.
 - The extension name is not always the npm name — check the package
-  manifest/README when a name doesn't load.
+  manifest/README when a name doesn't load. Inspect without installing:
+  `npm pack <pkg> && tar -xzOf <pkg>-*.tgz package/package.json | jq '.pi'`
+  — a `pi.extensions` array confirms pi-compatibility and shows the entry
+  file (pi-rtk-optimizer, Dec 2026).
 - **Lossy output rewriting** (output-compaction extensions and similar)
   can change what the agent sees and has caused corrupted assumptions in
   the wild — and can silently mangle mission-critical commands. pi-rtk-rewrite

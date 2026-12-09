@@ -54,6 +54,10 @@ This repo's pattern for retiring config is **move to `archive/`, not
    *rename* — use `git log --all --oneline -- '*<name>*'` (no filter)
    and `git show <c> --stat=250` (wide stat shows `{old => new}` paths).
    Check `ls archive/` first — the config may still be there intact.
+   A later revival may **re-add the file fresh** instead of renaming it
+   back — `git log --follow` then shows only the pre-deletion history and
+   contradicts the working tree; settle current state first with
+   `git ls-files <path>` + `ls` (modules/rtk, Dec 2026).
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
    the flake's git-snapshot imports then see the files tracked.
 3. Re-wire every removal point, reading the retiring commit's diff for
@@ -99,10 +103,13 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
    entry, `callPackage` lines in the host file (e.g.
    `hosts/king/gaming/default.nix`), the `modules/update.py` MODULES dict +
    docstring, README/INDEX lines, and examples in other skills.
-3. Eval smoke test, then commit. **`archive/` is gitignored** — a plain
-   `git add archive/` fails ("paths are ignored"); the `git mv` renames are
-   already staged, so just `git add` the *modified* files (use `-f` only for
-   genuinely new files under `archive/`).
+3. Eval smoke test, then commit. **`archive/` is gitignored** — `git add`
+   on ANY path under it exits 1 ("paths are ignored") *even for a tracked,
+   modified file*, yet still stages that file's change (git 2.56, observed
+   Dec 2026): the exit-1 kills `&&` chains while the index is already
+   updated, so a "failed" add can silently land in the next commit. Use
+   `git add -f` for archive/ paths (`git mv` renames stage fine without
+   it); after any exit-1 add, run `git status` before retrying.
 4. An archived skill's `~/.agents/skills/<name>` symlink dangles until the
    next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.

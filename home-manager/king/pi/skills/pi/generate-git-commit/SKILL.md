@@ -61,6 +61,14 @@ and push. Activation (`./rebuild.sh`) stays human-only — never run it.
   only this change's files (`git add <paths>`), never revert or stash the
   other session's dirty files, and tell the user what was left uncommitted
   and why.
+- **Leftovers from a *finished* earlier session are committable**: when the
+  nudge fires on changes you didn't make, verify provenance first
+  (`git log`, `git show --stat`, and for a move:
+  `diff <(git show HEAD:<old-path>) <new-path>`). A completed file move
+  from a prior session (observed Dec 2026: rad_fleet.yaml → docs/) is
+  yours to commit as its own intent — sweep stale path references
+  (README/INDEX/skills) in the same commit. In-flight work from a *live*
+  session is not.
 - **When the collision is *inside one file*** (another session's hunks mixed
   with yours in the same file — observed Dec 2026: pi/default.nix carried a
   trailing-space strip + an ai-memory reformat from a live session next to
