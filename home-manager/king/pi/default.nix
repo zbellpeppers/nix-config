@@ -71,6 +71,8 @@
         "npm:pi-break"
         "npm:pi-hang-guard"
         "npm:pi-rtk-optimizer"
+        "npm:pi-attachments"
+        "npm:pi-markdown-preview"
       ];
       extensions = [
         # in-repo: self-review nudge
@@ -93,11 +95,17 @@
         "pi-break"
         "pi-hang-guard"
         "pi-rtk-optimizer"
+        "pi-attachments"
+        "pi-markdown-preview"
       ];
     };
   };
 
   home.file.".pi/agent/soul.md".source = ./soul.md;
+
+  # pi-markdown-preview launches a headless Chromium for browser/PDF preview;
+  # its probe list has no vivaldi, so point it at the daily browser
+  home.sessionVariables.PUPPETEER_EXECUTABLE_PATH = "${pkgs.vivaldi}/bin/vivaldi";
 
   # ai-memory pi extension: generated at build time by the ai-memory
   # installer (`install-hooks --agent pi --apply`) from the flake input's

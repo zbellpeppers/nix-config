@@ -30,5 +30,7 @@
     proton-pass
     trilium-desktop
     qbittorrent-enhanced
+    # pi-attachments clipboard-file pasting (wl-paste) on Wayland
+    wl-clipboard
   ];
 }

@@ -24,6 +24,8 @@ let
     "PI_WEB_ALLOWED_HOSTS=pi.bpf.onl"
     # durable shell jobs + attested only; delegate/fusion duplicate pi-subagents
     "PI_BG_FEATURES=process,attested"
+    # pi-markdown-preview headless browser (probes /usr/bin/chromium* only)
+    "PUPPETEER_EXECUTABLE_PATH=${pkgs.vivaldi}/bin/vivaldi"
   ];
 in
 {
