@@ -11,10 +11,10 @@
     "deep-research"
     "document-extract"
     "llm-task"
-    "skill-workshop"
     "web-readability"
     "advisor"
     "rtk-rewrite"
+    "self-review"
     "diffs"
     "diffs-language-pack"
   ];
@@ -24,6 +24,11 @@
     # modules/rtk); the gateway needs rtk on its runtime PATH too
     # (../default.nix runtimePackages).
     "${./rtk-rewrite}"
+    # Repo plugin ported from pi's self-review extension: watermark-gated
+    # agent_end fires a forked reviewer run (read/ls/exec) that edits skills
+    # + INDEX.md in this repo, never commits. Replaces the stock
+    # skill-workshop reviewer, which could only write its ad-hoc store.
+    "${./self-review}"
     # Official catalog plugins packaged by the nix-openclaw overlay
     # (pkgs.openclawRuntimePlugins, locked to the flake input's release);
     # same wiring the module's runtimePlugins option does, spelled out
@@ -37,17 +42,17 @@
     # conversation-read access for non-bundled plugins.
     hooks.allowConversationAccess = true;
   };
+  # Forks finished turns via runtime.subagent.runForkedTurn; same
+  # conversation-access requirement as ai-memory.
+  entries.self-review = {
+    enabled = true;
+    hooks.allowConversationAccess = true;
+  };
   # Stock bundled plugins, enabled by id (no packaging needed).
   entries.browser.enabled = true;
   entries.deep-research.enabled = true;
   entries.document-extract.enabled = true;
   entries.llm-task.enabled = true;
-  entries.skill-workshop = {
-    enabled = true;
-    # Background learning saves drafts only; review with /learn drafts
-    # and promote keepers into the declarative skills config.
-    config.autonomous.mode = "propose";
-  };
   entries.web-readability.enabled = true;
   entries.advisor.enabled = true;
   # Rewrites exec tool calls to `rtk <subcommand>` equivalents (token
