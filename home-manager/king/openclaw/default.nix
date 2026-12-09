@@ -51,7 +51,7 @@ in
     # The gateway wrapper reads these at runtime: values that look like file
     # paths are read unless the variable name ends in _FILE.
     environment = {
-      RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
+      VLLM_API_KEY = "/run/agenix/radiance_api_key";
       OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
     };
 
@@ -87,28 +87,42 @@ in
         };
       };
 
-      agents.defaults.model.primary = "radiance/qwen";
+      agents.defaults.model.primary = "vllm/qwen";
 
       # Session working directory = the monorepo; workspace stays at
       # ~/.openclaw/workspace for bootstrap/memory files (SOUL.md, AGENTS.md,
       # MEMORY.md). Distinct cwd requires unsandboxed runs (sandbox is off).
       agents.defaults.cwd = "~/nix-config";
 
-      models.providers.radiance = {
+      # Provider id must be `vllm`: OpenClaw's chat-template thinking ladder
+      # (compat.thinkingFormat = "qwen-chat-template") is wired into the
+      # bundled vllm provider extension only. A custom provider gets binary
+      # thinking at best, and `off` omits the field entirely (template then
+      # keeps its own default). The live template (qwen4_testing_v2.jinja)
+      # resolves chat_template_kwargs.reasoning_effort leniently.
+      models.providers.vllm = {
         baseUrl = "http://127.0.0.1:8000/v1";
         api = "openai-completions";
         apiKey = {
           source = "env";
           provider = "default";
-          id = "RADIANCE_API_KEY";
+          id = "VLLM_API_KEY";
         };
         models = [
           {
             id = "qwen";
             name = "qwen";
+            reasoning = true;
             contextWindow = 327680; # matches radiance max-model-len
             maxTokens = 32768; # per-turn output cap; raise if turns truncate
             input = [ "text" ]; # text-only fleet entry (mm-max-patches: 0)
+            compat = {
+              thinkingFormat = "qwen-chat-template";
+              # Declared wire values the template resolves to distinct rungs
+              # (medium collapses to high, minimal to low — don't declare).
+              supportedReasoningEfforts = [ "none" "low" "high" "xhigh" ];
+              reasoningEffortMap = { off = "none"; };
+            };
           }
         ];
       };
