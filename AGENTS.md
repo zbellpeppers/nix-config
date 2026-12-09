@@ -29,7 +29,7 @@ For operating on **this** config (not nixpkgs): the **nix-agent** MCP server —
 - Commit hygiene: new files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. The commit flow authorizes the agent to stage the relevant files, commit, and push — exclude machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`). Activation (switch/boot) stays human-only (`./rebuild.sh`).
 - **Comments stay short and necessary**: only comment what's essential to understanding or operating the code — no restating what the code says.
 - **Delegate, don't serialize**: for 3+ independent subtasks, use the `delegate_task` tool in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
-- **Long-term memory: ai-memory** (server config: `ai/ai-memory.nix`, see INDEX.md) — `memory_query` before designs or "why is X like this" questions; durable decisions/rules/gotchas go in via the memory tools (wiki pages, `memory_handoff_begin` at session end), not into this file or repo docs.
+- **Long-term memory: ai-memory, strictly** (server: `ai/ai-memory.nix`, skill: `memory`, INDEX.md) — built-in hermes memory is disabled; never suggest or rely on USER.md/MEMORY.md. **Load skill `memory` before performing any task** — it is the entry point for all memory work (scope rule, tool map, hooks). `memory_query` before designs or "why is X like this" questions; durable decisions/rules/gotchas go in via its tools (wiki pages, `memory_handoff_begin` at session end), not into this file or repo docs.
 
 ## Output style
 

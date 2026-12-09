@@ -74,4 +74,12 @@ in
   # Hook CLI auth (see header).
   home.file.".local/share/ai-memory/auth-tokens/default".source =
     config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
+  # <data-dir>/auth-token (singular): the hook CLI's persisted-copy fallback
+  # that makes spool envelopes `Static` (drainable). Without it, spooled
+  # events are `Anonymous` and can never drain against the auth-required
+  # server (401, and the live-token retry only applies to Static entries —
+  # they sit at attempts=0 until the 7-day TTL eats them). Same key as
+  # above: keep both symlinks so rotation stays rebuild-free.
+  home.file.".local/share/ai-memory/auth-token".source =
+    config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
 }
