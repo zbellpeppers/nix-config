@@ -25,7 +25,10 @@
           models = [
             {
               id = "qwen";
-              input = [ "text" "image" ];
+              input = [
+                "text"
+                "image"
+              ];
               reasoning = true;
               # qwen4 template accepts only xhigh/high/low/off; medium is
               # pi's startup default so it maps to the nearest supported level
@@ -52,6 +55,7 @@
       # Model and Thinking
       defaultProvider = "radiance";
       defaultModel = "qwen";
+      modelThinkingLevels = { "radiance/qwen" = "xhigh"; };
 
       # pi-smart-compact: verified compaction + recoverable cleanup.
       # background strategy precomputes summaries at idle boundaries,
@@ -129,15 +133,14 @@
   # in the extensions array below.
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
     let
-      ext = pkgs.runCommand "ai-memory-pi-extension" { }
-        ''
-          mkdir -p $TMP/home $TMP/agent
-          HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
-            ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
-            install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
-          mkdir -p $out
-          cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
-        '';
+      ext = pkgs.runCommand "ai-memory-pi-extension" { } ''
+        mkdir -p $TMP/home $TMP/agent
+        HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
+          ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
+          install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
+        mkdir -p $out
+        cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
+      '';
     in
     # point at the file inside $out — linking the directory itself leaves a
     # directory at the extensions path, which pi's loader ignores (no memory tools)
