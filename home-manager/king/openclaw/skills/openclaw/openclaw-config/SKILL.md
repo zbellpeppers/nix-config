@@ -1,5 +1,5 @@
 ---
-name: openclaw
+name: openclaw-config
 description: "Use when configuring, operating, or debugging the openclaw agent gateway on king (home-manager/king/openclaw/, nix-openclaw flake input): service won't start, config/token changes, updating the input, workspace or SOUL.md files. Trigger signals: 'openclaw', 'openclaw gateway', 'nix-openclaw', 'programs.openclaw', 'openclaw not starting', 'update openclaw', 'gateway port 18789', 'OPENCLAW_NIX_MODE', 'openclaw token'."
 ---
 
