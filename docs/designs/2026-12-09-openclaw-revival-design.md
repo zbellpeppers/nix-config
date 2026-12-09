@@ -112,8 +112,9 @@ in place (harmless, untracked).
 - Copy pi's MCP server fleet into openclaw (user's last pre-removal request).
 - deep-research plugin → searxng instance configuration.
 - Drop the browser plugin from the allowlist (user: "we don't need browser").
-- tokenjuice as an OpenClaw plugin (deferred mid-trial; distinct from the
-  pi wiring in `2026-12-07-tokenjuice-design.md`).
+- rtk for OpenClaw: the agent sets it up for itself (user, 2026-12-09).
+  tokenjuice is omitted for OpenClaw entirely — its pi wiring from
+  `2026-12-07-tokenjuice-design.md` is unaffected.
 
 ## Operating notes
 
