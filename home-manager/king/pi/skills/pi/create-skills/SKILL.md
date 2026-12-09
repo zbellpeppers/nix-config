@@ -56,7 +56,8 @@ Rules:
    npm extensions ship their own skills, and on a name collision pi keeps the
    first discovered one and *silently skips* the other (startup warning only).
    If a bundled skill owns a generic name, rename the local one to a
-   machine-specific name (e.g. `pi-agent-roster`) and cross-reference the
+   machine-specific name (e.g. `install-pi-extension` when an npm
+   extension ships one) and cross-reference the
    upstream skill instead of competing with it.
 2. **Description is the index entry.** If the trigger phrasing isn't in the
    description, the skill will never be loaded. Write it for search:

@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break'."
 ---
 
 # pi-config
@@ -228,6 +228,19 @@ is never loaded.
   extension name merely appearing in the transcript is not evidence it
   loaded or fired. pi-break's `/break` SIGKILLs the in-flight call
   (exit 137, "Broken by /break"); the turn continues.
+
+## pi-subagents agent roster (this box)
+
+Builtins live at `~/.pi/agent/npm/node_modules/pi-subagents/agents/`:
+`delegate` (generic, inherits parent model — the default choice),
+`reviewer` (diffs/plans), `worker` (implementation), `researcher`
+(web briefs), `oracle` (decision-consistency), `scout` (codebase recon),
+plus external-CLI agents (`claude-code`, `codex-exec`, `cursor-agent` +
+`-writer` variants — need their own auth; avoid unless asked). There is
+**no `default` agent** — `agent: "default"` fails with `Unknown agent:
+default` and the error lists the valid names; read that list instead of
+guessing. New builtins appear after a pi-subagents package bump (a
+`packages` change in `pi/default.nix`).
 
 ### Configured MCP servers
 
