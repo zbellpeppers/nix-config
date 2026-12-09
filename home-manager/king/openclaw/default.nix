@@ -72,6 +72,11 @@ in
         # enum; "custom" + customBindHost is the exact-address form.
         bind = "custom";
         customBindHost = "0.0.0.0";
+        # The OPNsense vhost forwards X-Forwarded-For (append semantics: the
+        # router's real client IP lands rightmost); trust only the router so
+        # the gateway attributes proxied clients instead of rejecting them
+        # (proxy_attribution_required).
+        trustedProxies = [ "192.168.5.1" ];
         auth = {
           mode = "token";
           token = {
