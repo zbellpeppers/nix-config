@@ -104,15 +104,20 @@
   # auto-discovers it in ~/.pi/agent/extensions/, so it is deliberately NOT
   # in the extensions array below.
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
-    pkgs.runCommand "ai-memory-pi-extension" { }
-      ''
-        mkdir -p $TMP/home $TMP/agent
-        HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
-          ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
-          install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
-        mkdir -p $out
-        cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
-      '';
+    let
+      ext = pkgs.runCommand "ai-memory-pi-extension" { }
+        ''
+          mkdir -p $TMP/home $TMP/agent
+          HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
+            ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
+            install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
+          mkdir -p $out
+          cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
+        '';
+    in
+    # point at the file inside $out — linking the directory itself leaves a
+    # directory at the extensions path, which pi's loader ignores (no memory tools)
+    "${ext}/ai-memory-pi.ts";
 
   # Auth for the generated extension: out-of-store symlink to the user-scoped
   # aim_ key so the secret never enters the store and rotation needs no
