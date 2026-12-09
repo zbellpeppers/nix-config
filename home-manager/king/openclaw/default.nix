@@ -19,6 +19,13 @@ let
     mkdir -p $out
     cp $TMP/plugin/package.json $TMP/plugin/openclaw.plugin.json $TMP/plugin/index.ts $out/
   '';
+
+  # Skills tree baked into one store path; OpenClaw discovers SKILL.md at
+  # any depth under an extraDirs root (<=6 levels), so the pi-style
+  # category layout works as-is. Adding a skill = adding a directory.
+  skillsBundle = pkgs.runCommand "openclaw-skills" { } ''
+    cp -r ${./skills}/. $out/
+  '';
 in
 {
   imports = [ inputs.nix-openclaw.homeManagerModules.openclaw ];
@@ -130,6 +137,11 @@ in
           }
         ];
       };
+
+      # Declarative skills: lowest-precedence load tier; higher tiers
+      # (workspace, pi's ~/.agents/skills, managed, workshop) shadow
+      # same names — until pi's tree goes away, it wins on collisions.
+      skills.load.extraDirs = [ "${skillsBundle}" ];
 
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
