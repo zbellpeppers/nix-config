@@ -7,7 +7,7 @@ description: "Create, modify, or debug reverse-proxy vhosts in the OPNsense os-n
 
 Programmatic vhost management for the os-nginx plugin (192.168.5.1), as
 worked out during the npmplus → nginx migration. The opnsense MCP server
-(pi fleet only — this openclaw gateway has no MCP entry for it)
+(declared in `openclaw/mcp.nix` as of 2026-12-09)
 has **no nginx tools anyway** — drive the REST API directly.
 
 ## When to Use
@@ -160,7 +160,8 @@ new vhosts then never match and requests fall through to the default server.
 - Unexplained `{"result":"failed"}`: rule out auth/permissions with the
   known-good ACME canary (`/api/acmeclient/certificates/search` → 200) first;
   there is no known-good non-nginx WRITE canary from here (the `opn_add_alias`
-  MCP tool is pi-fleet-only), so localize the failure to the nginx controller
+  MCP tool exists but is write-blocked — `OPNSENSE_ALLOW_WRITES=false`), so
+  localize the failure to the nginx controller
   before you read PHP.
 - 404 `Endpoint not found` on `/api/nginx/…`: camelCase action names, the
   generic `/api/services/nginx/…` path, or a `set<item>` call with the uuid

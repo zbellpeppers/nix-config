@@ -239,11 +239,12 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
 
 Validate config changes before calling them done: nix-agent `check('dry-build')` + `diff()` (skill `nix-verify`). `switch`/`dry-activate`/rollback are sudo-gated via the NOPASSWD rules (restored ca74114, live after activation): policy is verify with `dry-activate`, apply with `switch` when Zachary asked for the change, confirm any switch he hasn't asked for; `./rebuild.sh` stays the human entrypoint.
 
-> **openclaw note (verified 2026-12-09):** the nix-agent MCP server is NOT
-> wired into this openclaw gateway (pi fleet only). From openclaw: rootless
-> verification via `exec` + the nix CLI (eval smoke test, `nix build
-> --no-link --dry-run`, nvd); sudo-gated ops via `/run/wrappers/bin/sudo`
-> full path — same confirm-first policy.
+> **openclaw note (updated 2026-12-09):** the nix-agent MCP server IS
+> wired into this openclaw gateway via `home-manager/king/openclaw/mcp.nix`
+> (active after the next HM activation). Until then, and as a fallback:
+> rootless verification via `exec` + the nix CLI (eval smoke test,
+> `nix build --no-link --dry-run`, nvd); sudo-gated ops via
+> `/run/wrappers/bin/sudo` full path — same confirm-first policy.
 
 ## Large refactors (draft-first)
 

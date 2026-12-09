@@ -18,13 +18,12 @@ locate, check, and manage generations of the **real** config at
 Every result is a compact JSON envelope. Read the envelope — it already
 holds what you would re-fetch by hand (see Envelope discipline).
 
-> **Availability on this openclaw gateway (verified 2026-12-09):** the
-> nix-agent MCP server is NOT wired into openclaw (`mcp.servers` carries
-> ai-memory only) — it lives in pi's `mcp.json`. The tool reference below
-> stays valid for pi sessions and for restoring the wiring (`mcp.servers.
-> nix-agent` in `home-manager/king/openclaw/default.nix`, spawned through a
-> wrapper prepending `/run/wrappers/bin` to PATH so sudo hits the setuid
-> wrapper). From an openclaw session, the fallbacks via `exec`:
+> **Availability on this openclaw gateway (updated 2026-12-09):** the
+> nix-agent MCP server IS wired into openclaw via `home-manager/king/
+> openclaw/mcp.nix` (`mcp.servers.nix-agent`, spawned through a wrapper
+> prepending `/run/wrappers/bin` to PATH so sudo hits the setuid wrapper),
+> active after the next HM activation. Until then the tool reference below
+> serves pi sessions and openclaw sessions use the `exec` fallbacks:
 > - eval smoke test: `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s)
 > - dry-build: `nix build --no-link --dry-run` against the flake target
 > - generations: `nix-env --list-generations -p /nix/var/nix/profiles/system`

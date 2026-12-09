@@ -14,14 +14,16 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 ## Privilege picture (agent-run activation restored 2026-12-09)
 
-> **openclaw note (verified 2026-12-09):** the nix-agent MCP server is NOT
-> wired into this openclaw gateway (pi fleet only). Steps below that name
-> nix-agent tools (`check`, `build`, `diff`, `generations`, `switch`) are
-> pi-side; from openclaw use `exec` + the nix CLI (step 0's eval smoke test,
+> **openclaw note (updated 2026-12-09):** the nix-agent MCP server IS
+> wired into this openclaw gateway via `home-manager/king/openclaw/mcp.nix`
+> (active after the next HM activation). Steps below that name
+> nix-agent tools (`check`, `build`, `diff`, `generations`, `switch`)
+> resolve in openclaw sessions once active; the rootless fallbacks via
+> `exec` + the nix CLI (step 0's eval smoke test,
 > `nix build --no-link --dry-run`, `nix-env --list-generations -p
 > /nix/var/nix/profiles/system`) and `/run/wrappers/bin/sudo` by full path
-> for the sudo-gated ops — confirm before switch/rollback unless Zachary
-> asked.
+> keep working regardless. Confirm before switch/rollback unless Zachary
+> asked (soul.md).
 
 - **Agent-run activation via nix-agent is back** (commit ca74114): `programs.nix-agent.privilegedAutomation` is re-enabled for zachary — NOPASSWD sudoers rules for `dry-activate`/`switch` pinned to this flake + rollback/generation-switch. The rules only exist after `./rebuild.sh` + a pi restart, and nix-agent's bare `sudo` must resolve to the setuid wrapper (the pi MCP entry prepends `/run/wrappers/bin` to PATH — `home-manager/king/pi/default.nix`). Policy (soul.md is the user's official position): verify with `dry-activate`, apply with `switch`, confirm any switch Zachary hasn't asked for.
 - The `nixbld` group has nothing to do with sudo/activation — it backs the nix daemon's build users.

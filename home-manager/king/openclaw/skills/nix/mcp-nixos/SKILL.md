@@ -9,19 +9,18 @@ Live nixpkgs/NixOS data via the `mcp-nixos` MCP server. Use it before guessing â
 your training data lags nixpkgs by months. Prefer it over `nix search`,
 search.nixos.org, `gh api`, and scraping the online option manual.
 
-> **Status on this openclaw gateway (verified 2026-12-09):** the mcp-nixos
-> MCP server is NOT wired into openclaw's config (`mcp.servers` carries
-> ai-memory only) â€” the `mcp__mcp_nixos__*` tools below are pi/zed-fleet
-> tool names and will not resolve in an openclaw session. Fallbacks that DO
-> work here: `nix eval --impure --expr` against the flake's nixpkgs input
+> **Status on this openclaw gateway (updated 2026-12-09):** mcp-nixos IS
+> wired into openclaw via `home-manager/king/openclaw/mcp.nix` (`mcp.servers.
+> mcp-nixos`), active after the next HM activation. Until then the
+> `mcp__mcp_nixos__*` names below are pi/zed-fleet tool names and will not
+> resolve in an openclaw session. Fallbacks that work without it:
+> `nix eval --impure --expr` against the flake's nixpkgs input
 > (versions, attributes, option defaults), search.nixos.org via `web_fetch`,
 > and reading nixpkgs source at the input's store path
 > (`(builtins.getFlake "~/nix-config").inputs.nixpkgs.outPath` + `fd`/`rg`).
-> To restore the tool surface: add
-> `mcp.servers.mcp-nixos = { command = lib.getExe pkgs.mcp-nixos; }` to
-> `home-manager/king/openclaw/default.nix` and switch. Everything below
-> stays valid as the reference for that (or when reading this in a pi
-> session).
+> To change the wiring: edit `home-manager/king/openclaw/mcp.nix` and
+> switch. Everything below stays valid as the tool reference (in openclaw
+> or pi sessions alike).
 
 ## Tools
 

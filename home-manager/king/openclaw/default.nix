@@ -28,7 +28,10 @@ let
   '';
 in
 {
-  imports = [ inputs.nix-openclaw.homeManagerModules.openclaw ];
+  imports = [
+    inputs.nix-openclaw.homeManagerModules.openclaw
+    ./mcp.nix
+  ];
 
   # Nothing else references the generated plugin derivation (raw load.paths
   # are plain strings), so pin it here or it never gets built.
@@ -180,23 +183,6 @@ in
         };
         entries.web-readability.enabled = true;
         entries.advisor.enabled = true;
-      };
-
-      # Memory tools (memory_query, memory_handoff_*, ...) through the stdio
-      # bridge. The bridge resolves its bearer at runtime from
-      # ~/.local/share/ai-memory/auth-token (out-of-store symlink to the
-      # agenix aim_ key), so no secret lands in the nix store. cwd pins the
-      # bridge's process into the monorepo so session-less MCP calls resolve
-      # project scope from the repo's .ai-memory.toml marker.
-      mcp.servers.ai-memory = {
-        transport = "stdio";
-        command = lib.getExe aiMemory;
-        args = [
-          "mcp-bridge"
-          "--no-session-id"
-        ];
-        cwd = "~/nix-config";
-        env.AI_MEMORY_SERVER_URL = "http://127.0.0.1:49374";
       };
     };
   };
