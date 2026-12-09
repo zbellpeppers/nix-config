@@ -11,7 +11,7 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 - **Repo map: `INDEX.md`** — one line per host/module/home-manager file (what it configures, where). Read it before exploring the tree to find "where does X live"; it beats grep-scanning. Maintenance is owned by the self-review pass.
 - **Load skill `nix-config` before editing the repo** — layout, conventions, secrets, rebuild entrypoints, store search, hash tips all live there.
 - **Load skill `nix-verify`** for rebuild verification and sudo rules.
-- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`). (shed config: `home-manager/common/configs/shed/default.nix`; archived skill: `archive/pi/home-manager/king/pi/skills/code/shell-scripting`.)
+- The unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`). (shed config: `home-manager/common/configs/shed/default.nix`; skill: `home-manager/king/pi/skills/code/shell-scripting`.)
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 
 # Nix data
@@ -28,8 +28,8 @@ For operating on **this** config (not nixpkgs): the **nix-agent** MCP server —
 - **Verify config changes with nix-agent**: for minor edits, the fast smoke test is `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in the repo (~10–15 s) — catches syntax, import, option-name/type errors without building (not build failures). Do NOT use `nix flake check` on this box (fork queues build closures; `--no-build` fails on stale drv paths). **Primary verification = nix-agent `check(level='dry-build')` + `diff()`** — rootless, activates nothing, shows what would change. `build` is for inspecting generated artifacts (toplevel tree, bins, units). `switch`/`dry-activate`/rollback are sudo-gated with no NOPASSWD rule — they fail in agent sessions; activation is handed to the user (`./rebuild.sh`; `test`/`boot` human-only there). Details: skill `nix-verify`.
 - Commit hygiene: new files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. The commit flow authorizes the agent to stage the relevant files, commit, and push — exclude machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`). Activation: human-only (`./rebuild.sh`); agents verify rootless (skill `nix-verify`).
 - **Comments stay short and necessary**: only comment what's essential to understanding or operating the code — no restating what the code says.
-- **Delegate, don't serialize**: for 3+ independent subtasks, use the `delegate_task` tool in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
-- **Long-term memory: ai-memory, strictly** (server: `ai/ai-memory.nix`, skill: `memory`, INDEX.md) — built-in hermes memory is disabled; never suggest or rely on USER.md/MEMORY.md. **Load skill `memory` before performing any task** — it is the entry point for all memory work (scope rule, tool map, hooks). `memory_query` before designs or "why is X like this" questions; durable decisions/rules/gotchas go in via its tools (wiki pages, `memory_handoff_begin` at session end), not into this file or repo docs.
+- **Delegate, don't serialize**: for 3+ independent subtasks, use the `subagent` tool in ONE call — parallel or scripted workflows, don't grind them inline one at a time.
+- **Long-term memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`, INDEX.md) — pi reaches it through the generated `ai-memory-pi` extension (`~/.pi/agent/extensions/ai-memory-pi.ts`, built from the flake input), which bridges the server's memory tools into the session at start. Durable decisions/rules/gotchas go in via those tools (wiki pages, session-end handoff), not into this file or repo docs. Server operation/config: skill `ai-memory`.
 
 ## Output style
 
