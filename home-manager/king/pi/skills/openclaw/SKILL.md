@@ -61,3 +61,9 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
   `nix/modules/home-manager/openclaw/openclaw.nix` is a 1-line re-export;
   the real options are in the `openclaw/` subdir (options.nix, config.nix,
   instance.nix, …).
+- `gateway.bind` is a generated **enum** (`auto|lan|loopback|custom|tailnet`),
+  not a raw address — `bind = "0.0.0.0"` fails eval with an assertion buried
+  in nixpkgs. Exact address = `bind = "custom"` + sibling
+  `customBindHost = "0.0.0.0"` (both in the generated schema,
+  `nix/generated/openclaw-config-options.nix` — grep `customBindHost`).
+  Verify after switch: `ss -tln` + the rendered `~/.openclaw/openclaw.json`.

@@ -31,7 +31,7 @@ Personal flake monorepo at `~/nix-config`.
 - **This flake has no `packages` output.** Self-maintained packages under `modules/` are wired via `pkgs.callPackage` inside home-manager, not exposed as flake attrs — `nix build .#packages.x86_64-linux.<name>` fails. Build one standalone against the flake's own pinned nixpkgs:
   `nix build --impure --no-link --print-build-logs --expr 'let flake = builtins.getFlake (toString ./.); pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux; in pkgs.callPackage ./modules/<name>/<file>.nix { }'`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
-- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
+- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist.
 - **Inspecting a pinned flake input's source**: HM program options (e.g.
   `programs.zed-editor`) are NOT visible under
   `nixosConfigurations.king.options` — they live in the home-manager input's
@@ -57,7 +57,11 @@ This repo's pattern for retiring config is **move to `archive/`, not
    A later revival may **re-add the file fresh** instead of renaming it
    back — `git log --follow` then shows only the pre-deletion history and
    contradicts the working tree; settle current state first with
-   `git ls-files <path>` + `ls` (modules/rtk, Dec 2026).
+   `git ls-files <path>` + `ls` (modules/rtk, Dec 2026). If the config was
+   `rm`'d rather than archived (openclaw gateway trial, Dec 2026), restore
+   the tree from the commit *before* removal:
+   `git checkout <removal-commit>^ -- <paths>` (restores and stages the
+   files), then rewire per step 3.
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
    the flake's git-snapshot imports then see the files tracked.
 3. Re-wire every removal point, reading the retiring commit's diff for
@@ -73,6 +77,15 @@ This repo's pattern for retiring config is **move to `archive/`, not
    listable without root), and grep for stale references to the old
    path (`rg -n 'archive/<name>'`) — comments/docs still point at
    `archive/` until fixed.
+
+**Drift pre-check (build-time generators)**: if the config generates files
+at build time from a flake-input CLI (e.g. ai-memory `install-hooks --agent
+<name>`), verify before rewiring that (a) the locked input's store path is
+the binary the running service uses (`nix eval` the input's outPath vs
+`ps aux`), and (b) the generator's current output still matches what the
+module expects — run it and diff its file list against the module's
+`cp`/imports. Upstream CLIs change output between versions; the module then
+fails at *build* time, not eval (proven on the openclaw revival, Dec 2026).
 
 Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
@@ -184,6 +197,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
   `preStart`/`postRun` referencing `…-backupPrepareCommand`-style store paths, those are
   wrapped scripts that don't exist on disk until built — eval the option value itself
   (e.g. `services.restic.backups.<host>.backupPrepareCommand`) to inspect the content.
+- **HM user services — enablement lives in `Install.WantedBy`**: home-manager's `systemd.user.services.*` code reads `Install.WantedBy` from the unit attribute set and creates the `default.target.wants` symlink at activation (home-manager `modules/systemd.nix`). Upstream modules that render units often emit **no `[Install]` section**, so a `WantedBy=` override in the unit text's `[Unit]` section is dead code (systemd ignores it there; `systemctl --user enable` fails — no Install section). Wrong wiring shows as `inactive (dead)` + `preset: ignored` after a clean switch (openclaw-gateway trial, Dec 2026). Set `Install.WantedBy = [ "default.target" ]` in the HM unit attrs.
 - **Don't verify systemd behavior by running it from an agent session**: `systemd-run`
   transient units fail with polkit "Access denied … interactive authentication", and
   `/bin/false` doesn't exist (immutable store; `command -v false` returns the shell

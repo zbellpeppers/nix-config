@@ -201,6 +201,7 @@ is never loaded.
 ## Tool quirks
 
 - **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. The corruption gets **misattributed to the source**: `rg -rln 'batched'` rendered `max-num-batched-tokens` as `max-num-ln-tokens` and a session concluded "the mirror garbles strings" (Dec 2026) — check your rg flags before blaming a mirror/checkout. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
+- **Quote patterns; bracket hyphenated jq keys**: a double-quoted `rg`/grep pattern passes through bash — backticks inside it (markdown lines like INDEX.md entries are full of them) execute as command substitution and fail the whole command (`—: command not found`); single-quote patterns. jq attrpaths with hyphens need bracket notation — `.nodes.nix-openclaw` parses as `.nodes.nix - openclaw` (error `openclaw/0 is not defined`); use `.nodes["nix-openclaw"]` (flake.lock input names are hyphenated everywhere).
 - **Very large `write` tool calls can be truncated by the output token limit** —
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
