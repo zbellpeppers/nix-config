@@ -68,6 +68,8 @@
         "npm:pi-soul"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
+        "npm:pi-break"
+        "npm:pi-hang-guard"
       ];
       extensions = [
         # in-repo: self-review nudge
@@ -90,6 +92,8 @@
         "pi-soul"
         "pi-background-tasks"
         "pi-smart-compact"
+        "pi-break"
+        "pi-hang-guard"
       ];
     };
   };
