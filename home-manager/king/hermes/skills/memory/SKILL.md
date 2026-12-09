@@ -138,9 +138,11 @@ recognise.
   a handoff). Manual close:
   `ai-memory --data-dir ~/.local/share/ai-memory finalize-session --agent hermes`.
 - Junk projects: hook events from non-repo cwds fall back to
-  `basename(cwd)` and CREATE projects (`scratch`, `tmp`, `workspace`,
-  `zachary` exist as of 2026-12-08). `ai-memory list-projects` to audit;
-  cleanup is the user's call.
+  `basename(cwd)` and CREATE projects. The 2026-12-08 batch (`scratch`,
+  `tmp`, `workspace`, `zachary`) was purged 2026-12-09 after migrating its
+  pages into `zbellpeppers-nix-config`; the gateway cwd is pinned to the repo
+  (c83dd22), so new captures resolve correctly. `ai-memory list-projects` to
+  audit; cleanup is the user's call.
 
 ## Handoff & messages
 
@@ -182,12 +184,15 @@ recognise.
   (user key → `-32600 admin operation is root-only in multi-user mode`).
   Root tier = web UI with the root bearer, or emergencies via sudo. Don't
   burn turns on these via MCP.
-- Project purge (`purge-project`) is root-only too (403 on the user key).
-  Root-tier CLI work: `sudo` + `AI_MEMORY_AUTH_TOKEN` set to the `bearer_token`
-  value from `/run/agenix/ai_memory_env` (the CLI reads that env var for
-  admin calls; the secret file is `KEY=*** lines: `bearer_token`,
-  `token_pepper`, `recovery_token`). Run purge without `--confirm` first for
-  a preview of what would die.
+- Project purge (`purge-project`) is root-tier too (403 on the user key), but
+  needs no sudo: `/run/agenix/ai_memory_env` is zachary-owned mode 400 and
+  the CLI reads the root bearer from the `AI_MEMORY_AUTH_TOKEN` env var
+  (shed config already parses that file — reuse its parse; don't hand-roll a
+  sed pattern naming the key, the masking layer mangles it, and never echo a
+  token expansion — `${!K}` prints the value, not the length). Preview first
+  without `--confirm` (shows collateral rows in other projects via the purged
+  sessions), then confirm. Logical delete — bytes linger until DB rewrite
+  (`--compact` reclaims). Confirm scope with the user first.
 
 ## CLI escape hatches
 
@@ -227,7 +232,7 @@ replays are idempotent.
 3. `forget_sweep`/`restore_page` root-only (expected for the user key —
    documented so nobody retries them).
 4. Junk projects from basename-fallback cwds: `scratch` (3 pages), `tmp`,
-   `workspace`, `zachary`.
+   `workspace`, `zachary` — purged 2026-12-09 after migration (see above).
 5. Gateway sessions never finalized (`ended: false`) — server idle-end after
    24 h covers it.
 6. `consolidate`/`auto_improve` implicit session resolution can pick another
