@@ -7,9 +7,11 @@ description: "Use when operating this flake via the nix-agent MCP server."
 
 > Probed live against king 2026-12-09 (nix-agent 0.15.0, NixOS 27.05);
 > every envelope below was captured, not guessed. `switch` and `generations
-> rollback` were not exercised at probe time — since 2026-12-09 both are
-> policy-allowed (`privilegedAutomation` ON): **dry-activate is the preferred
-> verification; switch applies.**
+> rollback` were not exercised at probe time. **2026-12-09 finding**: the
+> hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`,
+> uid 0 unmapped) — sudo cannot escalate from any agent session. `privilegedAutomation`
+> is present but unreachable; **activation is human-only** (`./rebuild.sh`
+> from foot). Agents verify rootless.
 
 ## What it is
 
@@ -24,15 +26,21 @@ answers "what does *our* config say". Wiring:
   `NIX_AGENT_FLAKE=/home/zachary/nix-config` then execs the store binary.
   `privilegedAutomation` is ON for zachary (2026-12-09): NOPASSWD sudo for
   flake-scoped `dry-activate`/`switch` + rollback/generation-switch (exact
-  bundle: skill `nix-verify`). `boot`/`test` stay human.
+  bundle: skill `nix-verify`). **Unreachable from agent sessions** — the
+  hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`,
+  uid 0 unmapped); no config gate exists in v1.0.0 (rev `2e0157dd`).
+  `boot`/`test` stay human.
 - `home-manager/king/hermes/default.nix`: the gateway/backend units override
-  upstream `NoNewPrivileges=true` — without that, sudo cannot escalate from
-  agent sessions at all and the NOPASSWD rules are unreachable.
+  upstream `NoNewPrivileges=true` (`NoNewPrivs: 0` confirmed live). Necessary
+  but **not sufficient**: the ns wall (uid 0 unmapped) supersedes it. sudo
+  cannot escalate from agent sessions regardless.
 - `home-manager/king/hermes/mcp.nix`: registered in the hermes gateway fleet.
 
-Policy: **dry-activate is the preferred verification (activates nothing);
-`switch` applies the config** — confirm a switch the user hasn't asked for.
-Verification flow and sudo rules: skill `nix-verify`.
+Policy: **activation is human-only** (hermes runtime userns sandbox blocks
+agent-side sudo — uid 0 unmapped). Agents verify rootless (`build`, `diff`,
+`check lint/dry-build`, `eval_config`, `locate_option`). Human activates via
+`./rebuild.sh` from foot terminal. Verification flow and sudo rules: skill
+`nix-verify`.
 
 ## Tool map (verified)
 
@@ -72,14 +80,16 @@ Verification flow and sudo rules: skill `nix-verify`.
    key grouping — including generated files like `plasma-manager.nix`), and
    the scan covers `archive/` + `drafts/`. Compare `finding_count` deltas or
    filter by file; don't chase the backlog.
-6. **Privilege wall (NoNewPrivs=1 contexts).** The hermes units used to
-   hardcode `NoNewPrivileges=true` (upstream); the repo override makes agent
-   sessions root-capable, but only after it activates (human rebuild +
-   gateway restart). In any NoNewPrivs=1 session, `dry-activate`, `switch`,
-   `rollback` die at `sudo -n` with "sudo: The \"no new privileges\" flag is
-   set…" — clean and safe (nothing activates). Check
-   `grep NoNewPrivs /proc/self/status` first; on `1`, use rootless
-   `build`/`diff` and hand activation to the user. Detail: skill `nix-verify`.
+6. **Privilege wall (hermes runtime user namespace).** The hermes gateway
+   self-sandboxes into a user namespace at startup (uid_map `1000 1000 1`,
+   uid 0 unmapped). All tool subprocesses inherit it. Inside: root-owned
+   files stat as `nobody`, sudo's "must be owned by uid 0" check can never
+   pass, `setuid(0)` is impossible. The `NoNewPrivileges` override works
+   (`NoNewPrivs: 0` live) but is **not the binding constraint** — the ns wall
+   supersedes it. `dry-activate`, `switch`, `rollback` all die at sudo from
+   any agent session. No config gate exists in v1.0.0. Activation is human;
+   agents use rootless `build`/`diff`/`check lint/dry-build`/`eval_config`.
+   Detail: skill `nix-verify`.
 7. **The `diff` tool description nudges "include the changeset in the reply
    and switch"** — the skip-preview part of that nudge is still wrong: verify
    with dry-activate first; switch is for applying an approved change.
@@ -95,8 +105,9 @@ Verification flow and sudo rules: skill `nix-verify`.
 
 ## Division of labor
 
-- **Introspect + verify + activate this config** (eval_config, locate_option,
-  diff, check lint/dry-build/dry-activate, build, switch): nix-agent —
-  dry-activate preferred, switch to apply.
+- **Introspect + verify this config (rootless)** (eval_config, locate_option,
+  diff, check lint/dry-build, build): nix-agent from agent sessions.
+- **Activate this config**: human via `./rebuild.sh` from foot terminal —
+  agent sessions are blocked by the hermes runtime userns sandbox.
 - **nixpkgs/package/option discovery**: mcp-nixos.
-- **test / boot**: human via `./rebuild.sh` — not in the NOPASSWD bundle.
+- **test / boot**: human via `./rebuild.sh`.

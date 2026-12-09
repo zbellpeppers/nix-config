@@ -7,7 +7,7 @@ description: "Use when verifying or activating nix-config changes."
 
 Verify nix-config changes with agent rebuilds; know which rebuild paths exist and which need sudo.
 
-> Provenance: adapted 2026-12-08 from the pi copy (`archive/pi/home-manager/king/pi/skills/nix/nix-verify/SKILL.md`; pi retired 2026-12-08). Rewritten 2026-12-09 for the activation policy change: agents may dry-activate and switch via nix-agent (`privilegedAutomation` ON); `agent-nix-rebuild` is removed. Facts verified against the live Hermes session.
+> Provenance: adapted 2026-12-08 from the pi copy (`archive/pi/home-manager/king/pi/skills/nix/nix-verify/SKILL.md`; pi retired 2026-12-08). Rewritten 2026-12-09 for the activation policy change; same-day finding: the hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`, uid 0 unmapped) that blocks all agent-side sudo — activation is human-only. `agent-nix-rebuild` is removed. Facts verified against the live Hermes session.
 
 ## When to Use
 
@@ -17,11 +17,11 @@ Verify nix-config changes with agent rebuilds; know which rebuild paths exist an
 
 ## Session capability check (first step)
 
-`grep NoNewPrivs /proc/self/status` — `0` = sudo can escalate; `1` = it cannot. The hermes gateway/backend units historically inherited upstream `NoNewPrivileges=true` (the hermes HM module hardens them); `home-manager/king/hermes/default.nix` overrides both units to `false` so nix-agent's privileged path works from agent sessions. The override only takes effect after a human activation + gateway restart, so sessions predating it still show `1`. Under `NoNewPrivs: 1` every sudo path fails with "no new privileges flag is set": use rootless `build`/`diff`/`eval_config` and hand activation to the user.
+`grep NoNewPrivs /proc/self/status` — the override makes this `0` (confirmed live 2026-12-09), but **NoNewPrivs is no longer the binding constraint**. The hermes gateway self-sandboxes into a user namespace at startup (uid_map `1000 1000 1`, uid 0 unmapped); all tool subprocesses inherit it. Inside: root-owned files stat as `nobody`, sudo's uid-0 check can never pass, setuid(0) is impossible. No sudoers rule or NoNewPrivileges override crosses this boundary. **Agent sessions cannot sudo at all** — use rootless `build`/`diff`/`eval_config`/`locate_option` and hand activation to the user. The human foot terminal (init ns, uid_map full) has working sudo.
 
-## The NOPASSWD bundle (privilegedAutomation, enabled 2026-12-09)
+## The NOPASSWD bundle (privilegedAutomation, enabled 2026-12-09 — present but unreachable from agent sessions)
 
-`hosts/king/ai/nix-agent.nix` → `programs.nix-agent.privilegedAutomation` renders exactly these sudoers rules for zachary (upstream nix-agent module):
+`hosts/king/ai/nix-agent.nix` → `programs.nix-agent.privilegedAutomation` renders exactly these sudoers rules for zachary (upstream nix-agent module). **Currently unreachable from agent sessions** (hermes runtime userns sandbox, uid 0 unmapped); the rules work from the human foot terminal (init ns):
 
 - `nixos-rebuild dry-activate --flake /home/zachary/nix-config*` — **the preferred verification**
 - `nixos-rebuild switch --flake /home/zachary/nix-config*` — apply
@@ -35,29 +35,29 @@ The rollback/generation-switch rows ship with the option (upstream intends the b
 
 | Command | Run as | Purpose |
 |---|---|---|
-| nix-agent `check(level='dry-activate')` | sudo (NOPASSWD) | **PRIMARY verification — preferred over switch.** Full eval + build + the dry-activate phase of switch-to-configuration: shows exactly what would change, activates nothing, leaves /etc/nixos untouched. |
+| nix-agent `check(level='dry-activate')` | sudo (NOPASSWD) | **Human-only from agent sessions** (hermes runtime userns blocks sudo). From foot terminal: full eval + build + the dry-activate phase of switch-to-configuration: shows exactly what would change, activates nothing, leaves /etc/nixos untouched. |
 | nix-agent `diff` | rootless | Structured nvd package diff vs the running closure — the package-level counterpart. A large removed list or shrinking closure size means investigate before calling it done. |
 | nix-agent `build` | rootless | Full toplevel closure build as a persistent background job; inspect artifacts via the envelope's `store_path`. |
-| nix-agent `switch` | sudo (NOPASSWD) | **Apply the config.** Records rollback_generation first; `validate=True` gates on dry-build; `status: degraded` when activation succeeds but units newly fail. Use when the change is meant to go live — **confirm a switch the user hasn't asked for; prefer dry-activate first.** Does NOT commit/push and creates NO boot entry (unlike `./rebuild.sh`). |
-| nix-agent `generations(action='rollback')` | sudo (NOPASSWD bundle) | Activate the previous generation (or a given one) — recovery path, same care as switch; never unprompted. |
-| `./rebuild.sh` (nrs/nrt/nrb) | human | `test`/`boot` + the commit/push flow. **This host has no VM: `test` does a FULL SWITCH on the live system but creates NO boot entry** — only with the user's expressed consent for that specific run. |
+| nix-agent `switch` | sudo (NOPASSWD) | **Human-only from agent sessions** (hermes runtime userns blocks sudo). From foot terminal: apply the config. Records rollback_generation first; `validate=True` gates on dry-build; `status: degraded` when activation succeeds but units newly fail. Does NOT commit/push and creates NO boot entry (unlike `./rebuild.sh`). |
+| nix-agent `generations(action='rollback')` | sudo (NOPASSWD bundle) | **Human-only from agent sessions.** Activate the previous generation (or a given one) — recovery path, same care as switch; never unprompted. |
+| `./rebuild.sh` (nrs/nrt/nrb) | human | **THE activation path.** `test`/`boot` + the commit/push flow. **This host has no VM: `test` does a FULL SWITCH on the live system but creates NO boot entry** — only with the user's expressed consent for that specific run. |
 
 ## Verifying a change (default flow)
 
 0. For minor edits (option values, comments, small module tweaks), start with the fast eval smoke test (~10–15 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in ~/nix-config. It forces full evaluation — syntax, imports, option names/types, module merge — and catches eval-time errors without building. It does NOT catch build-time failures (compile/link errors like shed's rusqlite -lsqlite3). Do NOT use `nix flake check` on this box: plain check queues build closures (observed 67 GiB fetch plan), and `--no-build` still fails misleadingly ("path ... is not valid") because this fork's derivationStrict validates embedded store paths against the store. There is deliberately no `checks` output in the flake for this reason.
 1. If you created new files (or new dirs whose files the flake imports), run `git add -N .` first — the flake imports via a git snapshot and untracked/new files are invisible (imports fail with "does not exist in Git repository"). Modified tracked files are visible in a dirty tree.
-2. **dry-activate first**: nix-agent `check(level='dry-activate')` — a clean run (no errors, sensible "would change" list) is the definition of done for verification. It activates nothing. Then nix-agent `diff` for the package-level view — a large removed list or shrinking closure means investigate before calling it done.
+2. **Rootless verification**: nix-agent `check(level='dry-build')` + `build` + `diff` — a clean build (no errors, sensible closure delta) is the definition of done for agent-side verification. `dry-activate` and `switch` are runtime-blocked from agent sessions (hermes userns); hand activation to the user. A large removed list or shrinking closure means investigate before calling it done.
 3. Use nix-agent `build` when you need to INSPECT what was generated: the envelope's `store_path` points at the toplevel. Units live under `<toplevel>/systemd/` in this layout (not `nixosUnits/`); `fd -H 'pattern' <store_path>` finds the artifacts (unit files, etc/ entries, bins). Zero hits where a change should land = the change is not in effect.
-4. **Apply with nix-agent `switch`** when the change is meant to go live — confirm first if the user hasn't asked for activation. Prefer a clean dry-activate immediately before. After activation, check the tool's summary (units changed, package delta, systemd health); `degraded` = units newly failed, investigate before calling it done.
+4. **Activation is human**: hand the change to the user for `./rebuild.sh` from foot terminal. Agent sessions cannot sudo (hermes runtime userns sandbox, uid 0 unmapped). After the user activates, verify via `generations(action='list')` (rootless, world-readable) or ask them to check unit health.
 5. Commits/pushes follow the commit flow, which the agent may execute in its normal session — machine-generated churn stays excluded. Note `switch` via nix-agent does NOT commit/push (that's `./rebuild.sh`'s behavior).
 
 ## Sudo quirks
 
-- Store `sudo` (`/run/current-system/sw/bin/sudo`) is unusable: the immutable store cannot permit setuid, so it errors "sudo must be owned by uid 0 and have the setuid bit set". Never call it.
-- Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). Agent sessions are non-login and don't source /etc/profile, and the harness PATH lacks /run/wrappers/bin — plain `sudo` can resolve to the broken store binary. Always call the wrapper by full path. nix-agent's privileged tools invoke bare `sudo` too, resolved via the MCP server's PATH — the gateway's curated PATH lacks /run/wrappers/bin, so it lands on the broken store binary; the nix-agent MCP command in `home-manager/king/hermes/mcp.nix` is wrapped to prepend the wrappers dir (Dec 2026).
-- Before trusting either path, prove the wrapper actually escalates on this boot: `/run/wrappers/bin/sudo -n id -u` must print 0. It fails when `/run` is mounted `nosuid` or the wrapper isn't root-owned (observed 2026-12-09: owner 65534 — setuid then escalates to nobody at best). No escalation = no sudo from any session; activation falls to a human and the wrapper ownership/mount needs fixing first.
-- `NoNewPrivs: 1` contexts: setuid wrappers cannot escalate at all — sudo fails with `no new privileges flag is set`. The hermes units' override is what makes agent sessions root-capable; before it activates (first human rebuild after the change lands) or in any other hardened context, fall back to rootless `build`/`diff` and hand activation to the user.
-- **Bootstrap**: the generation that enables `privilegedAutomation` + the unit override must be activated by a human (`./rebuild.sh`) — until then the NOPASSWD rules don't exist and agent sessions show NoNewPrivs 1. That rebuild restarts the hermes gateway/backend units (live sessions drop/reconnect).
+- **Agent sessions cannot sudo — period.** The hermes gateway self-sandboxes into a user namespace at startup (uid_map `1000 1000 1`, uid 0 unmapped). All tool subprocesses (nix-agent MCP server, terminal tools) inherit it. Inside: root-owned files stat as `nobody` (65534), sudo's "must be owned by uid 0 and have the setuid bit set" check can never pass, `setuid(0)` is impossible. No sudoers rule, NoNewPrivileges override, or PATH fix crosses this boundary.
+- The wrapper `/run/wrappers/bin/sudo` is `root:root 4511` on a non-nosuid tmpfs (`/run/wrappers` is a separate mount from `/run`) — ownership and mount are fine (proven from the human foot terminal). The earlier diagnosis "wrapper ownership/mount needs fixing" was **wrong**; the wall is the runtime namespace, not the filesystem.
+- The `NoNewPrivileges` override on the hermes units works (`NoNewPrivs: 0` confirmed live 2026-12-09) but is **not the binding constraint** — the ns wall supersedes it. `NoNewPrivs: 1` would be a second, independent blocker; it is not present.
+- nix-agent's privileged tools (`dry-activate`, `switch`, `rollback`) invoke bare `sudo`; even with perfect PATH resolution they die at the uid-0 check inside the ns. The `mcp.nix` PATH wrap (prepend `/run/wrappers/bin`) is moot.
+- **Human foot terminal** (init ns, uid_map `0 4294967295 4294967295`): sudo works. `./rebuild.sh` is the activation path. Store `sudo` is independently unusable (immutable store, no setuid) but that's moot from the human terminal which uses the wrapper.
 
 ## Pitfalls
 

@@ -126,11 +126,11 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 
 ## Rebuilds
 
-- Agent entrypoint: nix-agent MCP — `check(level='dry-activate')` is the preferred
-  verification (NOPASSWD, activates nothing); `switch` applies (confirm a switch the
-  user hasn't asked for); `build`/`diff` are rootless. boot/test stay human
-  (`./rebuild.sh`). NoNewPrivs=1 contexts: rootless build/diff + hand activation to
-  the user. Details: skill `nix-verify`.
+- Agent entrypoint: nix-agent MCP — rootless verification only (`build`, `diff`,
+  `check lint/dry-build`, `eval_config`, `locate_option`). `dry-activate`/`switch` are
+  policy-allowed but runtime-blocked from agent sessions (hermes gateway self-sandboxes
+  into a user namespace, uid 0 unmapped — sudo can never escalate). Activation is human
+  (`./rebuild.sh`). boot/test stay human. Details: skill `nix-verify`.
 - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
@@ -140,8 +140,9 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
 - Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot)
-  — the human entrypoint for test/boot + the commit/push flow; agents activate via
-  nix-agent (dry-activate preferred, switch to apply — skill `nix-verify`). On success it prompts for a commit
+  — **the activation path** (test/boot + the commit/push flow); agents verify rootless
+  via nix-agent (activation is human-only — hermes runtime userns blocks agent-side sudo;
+  skill `nix-verify`). On success it prompts for a commit
   message, then runs `git add . && git commit && git push` — check `git status` before
   recommending it: unrelated churn (exclusion list below) rides along in that commit; commit
   or stash it first.
@@ -228,13 +229,13 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   `git check-ignore secrets/<name>.age` is empty first. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - **Secret masking is nondeterministic and hits generation too** (`TOKEN=*** got rewritten to `TOKEN=*** same `)` syntax error; a moment later the identical construction in a probe survived). Don't fight it with a live secret: **offer the user a copy-pasteable snippet to run in their own shell** (users often volunteer — accepting is the clean division of labor), and wire up all token-independent config (declarations, service/firewall/symlink edits reference only secret *names*) in parallel, then validate once the `.age` files exist. Path-literal `.age` references fail eval/parse until the files exist — `nix-instantiate --parse` each edited file as an early syntax check, deferring files that reference the missing secrets.
 - **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
-- The store `sudo` binary is broken (the immutable store can't permit setuid); use the setuid wrapper `/run/wrappers/bin/sudo`. Agent activation runs through nix-agent's NOPASSWD rules (flake-scoped dry-activate/switch + rollback/generation-switch); under `NoNewPrivs: 1` sudo cannot escalate at all — fall back to rootless builds and hand activation to the user (skill `nix-verify`).
+- The store `sudo` binary is broken (the immutable store can't permit setuid); use the setuid wrapper `/run/wrappers/bin/sudo`. **Agent sessions cannot sudo at all** — the hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`, uid 0 unmapped); nix-agent's NOPASSWD rules + the NoNewPrivileges override exist but are unreachable from agent sessions. Activation is human from foot terminal (init ns, sudo works). Fall back to rootless builds and hand activation to the user (skill `nix-verify`).
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
 - **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (shed, opnsense-mcp-server, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
 
 ## Validation
 
-Validate config changes starting with the eval smoke test, then nix-agent `check(level='dry-activate')` (**primary verification** — NOPASSWD, activates nothing) + `diff` (package-level nvd view). Apply with nix-agent `switch` when the change is meant to go live (confirm if the user hasn't asked). `test`/`boot` stay human. Decision table: skill `nix-verify`.
+Validate config changes starting with the eval smoke test, then rootless nix-agent tools: `check(level='dry-build')` + `build` + `diff` (package-level nvd view). `dry-activate`/`switch` are runtime-blocked from agent sessions (hermes userns). **Activation is human**: `./rebuild.sh` from foot terminal. `test`/`boot` stay human. Decision table: skill `nix-verify`.
 
 ## Large refactors (draft-first)
 
@@ -243,6 +244,6 @@ For repo-wide restructuring (flake inputs, host layout):
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-5. Verify with the eval smoke test + nix-agent `check(level='dry-activate')` (the "would change" list — report it to the user) and `build` for artifact inspection; apply with `switch` only once the user signs off.
+5. Verify with the eval smoke test + rootless nix-agent (`check(level='dry-build')`, `build` for artifact inspection, `diff`); report results to the user — activation is human (`./rebuild.sh`), apply only once the user signs off.
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes.
