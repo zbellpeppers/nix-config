@@ -23,8 +23,16 @@
 
     nix-agent = {
       # installed system-wide by the nix-agent NixOS module
-      # (hosts/king/ai/nix-agent.nix); NIX_AGENT_FLAKE pinned there too
-      command = "/run/current-system/sw/bin/nix-agent";
+      # (hosts/king/ai/nix-agent.nix); NIX_AGENT_FLAKE pinned there too.
+      # Wrapper: nix-agent's privileged tools (dry-activate/switch) invoke
+      # bare `sudo -n`, resolved via this process's PATH. The gateway's
+      # curated PATH lacks /run/wrappers/bin, so `sudo` lands on the store
+      # binary — which can never be setuid. Prepend the wrappers dir so the
+      # setuid wrapper wins (NOPASSWD rules still scope what it may do).
+      command = "${pkgs.writeShellScript "nix-agent-mcp" ''
+        export PATH="/run/wrappers/bin:$PATH"
+        exec /run/current-system/sw/bin/nix-agent "$@"
+      ''}";
     };
 
     context7 = {
