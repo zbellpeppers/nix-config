@@ -7,7 +7,7 @@ description: "Use when configuring, operating, or debugging the openclaw agent g
 
 Self-hosted agent gateway on radiance/qwen, revived 2026-12-09 from the
 Dec 8 trial. User decisions: radiance backend, nix-config module
-placement, **local mode — no channels, WebUI access only**.
+placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.onl`**.
 
 ## Layout
 
@@ -20,9 +20,10 @@ placement, **local mode — no channels, WebUI access only**.
   flagged `knownVulnerabilities`), and not the third-party
   `Scout-DJ/openclaw-nix` hardened-module flake.
 - Overlay in `hosts/default.nix` provides `pkgs.openclaw` (CLI/TUI + gateway).
-- Runtime: `openclaw-gateway` systemd **user** service, loopback :18789,
-  token auth via agenix `openclaw_gateway_token` (env
-  `OPENCLAW_GATEWAY_TOKEN`). Model: `radiance/qwen` via
+- Runtime: `openclaw-gateway` systemd **user** service, 0.0.0.0:18789 —
+  LAN-visible, token auth via agenix `openclaw_gateway_token` (env
+  `OPENCLAW_GATEWAY_TOKEN`) is the only gate; reverse-proxied by OPNsense as
+  `openclaw.bpf.onl`. Model: `radiance/qwen` via
   `models.providers.radiance` (127.0.0.1:8000).
 - Workspace bootstrap: `home-manager/king/openclaw/workspace/` (AGENTS,
   TOOLS, IDENTITY, USER); SOUL.md is pi's `king/pi/soul.md` verbatim.

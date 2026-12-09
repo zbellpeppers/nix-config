@@ -13,7 +13,9 @@ the revival reproduces the trial as-is and defers all tuning.
 ## Goals
 
 - OpenClaw gateway running as a systemd **user** service on king, loopback
-  only, token auth, WebUI access.
+  only, token auth, WebUI access. *(Amended 2026-12-09: bind is now
+  `0.0.0.0` — the gateway is reverse-proxied by OPNsense as
+  `openclaw.bpf.onl`; token auth remains the only gate.)*
 - radiance/qwen model backend (127.0.0.1:8000), reusing existing
   `radiance_api_key` agenix secret.
 - ai-memory integration exactly as trialed: build-time plugin generation via

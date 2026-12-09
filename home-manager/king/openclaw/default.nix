@@ -65,7 +65,13 @@ in
 
     config = {
       gateway = {
-        mode = "local"; # loopback control plane; no channels enabled
+        mode = "local"; # control plane; no channels enabled
+        # OPNsense reverse proxy (openclaw.bpf.onl) reaches it on the LAN;
+        # token auth (agenix) is the only gate — LAN-visible by explicit
+        # choice (amended 2026-12-09; originally loopback-only). bind is an
+        # enum; "custom" + customBindHost is the exact-address form.
+        bind = "custom";
+        customBindHost = "0.0.0.0";
         auth = {
           mode = "token";
           token = {
