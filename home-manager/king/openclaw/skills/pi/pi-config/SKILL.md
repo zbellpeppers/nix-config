@@ -27,7 +27,7 @@ Live side (`~/.pi/agent/`):
 | Path | Managed by |
 |---|---|
 | `settings.json`, `mcp.json`, `soul.md` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
-| `.agents/skills/*` (i.e. `~/.agents/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
+| `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
 | `npm/` | pi package installs (the `packages = [...]` npm entries land here) |
 | `pi-hermes-memory/`, `projects-memory/` | pi-hermes-memory extension data (live) |
@@ -51,7 +51,7 @@ is never loaded.
 
 ## Editing rules
 
-1. **Never edit a live file under `~/.pi/agent/` or `~/.agents/skills/`** —
+1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
    **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
    fix must take effect before the human runs `./rebuild.sh`, edit

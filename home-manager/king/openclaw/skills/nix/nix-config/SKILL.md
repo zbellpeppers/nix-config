@@ -127,7 +127,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    updated, so a "failed" add can silently land in the next commit. Use
    `git add -f` for archive/ paths (`git mv` renames stage fine without
    it); after any exit-1 add, run `git status` before retrying.
-4. An archived skill's `~/.agents/skills/<name>` symlink dangles until the
+4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
    next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM

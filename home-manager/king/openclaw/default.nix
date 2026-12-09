@@ -138,9 +138,10 @@ in
         ];
       };
 
-      # Declarative skills: lowest-precedence load tier; higher tiers
-      # (workspace, pi's ~/.agents/skills, managed, workshop) shadow
-      # same names — until pi's tree goes away, it wins on collisions.
+      # Declarative skills: lowest-precedence load tier; workspace /
+      # managed / workshop skills shadow same names. The standard
+      # ~/.agents/skills dir (tier 3) stays empty — pi's tree lives in
+      # ~/.pi/agent/skills — so this bundle is the sole source.
       skills.load.extraDirs = [ "${skillsBundle}" ];
 
       # Lifecycle capture + handoff injection (session start/end, tool calls,

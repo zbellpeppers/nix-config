@@ -21,7 +21,7 @@ until the skill is loaded, so it does all the routing.
   `pi/` for the pi harness itself, `home-devices/` for homelab hardware
   (OPNsense, homelab SSH, home nginx). Genuinely cross-cutting tools stay
   flat. New categories are auto-discovered — no Nix edit needed.
-- `~/.agents/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
+- `~/.pi/agent/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
 - The `pi/skills/` home-manager module auto-discovers every subdirectory
   containing a SKILL.md. No Nix edit needed to add a skill.
 
@@ -74,7 +74,7 @@ Rules:
    closing `"` — the string never closes, the loader skips the skill, and
    nothing loud surfaces (no journal warning; description was well under
    the 1024-char limit, so length isn't the tell). If a skill is linked
-   into `~/.agents/skills/` but absent from the live skill list: eyeball
+   into `~/.pi/agent/skills/` but absent from the live skill list: eyeball
    the frontmatter for unterminated strings first, then test the actual
    discovery loader against the directory. Always close every quoted
    frontmatter value.
@@ -113,7 +113,7 @@ Rules:
   cited as examples (create-skills once cited `pi-agent-roster` as its
   rename-eval name) and must be repointed. Skills are store symlinks
   `readDir`'d at eval time: after the next activation the `hm_*` links
-  vanish from `~/.agents/skills/<category>/` on their own — verify with
+  vanish from `~/.pi/agent/skills/<category>/` on their own — verify with
   `ls`, never hand-fix the live dir.
 - **Not everything belongs in a skill** — pick the home by how it's found
   (Dec 2026 conversions): directory-local reference knowledge (registry

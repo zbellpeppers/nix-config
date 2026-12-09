@@ -9,7 +9,7 @@ import os from "node:os";
 // continuation asking the agent to spawn a review subagent. The subagent
 // reads only the transcript since the last review and patches/creates
 // skills in the nix-config repo (the only writable location —
-// ~/.agents/skills is a read-only nix-store symlink farm).
+// ~/.pi/agent/skills is a read-only nix-store symlink farm).
 //
 // Cadence: no once-per-session cap. A review can only fire
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one (the
@@ -183,7 +183,7 @@ You are a self-review agent for this pi installation.
    1. Patch a skill that was loaded or consulted during the window.
    2. Patch an existing umbrella skill. Skills live in the nix-config repo at
       ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md
-      (some flat at skills/<name>/). ~/.agents/skills/ is READ-ONLY
+      (some flat at skills/<name>/). ~/.pi/agent/skills/ is READ-ONLY
       (nix-store symlinks): never write there. List the existing skill
       directories and their descriptions first.
    3. Never create per-session or per-incident skills/support files. A new
