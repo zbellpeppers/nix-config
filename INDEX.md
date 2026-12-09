@@ -9,8 +9,7 @@ section notes.
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, hermes-agent, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
-- `rebuild.sh` — human-only activation entrypoint (switch/boot). Agents never run it.
-- `agent-nix-rebuild.sh` — shed script behind `/etc/agent-nix-rebuild` (build/dry-build/dry-activate; NOPASSWD via `/run/wrappers/bin/sudo`).
+- `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents activate via nix-agent instead (NOPASSWD dry-activate/switch); boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, hermes ai-memory token).
@@ -21,7 +20,7 @@ section notes.
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
 - `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input tracks upstream `main`): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), LAN bind 0.0.0.0 behind root-bearer auth (agenix `ai_memory_env`; firewall scopes 49374 to 192.168.5.0/24) + login-gated web UI, radiance qwen LLM consolidation (incl. dream pass) + llama.cpp qwen3-embedding sidecar; hermes reaches it via generated hooks + routing skills (`king/hermes/ai-memory.nix`, bumps regenerate, no re-vendoring; authenticates with user-scoped aim_ key `ai_memory_pi_key` out-of-store-symlinked to `~/.local/share/ai-memory/auth-tokens/default` — root bearer stays sealed in `ai_memory_env`, no user-readable copy), repo scope pinned by root `.ai-memory.toml`.
-- `ai/nix-agent.nix` — nix-agent MCP server (flake input pinned v0.15.0, low-trust): NixOS/HM operations against this flake (build, diff, eval_config, locate_option, check, generations); `programs.nix-agent.flake` pinned to the repo, `privilegedAutomation` deliberately off (activation stays human-only); registered in hermes' MCP fleet via `/run/current-system/sw/bin/nix-agent`.
+- `ai/nix-agent.nix` — nix-agent MCP server (flake input pinned v0.15.0): NixOS/HM operations against this flake (build, diff, eval_config, locate_option, check, generations, switch); `programs.nix-agent.flake` pinned to the repo; `privilegedAutomation` ON for zachary (NOPASSWD dry-activate/switch scoped to this flake + rollback/generation-switch — 2026-12-09 policy: dry-activate preferred, switch to apply); registered in hermes' MCP fleet via `/run/current-system/sw/bin/nix-agent`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `radiance.yaml` (live single-model fleet config, bind-mounted into the `radiance` container since 2026-12-07), `rad_fleet.yaml` (legacy multi-model file, no longer mounted), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (linuxPackages_latest).
@@ -35,7 +34,7 @@ section notes.
 - `nix/default.nix` — nix settings: flakes, gc, substituters, experimental features.
 - `packages/default.nix` — general system packages (incl. self-maintained helix-trainer).
 - `printer/default.nix` — CUPS + Canon laser driver, avahi browsing.
-- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, nix-index, ydotool, appimage, agent-nix-rebuild wrappers.
+- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, nix-index, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
 - `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix`.
@@ -56,7 +55,7 @@ section notes.
 - `king/default.nix` — king HM root: common + git + hermes + mcp (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
-- `king/hermes/default.nix` — hermes-agent (NousResearch) via its flake's HM module (pinned v1.0.0): gateway + dashboard :9119 user services + Electron desktop app, radiance/qwen backend, SOUL.md + dark-kanagawa skin seeds, hygiene settings, CLI via `programs.hermes-agent`.
+- `king/hermes/default.nix` — hermes-agent (NousResearch) via its flake's HM module (pinned v1.0.0): gateway + dashboard :9119 user services + Electron desktop app, radiance/qwen backend, SOUL.md + dark-kanagawa skin seeds, hygiene settings, CLI via `programs.hermes-agent`. Gateway/backend units override upstream `NoNewPrivileges=true` (mkForce false) so nix-agent's NOPASSWD dry-activate/switch path can escalate from agent sessions.
 - `king/hermes/ai-memory.nix` — ai-memory lifecycle hooks (6 shell-hook events, `hooks_auto_accept`) + routing skills generated at build time from the flake input's `setup --agent hermes`; hook CLI auth via out-of-store symlink to the agenix aim_ key. Server = the system service (:49374), `--no-service`.
 - `king/hermes/mcp.nix` — declarative MCP servers for the hermes gateway (ai-memory + MCP fleet: mcp-nixos, nix-agent, context7, docker, searxng, opnsense, github); agenix secrets read at spawn time by wrapper scripts, none enter the store.
 - `king/hermes/skills/<name>/SKILL.md` — repo-managed hermes skills (nix-config, nix-verify, hermes-config, hermes-skills, coding, find-docs, install-plugin, mcp-nixos, nix-agent, radiance-fleet, homelab-ssh, homelab-opnsense, opnsense-nginx-vhosts, memory); loaded READ-ONLY via `skills.external_dirs` (store-pinned, edit repo + rebuild). `skills.write_approval` gates every skill_manage mutation (foreground + background review fork) behind /skills approve.

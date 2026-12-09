@@ -3,43 +3,7 @@
   pkgs,
   ...
 }:
-let
-  # agent-nix-rebuild: NOPASSWD rebuild entry point — build/dry-build only;
-  # activation stays human (./rebuild.sh). Bash wrapper over the shed script
-  # so script edits land without a rebuild.
-  agentNixRebuildExe = pkgs.writeShellScriptBin "agent-nix-rebuild" ''
-    exec /run/current-system/sw/bin/shed /home/zachary/nix-config/agent-nix-rebuild.sh "$@"
-  '';
-
-  # /etc wrapper, same reason
-  agentNixRebuildWrapper = pkgs.writeTextFile {
-    name = "agent-nix-rebuild-wrapper";
-    destination = "/agent-nix-rebuild";
-    text = ''
-      #!/usr/bin/env bash
-      exec /run/current-system/sw/bin/agent-nix-rebuild "$@"
-    '';
-  };
-in
 {
-  environment.systemPackages = [ agentNixRebuildExe ];
-
-  environment.etc."agent-nix-rebuild" = {
-    source = "${agentNixRebuildWrapper}/agent-nix-rebuild";
-    mode = "0755";
-  };
-
-  security.sudo.extraRules = [
-    {
-      users = [ "zachary" ];
-      commands = [
-        {
-          command = "/etc/agent-nix-rebuild";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
   programs = {
     kdeconnect.enable = true;
     xwayland.enable = true;

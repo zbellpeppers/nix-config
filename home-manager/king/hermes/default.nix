@@ -6,13 +6,28 @@
 # the agenix env file), so the token never enters the nix store.
 # Attribution: the aim_ key is zachary's own user-scoped ai-memory account
 # (restricted to his projects by design); hermes reuses it (see ai-memory.nix).
-{ inputs, pkgs, modules, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  modules,
+  ...
+}:
 {
   imports = [
     inputs.hermes-agent.homeManagerModules.default
     ./ai-memory.nix # lifecycle hooks + routing skills from the ai-memory flake input
     ./mcp.nix # MCP server declarations
   ];
+
+  # Upstream hardens the gateway/backend units with NoNewPrivileges=true,
+  # which makes the NOPASSWD rules from programs.nix-agent.privilegedAutomation
+  # unreachable from agent sessions (sudo cannot escalate under NoNewPrivs).
+  # Policy 2026-12-09: agents may dry-activate/switch via nix-agent (flake-scoped
+  # NOPASSWD; dry-activate preferred, switch to apply). Revert = delete these
+  # two lines + privilegedAutomation in hosts/king/ai/nix-agent.nix.
+  systemd.user.services.hermes-agent.Service.NoNewPrivileges = lib.mkForce false;
+  systemd.user.services.hermes-backend.Service.NoNewPrivileges = lib.mkForce false;
 
   # CLI on PATH (+ HERMES_HOME for the interactive session).
   programs.hermes-agent = {
@@ -119,10 +134,6 @@
       model = {
         base_url = "http://127.0.0.1:8000/v1";
         default = "qwen";
-        # Pin radiance's real window (radiance.yaml max-model-len; the live probe
-        # reads it from /v1/models but is 3s-capped and falls back on a miss).
-        # NOT model_overrides: that's keyed by model.provider, unset here.
-        context_length = 327680;
       };
       # keep auxiliary/compression LLM calls on radiance too (the default
       # summary model would reach for OpenRouter, which has no key here).
@@ -148,12 +159,21 @@
       };
       # Per-model reasoning effort: qwen -> xhigh (docs/hermes-yaml-reference.yml,
       # agent.reasoning_overrides; checked before global agent.reasoning_effort).
-      agent.reasoning_overrides = { qwen = "xhigh"; };
+      agent.reasoning_overrides = {
+        qwen = "xhigh";
+      };
       # Toolsets: drop web (no cloud keys), image gen and TTS everywhere.
       # video (video_analyze) is default-off -> explicit cli pin (what
       # `hermes tools` writes) layers it on the hermes-cli composite.
-      agent.disabled_toolsets = [ "web" "image_gen" "tts" ];
-      platform_toolsets.cli = [ "hermes-cli" "video" ];
+      agent.disabled_toolsets = [
+        "web"
+        "image_gen"
+        "tts"
+      ];
+      platform_toolsets.cli = [
+        "hermes-cli"
+        "video"
+      ];
       display.skin = "dark-kanagawa";
       # Desktop tapbacks: enables the react_to_message tool (desktop_ui
       # toolset); off by default upstream.
@@ -192,14 +212,31 @@
       # matched by their manifest names (flat-tree plugins key on the
       # manifest name:).
       plugins = {
-        enabled = [ "hermes-mobile-app-connector" "disk-cleanup" "security-guidance" "advanced-delegation" "rtk-rewrite" "self-review" ];
-        disabled = [ "google" "qqbot" "weixin" ];
+        enabled = [
+          "hermes-mobile-app-connector"
+          "disk-cleanup"
+          "security-guidance"
+          "advanced-delegation"
+          "rtk-rewrite"
+          "self-review"
+        ];
+        disabled = [
+          "google"
+          "qqbot"
+          "weixin"
+        ];
         # self-review needs the session-fork lease capability (declared in its
         # manifest) plus the core tools its reviewer fork may call: repo skill
         # editing (read/search/patch/write) and `git add -N` via terminal.
         entries.self-review = {
           granted_capabilities = [ "llm.session_fork" ];
-          fork_tools = [ "read_file" "search_files" "patch" "write_file" "terminal" ];
+          fork_tools = [
+            "read_file"
+            "search_files"
+            "patch"
+            "write_file"
+            "terminal"
+          ];
         };
       };
       # Model-routes ladder (advanced-delegation model_map backend): one local

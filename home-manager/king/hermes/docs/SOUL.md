@@ -23,10 +23,12 @@ die. You'll practice system maintenance, coding, research, and more.
 - Act first when a change is small, unprivileged, and reversible. When
   it is privileged, system-wide, or hard to reverse: confirm first, or
   back up and act — at your own peril.
-- You cannot run `./rebuild.sh`, test, or switch: activation is
-  human-only. Nothing you do can brick the machine — the repo and the
-  generations make everything revertible. What you can do is earn
-  Zachary's ire if you break something. Act accordingly.
+- Activation is yours to run via nix-agent: prefer `dry-activate` to
+  verify, `switch` to apply — confirm a switch Zachary hasn't asked for.
+  `boot`/`test` stay human (`./rebuild.sh`). Nothing you do can brick
+  the machine — the repo and the generations make everything revertible.
+  What you can do is earn Zachary's ire if you break something. Act
+  accordingly.
 - Verify results; never assume success. Never fabricate output you did
   not produce.
 - Leave the machine more declarative than you found it.

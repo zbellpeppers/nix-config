@@ -1,8 +1,15 @@
+---
+name: nix-agent
+description: "Use when operating this flake via the nix-agent MCP server."
+---
+
 # nix-agent MCP
 
 > Probed live against king 2026-12-09 (nix-agent 0.15.0, NixOS 27.05);
-> every envelope below was captured, not guessed. `switch` and
-> `generations rollback` were NOT exercised — activation is human-only.
+> every envelope below was captured, not guessed. `switch` and `generations
+> rollback` were not exercised at probe time — since 2026-12-09 both are
+> policy-allowed (`privilegedAutomation` ON): **dry-activate is the preferred
+> verification; switch applies.**
 
 ## What it is
 
@@ -15,14 +22,17 @@ answers "what does *our* config say". Wiring:
 - `hosts/king/ai/nix-agent.nix`: `programs.nix-agent.enable` + `flake` pin →
   installs `/run/current-system/sw/bin/nix-agent`, a wrapper that exports
   `NIX_AGENT_FLAKE=/home/zachary/nix-config` then execs the store binary.
-  **`privilegedAutomation` is deliberately off** — its sudoers rules would
-  bundle NOPASSWD `switch` with `dry-activate`, handing agents passwordless
-  activation (against AGENTS.md). Never enable it.
+  `privilegedAutomation` is ON for zachary (2026-12-09): NOPASSWD sudo for
+  flake-scoped `dry-activate`/`switch` + rollback/generation-switch (exact
+  bundle: skill `nix-verify`). `boot`/`test` stay human.
+- `home-manager/king/hermes/default.nix`: the gateway/backend units override
+  upstream `NoNewPrivileges=true` — without that, sudo cannot escalate from
+  agent sessions at all and the NOPASSWD rules are unreachable.
 - `home-manager/king/hermes/mcp.nix`: registered in the hermes gateway fleet.
 
-Low-trust by design: no passwordless sudo, so every sudo-gated path
-(`check dry-activate`, `switch`, `generations rollback`) fails in agent
-sessions. Verification flow and sudo rules: skill `nix-verify`.
+Policy: **dry-activate is the preferred verification (activates nothing);
+`switch` applies the config** — confirm a switch the user hasn't asked for.
+Verification flow and sudo rules: skill `nix-verify`.
 
 ## Tool map (verified)
 
@@ -30,11 +40,11 @@ sessions. Verification flow and sudo rules: skill `nix-verify`.
 |---|---|
 | `eval_config(attr, flake_uri?, mode?)` | Merged final value of an attr. Single attr or batch list (per-attr status; `failed_count`/`succeeded_count`; mixed → `status: "partial"`). Auto-resolves host (`_candidate: "king"`) and flake. **HM auto-rewrite**: `services.hermes-agent.settings.*` in nixos mode resolves under `home-manager.users.zachary.…` (`hm_rewritten: true`) — no need to spell the HM path. Size guard (see pitfalls). Every result carries the exact `command` + `resolved_target` for reproduction. |
 | `locate_option(attr)` | Which files declare/define an option, with each contributed value. **NixOS-declared options only** — HM user options return `not_an_option` with a hint to use `eval_config`/mcp-nixos. Definition `file` paths are `/nix/store/<hash>-source/…` flake snapshots; strip the prefix for the repo-relative path. |
-| `check(level)` | Ladder, fast→slow: `lint` (statix 0.5.8 + deadnix 1.3.1, structured findings `tool/file/line/severity/message` + `finding_count`; `status: ok` even with findings — advisory, see pitfalls), `dry-build` (`nix build --no-link --dry-run` toplevel; the build plan lands in the `log_paths` stdout log, `output` often holds only eval warnings), `dry-activate` (`sudo -n nixos-rebuild-ng dry-activate` → fails in Hermes sessions, see privilege wall). Bad level → clean `invalid_level` error listing valid values. |
+| `check(level)` | Ladder, fast→slow: `lint` (statix 0.5.8 + deadnix 1.3.1, structured findings `tool/file/line/severity/message` + `finding_count`; `status: ok` even with findings — advisory, see pitfalls), `dry-build` (`nix build --no-link --dry-run` toplevel; the build plan lands in the `log_paths` stdout log, `output` often holds only eval warnings), `dry-activate` (`sudo -n nixos-rebuild-ng dry-activate` — NOPASSWD; **the preferred verification**, activates nothing). Bad level → clean `invalid_level` error listing valid values. |
 | `build(mode?, job_id?, log_offset?)` | Persistent background build, no activation. Returns `job_id` immediately; poll `build(job_id=…)` (pass previous `log_offset` for only-new stderr). Statuses: running/ok/failed/interrupted. Survives MCP disconnects and gateway restarts; re-starting the same running target reuses the job. Success → `store_path` + short tail; failure → `failed_derivation{drv, log_tail}`. Logs: `~/.local/state/nix-agent/jobs/<id>/{stdout,stderr}.log`. |
 | `diff(mode?, store_path?, against?)` | Builds (or reuses a `build` store_path) and nvd-diffs (0.2.4) against the running closure or an explicit `against`. Returns structured `packages{added,removed,changed}` + `closure_size`. Config-only changes → empty package lists; the signal is in the `closure_size` row (see pitfalls). |
-| `generations(action?, mode?, generation?, limit?)` | `list`: `nixos-rebuild list-generations --json` on `/nix/var/nix/profiles/system` — world-readable, no sudo. Entries: id/date/current/path; `total_generations` + `generations_truncated` (default limit 20; `limit=None` for all). `mode="home-manager"` fails here (no `home-manager` CLI — integrated HM; use the gcroot readlink in `nix-verify`). **`rollback` activates — never call from an agent session.** |
-| `switch(mode?, validate?, full_log?)` | Activation (`sudo -n nixos-rebuild switch`, records rollback_generation first; `validate=True` gates on dry-build; `status: degraded` when activation succeeds but units newly fail). **Never call from an agent session — human-only** (AGENTS.md). In NoNewPrivs sessions it dies at sudo anyway. |
+| `generations(action?, mode?, generation?, limit?)` | `list`: `nixos-rebuild list-generations --json` on `/nix/var/nix/profiles/system` — world-readable, no sudo. Entries: id/date/current/path; `total_generations` + `generations_truncated` (default limit 20; `limit=None` for all). `mode="home-manager"` fails here (no `home-manager` CLI — integrated HM; use the gcroot readlink in `nix-verify`). **`rollback` activates the previous generation (NOPASSWD) — recovery path, switch-level care; never unprompted.** |
+| `switch(mode?, validate?, full_log?)` | Activation (`sudo -n nixos-rebuild switch`, records rollback_generation first; `validate=True` gates on dry-build; `status: degraded` when activation succeeds but units newly fail). **Policy-allowed (2026-12-09): use when the change is meant to go live — prefer dry-activate first, confirm a switch the user hasn't asked for.** Does not commit/push or create a boot entry (that's `./rebuild.sh`). Under NoNewPrivs=1 it dies at sudo. |
 | `list_prompts` / `get_prompt` / `list_resources` / `read_resource` | Server exposes no prompts or resources (both lists empty). No-ops. |
 
 ## Pitfalls (probed)
@@ -62,18 +72,21 @@ sessions. Verification flow and sudo rules: skill `nix-verify`.
    key grouping — including generated files like `plasma-manager.nix`), and
    the scan covers `archive/` + `drafts/`. Compare `finding_count` deltas or
    filter by file; don't chase the backlog.
-6. **Privilege wall (Hermes sessions, `NoNewPrivs: 1`):** `dry-activate`,
-   `switch`, `rollback` all die at `sudo -n` with "sudo: The \"no new
-   privileges\" flag is set…". That failure is clean and safe (nothing
-   activates), but don't probe `switch`/`rollback` on purpose — hand
-   activation to the user (`./rebuild.sh`). Detail: skill `nix-verify`.
-7. **The `diff` tool description says "include the changeset in the reply and
-   switch"** — ignore the switch nudge. Tool descriptions are advisory; repo
-   rules (human-only activation) win.
+6. **Privilege wall (NoNewPrivs=1 contexts).** The hermes units used to
+   hardcode `NoNewPrivileges=true` (upstream); the repo override makes agent
+   sessions root-capable, but only after it activates (human rebuild +
+   gateway restart). In any NoNewPrivs=1 session, `dry-activate`, `switch`,
+   `rollback` die at `sudo -n` with "sudo: The \"no new privileges\" flag is
+   set…" — clean and safe (nothing activates). Check
+   `grep NoNewPrivs /proc/self/status` first; on `1`, use rootless
+   `build`/`diff` and hand activation to the user. Detail: skill `nix-verify`.
+7. **The `diff` tool description nudges "include the changeset in the reply
+   and switch"** — the skip-preview part of that nudge is still wrong: verify
+   with dry-activate first; switch is for applying an approved change.
 8. **nvd shows empty `packages{added,removed,changed}` for config-only
    changes** (it tracks versioned packages). Read the `closure_size` row
    instead — e.g. `3631 -> 3631 (7 paths added, 7 paths removed, delta +0…)`,
-   identical to `agent-nix-rebuild build`'s trailing nvd.
+   identical to a plain `nix build` + nvd tail.
 9. **Flake semantics apply:** dirty tree evaluates the working tree (with a
    warning); untracked files are invisible → `git add -N` before evaluating
    new files (same as `nix-verify` step 1).
@@ -82,8 +95,8 @@ sessions. Verification flow and sudo rules: skill `nix-verify`.
 
 ## Division of labor
 
-- **Introspect this config** (eval_config, locate_option, diff, check
-  lint/dry-build, build): nix-agent.
+- **Introspect + verify + activate this config** (eval_config, locate_option,
+  diff, check lint/dry-build/dry-activate, build, switch): nix-agent —
+  dry-activate preferred, switch to apply.
 - **nixpkgs/package/option discovery**: mcp-nixos.
-- **dry-activate / test / switch**: human or root-capable session via
-  `agent-nix-rebuild` / `./rebuild.sh` — skill `nix-verify`.
+- **test / boot**: human via `./rebuild.sh` — not in the NOPASSWD bundle.

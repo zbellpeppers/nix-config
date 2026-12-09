@@ -32,7 +32,7 @@ MODULES = {
 # modules whose vendored Cargo.lock is refreshed from the new tag
 LOCK_FILES = {"dropshade": "modules/dropshade/Cargo.lock"}
 
-VALIDATE_HINT = "/run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate"
+VALIDATE_HINT = "nix-agent MCP check(level='dry-activate'); shell: sudo nixos-rebuild dry-activate --flake /home/zachary/nix-config"
 
 
 def run(cmd, timeout=120, merge=False):
