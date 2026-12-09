@@ -89,6 +89,10 @@ in
 
       agents.defaults.model.primary = "vllm/qwen";
 
+      # Default thinking level for the qwen route; /think and session
+      # overrides still take precedence.
+      agents.defaults.models."vllm/qwen".params.thinking = "high";
+
       # Session working directory = the monorepo; workspace stays at
       # ~/.openclaw/workspace for bootstrap/memory files (SOUL.md, AGENTS.md,
       # MEMORY.md). Distinct cwd requires unsandboxed runs (sandbox is off).
@@ -113,7 +117,7 @@ in
             id = "qwen";
             name = "qwen";
             reasoning = true;
-            contextWindow = 327680; # matches radiance max-model-len
+            contextWindow = 262144; # matches radiance max-model-len
             maxTokens = 32768; # per-turn output cap; raise if turns truncate
             input = [ "text" ]; # text-only fleet entry (mm-max-patches: 0)
             compat = {
