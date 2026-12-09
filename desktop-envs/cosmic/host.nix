@@ -19,6 +19,12 @@ in
     drm-colortemp.enable = true;
   };
 
+  # night light for the COSMIC session: warms the screen by writing gamma
+  # through cosmic-comp's own DRM master handle, so it works on tty1 where
+  # drm-colortemp's SETGAMMA gets EACCES (compositor holds master). Warmth
+  # slider reaches 1900K, so 2000K is in range (~98% of the track, warm end).
+  programs.cosmic-ext-nightlight.enable = true;
+
   environment.systemPackages = with pkgs; [
     simple-scan
     cosmic-ext-applet-weather

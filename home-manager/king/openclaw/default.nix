@@ -57,7 +57,7 @@ in
 
     workspace.bootstrapFiles = {
       agents = ./workspace/AGENTS.md;
-      soul = ../pi/soul.md; # reuse pi's persona verbatim
+      soul = ./workspace/SOUL.md;
       tools = ./workspace/TOOLS.md;
       identity = ./workspace/IDENTITY.md;
       user = ./workspace/USER.md;

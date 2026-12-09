@@ -78,6 +78,19 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # ---- desktop (COSMIC) ------------------------------------------------
+    # cosmic-ext-nightlight: night-light applet that warms the screen by writing
+    # gamma through cosmic-comp's own DRM master handle (no VT switch, no
+    # flicker) — the working replacement for drm-colortemp on COSMIC 1.12, where
+    # the daemon's SETGAMMA hits EACCES because the compositor holds master.
+    # Pinned to a release tag. nixpkgs.follows: this repo is nixos-unstable, whose
+    # Rust is new enough for libcosmic (upstream's no-follows warning was about
+    # stable NixOS, where libcosmic needs a newer Rust than the release carries).
+    cosmic-ext-nightlight = {
+      url = "github:cosmic-nightlight/cosmic-ext-nightlight/v0.7.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # ---- shells ----------------------------------------------------------
     # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
     # autocmds.
