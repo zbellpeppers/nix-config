@@ -135,7 +135,7 @@ export default function (pi: ExtensionAPI) {
       const nudge = `Commit nudge [nudge:${hash}]
 The task appears complete and this repo has uncommitted changes. Stage the
 files that belong to this change (git add; exclude machine-generated churn:
-desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json and .pi/), craft a
+.pi/ bg-job logs), craft a
 ONE-LINE commit message that fits the diff (see the generate-git-commit
 skill for style), then git commit -m '<message>' and git push.
 If git commit or git push hangs (GPG signing/auth blocked on a passphrase

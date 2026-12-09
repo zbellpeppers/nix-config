@@ -19,7 +19,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `modules/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/soul.md` | Persona file for pi-soul — the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
-| `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like cosmic-settings.json to ignore) |
+| `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
 
 Live side (`~/.pi/agent/`):
@@ -97,7 +97,7 @@ is never loaded.
    the server's; raising the server alone doesn't help pi.
 7. **Never run `./rebuild.sh`** — activation is human-only. Git stage/commit/push
    IS authorized via the git-commit-nudge flow (skill `generate-git-commit`);
-   machine-generated churn (cosmic-settings.json, `.pi/` bg-job logs) stays out
+   machine-generated churn (`.pi/` bg-job logs) stays out
    of commits.
 
 ## Authoring local (in-repo) extensions

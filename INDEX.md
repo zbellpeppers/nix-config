@@ -95,9 +95,8 @@ section notes.
 ## desktop-envs — per-DE fragments (selected by `desktop` arg)
 
 - `cosmic/home.nix` — COSMIC home packages (wallpapers, dropshade).
-- `cosmic/host.nix` — COSMIC host side: drm-colortemp import, cosmic-settings backup dir.
+- `cosmic/host.nix` — COSMIC host side: drm-colortemp import; activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
 - `cosmic/dropshade/` — dropshade config.toml + gruvbox theme (machine-generated churn: exclude from commits).
-- `cosmic/cosmic-ctl-back/cosmic-settings.json` — machine-generated; exclude from commits.
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
 

@@ -1,6 +1,9 @@
 { modules, pkgs, ... }:
 let
-  settingsBackupDir = "/home/zachary/nix-config/desktop-envs/cosmic/cosmic-ctl-back";
+  # snapshot COSMIC settings on activation — outside the repo so the
+  # machine-generated JSON never dirties the git tree (it lands in the
+  # restic-backed ~/Desktop/All backup set instead)
+  settingsBackupDir = "/home/zachary/Desktop/All/Cosmic-Settings";
 in
 {
   imports = [ modules."drm-colortemp" ];
@@ -29,7 +32,7 @@ in
     mkdir -p "${settingsBackupDir}"
     ${pkgs.cosmic-ext-ctl}/bin/cosmic-ctl backup -x config "${settingsBackupDir}/cosmic-settings.json"
     if [ -f "${settingsBackupDir}/cosmic-settings.json" ]; then
-      chown zachary:users "${settingsBackupDir}/cosmic-settings.json"
+      chown zachary:users "${settingsBackupDir}" "${settingsBackupDir}/cosmic-settings.json"
     fi
   '';
 }
