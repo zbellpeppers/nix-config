@@ -7,12 +7,12 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, hermes-agent, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, nix-openclaw, hermes-agent, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify with nix-agent dry-build/diff; agent-run activation restored 2026-12-09 (nix-agent privilegedAutomation + wrapper-sudo PATH), pending AGENTS.md consolidation; boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, hermes ai-memory token).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, hermes ai-memory token, openclaw gateway token).
 
 ## hosts/king — system configuration
 
@@ -52,9 +52,10 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + hermes + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + mcp + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
+- `king/openclaw/default.nix` — openclaw agent gateway (revived 2026-12-09 from the Dec 8 trial): imports the nix-openclaw flake input's HM module (pinned tag v2026.12.3); `openclaw-gateway` systemd **user** service on loopback :18789, local mode — no channels, WebUI access only, agenix token auth; radiance/qwen backend; build-time ai-memory plugin generation (`install-hooks --agent openclaw`) + home-scope `.ai-memory.toml` project routing; workspace bootstrap files (SOUL.md = pi's soul.md). Skill: `openclaw`.
 - `king/hermes/default.nix` — hermes-agent (NousResearch) root wiring via its flake's HM module (pinned v1.0.0): CLI + Electron desktop app (`programs.hermes-agent`), gateway + dashboard :9119 user services, package pin, radiance/qwen workingDirectory, SOUL.md + dark-kanagawa skin seeds, environmentFiles, general extraPackages; imports the slices (settings.nix, plugins/, mcp.nix, ai-memory.nix). Gateway/backend units override upstream `NoNewPrivileges=true` (mkForce false) — necessary but insufficient: the hermes gateway self-sandboxes into a user namespace (uid 0 unmapped) that blocks all agent-side sudo; activation is human-only.
 - `king/hermes/settings.nix` — the `services.hermes-agent.settings` block except `plugins.*`: model/compression (radiance qwen), declarative-box hygiene, toolsets, display, skills (external_dirs + write_approval), delegation ladder. settings is a deepConfigType option merged via recursiveUpdate across modules — list-valued keys need exactly one declaration site.
 - `king/hermes/plugins/default.nix` — imports the per-plugin modules; single declaration site for the `plugins.enabled`/`disabled` allow-list (the settings deep-merge REPLACES lists).

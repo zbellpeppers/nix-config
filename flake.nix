@@ -48,6 +48,16 @@
     # reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
 
+    # openclaw: self-hosted AI assistant gateway (local mode, WebUI only —
+    # no channels). nix-openclaw is its golden-path packaging (HM module +
+    # pkgs overlay). Pinned to a release tag; bump the tag in the URL and
+    # refresh with nix flake lock --update-input nix-openclaw.
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw/v2026.12.3";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     # nix-agent: MCP server
 
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
