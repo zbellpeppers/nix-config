@@ -67,3 +67,9 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
   `customBindHost = "0.0.0.0"` (both in the generated schema,
   `nix/generated/openclaw-config-options.nix` — grep `customBindHost`).
   Verify after switch: `ss -tln` + the rendered `~/.openclaw/openclaw.json`.
+- Behind a reverse proxy (OPNsense `openclaw.bpf.onl` → :18789): every proxied
+  request otherwise dies with `proxy_attribution_required`. Fix: set
+  `gateway.trustedProxies = [ "192.168.5.1" ]` (the proxy IP, narrowly) — the
+  router's nginx appends `$proxy_add_x_forwarded_for`, so the gateway reads the
+  real client from the rightmost entry. Also needs king's firewall to allow
+  18789 from the LAN (`hosts/king/network/default.nix` extraInputRules).
