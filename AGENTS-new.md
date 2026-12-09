@@ -18,13 +18,13 @@ Personal flake monorepo: `hosts/king` = system, `home-manager/king` = user, `mod
 
 For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** (live MCP data) — reach for it before guessing, over `nix search`, search.nixos.org, `gh api`.
 
-For operating on **this** config (not nixpkgs): the **nix-agent** MCP server — `eval_config`, `locate_option`, `diff`, `generations`, `check` (lint / dry-build / dry-activate), `build`, `switch`. The sudo-gated tools (`switch`, `check dry-activate`, `generations rollback`) fail in agent sessions. **Activation is human-only** (`./rebuild.sh`); agents verify rootless (`check dry-build` + `diff`). Tool surface: skill `nix-agent`; policy + sudo detail: skill `nix-verify`.
+For operating on **this** config (not nixpkgs): the **nix-agent** MCP server — `eval_config`, `locate_option`, `diff`, `generations`, `check` (lint / dry-build / dry-activate), `build`, `switch`. **Activation runs via nix-agent**: verify with `dry-activate`, apply with `switch` — confirm a switch Zachary hasn't asked for (soul.md). `./rebuild.sh` remains the human entrypoint. Tool surface: skill `nix-agent`; sudo detail: skill `nix-verify`.
 
 # Working agreements
 
 - Prefer modern over legacy: `rg` not `grep`; `fd` not `find`; `delta` for diffs; `dust` not `du`; `jq`/`yq` for JSON/YAML; `tesseract` for OCR; `duckdb` for ad-hoc SQL.
 - Don't ask what this file, the repo, or the environment already answer.
-- **Sudo from agent sessions.** The store `sudo` binary is broken (immutable store, no setuid); use the setuid wrapper `/run/wrappers/bin/sudo` by full path. The only NOPASSWD rule is `shutdown` — there is no passwordless path for config operations. Any other sudo or system-wide change: confirm first.
+- **Sudo from agent sessions.** The store `sudo` binary is broken (immutable store, no setuid); use the setuid wrapper `/run/wrappers/bin/sudo` by full path (nix-agent's PATH is prepended with it — see `home-manager/king/pi/default.nix`). NOPASSWD rules: `shutdown` (queen) and the nix-agent activation commands for zachary, pinned to this flake. Any other sudo or system-wide change: confirm first.
 - **Verify config changes with nix-agent** (rootless: `check dry-build` + `diff`). For minor edits, the fast smoke test is `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s; catches syntax/import/option errors, not build failures). Do NOT use `nix flake check` on this box. Detail: skill `nix-verify`.
 - Commit hygiene: new files: `git add -N .` (flake import needs them tracked); deletions: `git rm`/`git rm --cached`. The commit flow authorizes the agent to stage the relevant files, commit, and push — exclude machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`).
 - **Comments stay short and necessary**: only comment what's essential to understanding or operating the code — no restating what the code says.
