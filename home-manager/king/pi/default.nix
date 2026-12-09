@@ -25,10 +25,10 @@
           models = [
             {
               id = "qwen";
-              contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
+              contextWindow = 262144; # radiance max-model-len (2 full sessions in the KV pool)
               # Default 16384 truncated long subagent reviews; the fleet now
               # carries two full sessions, so a large output cap is safe.
-              maxTokens = 327680;
+              maxTokens = 262144;
             }
           ];
         };
