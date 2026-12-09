@@ -12,7 +12,6 @@ On any failure the original files are restored.
 
 Modules:
   drm-colortemp     github  fetchFromGitHub hash (cargoLock rides the tarball)
-  dropshade         github  fetchFromGitHub hash + refresh vendored Cargo.lock
 """
 
 import re
@@ -27,10 +26,9 @@ REPO = Path(__file__).resolve().parent.parent
 # module -> (nix file, kind, hash field)
 MODULES = {
     "drm-colortemp":   ("modules/drm-colortemp/drm-colortemp.nix", "github", "hash"),
-    "dropshade":       ("modules/dropshade/package.nix",           "github", "hash"),
 }
 # modules whose vendored Cargo.lock is refreshed from the new tag
-LOCK_FILES = {"dropshade": "modules/dropshade/Cargo.lock"}
+LOCK_FILES = {}
 
 VALIDATE_HINT = "nix-agent MCP check(level='dry-activate'); shell: sudo nixos-rebuild dry-activate --flake /home/zachary/nix-config"
 

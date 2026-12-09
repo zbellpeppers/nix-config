@@ -79,7 +79,6 @@ section notes.
 - `default.nix` — central registry: key → subdirectory, exposed as `modules` via specialArgs. Docs/patterns/gotchas: `README.md` in this directory.
 - `conf-to-nix/` — python tool converting conf files to nix (acquire/main/setup + package).
 - `drm-colortemp/` — fixed DRM color temperature for COSMIC (wlr-gamma workaround); `default.nix` = module, `drm-colortemp.nix` = package.
-- `dropshade/package.nix` — drop-down terminal for COSMIC (wlr-layer-shell).
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in hermes' MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent 1.8.0); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
@@ -94,13 +93,12 @@ section notes.
 
 ## desktop-envs — per-DE fragments (selected by `desktop` arg)
 
-- `cosmic/home.nix` — COSMIC home packages (wallpapers, dropshade).
+- `cosmic/home.nix` — COSMIC home packages (wallpapers).
 - `cosmic/host.nix` — COSMIC host side: drm-colortemp import; activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
-- `cosmic/dropshade/` — dropshade config.toml + gruvbox theme (machine-generated churn: exclude from commits).
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack [revived], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack [revived], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
