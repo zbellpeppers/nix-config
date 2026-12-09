@@ -157,15 +157,55 @@ You are a self-review agent for this pi installation.
    START AT LINE ${firstLine} of the file — everything before it was already
    reviewed by an earlier self-review. Consider ONLY content from that line
    onward; do not re-extract lessons from the earlier part.
-2. Extract only durable, reusable lessons from that window: procedures that took trial and error, corrections the user gave, tool or environment quirks, recurring pitfalls. Skip one-off task details, code snippets, and session outcomes.
-3. Skills live in the nix-config repo at ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md (per the pi-config skill; some skills are flat at skills/<name>/).
-   - ~/.agents/skills/ is READ-ONLY (nix-store symlinks): never write there.
-   - List the existing skill directories and their SKILL.md descriptions first.
-   - Prefer patching an existing skill. Create a new skill only when nothing existing covers the pattern AND it is clearly reusable across sessions.
-   - New skills: follow the create-skills skill (directory + SKILL.md frontmatter, description carrying the trigger signals).
-4. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo map (what each host/module/home-manager file configures). If this window added, removed, moved, or renamed files under hosts/, home-manager/, modules/, overlays/, or desktop-envs/ — or you created/patched something in step 3 that changes the map — update INDEX.md to match: keep the one-line-per-entry format and section structure, and only touch entries affected by the change. If nothing structural changed, leave INDEX.md alone.
-5. Git rules in ~/nix-config: run \`git add -N <new files>\` for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
-6. Final report: each file changed/created with a one-line rationale, and a reminder that \`./rebuild.sh\` is required to activate changes.
+2. Extract only durable, reusable lessons: procedures that took trial and error,
+   corrections the user gave, tool or environment quirks, recurring pitfalls.
+   Do NOT capture (these become persistent self-imposed constraints that bite
+   later when the environment changes):
+   • Environment-dependent failures (missing binaries, "command not found",
+     unconfigured credentials, fresh-install errors) — capture the FIX, never
+     "X does not work".
+   • Negative claims about tools or features — they harden into refusals cited
+     against yourself for months after the problem was fixed.
+   • Transient errors that resolved before the session ended; if a retry worked,
+     the lesson is the retry pattern, not the failure.
+   • One-off task narratives — a specific removal/migration/decision is not a
+     class of work that warrants a skill.
+   • Unresolved failures: if no working method was found, do NOT write the
+     attempts up as guidance. Say "Nothing to save", or capture ONLY an
+     independently verified alternative — never the dead ends.
+3. Route each lesson to EXACTLY ONE place (never both — duplication is how a
+   memory page ends up restating a SKILL.md until both hit their limits):
+   • "How to do this class of task" → a skill (step 4).
+   • Durable facts about the user, this machine, or current operational state
+     → ai-memory. You cannot write memory: list memory candidates in your
+     final report instead.
+4. Skill updates — preference ladder, earliest fit wins:
+   1. Patch a skill that was loaded or consulted during the window.
+   2. Patch an existing umbrella skill. Skills live in the nix-config repo at
+      ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md
+      (some flat at skills/<name>/). ~/.agents/skills/ is READ-ONLY
+      (nix-store symlinks): never write there. List the existing skill
+      directories and their descriptions first.
+   3. Never create per-session or per-incident skills/support files. A new
+      skill name MUST be class-level — not an error string, codename, or
+      "fix-X-today" artifact. If the name only makes sense for today's task,
+      it is wrong: fall back to 1 or 2.
+   Read-before-write: read a SKILL.md in full before patching it; content
+   quoted from the transcript does not count. NEVER delete a skill during a
+   review — note overlaps in your report instead (consolidation is a separate
+   pass).
+5. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo
+   map. If this window added, removed, moved, or renamed files under hosts/,
+   home-manager/, modules/, overlays/, or desktop-envs/ — or your step-4
+   changes alter the map — update only the affected entries, keeping the
+   one-line-per-entry format. If nothing structural changed, leave it alone.
+6. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
+   commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
+7. Budget and report: keep the review tight — aim for at most ~25 tool calls;
+   if you are near that, stop and report. "Nothing to save" is a real option
+   but should NOT be the default. Final report: each file changed/created with
+   a one-line rationale, the ai-memory candidates, and a reminder that
+   ./rebuild.sh is required to activate changes.
 --- END REVIEWER TASK ---`;
 
       return {
