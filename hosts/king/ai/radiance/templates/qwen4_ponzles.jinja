@@ -1,4 +1,6 @@
 {#- Qwen4 Jinja chat template — adapted by ponzles (v1.5.0, 6 modes: none|minimal|low|medium|high|xhigh) for terse-thinking, long-horizon coding.
+    v1.5.1: lenient reasoning_effort (unknown values fall back to high instead of
+    raising); honor the thinking reasoning field; drop dead _has_tools.
     v1.5.0: high/xhigh rungs replaced with trace-driven winners confirmed at repeats=9
     (high: "Use a short but sufficient pass, then answer." 73.1 vs stock 84.8 tok;
     xhigh: "Reasoning effort is omega. Solve each step once, then answer." 81.6 vs 89.8;
@@ -121,7 +123,8 @@
     {%- elif _eraw in ('xhigh', 'extra_high', 'extra high', 'extra-high', 'max', 'ultra', 'ultracode', 'extreme') -%}
         {%- set _effort_norm = 'xhigh' -%}
     {%- else -%}
-        {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported efforts are none, minimal, low, medium, high and xhigh.') -}}
+        {#- lenient fallback: unknown effort -> high (qwen4_testing behavior) -#}
+        {%- set _effort_norm = 'high' -%}
     {%- endif -%}
 {%- endif -%}
 {%- if enable_thinking is none -%}
@@ -136,7 +139,6 @@
     {{- raise_exception('Unexpected preserve_thinking ' ~ preserve_thinking ~ '. Expected true, false or none.') -}}
 {%- endif -%}
 {%- set preserve_thinking = true if preserve_thinking is none else preserve_thinking -%}
-{%- set _has_tools = (tools is defined and tools and tools is iterable and tools is not mapping) -%}
 {%- if effort == 'none' -%}
     {%- set reasoning_instructions = 'Reasoning effort is set to none. Answer directly and concisely with only what is needed to be correct and usable.' -%}
 {%- elif effort == 'minimal' -%}
@@ -226,6 +228,8 @@
         {%- else -%}
             {%- if 'reasoning_content' in message -%}
                 {%- set reasoning = render_reasoning(message['reasoning_content']) -%}
+            {%- elif 'thinking' in message -%}
+                {%- set reasoning = render_reasoning(message['thinking']) -%}
             {%- elif 'reasoning' in message -%}
                 {%- set reasoning = render_reasoning(message['reasoning']) -%}
             {%- else -%}
