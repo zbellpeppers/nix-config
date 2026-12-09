@@ -135,9 +135,13 @@
           exposure = "deferred";
         };
         "nix-agent" = {
-          # installed system-wide by the nix-agent NixOS module
-          # (hosts/king/ai/nix-agent.nix); NIX_AGENT_FLAKE pinned there too
-          command = "/run/current-system/sw/bin/nix-agent";
+          # wrapper resolves `sudo` to the setuid /run/wrappers/bin copy (the
+          # store sudo is not setuid-capable) — required by the
+          # privilegedAutomation rules in hosts/king/ai/nix-agent.nix
+          command = pkgs.writeShellScript "nix-agent-mcp" ''
+            export PATH=/run/wrappers/bin:$PATH
+            exec /run/current-system/sw/bin/nix-agent "$@"
+          '';
           description = "Operate on this NixOS/Home Manager config: build, diff, eval_config, locate_option, check, generations";
           exposure = "deferred";
         };

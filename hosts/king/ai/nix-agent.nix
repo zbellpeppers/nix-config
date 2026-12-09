@@ -3,11 +3,13 @@
 # Complements mcp-nixos: nix-agent operates on the actual config, mcp-nixos
 # handles package/option discovery.
 #
-# Policy: activation is human-only (./rebuild.sh from a foot terminal);
-# agents verify rootless (eval smoke, build, diff, check). The former
-# privilegedAutomation NOPASSWD bundle was removed with the hermes retirement
-# (2026-12) — it existed to let agent sessions escalate for switch/dry-
-# activate, and sudo from agent sessions is blocked regardless.
+# Policy (2026-12-09): agent-run activation restored — agents verify with
+# dry-activate and apply with switch (confirm a switch Zachary hasn't asked
+# for; soul.md). privilegedAutomation emits the NOPASSWD sudoers rules for
+# dry-activate/switch/rollback pinned to this flake. The rules only work if
+# the server resolves `sudo` to the setuid wrapper: the pi mcp config
+# (home-manager/king/pi/default.nix) prepends /run/wrappers/bin to its PATH —
+# the store sudo at /run/current-system/sw/bin is not setuid-capable.
 # Sudoers audit + division detail: skill nix-verify.
 #
 # Update: bump the pinned tag in flake.nix, then
@@ -16,5 +18,9 @@
   programs.nix-agent = {
     enable = true;
     flake = /home/zachary/nix-config;
+    privilegedAutomation = {
+      enable = true;
+      user = "zachary";
+    };
   };
 }
