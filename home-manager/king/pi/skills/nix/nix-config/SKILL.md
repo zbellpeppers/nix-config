@@ -109,10 +109,11 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 
 ## Rebuilds
 
-- Agent entrypoint (pre-authorized, passwordless):
-  `/run/wrappers/bin/sudo /etc/agent-nix-rebuild <build|dry-build>`
-  - `build`, `dry-build` are inert validation — no activation
-  - `test`/`dry-activate` build and/or activate a new generation — run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`), ask first
+- Agent verification (all rootless, nix-agent MCP): `check('dry-build')`,
+  `diff()`, `build()`, `eval_config` — inert, no activation
+  - `switch`/`dry-activate`/rollback are sudo-gated (no NOPASSWD rule) —
+    human-only: `./rebuild.sh`, or `nixos-rebuild <cmd> --flake ~/nix-config`
+    in the user's own shell
 - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
@@ -203,7 +204,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
 
 ## Validation
 
-Validate config changes with `agent-nix-rebuild build` (in-sandbox) before calling them done; `test`/`dry-activate` run in your own shell (`nixos-rebuild <cmd> --flake ~/nix-config`). Primary pre-authorized check is `sudo /etc/agent-nix-rebuild dry-activate` (see skill `nix-verify`).
+Validate config changes rootless before calling them done: nix-agent `check('dry-build')` + `diff()` (skill `nix-verify`). `switch`/`dry-activate`/rollback are sudo-gated with no NOPASSWD rule — human-only (`./rebuild.sh`, or `nixos-rebuild <cmd> --flake ~/nix-config` in your own shell).
 
 ## Large refactors (draft-first)
 
@@ -212,6 +213,6 @@ For repo-wide restructuring (flake inputs, host layout):
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-5. Verify with `sudo /etc/agent-nix-rebuild dry-activate`; report the "would change" list to the user.
+5. Verify rootless with nix-agent `check('dry-build')` + `diff()`; report the "would change" list to the user (dry-activate/switch are human-only).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes.

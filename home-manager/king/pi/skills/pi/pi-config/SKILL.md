@@ -125,7 +125,8 @@ is never loaded.
 
 ## Activation & verification
 
-1. `agent-nix-rebuild build` — inert validation of the Nix side.
+1. Inert validation of the Nix side: nix-agent `check('dry-build')` (or the
+   eval smoke test).
 2. Skill / settings / mcp.json changes reach the live dir only after the
    human runs `./rebuild.sh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.

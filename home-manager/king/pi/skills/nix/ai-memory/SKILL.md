@@ -191,7 +191,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 ## Verification
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
-2. `/run/wrappers/bin/sudo /etc/agent-nix-rebuild dry-activate` (skill `nix-verify`).
+2. nix-agent `check('dry-build')` + `diff()` — rootless verification (skill `nix-verify`); dry-activate/switch are human-only (`./rebuild.sh`).
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server
