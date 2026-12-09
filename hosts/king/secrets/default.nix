@@ -59,9 +59,8 @@
       # token, token pepper, secure-cookie flag. Owner zachary (0400) so the
       # user shell can export AI_MEMORY_AUTH_TOKEN for root-tier CLI admin
       # calls (finalize-session etc.) — systemd reads it as root regardless.
-      # ai_memory_pi_key is the user-scoped aim_ credential hermes' hook CLI
-      # symlinks to ~/.local/share/ai-memory/auth-tokens/default (legacy name:
-      # pi was the original consumer; hermes shares the key).
+      # ai_memory_pi_key is the user-scoped aim_ credential pi's extension
+      # symlinks to ~/.local/share/ai-memory/auth-token.
       ai_memory_env = {
         file = ../../../secrets/ai_memory_env.age;
         owner = "zachary";
@@ -69,13 +68,6 @@
       };
       ai_memory_pi_key = {
         file = ../../../secrets/ai_memory_pi_key.age;
-        owner = "zachary";
-        mode = "0400";
-      };
-      # hermes gateway environmentFiles: AI_MEMORY_TOKEN bearer for the
-      # ai-memory MCP connection (env format, read by the user service).
-      hermes_env = {
-        file = ../../../secrets/hermes_env.age;
         owner = "zachary";
         mode = "0400";
       };

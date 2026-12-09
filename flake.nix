@@ -41,18 +41,12 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
-    # ai-memory: long-term memory server for the box's agents (hermes hooks +
-    # routing skills; pi consumed it until its 2026-12 retirement).
-    # Tracks upstream main (unpinned 2026-12); refresh with nix flake lock
-    # --update-input ai-memory. No nixpkgs.follows — ai-memory pins its own
-    # nixpkgs/rust toolchain for reproducible builds (same reasoning as shed).
+    # ai-memory: long-term memory server for the box's agents (pi hooks +
+    # routing skills). Tracks upstream main (unpinned 2026-12); refresh with
+    # nix flake lock --update-input ai-memory. No nixpkgs.follows — ai-memory
+    # pins its own nixpkgs/rust toolchain for reproducible builds (same
+    # reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
-
-    # hermes-agent: NousResearch personal agent. HM module = user service + CLI.
-    # Pinned to the latest stable release tag (docs: main can break the nix
-    # packages at any time). No nixpkgs.follows: their uv2nix python pin is
-    # tied to their pinned nixpkgs.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
 
     # nix-agent: MCP server
 

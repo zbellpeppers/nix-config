@@ -3,18 +3,11 @@
 # Complements mcp-nixos: nix-agent operates on the actual config, mcp-nixos
 # handles package/option discovery.
 #
-# Policy 2026-12-09: agents MAY dry-activate and switch — dry-activate is the
-# preferred verification (activates nothing); switch applies the config.
-# privilegedAutomation grants zachary NOPASSWD for exactly:
-#   nixos-rebuild dry-activate --flake /home/zachary/nix-config*
-#   nixos-rebuild switch --flake /home/zachary/nix-config*
-#   nixos-rebuild switch --rollback
-#   nix-env -p /nix/var/nix/profiles/system --switch-generation *
-#   /nix/var/nix/profiles/system/bin/switch-to-configuration switch
-# boot/test are NOT in the bundle — they stay human (./rebuild.sh).
-# The hermes gateway/backend units override upstream NoNewPrivileges=true
-# (home-manager/king/hermes/default.nix) so agent sessions can escalate at
-# all; without that override these rules are unreachable from Hermes.
+# Policy: activation is human-only (./rebuild.sh from a foot terminal);
+# agents verify rootless (eval smoke, build, diff, check). The former
+# privilegedAutomation NOPASSWD bundle was removed with the hermes retirement
+# (2026-12) — it existed to let agent sessions escalate for switch/dry-
+# activate, and sudo from agent sessions is blocked regardless.
 # Sudoers audit + division detail: skill nix-verify.
 #
 # Update: bump the pinned tag in flake.nix, then
@@ -23,9 +16,5 @@
   programs.nix-agent = {
     enable = true;
     flake = /home/zachary/nix-config;
-    privilegedAutomation = {
-      enable = true;
-      user = "zachary";
-    };
   };
 }

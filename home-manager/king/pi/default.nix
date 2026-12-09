@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   modules,
@@ -67,7 +68,6 @@
         "npm:pi-soul"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
-        "npm:@narumitw/pi-plan-mode"
       ];
       extensions = [
         # in-repo: self-review nudge
@@ -90,8 +90,6 @@
         "pi-soul"
         "pi-background-tasks"
         "pi-smart-compact"
-        # plan mode: read-only /plan exploration + approved-plan handoff
-        "pi-plan-mode"
       ];
     };
   };
@@ -116,10 +114,11 @@
         cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
       '';
 
-  # Auth for the generated extension: ~/.local/share/ai-memory/auth-token
-  # (singular) is declared by ../hermes/ai-memory.nix — shared data dir, one
-  # declaration site (both agents share the user-scoped aim_ key). Do not
-  # re-declare it here.
+  # Auth for the generated extension: out-of-store symlink to the user-scoped
+  # aim_ key so the secret never enters the store and rotation needs no
+  # rebuild. (Was declared in the hermes module until the 2026-12 retirement.)
+  home.file.".local/share/ai-memory/auth-token".source =
+    config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
 
   # hand-maintained pi MCP config; lib.getExe keeps paths fresh
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (

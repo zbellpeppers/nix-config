@@ -1,13 +1,13 @@
-# ai-memory — long-term memory for hermes (and any agent on this box).
+# ai-memory — long-term memory for pi (and any agent on this box).
 #
-# One self-contained Rust binary as a hardened systemd service. Hermes
-# reaches it through lifecycle hooks + generated routing skills
-# (home-manager/king/hermes/ai-memory.nix), which home-manager GENERATES AT
+# One self-contained Rust binary as a hardened systemd service. Pi
+# reaches it through the generated hook extension
+# (home-manager/king/pi/default.nix), which home-manager GENERATES AT
 # BUILD TIME from the flake input's own installer — every ai-memory bump
-# regenerates them, no manual re-vendoring. Binds the LAN (firewall-scoped)
-# behind a root bearer so other harnesses can reach it; hermes authenticates
-# with its own user-scoped aim_ key (agenix ai_memory_pi_key →
-# ~/.local/share/ai-memory/auth-tokens/default), so its writes attribute to
+# regenerates it, no manual re-vendoring. Binds the LAN (firewall-scoped)
+# behind a root bearer so other harnesses can reach it; pi authenticates
+# with a user-scoped aim_ key (agenix ai_memory_pi_key →
+# ~/.local/share/ai-memory/auth-token), so its writes attribute to
 # zachary and root-tier endpoints stay closed to it.
 #
 # Still no cloud: both the LLM (consolidation) and the embedder point at this
@@ -31,9 +31,8 @@
     # firewall scopes 49374 to 192.168.5.0/24 (hosts/king/network). A root
     # bearer is mandatory for any non-loopback bind (module assertion) — the
     # service reads it from agenix ai_memory_env, sealed root-only (emergencies
-    # via sudo). hermes authenticates with a user-scoped aim_ key (agenix
-    # ai_memory_pi_key → ~/.local/share/ai-memory/auth-tokens/default; legacy
-    # name — pi was the original consumer).
+    # via sudo). pi authenticates with a user-scoped aim_ key (agenix
+    # ai_memory_pi_key → ~/.local/share/ai-memory/auth-token).
     bind = "0.0.0.0";
     ageSecret = "ai_memory_env";
     # Built-in web UI at /web (also mounts /api/v1), now login-gated by the
@@ -46,7 +45,7 @@
       log_level = "info";
 
       # DNS-rebinding defence. Setting this REPLACES the loopback-only Rust
-      # default, so loopback stays in the list (hermes + local curl) alongside the
+      # default, so loopback stays in the list (pi + local curl) alongside the
       # public vhost and king's LAN IP for direct :49374 access.
       allowed_hosts = [
         "localhost"
