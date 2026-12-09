@@ -28,16 +28,16 @@ Complements the `pi-config` skill (the map); this is the procedure.
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
    For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
-   Third path — CLI-driven file installs (pattern proven with tokenjuice):
-   some CLIs generate a self-contained extension file (`tokenjuice install
-   pi` → one ESM `tokenjuice.js`, no pi manifest key). Generate it adhoc
-   with the agent dir redirected (`PI_CODING_AGENT_DIR=$(mktemp -d) …
-   install pi`), vendor the file into `home-manager/king/pi/<name>/`, and
-   wire `"${./<name>/<file>.js}"` in `extensions` — declarative, and removal
-   is one array entry. Regenerate + diff on version bumps (procedure in the
-   module header). Avoid the vendor's own live-file installer
-   (`tokenjuice install pi` writing straight into `~/.pi/agent/extensions/`):
-   that dir is pi-owned and survives rebuilds, so it drifts from the repo.
+   Third path — CLI-driven file installs: some CLIs generate a
+   self-contained extension file (one ESM `.js`, no pi manifest key).
+   Generate it adhoc with the agent dir redirected
+   (`PI_CODING_AGENT_DIR=$(mktemp -d) … install pi`), vendor the file
+   into `home-manager/king/pi/<name>/`, and wire
+   `"${./<name>/<file>.js}"` in `extensions` — declarative, and removal
+   is one array entry. Regenerate + diff on version bumps. Avoid the
+   vendor's own live-file installer writing straight into
+   `~/.pi/agent/extensions/`: that dir is pi-owned and survives
+   rebuilds, so it drifts from the repo.
 5. **Validate** — nix-agent `check('dry-build')` (inert).
 6. **Activate (human)** — `./rebuild.sh`, then
    `systemctl --user restart pi-web`. Extensions load at process start;
@@ -95,11 +95,10 @@ output).
   `home.file` — extensions merge partial files over built-in defaults — but
   warn that any UI edits to that file are lost on the next rebuild.
 - **Two compaction/rewrite extensions at once** (any rewrite extension
-  plus an output compactor like tokenjuice) both rewrite/replace bash
-  results — expect interference. On king both tokenjuice (2026-12) and
-  pi-rtk-rewrite (2026-12) were removed; no output rewriting runs by
-  default. If stacking layers is ever intentional, keep one as the
-  default and toggle the other.
+  plus an output compactor) both rewrite/replace bash results — expect
+  interference. king runs one (pi-rtk-optimizer, 2026-12) by deliberate
+  choice; tokenjuice and pi-rtk-rewrite were both removed. If stacking
+  layers is ever intentional, keep one as the default and toggle the other.
 - **Extensions that replace a built-in** (pi-voluntary-compaction replaces
   the built-in auto-compact): disable the built-in in `pi/default.nix`
   `settings` (VC: `compaction = { enabled = false; }`) or two compaction

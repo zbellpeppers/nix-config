@@ -21,12 +21,6 @@ dir, one declaration site — the two agents share the user-scoped aim_ key).
 
 ## Still archived
 
-- `modules/tokenjuice` — shelved 2026-12-08 (rtk won the one-slot token-cost
-  decision for hermes). Revival: `git mv archive/pi/modules/tokenjuice
-  modules/tokenjuice` + re-add to the `modules/default.nix` registry +
-  `hosts/king/ai/default.nix` systemPackages. pi's vendored tokenjuice
-  extension (`home-manager/king/pi/tokenjuice/tokenjuice.js`) rides with the
-  pi tree and is a self-contained bundle — it does not need the CLI.
 - Runtime-state backup: `~/Desktop/All/pi-runtime-backup-2026-12-08.tar.zst`.
 
 Retired 2026-12-08 with user approval ("Lets go ahead and shelf pi");
