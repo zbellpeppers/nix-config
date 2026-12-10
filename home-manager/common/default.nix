@@ -12,7 +12,7 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
-    goofcord
+    vesktop
     protonmail-desktop
     proton-vpn
     onlyoffice-desktopeditors

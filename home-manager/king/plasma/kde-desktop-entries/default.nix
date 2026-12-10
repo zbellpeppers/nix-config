@@ -10,10 +10,10 @@
         "Development"
       ];
     };
-    "goofcord" = {
+    "vesktop" = {
       name = "Discord";
-      exec = "goofcord %U";
-      icon = "discord";
+      exec = "vesktop %U";
+      icon = "vesktop";
     };
     "org.speedcrunch.SpeedCrunch" = {
       name = "Calculator";
