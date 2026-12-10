@@ -153,7 +153,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
 ## Purging archived config (user says "remove it all")
 
 Escalation when the user later asks for a full purge of an archived module
-— secrets, comments, home-dir user data (proven on hermes, Dec 2026):
+— secrets, comments, home-dir user data (proven Dec 2026):
 
 1. Back up first even for an explicit "all of it": `tar czf
    /tmp/pi-scratch/<name>-purge-backup.tar.gz` of the home-dir data
@@ -171,9 +171,10 @@ Escalation when the user later asks for a full purge of an archived module
 closure — eval smoke test after.
 4. Scrub prose, not just code: comments in surviving modules, README/INDEX
    lines, and *examples inside other skills* — rewrite the example around
-   a surviving name rather than deleting the point (the hermes example
-   became the scalpel one). Keep factual rationale that outlives the name
-   (a firewall comment explaining "her hermes" survives as "her agent
+   a surviving name rather than deleting the point (rewrite the retired
+   name's example around a surviving one).
+   Keep factual rationale that outlives the name
+   (a firewall comment naming the retired agent survives as "her agent
    harnesses").
 5. Eval smoke test + commit. Repo removal lands on the live system only
    at the next `./rebuild.sh`.
