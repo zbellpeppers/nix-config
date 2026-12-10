@@ -55,7 +55,9 @@
       # Model and Thinking
       defaultProvider = "radiance";
       defaultModel = "qwen";
-      modelThinkingLevels = { "radiance/qwen" = "xhigh"; };
+      modelThinkingLevels = {
+        "radiance/qwen" = "high";
+      };
 
       # pi-smart-compact: verified compaction + recoverable cleanup.
       # background strategy precomputes summaries at idle boundaries,
