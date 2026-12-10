@@ -53,16 +53,6 @@
     # packages at any time). No nixpkgs.follows: their uv2nix python pin is
     # tied to their pinned nixpkgs.
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
-    # Revival 2026-12-10: the build-affecting subtree is pinned to the
-    # last-known-good revs of the pre-retirement lock — upstream tracks
-    # nixos-unstable + default branches, which drift out from under their
-    # uv2nix python build (shed precedent). Their home-manager input is
-    # checks-only upstream; left unpinned (never evaluated here).
-    hermes-agent.inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
-    hermes-agent.inputs.flake-parts.url = "github:hercules-ci/flake-parts/024633cd702b10285db5cb19b40ad48d2399ba60";
-    hermes-agent.inputs.pyproject-nix.url = "github:pyproject-nix/pyproject.nix/ddc400a6883b042646d0940e65971bb7f7e96107";
-    hermes-agent.inputs.uv2nix.url = "github:pyproject-nix/uv2nix/0fdaa03ea3c3c16dbb1fe4d69108f07227a4b42d";
-    hermes-agent.inputs.pyproject-build-systems.url = "github:pyproject-nix/build-system-pkgs/a17819c85163988e063806ffc4f6d2716bc8ead8";
 
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
     # locate_option, check, generations) against this flake. Paired with
