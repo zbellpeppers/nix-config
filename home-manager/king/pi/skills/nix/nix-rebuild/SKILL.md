@@ -97,6 +97,12 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   there is correct behavior, not a broken rule. Diagnosis: setuid-bit
   error = the wrapper wasn't used; "a password is required" = rules not
   live yet OR the arguments aren't the pinned ones.
+- **Pin the executable path, not the derivation dir.**
+  `writeShellScriptBin` interpolates to the drv *directory*; the sudoers
+  command must be `${drv}/bin/agent-rebuild-priv` — sudo matches the
+  resolved command path, so a dir-path rule never matches and sudo falls
+  back to password auth (hit Dec 2026: `dry-activate` asked for a
+  password while the rule looked live in `sudo -l`).
 - In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even
   authorized sudo cannot escalate.
 - **Root evaluates the flake as root** — system `git`

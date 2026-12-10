@@ -3,7 +3,10 @@
 # The repo-side entrypoint (agent-rebuild.sh) runs the rootless half itself
 # (build + nvd diff); dry-activate/test/rollback need root, so they go
 # through this wrapper via sudo. The sudoers rules pin the wrapper's
-# immutable store path with exact arguments — the wrapper hardcodes the
+# executable store path — <drv>/bin/agent-rebuild-priv, NOT the bare drv
+# directory (writeShellScriptBin interpolates to the dir; sudo matches the
+# resolved command path, so a dir-path rule never matches and sudo falls
+# back to password auth) — with exact arguments; the wrapper hardcodes the
 # flake, so no caller-injectable --flake can redirect what gets built or
 # activated. sudo canonicalizes the /run/current-system/sw/bin symlink
 # before matching, so the rules stay valid across rebuilds with identical
@@ -43,7 +46,7 @@ in
       users = [ "zachary" ];
       commands = map
         (sub: {
-          command = "${privWrapper} ${sub}";
+          command = "${privWrapper}/bin/agent-rebuild-priv ${sub}";
           options = [ "NOPASSWD" ];
         })
         [ "dry-activate" "test" "rollback" ];
