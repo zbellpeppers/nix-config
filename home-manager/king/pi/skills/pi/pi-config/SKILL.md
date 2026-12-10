@@ -139,6 +139,19 @@ need `./rebuild.sh`).
   sequence>'`. Verified live for the deferred-MCP activation probe below.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
+- **Siblings travel with directory interpolation**: wire the extension as
+  `"${./dir}/index.ts"` (interpolate the *directory*, not the file) so the
+  store copy carries sibling data files (e.g. `soul.md`) beside `index.ts`;
+  resolve them at runtime with `dirname(fileURLToPath(import.meta.url))` —
+  verified under pi's jiti loader (`import.meta.url` and `__dirname` both
+  resolve to the extension's real source path; quick probe: an extension
+  that writes both to a /tmp file, loaded with `pi -e <file>`).
+- **Prompt injection via `before_agent_start`: mutate
+  `event.systemPromptOptions.sections.<name>`** — pi diffs sections and
+  patches only the changed ones (cache-friendly). Returning `systemPrompt`
+  or setting `forceSystemPrompt` replaces the whole prompt for the run (a
+  provider cache miss); prefer `sections` unless you truly need a forced
+  prompt.
 - **ai-memory bridge tool exposure = first-turn token cost.** The generated
   `ai-memory-pi.ts` is a thin MCP proxy: it registers whatever the server's
   `tools/list` returns — ~29 tools ≈ 12–15k tokens before the user's first
@@ -268,8 +281,13 @@ need `./rebuild.sh`).
 - **`edit` exact-match retries on long blocks**: re-read the region fresh
   first — an earlier read in a long session may not match what's on disk now
   (observed: a flake.nix read earlier in-session contained lines no longer
-  present). If bytes still mismatch (long comment blocks, non-ASCII
-  encoding drift), stop retrying and switch to line-based scripted
+  present). A multi-edit call is **atomic**: one block that fails rejects the
+  whole call — the error names only the failing index, and the matching
+  sibling blocks are NOT applied (verify file state before re-running).
+  Mismatches can also occur on blocks whose exact bytes `grep`/`cat -A`
+  confirm are on disk — opaque; don't debug it, treat it as the
+  scripted-replacement trigger at once. If bytes still mismatch (long
+  comment blocks, non-ASCII encoding drift), switch to line-based scripted
   replacement (`sed -i '<start>,<end>d'` / python), then verify with
   `nix-instantiate --parse` — an off-by-one range silently leaves a dangling
   line.
