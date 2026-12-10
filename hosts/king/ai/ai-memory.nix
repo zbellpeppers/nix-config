@@ -89,6 +89,22 @@
       llm_max_concurrent = 2;
       llm_max_background_per_project = 1;
 
+      # Capture the assistant's final-turn excerpt (double opt-in: this +
+      # --capture-assistant on the generated pi extension) so episodic pages
+      # store answers, not just questions. Bounded by assistant_excerpt_max_bytes.
+      capture_assistant = true;
+      # LLM-rewrite session pages at SessionEnd instead of leaving the M3
+      # no-LLM heuristic stub (metadata counts only).
+      consolidate_on_session_end = true;
+
+      # Decay maintenance: compact cold episodic stubs to abstract+keep-tokens
+      # and collapse near-duplicate cold clusters (e.g. repeated-question
+      # sessions) instead of letting stubs sit at full length until eviction.
+      decay = {
+        compact_cold_episodic = true;
+        dedup_cold_clusters = true;
+      };
+
       # Sleep-time "dream" pass: rewrites/merges cold page clusters while the
       # operator is idle (cancelled the moment activity returns). Opt-in, off
       # by default; pin it to radiance qwen explicitly so it can never drift to

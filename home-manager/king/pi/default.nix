@@ -157,7 +157,7 @@
         HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
           AI_MEMORY_PI_DIRECT_TOOLS='${builtins.toJSON directTools}' \
           ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
-          install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
+          install-hooks --agent pi --apply --capture-assistant --server-url http://127.0.0.1:49374
         mkdir -p $out
         cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
       '';
