@@ -14,7 +14,9 @@
 { pkgs, ... }:
 
 let
-  privWrapper = pkgs.writeShellScript "agent-rebuild-priv" ''
+  # writeShellScriptBin, not writeShellScript: buildEnv (systemPackages)
+  # needs a directory derivation with bin/, not a bare file.
+  privWrapper = pkgs.writeShellScriptBin "agent-rebuild-priv" ''
     set -eu
     sub="''${1:-}"
     case "$sub" in
