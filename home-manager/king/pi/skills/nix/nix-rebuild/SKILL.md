@@ -108,6 +108,13 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   was verified to pass sudo). `sudo -n -l <cmd>` returning rc=0 only means
   SOME rule matched (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches
   everything) — it does not prove NOPASSWD applies.
+- **To read the LIVE rendered rules, use `/run/current-system/etc/sudoers`**
+  — `/etc/sudoers` is a plain 0440 root file (`readlink -f` returns
+  itself, not a symlink) unreadable from an agent session; the running
+  toplevel's copy is a world-readable store symlink:
+  `rg -v '^#|^$' /run/current-system/etc/sudoers` shows exactly what sudo
+  matches against. `wc -c /run/current-system/etc/sudoers /etc/sudoers`
+  (equal sizes) confirms the live copy is what's deployed.
 - **Pin the executable path, not the derivation dir.**
   `writeShellScriptBin` interpolates to the drv *directory*; the sudoers
   command must be `${drv}/bin/agent-rebuild-priv` — a dir-path rule never
