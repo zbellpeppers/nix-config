@@ -135,9 +135,23 @@
   # in the extensions array below.
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
     let
+      # Only these stay direct (declared every turn); the rest register as
+      # deferred and load on demand via tool_search (~20k first-turn tokens
+      # saved; upstream ai-memory#2428).
+      directTools = [
+        "memory_query"
+        "memory_read_page"
+        "memory_recent"
+        "memory_read_session_observations"
+        "memory_handoff_begin"
+        "memory_handoff_list"
+        "memory_handoff_accept"
+        "memory_write_page"
+      ];
       ext = pkgs.runCommand "ai-memory-pi-extension" { } ''
         mkdir -p $TMP/home $TMP/agent
         HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
+          AI_MEMORY_PI_DIRECT_TOOLS='${builtins.toJSON directTools}' \
           ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
           install-hooks --agent pi --apply --server-url http://127.0.0.1:49374
         mkdir -p $out
