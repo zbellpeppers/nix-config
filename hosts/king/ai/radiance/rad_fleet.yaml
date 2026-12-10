@@ -4,10 +4,10 @@ server:
   api-key-env: RADIANCE_API_KEY
 
 memory:
-  gpu-headroom-mib: 96
+  gpu-headroom-mib: 1024
   host-mib: 49152
   disk-tier: /var/lib/radiance/tier
-  queue-reserve: 2
+  queue-reserve: 8
 
 scheduler:
   load-timeout: 180s # a request waits this long for its model, then 503
@@ -25,6 +25,7 @@ models:
     override-chat-template: /chat-templates/qwen4_testing_v2.jinja
     tp: 1
     priority: 10
+    flex: true
     ngram-placement: ram
     kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
     max-model-len: 262144
@@ -40,6 +41,6 @@ models:
     model: /models/Qwen3-Embedding-4B
     tp: 1
     priority: 1
-    max-num-seqs: 8
+    max-num-seqs: 6
     max-model-len: 8192
     max-num-batched-tokens: 8192

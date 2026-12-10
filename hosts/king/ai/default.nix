@@ -63,6 +63,7 @@
       "/home/zachary/nix-config/hosts/king/ai/radiance/radiance.yaml:/etc/radiance/radiance.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
+      "/var/lib/radiance/tier:/var/lib/radiance/tier"
     ];
     # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
