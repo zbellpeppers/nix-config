@@ -1,8 +1,7 @@
-# Advanced Delegation: model_map / profile_routes backends for delegate_task
-# (the routes ladder lives in settings.nix under delegation.*). Catalog plugin
-# pinned to the sha this hermes release's plugin-catalog ships; the repo keeps
-# it in a subdirectory, but extraPlugins wants plugin.yaml + __init__.py at
-# the package root.
+# model_map / profile_routes backends for delegate_task (routes ladder lives
+# in settings.nix under delegation.*). Catalog plugin pinned to the sha this
+# hermes release's plugin-catalog ships; extraPlugins wants plugin.yaml +
+# __init__.py at the package root, so flatten the repo's subdirectory.
 { pkgs, ... }:
 {
   services.hermes-agent.extraPlugins = [

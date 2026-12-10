@@ -7,7 +7,7 @@
   imports = [
     ../common
     ./git
-    ./hermes
+    # ./hermes
     ./mcp.nix
     ./pi
     ./pi-web

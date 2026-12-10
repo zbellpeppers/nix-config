@@ -1,23 +1,22 @@
-# ai-memory for hermes — lifecycle hooks + routing skills, generated from the
-# flake input's own installer at build time (every ai-memory bump
-# regenerates, no manual re-vendoring).
+# ai-memory for hermes — lifecycle hooks + routing skills generated from the
+# flake input's installer at build time (every ai-memory bump regenerates; no
+# manual re-vendoring).
 #
 # The server is the system service (hosts/king/ai/ai-memory.nix, :49374), so
-# no per-user service: setup runs with --no-service. Its self-check needs the
-# server, unreachable in the build sandbox, so the generation tolerates a
-# non-zero setup exit but requires the skills to exist.
+# setup runs with --no-service. Its self-check needs the server, unreachable
+# in the build sandbox — generation tolerates a non-zero setup exit but
+# requires the skills to exist.
 #
 # Auth: the hook CLI reads [auth] bearer_token_file = auth-tokens/default in
-# the data dir. It is an out-of-store symlink to the user-scoped aim_ key
-# (agenix ai_memory_pi_key — legacy name; pi was the original consumer), so
-# no secret enters the store and key rotation needs no rebuild. Writes
-# attribute to that key's user (zachary's own account) — by design.
+# the data dir — an out-of-store symlink to the user-scoped aim_ key (agenix
+# ai_memory_pi_key; legacy name: pi was the original consumer). No secret
+# enters the store and rotation needs no rebuild; writes attribute to that
+# key's user (zachary's own account) — by design.
 #
-# `ai-memory setup` does NOT write hermes' hooks itself (its own output says
-# "ai-memory does not write that file") — the hooks: block below is the block
-# it prints, with the absolute store path (the gateway unit's curated PATH has
-# no `ai-memory`). hooks_auto_accept covers the headless gateway's first-use
-# consent (shell_hooks.py: allowlist or auto-accept; no CLI to approve).
+# `ai-memory setup` does NOT write hermes' hooks — the hooks: block below is
+# the block it prints, with the absolute store path (the gateway's curated
+# PATH has no `ai-memory`). hooks_auto_accept covers the headless gateway's
+# first-use consent (there is no CLI to approve).
 { config, inputs, lib, pkgs, ... }:
 let
   ai-memory = inputs.ai-memory.packages.${pkgs.system}.default;
@@ -25,7 +24,7 @@ let
   serverUrl = "http://127.0.0.1:49374";
 
   # One hook per lifecycle event; command is a bare argv line (hermes splits
-  # it without a shell). Event names per ai-memory's hermes integration.
+  # it without a shell).
   hookEvent = aiEvent: {
     command = "${lib.getExe ai-memory} --data-dir ${dataDir} hook --event ${aiEvent} --agent hermes --server-url ${serverUrl}";
     timeout = 20;
@@ -36,14 +35,13 @@ let
     on_session_start = [ (hookEvent "session-start") ];
     # pre_llm_call captures each prompt and brings the pending handoff into
     # the next turn; on_session_end marks a turn; on_session_finalize ends
-    # the session. A gateway session that expires idle is never finalized —
-    # close it with `ai-memory finalize-session --agent hermes`.
+    # the session. Idle-expired gateway sessions are never finalized — close
+    # with `ai-memory finalize-session --agent hermes`.
     pre_llm_call = [ (hookEvent "user-prompt-submit") ];
     on_session_end = [ (hookEvent "stop") ];
     on_session_finalize = [ (hookEvent "session-end") ];
   };
 
-  # Skills: setup writes <skill>/SKILL.md dirs under $HERMES_HOME/skills.
   ai-memory-hermes-skills = pkgs.runCommand "ai-memory-hermes-skills" { } ''
     export HOME=$TMP/home HERMES_HOME=$TMP/home/.hermes
     mkdir -p "$HOME"
@@ -61,10 +59,10 @@ in
       inherit hooks;
     };
 
-    # Install each generated skill to skills/<name>/SKILL.md. hermesHomeFiles
-    # writes STRING values as file content (paths are copied), so readFile the
-    # generated SKILL.md — a bare "${drv}/..." string would write the path
-    # itself as the file content (the old bug: junk files at HERMES_HOME root).
+    # hermesHomeFiles writes STRING values as file content (paths are copied),
+    # so readFile the generated SKILL.md — a bare "${drv}/..." string would
+    # write the path itself as content (the old bug: junk files at HERMES_HOME
+    # root).
     hermesHomeFiles = builtins.listToAttrs (map (name: {
       name = "skills/${name}/SKILL.md";
       value = builtins.readFile "${ai-memory-hermes-skills}/${name}/SKILL.md";
@@ -75,8 +73,6 @@ in
   home.file.".local/share/ai-memory/auth-tokens/default".source =
     config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
   # The singular <data-dir>/auth-token symlink (hook CLI persisted-copy
-  # fallback — without it spooled events are `Anonymous` and never drain
-  # against the auth server) is declared ONCE in ../pi/default.nix: the
-  # retirement moved it there (2026-12) and this revival keeps that site —
-  # same out-of-store target, both agents share the key.
+  # fallback — without it spooled events are `Anonymous` and never drain) is
+  # declared ONCE in ../pi/default.nix; both agents share the key.
 }

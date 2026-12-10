@@ -1,8 +1,7 @@
-# self-review: pi-style periodic session self-review. post_llm_call gate
-# (turn interval + user-correction/tool-failure signals) spends the turn's
-# side_question_token on ctx.fork_session; the reviewer fork edits the repo
-# skills under ../skills (never skill_manage, never commits). Replaces the
-# built-in auxiliary.background_review fork, disabled in settings.nix.
+# self-review: pi-style periodic session self-review — the reviewer fork
+# edits repo skills under ../skills (never skill_manage, never commits).
+# Replaces the built-in auxiliary.background_review fork (disabled in
+# settings.nix).
 { pkgs, ... }:
 {
   services.hermes-agent = {
@@ -21,9 +20,6 @@
     ];
 
     settings.plugins.entries.self-review = {
-      # Needs the session-fork lease capability (declared in its manifest)
-      # plus the core tools its reviewer fork may call: repo skill editing
-      # (read/search/patch/write) and `git add -N` via terminal.
       granted_capabilities = [ "llm.session_fork" ];
       fork_tools = [
         "read_file"

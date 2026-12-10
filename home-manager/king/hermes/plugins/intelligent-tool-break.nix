@@ -1,9 +1,6 @@
-# intelligent-tool-break: /break marks a stalled in-flight tool call broken
-# without cancelling the turn; /break {note} rides the note into the broken
-# result; /again reissues the call once. Catalog plugin pinned to the sha this
-# hermes release's plugin-catalog ships (public edition: hooks only, no
-# process kills, no host patching). Desktop-first: the app runs slash commands
-# while a turn is live; the classic CLI queues them until the turn ends.
+# Catalog plugin pinned to the sha this hermes release's plugin-catalog
+# ships. Public edition (src below): hooks only — no process kills, no host
+# patching.
 { pkgs, ... }:
 {
   services.hermes-agent.extraPlugins = [

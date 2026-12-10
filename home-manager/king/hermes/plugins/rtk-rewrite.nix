@@ -1,7 +1,7 @@
-# rtk-rewrite: pre_tool_call adapter rewriting terminal commands through
-# `rtk rewrite` (upstream installer: rtk init --agent hermes). Thin Python
-# shim — all rewrite logic is in the rtk binary. Pinned to the v1.3.0 tag
-# modules/rtk builds; same tree, so the fetch hash matches that module's src.
+# rtk-rewrite: thin Python shim (pre_tool_call adapter rewriting terminal
+# commands through `rtk rewrite`) — all rewrite logic is in the rtk binary.
+# Pinned to the v1.3.0 tag modules/rtk builds; same tree, so the fetch hash
+# matches that module's src.
 { modules, pkgs, ... }:
 {
   services.hermes-agent = {
