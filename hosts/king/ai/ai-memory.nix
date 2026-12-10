@@ -109,14 +109,16 @@
         base_url = "http://127.0.0.1:8000/v1";
       };
 
-      # Hybrid-retrieval embeddings via the local llama.cpp sidecar
-      # (Qwen3-Embedding-4B Q8_0, 2560-dim native — no MRL truncation in
-      # llama-server 1.1.0, so dim must match the model's full output).
+      # Hybrid-retrieval embeddings via radiance's qwen3_embed entry
+      # (Qwen3-Embedding-4B, 2560-dim native — no MRL truncation). The
+      # bearer radiance's api-key-env wants arrives as LLM_API_KEY +
+      # EMBEDDING_API_KEY in ai_memory_env (same value as the container's
+      # RADIANCE_API_KEY); openai-compat reads both from the ambient env.
       # Query prefix is the model card's instruction format (+1-5% on
       # queries); documents embed raw, so no document prefix.
       embedding_provider = "openai-compat";
-      embedding_model = "qwen3-embedding-4b";
-      embedding_base_url = "http://127.0.0.1:9931/v1";
+      embedding_model = "qwen3-embed";
+      embedding_base_url = "http://127.0.0.1:8000/v1";
       embedding_dim = 2560;
       embedding_query_prefix = "Instruct: Given a search query, retrieve relevant pages and sessions from long-term memory\nQuery:";
     };
