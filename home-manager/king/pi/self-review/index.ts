@@ -13,7 +13,9 @@ import os from "node:os";
 // Only when the gate passes does it spawn the review subagent, which
 // reads only the transcript since the last review and patches/creates
 // skills in the nix-config repo (the only writable location —
-// ~/.pi/agent/skills is a read-only nix-store symlink farm).
+// ~/.pi/agent/skills is a read-only nix-store symlink farm). The gate has
+// three outcomes: ignore (nothing new), fix INDEX.md inline for structural
+// drift with no skill-worthy lessons (no spawn), or spawn the full review.
 //
 // Cadence: no once-per-session cap. A review can only fire
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one (the
@@ -151,22 +153,26 @@ export default function (pi: ExtensionAPI) {
 
       const nudge = `Self-review nudge (periodic).
 
-STEP 1 — GATE (bounded: at most 2 tool calls total, no transcript reads,
-no file edits). Decide whether a self-review subagent would gain anything
-substantive from this window. Skim your own context for the window's
-corrections, friction, and discoveries, then run at most one or two
-memory_query calls over their salient phrases. The gate PASSES only if
-something durable AND not already captured in memory or the skills came
-out of this window. If the window was routine, everything durable is
-already recorded, or you cannot identify a concrete candidate: IGNORE
-this nudge — reply with one line ("self-review: nothing new") and stop.
-Do not spawn anything, do not elaborate.
+STEP 1 — GATE (bounded: at most 2 tool calls for the assessment itself,
+no transcript reads, no file edits yet). Skim your own context for what
+this window produced: corrections, friction, discoveries, and any files
+added/moved/renamed/deleted under hosts/, home-manager/, modules/,
+overlays/, or desktop-envs/. Then run at most one or two memory_query
+calls over the salient phrases of anything durable you found.
 
-STEP 2 — only if the gate passed: Spawn ONE subagent with agent
-'delegate' (the lightweight builtin that inherits the parent model; there
-is no 'default' agent) and label "session self-review", with the exact
-task below, then tell the user in one line that it was dispatched and
-stop — do not do the review yourself.
+STEP 2 — ROUTE on what the assessment found:
+• Nothing durable, or everything already captured in memory or the
+  skills → IGNORE this nudge: reply with one line ("self-review: nothing
+  new") and stop. Do not spawn anything, do not elaborate.
+• Structural file drift but no skill-worthy lessons → fix INDEX.md
+  yourself, inline: compare git status/diff against the entries and add
+  or adjust the one-line-per-file lines to match. No subagent, no commit.
+• Something durable AND not already captured in memory or the skills →
+  Spawn ONE subagent with agent 'delegate' (the lightweight builtin that
+  inherits the parent model; there is no 'default' agent) and label
+  "session self-review", with the exact task below, then tell the user in
+  one line that it was dispatched and stop — do not do the review
+  yourself.
 
 --- REVIEWER TASK ---
 You are a self-review agent for this pi installation.
