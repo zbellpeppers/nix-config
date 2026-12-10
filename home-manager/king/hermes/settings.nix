@@ -16,6 +16,7 @@
     model = {
       base_url = "http://127.0.0.1:8000/v1";
       default = "qwen";
+      key_env = "RADIANCE_API_KEY";
     };
     # keep auxiliary/compression LLM calls on radiance too (the default
     # summary model would reach for OpenRouter, which has no key here).
@@ -42,7 +43,7 @@
     # Per-model reasoning effort: qwen -> xhigh (docs/hermes-yaml-reference.yml,
     # agent.reasoning_overrides; checked before global agent.reasoning_effort).
     agent.reasoning_overrides = {
-      qwen = "xhigh";
+      qwen = "high";
     };
     # Toolsets: drop web (no cloud keys), image gen and TTS everywhere.
     # video (video_analyze) is default-off -> explicit cli pin (what
