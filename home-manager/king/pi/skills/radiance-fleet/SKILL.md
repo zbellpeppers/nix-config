@@ -71,8 +71,8 @@ result, thinking on/off. Lessons:
 - **Special tokens and think markers are "radioactive" to the agent** (user
   correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
   think open/close markers in assistant output (or even discussing them inline)
-  gets them stripped or treated as generation terminators — agent turns (pi or
-  openclaw, both run on this fleet) die silently mid-task ("I think you stopped
+  gets them stripped or treated as generation terminators — agent turns (pi
+  runs on this fleet) die silently mid-task ("I think you stopped
   early"), and re-reading a template verbatim re-triggers it. Safe pipeline for
   template authoring/porting:
   1. Never type or echo raw tokens. Make a masked copy first
@@ -115,7 +115,7 @@ result, thinking on/off. Lessons:
   effect) may be a request-wiring bug, not a template bug — check the
   request shape against that parser before blaming the jinja.
 - **A live template test on the serving model tests the agent itself.** If
-  the agent session (pi or openclaw) generates on the model whose
+  the agent session (pi) generates on the model whose
   `override-chat-template` you just rewired (e.g. your model id is `qwen`
   while editing the `qwen` entry), the fleet edit rewrites the agent's own
   chat template mid-session — flag this

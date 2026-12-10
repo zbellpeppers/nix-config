@@ -12,7 +12,7 @@ section notes.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify with nix-agent dry-build/diff; agent-run activation restored 2026-12-09 (nix-agent privilegedAutomation + wrapper-sudo PATH), pending AGENTS.md consolidation; boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, openclaw gateway token).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key).
 
 ## hosts/king — system configuration
 

@@ -208,7 +208,7 @@ is never loaded.
 ## Tool quirks
 
 - **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. The corruption gets **misattributed to the source**: `rg -rln 'batched'` rendered `max-num-batched-tokens` as `max-num-ln-tokens` and a session concluded "the mirror garbles strings" (Dec 2026) — check your rg flags before blaming a mirror/checkout. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
-- **Quote patterns; bracket hyphenated jq keys**: a double-quoted `rg`/grep pattern passes through bash — backticks inside it (markdown lines like INDEX.md entries are full of them) execute as command substitution and fail the whole command (`—: command not found`); single-quote patterns. jq attrpaths with hyphens need bracket notation — `.nodes.nix-openclaw` parses as `.nodes.nix - openclaw` (error `openclaw/0 is not defined`); use `.nodes["nix-openclaw"]` (flake.lock input names are hyphenated everywhere).
+- **Quote patterns; bracket hyphenated jq keys**: a double-quoted `rg`/grep pattern passes through bash — backticks inside it (markdown lines like INDEX.md entries are full of them) execute as command substitution and fail the whole command (`—: command not found`); single-quote patterns. jq attrpaths with hyphens need bracket notation — `.nodes.nix-index-database` parses as `.nodes.nix - index - database` (error `index/0 is not defined`); use `.nodes["nix-index-database"]` (flake.lock input names are hyphenated everywhere).
 - **Very large `write` tool calls can be truncated by the output token limit** —
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
@@ -306,7 +306,7 @@ layout: pi-subagents `docs/observability.md` (in the nix package).
   target product only after the first pass came back degraded). Ambiguous single terms pull noise
   (e.g. "cosmic" → Hubble / Cosmic Cube / parallel-computing PDFs) — add
   qualifying words to the query.
-- **`web_url_read` on JS-rendered docs sites (e.g. docs.openclaw.ai) returns
+- **`web_url_read` on JS-rendered docs sites returns
   only the site nav** — no article body, no error. Fetch the project's raw
   markdown from its GitHub repo instead
   (`raw.githubusercontent.com/<org>/<repo>/main/docs/...`).
