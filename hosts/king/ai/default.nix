@@ -50,7 +50,6 @@
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
-      RADIANCE_HOME = "/plugins:/opt/radiance/share/radiance";
     };
     devices = [
       "/dev/kfd:/dev/kfd"
@@ -64,7 +63,6 @@
       "/home/zachary/nix-config/hosts/king/ai/radiance/radiance.yaml:/etc/radiance/radiance.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
-      "/home/zachary/Downloads/oot-plugins:/plugins:ro"
     ];
     # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
@@ -106,8 +104,8 @@
     enable = true;
     openFirewall = true;
     settings = {
-      model = "/var/lib/ai-models/Qwen3-Embedding-8B-Q8_0.gguf";
-      alias = "qwen3-embedding-8b";
+      model = "/var/lib/ai-models/Qwen3-Embedding-4B-Q8_0.gguf";
+      alias = "qwen3-embedding-4b";
       embeddings = true;
       host = "0.0.0.0";
       port = 9931;

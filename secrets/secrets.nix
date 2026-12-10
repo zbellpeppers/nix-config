@@ -1,7 +1,7 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOdxavG7+iTL/Zat1OXCSt4xgTPfeBBxKq+Nw79XmONG";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZ6/dbcWAsDJd9EeYU91/xnSp6fFnTWlUQ+9h/BEyl1";
   # systems = [ king ];
 in
 {
@@ -50,11 +50,6 @@ in
     king
   ];
   "ai_memory_pi_key.age".publicKeys = [
-    zachary
-    king
-  ];
-  # openclaw gateway auth token (local-mode WebUI login).
-  "openclaw_gateway_token.age".publicKeys = [
     zachary
     king
   ];

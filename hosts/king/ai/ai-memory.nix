@@ -115,7 +115,7 @@
       # Query prefix is the model card's instruction format (+1-5% on
       # queries); documents embed raw, so no document prefix.
       embedding_provider = "openai-compat";
-      embedding_model = "qwen3-embedding-8b";
+      embedding_model = "qwen3-embedding-4b";
       embedding_base_url = "http://127.0.0.1:9931/v1";
       embedding_dim = 4096;
       embedding_query_prefix = "Instruct: Given a search query, retrieve relevant pages and sessions from long-term memory\nQuery:";

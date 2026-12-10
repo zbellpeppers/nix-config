@@ -33,7 +33,12 @@ let
       inherit system;
 
       specialArgs = {
-        inherit inputs hostname desktop modules;
+        inherit
+          inputs
+          hostname
+          desktop
+          modules
+          ;
       };
 
       modules = [
@@ -48,12 +53,18 @@ let
             useUserPackages = true;
             backupFileExtension = "bak";
             users.${username} = {
-              imports =
-                [ ../home-manager/${hostname} ]
-                ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
+              imports = [
+                ../home-manager/${hostname}
+              ]
+              ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
             };
             extraSpecialArgs = {
-              inherit inputs desktop hostname modules;
+              inherit
+                inputs
+                desktop
+                hostname
+                modules
+                ;
             };
           };
         }
@@ -71,7 +82,6 @@ let
 
       overlays = [
         inputs.shed.overlays.default # pkgs.shed
-        inputs.nix-openclaw.overlays.default # pkgs.openclaw (gateway)
       ];
 
       extraModules = [
