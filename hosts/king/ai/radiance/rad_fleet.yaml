@@ -1,0 +1,45 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 96
+  host-mib: 49152
+  disk-tier: /var/lib/radiance/tier
+  queue-reserve: 2
+
+scheduler:
+  load-timeout: 180s # a request waits this long for its model, then 503
+  drain-timeout: 30s # a model being evicted gets this long to finish its requests
+  swap-hold: 120s
+  max-in-flight: 8 # global concurrent request cap (0 = unlimited)
+  warm-up: true
+
+defaults:
+  ttl: 30m
+
+models:
+  qwen:
+    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2.rad
+    override-chat-template: /chat-templates/qwen4_testing_v2.jinja
+    tp: 1
+    priority: 10
+    ngram-placement: ram
+    kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
+    max-model-len: 262144
+    max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
+    max-num-batched-tokens: 2048 # Necessary for context size
+    num-speculative-tokens: 3
+    prefix-cache-mib: 8192
+    prefix-resume: nearest
+    checkpoint-slots: 32
+    vision-tower-placement: ram
+
+  qwen3-embed:
+    model: /models/Qwen3-Embedding-4B
+    tp: 1
+    priority: 1
+    max-num-seqs: 8
+    max-model-len: 8192
+    max-num-batched-tokens: 8192
