@@ -145,6 +145,17 @@ async function memoryContext(prompt: string): Promise<string | null> {
 
   const answer = String(parsed.answer?.text ?? "").trim();
   if (answer) {
+    // Insufficiency gate: when the synthesis LLM says the snippets lack
+    // enough information, the answer is noise — inject nothing instead, as
+    // if the extension never fired. Covers "do/does not contain" and the
+    // "don't/doesn't contain" contractions (straight or curly apostrophe).
+    if (
+      /\b(?:do|does)\s+not\s+contain\s+enough\s+information|\bdo(?:es)?n['’]?t\s+contain\s+enough\s+information/i.test(
+        answer,
+      )
+    ) {
+      return null;
+    }
     const cites: string[] = (parsed.answer.citations ?? []).map(String);
     const sources = cites.length
       ? cites
