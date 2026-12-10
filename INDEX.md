@@ -59,7 +59,7 @@ section notes.
 - `king/pi/skills/default.nix` — owns `~/.pi/agent/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`.
 - `king/pi/self-review/index.ts` — self-review nudge extension (edits repo skills + INDEX.md directly, never commits).
-- `king/pi/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files in pi sessions).
+- `king/pi/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files in pi sessions); churn filter + `pathOf` exported, covered by `churn.test.ts` (`node --test home-manager/king/pi/git-commit-nudge/churn.test.ts`).
 - `king/pi/disk-cleanup/index.ts` — scratch-file janitor (`/disk-cleanup`; sweeps `/tmp/pi-scratch` after 24h).
 - `king/pi/semantic-tool-search/index.ts` — embedding-backed loader for deferred/codemode tools: qwen3-embed rerank (radiance, bearer via `/run/agenix/radiance_api_key`) + lexical bonus, activates top matches via `pi.setActiveTools()`; built-in `tool_search` stays as fallback.
 - `king/pi/auto-recall/index.ts` — mem0-style turn preflight: on each substantive user message injects memory_query top-3 (local ai-memory HTTP MCP) + semantic tool top-3 (activates matches ≥ 0.45 cosine, hints below); both timeout-bounded, silently skip on failure.

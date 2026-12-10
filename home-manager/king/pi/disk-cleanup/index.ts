@@ -31,9 +31,12 @@ function scratchRoot(): string {
 }
 
 function retentionMs(): number {
-  const raw = Number(process.env.PI_DISK_CLEANUP_RETENTION_HOURS);
-  const hours = Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_RETENTION_HOURS;
-  return hours * 60 * 60 * 1000;
+  // Empty/whitespace env means unset — Number("") is 0, which would mean
+  // "delete everything". "0" (clean-all's swap) stays a valid zero.
+  const raw = process.env.PI_DISK_CLEANUP_RETENTION_HOURS?.trim();
+  if (!raw) return DEFAULT_RETENTION_HOURS * 60 * 60 * 1000;
+  const hours = Number(raw);
+  return Number.isFinite(hours) && hours >= 0 ? hours * 60 * 60 * 1000 : DEFAULT_RETENTION_HOURS * 60 * 60 * 1000;
 }
 
 interface SweepResult {

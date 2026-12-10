@@ -45,7 +45,8 @@ const CORRECTION =
 
 interface SessionState {
   assistantTurns: number; // assistant turns at the last fire
-  entryCount: number; // branch entries at the last fire (transcript line)
+  entryCount: number; // branch entries at the last fire (signal window)
+  lineCount: number; // session-file lines at the last fire (reviewer window)
   ts: number; // epoch ms of the last fire (for watermark pruning)
 }
 
@@ -142,14 +143,27 @@ export default function (pi: ExtensionAPI) {
       if (!(correction || failed >= MIN_FAILED_TOOLS)) return;
 
       // Fire: record the watermark for the next interval (persisted).
+      // The reviewer reads the FILE, whose lines include the session
+      // header and non-tree entries, so the window start must be a file
+      // line count, not a branch index. Counting lines here keeps the
+      // transcript out of the parent's context.
+      let lineCount = branch.length;
+      try {
+        lineCount = readFileSync(sessionFile, "utf8").split("\n").filter((l) => l !== "").length;
+      } catch {
+        /* in-memory session: fall back to the branch index */
+      }
       lastReview.set(key, {
         assistantTurns: assistant,
         entryCount: branch.length,
+        lineCount,
         ts: Date.now(),
       });
       saveWatermarks(lastReview);
 
-      const firstLine = windowStart + 1; // 1-based file line of the window start
+      // Watermarks written before lineCount existed lack it; degrade to
+      // the old branch-index behavior for those.
+      const firstLine = (prev?.lineCount ?? prev?.entryCount ?? 0) + 1;
 
       const nudge = `Self-review nudge (periodic).
 

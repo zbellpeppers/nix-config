@@ -32,7 +32,12 @@ const PROGRESS =
 
 // Porcelain lines matching these are machine-generated churn: never count
 // toward "uncommitted changes", never enter the changeset hash.
-const CHURN = [/cosmic-settings\.json$/, /(^|\/)\.pi\//];
+export const CHURN = [/cosmic-settings\.json$/, /(^|\/)\.pi\//];
+
+// Porcelain v1: 2 status chars + space + path (renames: "old -> new").
+// Churn must be tested against the path, not the raw line — "?? .pi/"
+// would otherwise dodge the (^|/) anchor. Exported for churn.test.ts.
+export const pathOf = (l: string): string => l.slice(3).split(" -> ").pop()!;
 
 const MIN_TURNS_BETWEEN_NUDGES = 8; // assistant turns since the last nudge (first nudge ungated)
 
@@ -120,10 +125,6 @@ export default function (pi: ExtensionAPI) {
       //    churn-only trees (cosmic settings, .pi/) get no nudge.
       const porcelain = await gitStatus(ctx.cwd);
       if (porcelain === null) return;
-      // Porcelain v1: 2 status chars + space + path (renames: "old -> new").
-      // Test churn against the path, not the raw line — "?? .pi/" would
-      // otherwise dodge the (^|/)\/.pi\/ anchor.
-      const pathOf = (l: string): string => l.slice(3).split(" -> ").pop()!;
       const real = porcelain
         .split("\n")
         .filter((l) => l.trim() !== "")

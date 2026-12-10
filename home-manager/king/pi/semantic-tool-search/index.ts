@@ -106,26 +106,23 @@ export default function (pi: ExtensionAPI) {
       const activeNow = new Set(pi.getActiveTools());
 
       // MCP servers register asynchronously; give them a moment before
-      // deciding the catalog is complete (pi#12888 race).
-      let candidates = pi
-        .getAllTools()
-        .filter(
-          (t: any) =>
-            String(t.name).startsWith("mcp__") && !activeNow.has(t.name),
-        );
+      // deciding the catalog is complete (pi#12888 race). But if MCP tools
+      // are already registered and merely all active, there is nothing to
+      // wait for — skip the 10 s stall.
+      const isMcp = (t: any) => String(t.name).startsWith("mcp__");
+      const snapshot = () =>
+        pi.getAllTools().filter((t: any) => isMcp(t) && !activeNow.has(t.name));
+      let candidates = snapshot();
+      const mcpRegistered = pi.getAllTools().some(isMcp);
       for (
         let waited = 0;
-        waited < MCP_WAIT_MS &&
-        !candidates.some((t: any) => String(t.name).startsWith("mcp__"));
+        !mcpRegistered &&
+          waited < MCP_WAIT_MS &&
+          !candidates.some(isMcp);
         waited += 500
       ) {
         await sleep(500);
-        candidates = pi
-          .getAllTools()
-          .filter(
-            (t: any) =>
-              String(t.name).startsWith("mcp__") && !activeNow.has(t.name),
-          );
+        candidates = snapshot();
       }
 
       if (candidates.length === 0) {
@@ -148,7 +145,11 @@ export default function (pi: ExtensionAPI) {
           .filter(({ text }) => !embedCache.has(text));
         if (missing.length > 0) {
           const vecs = await embed(missing.map((m) => m.text));
-          missing.forEach((m, j) => embedCache.set(m.text, vecs[j]));
+          // Never cache a missing/invalid vector — an undefined entry
+          // would poison scoring for that description until restart.
+          missing.forEach((m, j) => {
+            if (Array.isArray(vecs[j])) embedCache.set(m.text, vecs[j]);
+          });
         }
         const queryTerms = terms(params.query);
         const scored = candidates

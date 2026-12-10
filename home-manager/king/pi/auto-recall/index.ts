@@ -260,7 +260,11 @@ async function toolMatches(
     .filter(({ text }) => !embedCache.has(text));
   if (missing.length > 0) {
     const vecs = await embed(missing.map((m) => m.text));
-    missing.forEach((m, j) => embedCache.set(m.text, vecs[j]));
+    // Never cache a missing/invalid vector — an undefined entry
+    // would poison scoring for that tool until restart.
+    missing.forEach((m, j) => {
+      if (Array.isArray(vecs[j])) embedCache.set(m.text, vecs[j]);
+    });
   }
   const queryTerms = terms(prompt);
   return candidates

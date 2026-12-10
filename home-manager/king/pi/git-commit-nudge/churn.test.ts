@@ -1,0 +1,24 @@
+// Regression test for the churn filter fix (root-level .pi/ porcelain lines
+// used to dodge the (^|/) anchor because of the "XY " status prefix).
+// Run: node --test home-manager/king/pi/git-commit-nudge/
+import test from "node:test";
+import assert from "node:assert/strict";
+import { CHURN, pathOf } from "./index.ts";
+
+const isChurn = (line: string): boolean =>
+  CHURN.some((re) => re.test(pathOf(line)));
+
+test("churn filter catches root-level and nested churn", () => {
+  assert.ok(isChurn(" M .pi/tasks/log.txt"));
+  assert.ok(isChurn("?? .pi/"));
+  assert.ok(isChurn("?? .pi/foo.json"));
+  assert.ok(isChurn(" M home/x/.pi/y"));
+  assert.ok(isChurn(" M etc/cosmic-settings.json"));
+  assert.ok(isChurn("R  a/old.ts -> b/.pi/new.ts"));
+});
+
+test("churn filter spares real changes", () => {
+  assert.ok(!isChurn(" M src/foo.ts"));
+  assert.ok(!isChurn("A  INDEX.md"));
+  assert.ok(!isChurn(" M home-manager/king/pi/soul/soul.md"));
+});
