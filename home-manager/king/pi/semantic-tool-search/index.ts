@@ -1,0 +1,195 @@
+// semantic-tool-search — load deferred/codemode tools by meaning.
+//
+// Built-in tool_search ranks with BM25 over tool metadata, which misses
+// paraphrased queries. This extension registers one always-active loader
+// that embeds the query with the box's local qwen3-embed sidecar (radiance
+// vLLM, openai-compat /v1/embeddings) and reranks a BM25-ish lexical
+// shortlist by cosine similarity, then activates the top matches with
+// pi.setActiveTools() (verified: deferred MCP tools activate and are
+// callable on the next model turn). Built-in tool_search stays as fallback.
+//
+// Config via env: PI_STS_EMBED_URL, PI_STS_EMBED_MODEL, PI_STS_TOP_K.
+
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
+import { readFileSync, existsSync } from "node:fs";
+
+const EMBED_URL =
+  process.env.PI_STS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
+const EMBED_MODEL = process.env.PI_STS_EMBED_MODEL ?? "qwen3-embed";
+const TOP_K = Number(process.env.PI_STS_TOP_K ?? "5");
+// radiance vLLM is key-gated; pi itself reads the same agenix file (models.json)
+const KEY_FILE =
+  process.env.PI_STS_EMBED_KEY_FILE ?? "/run/agenix/radiance_api_key";
+
+function apiKey(): string | undefined {
+  try {
+    return existsSync(KEY_FILE) ? readFileSync(KEY_FILE, "utf8").trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const QUERY_PREFIX =
+  "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
+const LEXICAL_BONUS = 0.2;
+const MCP_WAIT_MS = 10_000;
+
+// description -> vector, per session; descriptions are static per server version
+const embedCache = new Map<string, number[]>();
+
+async function embed(texts: string[]): Promise<number[][]> {
+  const res = await fetch(EMBED_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(apiKey() ? { authorization: `Bearer ${apiKey()}` } : {}),
+    },
+    body: JSON.stringify({ model: EMBED_MODEL, input: texts }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`embedder HTTP ${res.status}`);
+  const payload: any = await res.json();
+  const sorted = [...(payload.data ?? [])].sort(
+    (a: any, b: any) => a.index - b.index,
+  );
+  return sorted.map((d: any) => d.embedding as number[]);
+}
+
+function cosine(a: number[], b: number[]): number {
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
+}
+
+function terms(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length > 2);
+}
+
+function lexicalOverlap(queryTerms: string[], text: string): number {
+  if (queryTerms.length === 0) return 0;
+  const hay = new Set(terms(text));
+  let hits = 0;
+  for (const t of queryTerms) if (hay.has(t)) hits++;
+  return hits / queryTerms.length;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export default function (pi: ExtensionAPI) {
+  pi.registerTool({
+    name: "semantic_tool_search",
+    label: "Semantic Tool Search",
+    description:
+      "Find and activate tools that are not currently declared (deferred MCP servers, codemode tools) by describing the capability needed in plain language. Returns the activated tool names with relevance scores; call them next. Prefer this over keyword tool_search when the query is a paraphrase of tool descriptions.",
+    promptGuidelines: [
+      "Use semantic_tool_search (not keyword tool_search) when looking for a deferred tool by meaning; it activates the best matches so they are callable on the next turn.",
+    ],
+    parameters: Type.Object({
+      query: Type.String({
+        description: "Plain-language description of the capability needed",
+      }),
+      limit: Type.Optional(
+        Type.Integer({ minimum: 1, maximum: 10, description: "Matches to activate" }),
+      ),
+    }),
+    async execute(_toolCallId: string, params: any) {
+      const limit = Math.min(Number(params.limit ?? TOP_K), 10);
+      const activeNow = new Set(pi.getActiveTools());
+
+      // MCP servers register asynchronously; give them a moment before
+      // deciding the catalog is complete (pi#12888 race).
+      let candidates = pi
+        .getAllTools()
+        .filter(
+          (t: any) =>
+            t.name !== "semantic_tool_search" && !activeNow.has(t.name),
+        );
+      for (
+        let waited = 0;
+        waited < MCP_WAIT_MS &&
+        !candidates.some((t: any) => String(t.name).startsWith("mcp__"));
+        waited += 500
+      ) {
+        await sleep(500);
+        candidates = pi
+          .getAllTools()
+          .filter(
+            (t: any) =>
+              t.name !== "semantic_tool_search" && !activeNow.has(t.name),
+          );
+      }
+
+      if (candidates.length === 0) {
+        return {
+          content: [
+            { type: "text", text: "No deferred or inactive tools are registered." },
+          ],
+          details: {},
+        };
+      }
+
+      const texts = candidates.map(
+        (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
+      );
+
+      try {
+        const [queryVec] = await embed([`${QUERY_PREFIX}${params.query}`]);
+        const missing = texts
+          .map((text, i) => ({ text, i }))
+          .filter(({ text }) => !embedCache.has(text));
+        if (missing.length > 0) {
+          const vecs = await embed(missing.map((m) => m.text));
+          missing.forEach((m, j) => embedCache.set(m.text, vecs[j]));
+        }
+        const queryTerms = terms(params.query);
+        const scored = candidates
+          .map((t: any, i: number) => ({
+            name: String(t.name),
+            score:
+              cosine(queryVec, embedCache.get(texts[i])!) +
+              LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
+          }))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, limit);
+
+        pi.setActiveTools([...pi.getActiveTools(), ...scored.map((s) => s.name)]);
+        const activeAfter = new Set(pi.getActiveTools());
+        const lines = scored.map(
+          (s) =>
+            `${s.score.toFixed(3)} ${s.name}${activeAfter.has(s.name) ? " [activated]" : " [NOT activated]"}`,
+        );
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Activated ${scored.length} of ${candidates.length} candidates:\n${lines.join("\n")}`,
+            },
+          ],
+          details: { scored },
+        };
+      } catch (err: any) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Embedder unreachable (${err?.message ?? err}). Fallback: use built-in tool_search, candidates are: ${candidates
+                .slice(0, 20)
+                .map((t: any) => t.name)
+                .join(", ")}`,
+            },
+          ],
+          details: {},
+        };
+      }
+    },
+  });
+}
