@@ -9,11 +9,26 @@ import { dirname, join } from "node:path";
 //   - the newest non-current session is finalized unconditionally (the one
 //     just left behind; a no-op when it ended cleanly),
 //   - older sessions only past STALE_AFTER_MS of transcript silence.
-// Own (+ unattributed) sessions only — never --all-owners. Best-effort:
-// failures are silent and never disturb the session.
+// finalize-session is an admin endpoint: it needs the root token from
+// /run/agenix/ai_memory_env (the aim_ user key gets 403), and the owner
+// filter needs --all-owners because pi-web sessions can be captured under
+// a different actor id than the reaper's own. Best-effort: failures are
+// silent and never disturb the session.
 
 const STALE_AFTER_MS = 60 * 60 * 1000;
 const AI_MEMORY_BIN = "/run/current-system/sw/bin/ai-memory";
+const AI_MEMORY_ROOT_ENV = "/run/agenix/ai_memory_env";
+
+function rootToken(): string | undefined {
+  try {
+    const m = readFileSync(AI_MEMORY_ROOT_ENV, "utf8").match(
+      /^AI_MEMORY_AUTH_TOKEN=(.*)$/m,
+    );
+    return m?.[1]?.trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function sessionIdOf(file: string): string | undefined {
   try {
@@ -27,10 +42,23 @@ function sessionIdOf(file: string): string | undefined {
 }
 
 function finalize(sessionId: string, cwd: string): void {
+  const token = rootToken();
+  if (!token) return;
   execFile(
     AI_MEMORY_BIN,
-    ["finalize-session", "--agent", "pi", "--session-id", sessionId],
-    { cwd, timeout: 120_000 },
+    [
+      "finalize-session",
+      "--agent",
+      "pi",
+      "--session-id",
+      sessionId,
+      "--all-owners",
+    ],
+    {
+      cwd,
+      timeout: 120_000,
+      env: { ...process.env, AI_MEMORY_AUTH_TOKEN: token },
+    },
     () => {},
   );
 }
