@@ -6,7 +6,7 @@ description: "Use when writing throwaway test scripts, probe captures, temp outp
 # disk-cleanup
 
 In-repo pi extension (`home-manager/king/pi/disk-cleanup/index.ts`) —
-Hermes-style scratch janitor, dedicated-root scope. No tracking state:
+Scratch janitor, dedicated-root scope. No tracking state:
 everything under the scratch root is ephemeral by definition.
 
 ## Procedure

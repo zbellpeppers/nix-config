@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { existsSync, mkdirSync, readdirSync, realpathSync, statSync, unlinkSync, rmdirSync } from "node:fs";
 import { join } from "node:path";
 
-// disk-cleanup: Hermes-style ephemeral scratch janitor, scratch-root-only scope.
+// disk-cleanup: ephemeral scratch janitor, scratch-root-only scope.
 //
 // All agent scratch (throwaway test scripts, probe outputs, temp captures)
 // belongs under a single dedicated root (default /tmp/pi-scratch). Everything

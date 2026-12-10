@@ -2,7 +2,7 @@
 name: coding
 description: "Use when writing or fixing code. Smallest complete change. Trigger signals: 'ponytail', 'be lazy', 'simplest solution', 'yagni', complaints about over-engineering or bloat."
 license: MIT
-author: dietrichgebert (adapted from the hermes coding skill)
+author: dietrichgebert
 ---
 
 # Coding
