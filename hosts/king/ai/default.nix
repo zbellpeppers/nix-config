@@ -44,7 +44,7 @@
     user = "1000:100";
     cmd = [
       "--config"
-      "/etc/radiance/radiance.yaml"
+      "/etc/radiance/rad_fleet.yaml"
     ];
     ports = [ "0.0.0.0:8000:8000" ];
     # Not secret (matches the compose file).
@@ -60,7 +60,7 @@
     log-driver = "json-file";
     volumes = [
       "/var/lib/ai-models:/models:ro"
-      "/home/zachary/nix-config/hosts/king/ai/radiance/radiance.yaml:/etc/radiance/radiance.yaml:ro"
+      "/home/zachary/nix-config/hosts/king/ai/radiance/rad_fleet.yaml:/etc/radiance/rad_fleet.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
       "/var/lib/radiance/tier:/var/lib/radiance/tier"
@@ -97,25 +97,5 @@
       "--health-start-period"
       "15m"
     ];
-  };
-
-  # CPU embedding sidecar: Qwen3-Embedding-4B (Q8 GGUF) via llama.cpp's
-  # OpenAI-compatible API on 0.0.0.0:9931, published as https://embed.bpf.onl
-  services.llama-cpp = {
-    enable = true;
-    openFirewall = true;
-    settings = {
-      model = "/var/lib/ai-models/Qwen3-Embedding-4B-Q8_0.gguf";
-      alias = "qwen3-embedding-4b";
-      embeddings = true;
-      host = "0.0.0.0";
-      port = 9931;
-      # llama.cpp divides ctx-size across --parallel slots; keep per-slot
-      # 8192 (session pages run 4k+ tokens — the old 8192/4 = 2048 per slot
-      # broke every embed). parallel 8 ≥ ai-memory's 5 concurrent document
-      # embeds plus query headroom, so requests stop queueing and timing out.
-      ctx-size = 65536;
-      parallel = 8;
-    };
   };
 }
