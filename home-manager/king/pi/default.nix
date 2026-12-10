@@ -70,6 +70,12 @@
         autoTriggerStrategy = "background";
       };
 
+      # built-in auto-compaction off; pi-smart-compact + /compact remain.
+      # workspace/checkpoint policy handles context instead.
+      compaction = {
+        enabled = false;
+      };
+
       # Tools
       defaultTools = [
         "read"
