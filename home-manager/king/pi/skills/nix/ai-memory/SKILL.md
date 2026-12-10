@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant'."
 ---
 
 # ai-memory
@@ -123,6 +123,40 @@ not radiance vLLM.
   rendered config (store path from `systemctl cat ai-memory`) for the key —
   committed-but-not-activated config shows 0 matches there even after the
   nix commit (a switch applies it — skill `nix-verify`).
+- Dream can only merge pages that already exist — when session pages are
+  metadata stubs (M3 heuristic footer), the gap is upstream: assistant
+  capture / session-end consolidation (next section).
+
+## Assistant answer capture & session-end consolidation
+
+**Symptom**: a question asked across several sessions comes back from
+memory/auto-recall as thin metadata stubs — retrieval ranks fine but the
+corpus never contained the answers. Diagnose before touching retrieval:
+
+1. `memory_read_session_observations` with `kinds:["stop"]` on a session
+   that asked it: empty `body` = the assistant's answer was never captured
+   (the bridge records `user-prompt` and truncated `post-tool-use` bodies
+   either way).
+2. Session page ending `_Synthesised by ai-memory (M3, no-LLM heuristic)._`
+   with `consolidation: null` = no LLM pass ever upgraded the page.
+
+Both gaps default OFF; assistant capture is a **double opt-in** — enable
+both halves:
+
+- **Server**: `capture_assistant = true` in `services.ai-memory.settings`
+  (upstream `docs/config-properties.md`: server-side half of the assistant
+  turn capture opt-in on native Stop events, Pi included). Stores the final
+  turn only, capped by `assistant_excerpt_max_bytes` (default 2000 bytes,
+  hard-clamped 16 KiB), sanitized client- and server-side before store.
+- **Client**: `--capture-assistant` on the `install-hooks` run in
+  `home-manager/king/pi/default.nix` — the generated `ai-memory-pi` bridge
+  carries the hook; without the flag it sends nothing.
+
+Session pages additionally need `consolidate_on_session_end = true` (same
+settings block, default `false`) — that queues the LLM consolidation that
+replaces the M3 stub at SessionEnd. Correct pipeline: capture answers →
+consolidate at session end → dream compacts/merges later (dream is
+downstream — it can't invent answers that were never captured).
 
 ## Exposing to the LAN with auth (root bearer)
 
@@ -234,6 +268,9 @@ cd $(nix eval --raw --impure --expr '(builtins.getFlake "/home/zachary/nix-confi
 Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 `crates/ai-memory-consolidate/src/dream.rs` (dream behavior/defaults),
 `crates/ai-memory-cli/src/commands/serve.rs` (scheduler),
+`docs/config-properties.md` (key defaults table — `capture_assistant`,
+`consolidate_on_session_end`, …),
+`crates/ai-memory-hooks/src/assistant_capture.rs` (Stop-event capture hook),
 `nix/settings-options.nix` (typed NixOS options). Same procedure as skill
 `nix-config` "Inspecting a pinned flake input's source".
 
