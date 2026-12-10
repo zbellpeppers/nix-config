@@ -102,6 +102,8 @@
         "${./disk-cleanup/index.ts}"
         # in-repo: embedding-backed loader for deferred/codemode tools
         "${./semantic-tool-search/index.ts}"
+        # in-repo: mem0-style turn preflight (memory + tool recall per message)
+        "${./auto-recall/index.ts}"
         # self-maintained nix package (modules/pi-subagents) with the king
         # defer-wake-while-busy delivery fix; replaces the npm:pi-subagents
         # package so the patch survives reinstalls/updates

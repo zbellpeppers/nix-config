@@ -111,7 +111,7 @@ export default function (pi: ExtensionAPI) {
         .getAllTools()
         .filter(
           (t: any) =>
-            t.name !== "semantic_tool_search" && !activeNow.has(t.name),
+            String(t.name).startsWith("mcp__") && !activeNow.has(t.name),
         );
       for (
         let waited = 0;
@@ -124,7 +124,7 @@ export default function (pi: ExtensionAPI) {
           .getAllTools()
           .filter(
             (t: any) =>
-              t.name !== "semantic_tool_search" && !activeNow.has(t.name),
+              String(t.name).startsWith("mcp__") && !activeNow.has(t.name),
           );
       }
 
