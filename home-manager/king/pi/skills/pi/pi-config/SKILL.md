@@ -160,7 +160,14 @@ need `./rebuild.sh`).
   (current: `directTools` in `pi/default.nix`); the generator bakes
   `exposure: "direct"/"deferred"` into the bridge, which then self-enables
   `tool_search`. Verify by regenerating in a scratch HOME and grepping the
-  emitted bridge for `exposure`.
+  emitted bridge for `exposure`. Tool descriptions come from the server's
+  `tools/list` at runtime; reviewed condensed overrides for the direct tools
+  live in `pi/ai-memory-descriptions.json` and are injected into the bridge
+  at build time by `pi/ai-memory-patch-bridge.py` (asserts on both anchor
+  lines — an ai-memory bump that moves them fails the build loudly). Edit
+  the JSON to re-condense; rebuild to apply. New-session stale-session
+  cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
+  always finalized on `session_start`, older ones past 1h silence).
 - **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
   `tool_search` matches them; the built-in search is **BM25-only** (no
   embedding/reranker knob) and declares **only the matched tools** on the

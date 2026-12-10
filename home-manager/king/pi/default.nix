@@ -107,6 +107,8 @@
         "${./semantic-tool-search/index.ts}"
         # in-repo: mem0-style turn preflight (memory + tool recall per message)
         "${./auto-recall/index.ts}"
+        # in-repo: closes stale ai-memory pi sessions on new-session start
+        "${./ai-memory-reaper/index.ts}"
         # self-maintained nix package (modules/pi-subagents) with the king
         # defer-wake-while-busy delivery fix; replaces the npm:pi-subagents
         # package so the patch survives reinstalls/updates
@@ -147,7 +149,9 @@
         "memory_handoff_accept"
         "memory_write_page"
       ];
-      ext = pkgs.runCommand "ai-memory-pi-extension" { } ''
+      ext = pkgs.runCommand "ai-memory-pi-extension" {
+        nativeBuildInputs = [ pkgs.python3 ];
+      } ''
         mkdir -p $TMP/home $TMP/agent
         HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
           AI_MEMORY_PI_DIRECT_TOOLS='${builtins.toJSON directTools}' \
@@ -155,6 +159,10 @@
           install-hooks --agent pi --apply --capture-assistant --server-url http://127.0.0.1:49374
         mkdir -p $out
         cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
+        # swap the pass-through description for reviewed overrides (first-turn
+        # token cost); the script's asserts fail the build on upstream drift
+        python3 ${./ai-memory-patch-bridge.py} \
+          $out/ai-memory-pi.ts ${./ai-memory-descriptions.json}
       '';
     in
     # point at the file inside $out — linking the directory itself leaves a
