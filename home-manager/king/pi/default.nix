@@ -98,7 +98,7 @@
         "${./self-review/index.ts}"
         # in-repo: commit nudge
         "${./git-commit-nudge/index.ts}"
-        # in-repo: Hermes-style scratch janitor (/disk-cleanup)
+        # in-repo: ephemeral scratch janitor (/disk-cleanup)
         "${./disk-cleanup/index.ts}"
         # self-maintained nix package (modules/pi-subagents) with the king
         # defer-wake-while-busy delivery fix; replaces the npm:pi-subagents
