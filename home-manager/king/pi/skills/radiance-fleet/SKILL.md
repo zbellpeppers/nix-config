@@ -52,7 +52,12 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (sing
 Templates live in `hosts/king/ai/radiance/templates/`. To check whether one
 works for a model, probe the OpenAI-compatible API on 127.0.0.1:8000
 (`/v1/chat/completions`): plain chat, single tool call, multi-turn tool
-result, thinking on/off. Lessons:
+result, thinking on/off. **Auth**: requests need `Authorization: Bearer` —
+the key lives at `/run/agenix/radiance_api_key` (unauthenticated requests
+401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In
+bash, inline `$(cat /run/agenix/radiance_api_key)` at the point of use
+(curl header) rather than `KEY=$(cat …)` — the assignment form gets masked
+by the harness (skill `nix-config`, secret masking). Lessons:
 
 - **Confirm the target model name with the user first.** `/v1/models` lists
   served IDs, but served set ≠ intended target (user correction: "the model

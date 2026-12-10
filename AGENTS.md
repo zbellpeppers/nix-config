@@ -23,12 +23,11 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 - Modern over legacy: `rg`, `fd`, `delta`, `dust`, `jq`/`yq`, `tesseract`, `duckdb`.
 - Don't ask what this file, the repo, or the environment already answer.
 - **Sudo:** the store `sudo` is broken (immutable store, no setuid) — use the setuid wrapper `/run/wrappers/bin/sudo` by full path (nix-agent prepends it to PATH). NOPASSWD: `shutdown` (queen) + the nix-agent activation commands for zachary, pinned to this flake. Any other system-wide change: confirm first.
-- **Commits:** the commit flow authorizes staging the relevant files, committing, and pushing. New files: `git add -N` (flake imports need them tracked); deletions: `git rm`. Exclude machine-generated churn (`.pi/`; the COSMIC settings snapshot lives outside the repo at `~/Desktop/All/Cosmic-Settings/`).
+- **Commits:** the commit flow authorizes staging the relevant files, committing, and pushing. New files: `git add -N` (flake imports need them tracked); deletions: `git rm`.
 - **Comments stay minimal** — only what's essential to understand or operate the code.
 - **Delegate, don't serialize:** 3+ independent subtasks → ONE `subagent` call — parallel or scripted workflow, not inline grinding.
 - **Long-running commands → `bg_run`** (pi-background-tasks; `/bg`): builds, switches, test suites, watchers — never block on them inline; the completion notification wakes the session - don't poll.
-- **Long-term memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See the ai-memory skill for usage, rules, omissions.
-- **Begin each task with a cursory `memory_query`,** then search the available tools prudent to the query with `semantic_tool_search` (deferred MCP/codemode tools) — don't answer from context alone when a live tool or prior session holds the answer.
+- **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See the ai-memory skill for usage, rules, omissions.
 
 ## Output style
 
