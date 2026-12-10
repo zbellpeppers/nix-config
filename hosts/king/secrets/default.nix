@@ -71,13 +71,6 @@
         owner = "zachary";
         mode = "0400";
       };
-      # hermes gateway environmentFiles: AI_MEMORY_TOKEN bearer for the
-      # ai-memory MCP connection (env format, read by the user service).
-      hermes_env = {
-        file = ../../../secrets/hermes_env.age;
-        owner = "zachary";
-        mode = "0400";
-      };
     };
   };
 }

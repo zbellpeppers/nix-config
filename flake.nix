@@ -48,12 +48,6 @@
     # reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
 
-    # hermes-agent: NousResearch personal agent. HM module = user service + CLI.
-    # Pinned to the latest stable release tag (docs: main can break the nix
-    # packages at any time). No nixpkgs.follows: their uv2nix python pin is
-    # tied to their pinned nixpkgs.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
-
     # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
     # locate_option, check, generations) against this flake. Paired with
     # mcp-nixos (discovery vs operation). Pinned to a release tag.

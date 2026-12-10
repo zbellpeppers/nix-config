@@ -150,8 +150,8 @@
 
   # Auth for the generated extension: out-of-store symlink to the user-scoped
   # aim_ key so the secret never enters the store and rotation needs no
-  # rebuild. Single declaration site: moved here at the hermes retirement,
-  # kept here after its 2026-12-10 revival — ../hermes/ai-memory.nix shares it.
+  # rebuild. Single declaration site (moved here from the retired hermes
+  # module, archive/hermes).
   home.file.".local/share/ai-memory/auth-token".source =
     config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
 

@@ -7,12 +7,12 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, hermes-agent, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify with nix-agent dry-build/diff; agent-run activation restored 2026-12-09 (nix-agent privilegedAutomation + wrapper-sudo PATH), pending AGENTS.md consolidation; boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env, openclaw gateway token).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, openclaw gateway token). The hermes gateway env file is retained for a possible revival though no longer declared.
 
 ## hosts/king — system configuration
 
@@ -52,7 +52,7 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + hermes + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
 - `king/hermes/` — hermes-agent (NousResearch) personal agent: gateway + backend user services (dashboard :9119), Electron desktop app, CLI. Flake input `hermes-agent` pinned to tag v1.0.0 only — no transitive pins in flake.nix (unpinned by request 2026-12-10; the lockfile holds the pre-retirement rev set, and this box's eval-cache keeps resolving their nixos-unstable/default-branch specs to it). Slices: settings.nix (radiance qwen model, delegation ladder, repo-managed skills via external_dirs), plugins/ (advanced-delegation, rtk-rewrite, self-review — replaces the built-in background review, intelligent-tool-break + the plugins allow-list), mcp.nix (MCP fleet; agenix secrets read at spawn, never in the store), ai-memory.nix (build-time hook/skill generation, `--agent hermes`); skins + docs/SOUL.md; repo-managed hermes skills under skills/. agenix `hermes_env` (AI_MEMORY_TOKEN bearer for the ai-memory MCP connection). The singular ai-memory auth-token symlink stays declared once in `king/pi/default.nix`; the plural `auth-tokens/default` is declared here. Retired 2026-12-09 (6fed7f5), revived 2026-12-10.
@@ -93,5 +93,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack [retired 2026-12-09, revived 2026-12-10], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack [retired 2026-12-09, revived 2026-12-10, retired again 2026-12-10: no tool exposure modes for MCP], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
