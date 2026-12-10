@@ -7,12 +7,12 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, nix-openclaw, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, hermes-agent, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify with nix-agent dry-build/diff; agent-run activation restored 2026-12-09 (nix-agent privilegedAutomation + wrapper-sudo PATH), pending AGENTS.md consolidation; boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, openclaw gateway token).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env, openclaw gateway token).
 
 ## hosts/king — system configuration
 
@@ -52,14 +52,14 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + mcp + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + hermes + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
 - `king/openclaw/default.nix` — openclaw agent gateway (revived 2026-12-09 from the Dec 8 trial): imports the nix-openclaw flake input's HM module (pinned tag v2026.12.3); `openclaw-gateway` systemd **user** service on 0.0.0.0:18789 (`bind = "custom"` + `customBindHost`; boot-wired via `Install.WantedBy`), local mode — no channels, WebUI access only via OPNsense vhost `openclaw.bpf.onl`, agenix token auth; vllm/qwen backend (radiance vLLM at 127.0.0.1:8000); build-time ai-memory plugin generation (`install-hooks --agent openclaw`) + home-scope `.ai-memory.toml` project routing; workspace bootstrap files (SOUL.md = pi's soul.md). Skill: `openclaw`.
 - `king/openclaw/plugins/` — `config.plugins` (allowlist, load.paths, entries) split out of `default.nix`, the vendored upstream rtk-rewrite plugin (rtk repo `openclaw/` @ v1.3.0, matching `modules/rtk`): rewrites exec tool calls to `rtk` equivalents; the gateway gets the `rtk` binary via `runtimePackages` for the plugin's `rtk rewrite` delegate; and the self-review plugin (ported from `king/pi/self-review`): watermark-gated `agent_end` forks a reviewer run that edits skills + INDEX.md here, never commits.
 - `king/openclaw/mcp.nix` — openclaw `mcp.servers`: pi's MCP fleet copied over (mcp-nixos, nix-agent, context7, codebase-memory, docker, searxng, opnsense, github) + ai-memory bridge; agenix secrets resolved at spawn via wrapper scripts (never in the store). Imported by `king/openclaw/default.nix`.
 - `king/openclaw/skills/` — openclaw declarative skills bundle: copy of the pi skill catalog (verbatim at first contact; openclaw-specific adaptations diverge by design, machine-fact fixes stay synced), store-packaged via `runCommand cp -r` and loaded through `skills.load.extraDirs` (lowest precedence tier). Adding a skill = adding a directory; no Nix edit needed.
-- `king/hermes/` — **retired to `archive/hermes/` 2026-12-09** (6fed7f5): flake input + HM import dropped; slices (settings.nix, plugins/ incl. the self-review plugin, mcp.nix, ai-memory.nix), skins, and the repo-managed hermes skills all archived; the ai-memory auth-token symlink moved to `king/pi/default.nix`. Revive via skill `nix-config`.
+- `king/hermes/` — hermes-agent (NousResearch) personal agent: gateway + backend user services (dashboard :9119), Electron desktop app, CLI. Flake input `hermes-agent` pinned to tag v1.0.0; the build-affecting subtree (nixpkgs, flake-parts, pyproject-nix, uv2nix, pyproject-build-systems) is pinned to the pre-retirement last-known-good revs — upstream tracks nixos-unstable/default branches that drift out from under their uv2nix python build (shed precedent). Slices: settings.nix (radiance qwen model, delegation ladder, repo-managed skills via external_dirs), plugins/ (advanced-delegation, rtk-rewrite, self-review — replaces the built-in background review, intelligent-tool-break + the plugins allow-list), mcp.nix (MCP fleet; agenix secrets read at spawn, never in the store), ai-memory.nix (build-time hook/skill generation, `--agent hermes`); skins + docs/SOUL.md; repo-managed hermes skills under skills/. agenix `hermes_env` (AI_MEMORY_TOKEN bearer for the ai-memory MCP connection). The singular ai-memory auth-token symlink stays declared once in `king/pi/default.nix`; the plural `auth-tokens/default` is declared here. Retired 2026-12-09 (6fed7f5), revived 2026-12-10.
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow/maxTokens 327680; apiKey via `!cat /run/agenix/radiance_api_key`), settings (smart-compact background strategy), npm packages + in-repo extensions (self-review nudge, git-commit-nudge, disk-cleanup, pi-rtk-optimizer), ai-memory pi extension generated at build time (`install-hooks --agent pi` from the flake input, no committed copy; `.source` points at the file inside `$out` — a directory symlink is silently ignored by pi's loader); nix-agent MCP entry spawns via a wrapper prepending `/run/wrappers/bin` to PATH so bare `sudo` hits the setuid wrapper; owns the ai-memory auth-token symlink `~/.local/share/ai-memory/auth-token` (moved here from the retired hermes module — one declaration site). Revived from `archive/pi/` 2026-12-09.
 - `king/pi/skills/default.nix` — owns `~/.pi/agent/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`.
@@ -97,5 +97,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (hermes agent stack [retired 2026-12-09], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (hermes agent stack [retired 2026-12-09, revived 2026-12-10], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
