@@ -238,14 +238,14 @@
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
-          # deferred; read-loop tools pinned direct to skip discovery
+          # deferred; the search→read loop pinned direct to skip discovery
           exposure = "deferred";
           toolExposure = {
-            search_repositories = "direct";
             search_issues = "direct";
-            search_pull_requests = "direct";
             issue_read = "direct";
-            pull_request_read = "direct";
+            search_pull_requests = "deferred";
+            search_repositories = "deferred";
+            pull_request_read = "deferred";
           };
           env = {
             GITHUB_PERSONAL_ACCESS_TOKEN = "!cat /run/agenix/github_access_token";
