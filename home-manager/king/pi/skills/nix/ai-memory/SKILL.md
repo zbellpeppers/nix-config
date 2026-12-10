@@ -28,7 +28,7 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
   writing them (see below).
 - The rendered config is a store file passed via `--config` on ExecStart:
   find it with `systemctl cat ai-memory` (or eval the ExecStart attr — skill
-  `nix-verify`) and `cat` it. It is not an editable file under
+  `nix-rebuild`) and `cat` it. It is not an editable file under
   `/var/lib/ai-memory`.
 - Global LLM keys already point at radiance vLLM: `llm_provider =
   "openai-compat"`, `llm_model = "qwen"`, `llm_base_url =
@@ -122,7 +122,7 @@ not radiance vLLM.
 - To check whether the dream config is live at all, grep the **running**
   rendered config (store path from `systemctl cat ai-memory`) for the key —
   committed-but-not-activated config shows 0 matches there even after the
-  nix commit (a switch applies it — skill `nix-verify`).
+  nix commit (a switch applies it — skill `nix-rebuild`).
 - Dream can only merge pages that already exist — when session pages are
   metadata stubs (M3 heuristic footer), the gap is upstream: assistant
   capture / session-end consolidation (next section).
@@ -327,7 +327,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 ## Verification
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
-2. Rootless verification (skill `nix-verify`): eval smoke test + `nix build`
+2. Rootless verification (skill `nix-rebuild`): eval smoke test + `nix build`
    + `nvd diff`; `./rebuild.sh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.

@@ -25,7 +25,7 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Eval smoke test & follows
 
-- Fast eval smoke test for minor edits (~9 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-verify` step 0.
+- Fast eval smoke test for minor edits (~9 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-rebuild`.
 - After every `flake.nix` edit, syntax-check with `nix-instantiate --parse flake.nix` before evaluating. Pitfall learned the hard way: `//` on its own line after a closing `}` parses as the attrset merge operator, not a comment — keep explanatory comments inside the record.
 - In flake `outputs`, `nixpkgs` is the flake **input**, not an instantiated pkgs — use `nixpkgs.legacyPackages.<system>` for `runCommand`/`mkDerivation`. Also: `runCommandNoCC` no longer exists in current nixpkgs (use `runCommand`).
 - **This flake has no `packages` output.** Self-maintained packages under `modules/` are wired via `pkgs.callPackage` inside home-manager, not exposed as flake attrs — `nix build .#packages.x86_64-linux.<name>` fails. Build one standalone against the flake's own pinned nixpkgs:
@@ -270,12 +270,12 @@ closure — eval smoke test after.
 - **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
-- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
+- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (pi-web, shed, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-rebuild skill has details). Both tools are *path* searches, not content.
 
 ## Validation
 
 Validate config changes before calling them done: eval smoke test +
-`nix build` + `nvd diff` (skill `nix-verify`); `./rebuild.sh` stays the
+`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.sh` stays the
 human entrypoint.
 
 ## Large refactors (draft-first)

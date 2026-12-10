@@ -8,7 +8,7 @@
 
 Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
-- **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-verify` for verification + sudo rules.
+- **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-rebuild` for verification + rebuild + sudo rules.
 - Unified shell is **shed** — both users' login shells and all repo scripting (`#!/usr/bin/env shed`; skill `shell-scripting`).
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 - **INDEX.md is the map**: adding/moving/renaming/deleting ANY FILES within this config → update the one-line-per-file entries in the same change, before committing.
