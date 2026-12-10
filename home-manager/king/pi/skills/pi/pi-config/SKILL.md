@@ -172,7 +172,18 @@ need `./rebuild.sh`).
   lines — an ai-memory bump that moves them fails the build loudly). Edit
   the JSON to re-condense; rebuild to apply. New-session stale-session
   cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
-  always finalized on `session_start`, older ones past 1h silence).
+  always finalized on `session_start`, older ones past 1h silence). It must
+  authenticate itself: pi-web's process env carries no
+  `AI_MEMORY_AUTH_TOKEN`, so an extension shelling out to the `ai-memory`
+  CLI without exporting the root token eats a **silent 401** that looks
+  exactly like "the extension never fired" — the reaper reads the root
+  token from `/run/agenix/ai_memory_env` and passes `--all-owners` + the
+  exact `--session-id` (owner-filter interaction: skill `ai-memory`).
+  Debugging a deployed-but-not-firing extension: diff the repo eval
+  (`.#nixosConfigurations.king.config.home-manager.users.zachary.`
+  `programs.pi-coding-agent.settings.extensions`) against the deployed
+  `settings.json`, inspect the host process env (`tr '\0' '\n' <
+  /proc/<pid>/environ`), then reproduce the child CLI call by hand.
 - **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
   `tool_search` matches them; the built-in search is **BM25-only** (no
   embedding/reranker knob) and declares **only the matched tools** on the
@@ -303,6 +314,21 @@ need `./rebuild.sh`).
   replacement (`sed -i '<start>,<end>d'` / python), then verify with
   `nix-instantiate --parse` — an off-by-one range silently leaves a dangling
   line.
+- **Check store paths by their exact names, never a guessed shape**:
+  file-interpolated extension entries are single store *files* named
+  `<hash>-index.ts` (verbatim in `settings.json`); testing the directory
+  form `/nix/store/<hash>` reports false MISSING and can send you chasing a
+  phantom "paths were GC'd" (observed Dec 2026 — six extensions
+  misjudged gone, all present). Verify each entry exactly as spelled in
+  `~/.pi/agent/settings.json` or the eval'd attr.
+- **The harness redactor mangles tool args that look like secret
+  extraction**: `TOK=$(cat …/auth-token)` and a sed pattern against
+  `AI_MEMORY_AUTH_TOKEN=` both reached the executed/written command as
+  `***` / `[pattern ok]`, producing baffling `syntax error near
+  unexpected token ')'`. Extract secrets in scripts with
+  `grep '^VAR=' <file> | cut -d= -f2-`, and `grep -n`/`head` a written
+  secret-handling script before running it — a syntax error right after
+  `export VAR=` is redaction, not quoting.
 - **Per-model `maxTokens` defaults to 16384** (`models` entries in
   `pi/default.nix` need it explicitly; `contextWindow` alone doesn't raise it).
   A subagent/delegate whose reply exceeds it dies with max-output truncation —

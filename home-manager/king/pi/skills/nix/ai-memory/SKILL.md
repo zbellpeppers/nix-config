@@ -217,13 +217,20 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
   `--all-owners` to include sessions captured under other actor identities —
   but that closes *every* open session of that agent in the scope, including
   genuinely-live ones; prefer `--session-id <uuid>` targeting when unsure.
+- **Root-token auth + owner filter don't mix**: authenticating with the root
+  token makes the caller the root actor, so the default owner filter matches
+  nobody — root token without `--all-owners` prints `No open pi sessions
+  matched` even with open sessions present (observed Dec 2026: same call,
+  same scope, flipped only by the flag). The safe admin-cleanup combo is
+  root token + `--all-owners` + exact `--session-id` — the pin keeps the
+  flag from widening the target set. There is no per-owner selector flag.
 - `--reopen --session-id <id>` re-finalizes an already-ended session (picks
   up late observations).
 - Inspect before closing via the HTTP API (port from `systemctl cat
   ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
-  pi extension's user token gets 401 `admin operation is root-only`; use the
-  root token from `/run/agenix/ai_memory_env` (`AI_MEMORY_AUTH_TOKEN=`, don't
-  print it). Query params are all required:
+  pi extension's `aim_` user token gets 403 `admin operation is root-only`
+  (no token at all → 401 `auth required`); use the root token from
+  `/run/agenix/ai_memory_env` (`AI_MEMORY_AUTH_TOKEN=`, don't print it). Query params are all required:
   `workspace`, `project`, `agent` — and the endpoint **caps at 1 result
   unless `all=true`** (a capped probe looks like "no sessions"):
 
