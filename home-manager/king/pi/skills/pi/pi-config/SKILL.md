@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -132,6 +132,14 @@ need `./rebuild.sh`).
   `pi/`) — a demo run is the real load test; for static checking use
   `nix shell nixpkgs#typescript --command tsc --noEmit --skipLibCheck --module
   esnext --moduleResolution bundler --target es2022 --strict --types node <file>`.
+  A print-mode probe (`pi -p '…' -e <debug.ts>`) **also loads every
+  extension configured in settings.json** — side-effectful ones fire against
+  the probe session itself (observed: a probe run loaded the deployed
+  unconditional reaper and prematurely finalized the still-live probe
+  session); isolate with a scratch `PI_CODING_AGENT_DIR` when side effects
+  matter. Path note: `pi` is a home-manager user package — absolute path
+  `/etc/profiles/per-user/zachary/bin/pi`; `/run/current-system/sw/bin/`
+  carries system packages only (`ai-memory` is there, `pi` is not).
 - **Probing an unverified extension-API seam before building on it**: scratch
   agent dir with `PI_CODING_AGENT_DIR=<dir>/agent`, symlink `auth.json` from
   `~/.pi/agent/`, copy `models.json`/`models-store.json` (chmod u+w before
@@ -186,6 +194,17 @@ need `./rebuild.sh`).
   `programs.pi-coding-agent.settings.extensions`) against the deployed
   `settings.json`, inspect the host process env (`tr '\0' '\n' <
   /proc/<pid>/environ`), then reproduce the child CLI call by hand.
+  **Silent no-ops leave no server-side trace — log silence ≠ didn't fire**:
+  every ai-memory CLI invocation writes a microsecond-stamped
+  `ai-memory starting …` line to
+  `~/.local/share/ai-memory/logs/ai-memory.log.<YYYY-MM-DD>`, so an
+  extension's fan-out `execFile` shows up as a burst of N spawns within a
+  few ms; attribute a burst by matching the count against expected targets
+  (observed: 13 = 12 stale >1h + entries[0]). To debug a
+  `session_start`-gated extension, replicate its decision logic in a debug
+  extension that logs each decision point (reason, session file, entry
+  count, token presence — never the token value) to /tmp and run it in
+  print mode (side-effect caveat below).
 - **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
   `tool_search` matches them; the built-in search is **BM25-only** (no
   embedding/reranker knob) and declares **only the matched tools** on the
@@ -345,6 +364,15 @@ need `./rebuild.sh`).
   cacheRead arrives in cache-block units (multiples of 16384 observed), so
   sum input+cacheRead for the effective context of a turn. Verified Dec 2026
   against the user's "just under 30k" first-turn figure.
+- **Session forensics**: child/subagent transcripts nest under the parent's
+  tree — a parent transcript `sessions/<proj>/<stamp>_<parent-id>.jsonl`
+  has a same-named *directory* holding `<runId>/run-0/*.jsonl` children;
+  a parent's hand-run CLI calls (e.g. a self-finalize test) are visible
+  only in the parent's own transcript. Transcript timestamps are
+  zero-padded ISO UTC — compare/sort them as strings or convert in a
+  batch; per-line `date -d` via awk getline produced uniformly bogus
+  ~57000 s gaps on a continuous transcript — sanity-check any gap
+  computation against a known-continuous file before trusting it.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
   markers can kill a pi turn silently (assistant text stops mid-task, no error).

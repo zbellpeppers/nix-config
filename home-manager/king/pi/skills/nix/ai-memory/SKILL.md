@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session', 'never ended notice'."
 ---
 
 # ai-memory
@@ -248,6 +248,17 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
 - An agent accumulating many never-ending sessions (e.g. openclaw) usually
   means its hooks aren't installed or its gateway died without FIN — worth a
   separate look if the number keeps growing.
+- **"Never ended" compass/briefing notices are heuristics — verify before
+  debugging**: they fire whenever transcript activity is newer than the last
+  server-side session-end. Observed false-alarm chain (Dec 2026): a session
+  ran `finalize-session --session-id <own-id>` as a live test, then kept
+  running 12 more minutes — the server marked it ended while its transcript
+  kept growing, so the next session's briefing claimed it "never ended".
+  Verify: open-sessions probe (`all=true&all_owners=true`) → journal
+  `session ended … session=<id>` lines → transcript mtime vs end timestamp.
+  **Don't test finalize against your own live session** — it marks a running
+  session ended; cosmetic only (the natural SessionEnd at real end
+  re-summarizes the whole transcript; `--reopen` re-stamps meanwhile).
 
 ## Bumping the flake input (tracking main)
 
