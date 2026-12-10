@@ -6,8 +6,10 @@ import { dirname, join } from "node:path";
 // On a new session start, close this project's stale ai-memory sessions so
 // cut-off sessions (crashed terminals, quota-killed runs) don't linger as
 // "open" and trigger recovery snapshots in every new session:
-//   - the newest non-current session is finalized unconditionally (the one
-//     just left behind; a no-op when it ended cleanly),
+//   - the newest non-current session is finalized once its transcript has
+//     been quiet for LEAVE_BEHIND_QUIET_MS (a still-running pi-web tab
+//     writes continuously; finalizing it unconditionally would close a
+//     live session when another tab opens a new one),
 //   - older sessions only past STALE_AFTER_MS of transcript silence.
 // finalize-session is an admin endpoint: it needs the root token from
 // /run/agenix/ai_memory_env (the aim_ user key gets 403), and the owner
@@ -16,6 +18,7 @@ import { dirname, join } from "node:path";
 // silent and never disturb the session.
 
 const STALE_AFTER_MS = 60 * 60 * 1000;
+const LEAVE_BEHIND_QUIET_MS = 10 * 60 * 1000;
 const AI_MEMORY_BIN = "/run/current-system/sw/bin/ai-memory";
 const AI_MEMORY_ROOT_ENV = "/run/agenix/ai_memory_env";
 
@@ -86,7 +89,10 @@ export default function (pi: ExtensionAPI): void {
       entries.sort((a, b) => b.mtime - a.mtime);
       const now = Date.now();
       entries.forEach((e, i) => {
-        if (i === 0 || now - e.mtime > STALE_AFTER_MS) finalize(e.id!, cwd);
+        const quietMs = now - e.mtime;
+        if (i === 0 ? quietMs > LEAVE_BEHIND_QUIET_MS : quietMs > STALE_AFTER_MS) {
+          finalize(e.id!, cwd);
+        }
       });
     } catch {
       // the reaper must never disturb the session

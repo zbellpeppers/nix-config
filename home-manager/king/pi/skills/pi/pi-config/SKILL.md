@@ -172,7 +172,9 @@ need `./rebuild.sh`).
   lines — an ai-memory bump that moves them fails the build loudly). Edit
   the JSON to re-condense; rebuild to apply. New-session stale-session
   cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
-  always finalized on `session_start`, older ones past 1h silence). It must
+  finalized on `session_start` only after 10 min transcript silence — quiet-gate
+  so opening a new tab can't close a live pi-web tab's session; older ones
+  past 1h silence). It must
   authenticate itself: pi-web's process env carries no
   `AI_MEMORY_AUTH_TOKEN`, so an extension shelling out to the `ai-memory`
   CLI without exporting the root token eats a **silent 401** that looks
