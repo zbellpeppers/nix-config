@@ -17,7 +17,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
-| `pi/soul.md` | Persona file for pi-soul — the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
+| `pi/soul/` | In-repo soul extension: `index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
 | `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
@@ -26,7 +26,7 @@ Live side (`~/.pi/agent/`):
 
 | Path | Managed by |
 |---|---|
-| `settings.json`, `mcp.json`, `soul.md` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
+| `settings.json`, `mcp.json` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
 | `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
 | `npm/` | pi package installs (the `packages = [...]` npm entries land here; nix-loaded extensions like pi-subagents leave stale remnants) |
@@ -47,7 +47,8 @@ In the agent dir (`~/.pi/agent/`) and the project tree (cwd + ancestors):
 | `skills/**/SKILL.md` | skills (name+description indexed, body on demand) |
 | `prompts/*.md` | prompt templates exposed as `/name` slash commands |
 
-`soul.md` is **not** native — it is the pi-soul extension's file. `README.md`
+`soul.md` is **not** native — the `pi/soul/` extension injects it; there is no
+`~/.pi/agent/soul.md` link anymore. `README.md`
 is never loaded.
 
 Repo-tree `AGENTS.md` is read **live** at session start — an edit there takes

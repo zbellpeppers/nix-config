@@ -81,10 +81,6 @@
       # Resources
       packages = [
         "npm:@juicesharp/rpiv-ask-user-question"
-        "npm:@juicesharp/rpiv-todo"
-        "npm:@juicesharp/rpiv-workflow"
-        "npm:@juicesharp/rpiv-btw"
-        "npm:pi-soul"
         "npm:pi-background-tasks"
         "npm:pi-smart-compact"
         "npm:pi-break"
@@ -94,6 +90,9 @@
         "npm:pi-markdown-preview"
       ];
       extensions = [
+        # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
+        # dir is interpolated so soul.md lands beside index.ts in the store
+        "${./soul}/index.ts"
         # in-repo: self-review nudge
         "${./self-review/index.ts}"
         # in-repo: commit nudge
@@ -109,10 +108,6 @@
         # package so the patch survives reinstalls/updates
         "${pkgs.callPackage modules.pi-subagents { }}/lib/node_modules/pi-subagents"
         "rpiv-ask-user-question"
-        "rpiv-todo"
-        "rpiv-workflow"
-        "rpiv-btw"
-        "pi-soul"
         "pi-background-tasks"
         "pi-smart-compact"
         "pi-break"
@@ -123,8 +118,6 @@
       ];
     };
   };
-
-  home.file.".pi/agent/soul.md".source = ./soul.md;
 
   # pi-markdown-preview launches a headless Chromium for browser/PDF preview;
   # its probe list has no vivaldi, so point it at the daily browser
