@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched'."
 ---
 
 # ai-memory
@@ -162,6 +162,51 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   per-project `restricted` flags for stronger isolation (upstream
   `docs/users.md`); the default deployment is tokenless-anonymous, so never
   expose it without auth.
+
+## Closing open sessions (`finalize-session`)
+
+Stale/never-ended sessions (crashed terminals, agents without SessionEnd hooks)
+are closed with `ai-memory finalize-session` — it lists the scope's open
+sessions and posts a synthetic `session-end` per match (normal SessionEnd
+consolidation runs, `ended_at` stamped). Run it from the repo dir so
+`.ai-memory.toml` picks the right scope.
+
+```sh
+ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
+```
+
+- **`--agent` defaults to `codex`** (backward compat) — omitting it prints
+  `No open codex sessions matched …` and finalizes nothing for pi/hermes/
+  openclaw sessions. One agent kind per run; loop over agents to drain all.
+- **Owner filter**: by default only your own + unattributed sessions are
+  visible (protects teammates'/other actors' live sessions). Pass
+  `--all-owners` to include sessions captured under other actor identities —
+  but that closes *every* open session of that agent in the scope, including
+  genuinely-live ones; prefer `--session-id <uuid>` targeting when unsure.
+- `--reopen --session-id <id>` re-finalizes an already-ended session (picks
+  up late observations).
+- Inspect before closing via the HTTP API (port from `systemctl cat
+  ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
+  pi extension's user token gets 401 `admin operation is root-only`; use the
+  root token from `/run/agenix/ai_memory_env` (`AI_MEMORY_AUTH_TOKEN=`, don't
+  print it). Query params are all required:
+  `workspace`, `project`, `agent` — and the endpoint **caps at 1 result
+  unless `all=true`** (a capped probe looks like "no sessions"):
+
+  ```sh
+  t=$(sed -n 's/^AI_MEMORY_AUTH_TOKEN=//p' /run/agenix/ai_memory_env)
+  curl -s -H "Authorization: Bearer $t" \
+    'http://127.0.0.1:<port>/admin/open-sessions?workspace=default&project=<proj>&agent=pi&all=true&all_owners=true' \
+    | jq -r '.sessions[].session_id'
+  ```
+
+- **Count discrepancies are expected, not drift**: the webui/registry
+  `open_session_count` counts every actor's open sessions, while a plain
+  per-agent query shows only your own (and never more than 1 without
+  `all=true`). Sum `all=true&all_owners=true` per agent to reconcile.
+- An agent accumulating many never-ending sessions (e.g. openclaw) usually
+  means its hooks aren't installed or its gateway died without FIN — worth a
+  separate look if the number keeps growing.
 
 ## Bumping the flake input (tracking main)
 
