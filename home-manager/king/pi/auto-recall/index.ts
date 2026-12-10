@@ -1,8 +1,13 @@
 // auto-recall — turn preflight, mem0-style.
 //
 // On every substantive user message, before the first model call:
-//   1. memory_query top-3 against the local ai-memory server (HTTP MCP,
-//      same handshake the generated pi bridge uses).
+//   1. memory_query against the local ai-memory server (HTTP MCP, same
+//      handshake the generated pi bridge uses) with answer:true — the
+//      server's LLM (radiance) synthesizes cited context over top hits
+//      (mem0-style retrieve→synthesize→inject). Gated on lexical overlap
+//      with hit titles/paths so weak matches inject nothing. Falls back
+//      to durable-first snippets (sessions/ pages demoted) when the
+//      server has no synthesis provider or times out.
 //   2. Semantic tool ranking (qwen3-embed rerank + lexical bonus, same
 //      scoring as semantic-tool-search) over inactive tools; matches above
 //      the activation threshold are activated via pi.setActiveTools(),
@@ -11,7 +16,8 @@
 // embedder/server silently skips its half and never blocks the turn.
 //
 // Config via env: PI_AR_MEMORY_URL, PI_AR_TOKEN_FILE, PI_AR_EMBED_URL,
-// PI_AR_EMBED_MODEL, PI_AR_TOP_K, PI_AR_ACTIVATE_MIN, PI_AR_TIMEOUT_MS.
+// PI_AR_EMBED_MODEL, PI_AR_TOP_K, PI_AR_MEMORY_TIMEOUT_MS,
+// PI_AR_ACTIVATE_MIN, PI_AR_TIMEOUT_MS.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { readFileSync, existsSync } from "node:fs";
@@ -28,6 +34,9 @@ const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "qwen3-embed";
 const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
 const ACTIVATE_MIN = Number(process.env.PI_AR_ACTIVATE_MIN ?? "0.45");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
+// The synthesis half includes an LLM call server-side; give it room.
+const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
+const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
 const QUERY_PREFIX =
   "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
@@ -45,17 +54,20 @@ function readToken(): string | undefined {
   }
 }
 
-function withTimeout<T>(p: Promise<T>, label: string): Promise<T | null> {
+function withTimeout<T>(p: Promise<T>, label: string, ms = TIMEOUT_MS): Promise<T | null> {
   return Promise.race([
     p,
-    new Promise<null>((r) => setTimeout(() => r(null), TIMEOUT_MS)),
+    new Promise<null>((r) => setTimeout(() => r(null), ms)),
   ]).catch((err) => {
     console.warn(`auto-recall: ${label} failed: ${err?.message ?? err}`);
     return null;
   });
 }
 
-async function memoryTopK(prompt: string): Promise<string | null> {
+async function memoryQuery(
+  prompt: string,
+  args: Record<string, unknown>,
+): Promise<any | null> {
   const token = readToken();
   const headers: Record<string, string> = {
     "content-type": "application/json",
@@ -72,7 +84,7 @@ async function memoryTopK(prompt: string): Promise<string | null> {
         method,
         ...(params ? { params } : {}),
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(MEMORY_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload: any = await res.json();
@@ -82,11 +94,11 @@ async function memoryTopK(prompt: string): Promise<string | null> {
   await rpc("initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "auto-recall", version: "0.0.0" },
+    clientInfo: { name: "auto-recall", version: "0.1.0" },
   });
   const result = await rpc("tools/call", {
     name: "memory_query",
-    arguments: { query: prompt, limit: TOP_K },
+    arguments: args,
   });
   const text = (result?.content ?? [])
     .filter((c: any) => c.type === "text")
@@ -94,30 +106,59 @@ async function memoryTopK(prompt: string): Promise<string | null> {
     .join("\n")
     .trim();
   if (!text) return null;
-  // Compact the memory_query JSON into readable lines; fall back to the
-  // raw text when the shape changes.
   try {
-    const parsed = JSON.parse(text);
-    const hits = parsed?.hits ?? parsed?.results ?? [];
-    if (Array.isArray(hits) && hits.length > 0) {
-      return hits
-        .slice(0, TOP_K)
-        .map((h: any) => {
-          const snippet = String(h.snippet ?? "")
-            .replace(/<\/?mark>/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 220);
-          return `- ${h.path ?? h.id ?? "?"} — ${h.title ?? ""}${snippet ? `: ${snippet}` : ""}`;
-        })
-        .join("\n");
-    }
+    return JSON.parse(text);
   } catch {
-    /* not JSON — use raw text below */
+    return null;
   }
-  return text.length > MEMORY_MAX_CHARS
-    ? `${text.slice(0, MEMORY_MAX_CHARS)}…`
-    : text;
+}
+
+function renderHit(h: any): string {
+  const snippet = String(h.snippet ?? "")
+    .replace(/<\/?mark>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
+  return `- ${h.path ?? h.id ?? "?"} — ${h.title ?? ""}${snippet ? `: ${snippet}` : ""}`;
+}
+
+async function memoryContext(prompt: string): Promise<string | null> {
+  const parsed = await memoryQuery(prompt, {
+    query: prompt,
+    limit: MEMORY_HIT_LIMIT,
+    answer: true,
+    reasoning: "minimal",
+  });
+  if (!parsed) return null;
+  const hits: any[] = parsed.hits ?? parsed.results ?? [];
+  if (hits.length === 0) return null;
+
+  // Relevance gate: require a query term to appear in some hit's title
+  // or path. Snippet-level overlap false-positives on generic words
+  // ("memory", "extension"); titles are the honest signal.
+  const queryTerms = terms(prompt).filter((t) => t.length > 3);
+  const relevant = hits.some((h) => {
+    const hay = new Set(terms(`${h.title ?? ""} ${h.path ?? ""}`));
+    return queryTerms.some((t) => hay.has(t));
+  });
+  if (!relevant) return null;
+
+  const answer = String(parsed.answer?.text ?? "").trim();
+  if (answer) {
+    const cites: string[] = (parsed.answer.citations ?? []).map(String);
+    const sources = cites.length
+      ? cites
+      : hits.slice(0, TOP_K).map((h) => String(h.path ?? h.id ?? "?"));
+    return `${answer}\n(sources: ${sources.join(", ")})`;
+  }
+
+  // Fallback (no synthesis provider / degraded server): durable pages
+  // first; episodic session transcripts only when nothing durable hit.
+  const durable = hits.filter((h) => !String(h.path ?? "").startsWith("sessions/"));
+  const pool = durable.length > 0 ? durable : hits;
+  const lines = pool.slice(0, TOP_K).map(renderHit);
+  const text = lines.join("\n");
+  return text.length > MEMORY_MAX_CHARS ? `${text.slice(0, MEMORY_MAX_CHARS)}…` : text;
 }
 
 async function embed(texts: string[]): Promise<number[][]> {
@@ -229,7 +270,7 @@ export default function (pi: ExtensionAPI) {
     if (terms(prompt).length < 3) return;
 
     const [memory, tools] = await Promise.all([
-      withTimeout(memoryTopK(prompt), "memory_query"),
+      withTimeout(memoryContext(prompt), "memory_query", MEMORY_TIMEOUT_MS),
       withTimeout(toolMatches(pi, prompt), "tool ranking"),
     ]);
 
