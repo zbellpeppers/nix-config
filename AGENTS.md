@@ -1,7 +1,6 @@
 # Machine
 
 - `king` (host) / `zachary` (user): NixOS x86_64-linux, Ryzen 9 7950X, 61 GB RAM, Radeon R9700. Personal single-user box.
-- Runs **Nix** (not nix-management): every `nix`/`nix-*` command resolves to Nix.
 - Local vLLM "radiance" at 127.0.0.1:8000 — skill `radiance-fleet`.
 
 # nix-config repo (~/nix-config)
@@ -15,7 +14,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 # Nix data
 
-- For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** before guessing — over `nix search`, search.nixos.org, `gh api`.
+- For nixpkgs/NixOS/Home-Manager packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`**
 - Minor edits — fast smoke test: `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s; catches common errors, not build failures). Never `nix flake check` on this box.
 - Rebuilds/activation of this config: skill `nix-rebuild` (`agent-rebuild.sh` — build/dry-activate/test/rollback). `switch`/`boot` stay human via `./rebuild.sh`.
 
@@ -26,13 +25,10 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 - **Sudo:** the store `sudo` is broken (immutable store, no setuid) — use the setuid wrapper `/run/wrappers/bin/sudo` by full path. NOPASSWD: `shutdown` (queen). Any other system-wide change: confirm first.
 - **Commits:** the commit flow authorizes staging the relevant files, committing, and pushing. New files: `git add -N` (flake imports need them tracked); deletions: `git rm`.
 - **Comments stay minimal** — only what's essential to understand or operate the code.
-- **Delegate, don't serialize:** 3+ independent subtasks → ONE `subagent` call — parallel or scripted workflow, not inline grinding.
-- **Long-running commands → `bg_run`** (pi-background-tasks; `/bg`): builds, switches, test suites, watchers — never block on them inline; the completion notification wakes the session - don't poll.
-- **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See the ai-memory skill for usage, rules, omissions.
+- **Long-running commands → `bg_run`** (pi-background-tasks; `/bg`): the completion notification wakes the session - don't poll.
+- **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See ai-memory skill.
 
 ## Output style
-
-The reader has ADHD. Shape every response to be acted on:
 
 1. Lead with the answer or next action: command, path, or snippet first.
 2. Number multi-step work; one bounded action per step; restate progress each turn ("step 3 of 5 done").
@@ -42,4 +38,4 @@ The reader has ADHD. Shape every response to be acted on:
 6. Errors: location, cause, fix. No drama.
 7. No preamble, no recaps, no closers.
 
-Exceptions: explain fully when asked to explain. After three failed fixes, stop and name the doubtful assumption. If the request is ambiguous, ask one short question.
+Exceptions: explain fully when asked to explain. After three failed fixes, stop and address wtih user.
