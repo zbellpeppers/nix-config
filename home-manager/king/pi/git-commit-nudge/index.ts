@@ -120,10 +120,14 @@ export default function (pi: ExtensionAPI) {
       //    churn-only trees (cosmic settings, .pi/) get no nudge.
       const porcelain = await gitStatus(ctx.cwd);
       if (porcelain === null) return;
+      // Porcelain v1: 2 status chars + space + path (renames: "old -> new").
+      // Test churn against the path, not the raw line — "?? .pi/" would
+      // otherwise dodge the (^|/)\/.pi\/ anchor.
+      const pathOf = (l: string): string => l.slice(3).split(" -> ").pop()!;
       const real = porcelain
         .split("\n")
         .filter((l) => l.trim() !== "")
-        .filter((l) => !CHURN.some((re) => re.test(l)))
+        .filter((l) => !CHURN.some((re) => re.test(pathOf(l))))
         .join("\n");
       if (real === "") return;
 

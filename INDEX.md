@@ -65,7 +65,7 @@ section notes.
 - `king/pi/auto-recall/index.ts` — mem0-style turn preflight: on each substantive user message injects memory_query top-3 (local ai-memory HTTP MCP) + semantic tool top-3 (activates matches ≥ 0.45 cosine, hints below); both timeout-bounded, silently skip on failure.
 - `king/pi/ai-memory-descriptions.json` — reviewed condensed descriptions for the 8 direct ai-memory tools (first-turn token cost); injected into the generated bridge at build time by `ai-memory-patch-bridge.py`.
 - `king/pi/ai-memory-patch-bridge.py` — build-time bridge patcher: swaps the pass-through `description: tool.description` for the override map; asserts on both anchors so an ai-memory bump that moves them fails the build instead of silently dropping overrides.
-- `king/pi/ai-memory-reaper/index.ts` — on `session_start` (reason new/startup) finalizes this project's stale ai-memory pi sessions: newest non-current session always, older ones only past 1h of transcript silence; own-sessions-only, best-effort/silent.
+- `king/pi/ai-memory-reaper/index.ts` — on `session_start` (reason new/startup) finalizes this project's stale ai-memory pi sessions: newest non-current session only past 10min of transcript silence (LEAVE_BEHIND_QUIET_MS), older ones past 1h; root token + --all-owners, best-effort/silent.
 - `king/pi-web/default.nix` — pi-web HM systemd user service (LAN 0.0.0.0:8504, no auth — trusted network; firewall opens 8504).
 - `king/plasma/default.nix` — plasma HM root: imports plasma-manager + desktop entries.
 - `king/plasma/plasma-manager.nix` — plasma-manager: shortcuts, kwin, panel, workspace rules.
