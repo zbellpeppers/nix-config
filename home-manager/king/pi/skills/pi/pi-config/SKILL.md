@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed'."
 ---
 
 # pi-config
@@ -166,7 +166,10 @@ need `./rebuild.sh`).
   them. In-repo implementations: `semantic-tool-search` (query tool) and
   `auto-recall` (per-message injector on the `before_agent_start` hook — fires
   on every user run with `event.prompt`, can inject a session message and call
-  `setActiveTools` inline). Prompt-level nudges ("use semantic_tool_search
+  `setActiveTools` inline; user-requested insufficiency gate: injects nothing
+  when the synthesis answer says the snippets "do not contain enough
+  information" — match negation/contraction variants (`doesn't contain`) and
+  test the regex against real phrasings collected from transcripts). Prompt-level nudges ("use semantic_tool_search
   when…", even via AGENTS.md) don't reliably force the path: pi lists every
   deferred/codemode server in the system prompt (docs/mcp.md), so a smart model
   answers meta-questions ("do you have a tool for X?") from the catalog at zero

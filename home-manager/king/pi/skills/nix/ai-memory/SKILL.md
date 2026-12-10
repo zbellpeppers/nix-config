@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session'."
 ---
 
 # ai-memory
@@ -285,6 +285,26 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   cost as a skill description. When moving a skill into memory to shed
   per-session weight, keep the page unpinned; make it discoverable by
   putting the literal error strings in the body instead.
+- **Bulk page deletion from codemode: probe the result shape first.**
+  `memory_recent` may return a JSON *string* rather than an array (Dec
+  2026: a delete loop read `h.path` off an unparsed string → `undefined`
+  → every `memory_delete_page` call arrived as `{}` and failed
+  `path: missing`). Normalize (`typeof r === "string" ? JSON.parse(r) : r`)
+  and run a bounded test delete of a few pages before the full sweep.
+- **Page deletion ≠ session purge.** `memory_delete_page` removes the wiki
+  page (search/recall go blind to it) but leaves the underlying session
+  rows/observations in the DB — status counts still show them. True purge
+  is `ai-memory purge-session --session-id <uuid>` (previews counts without
+  `--confirm`; dry run is rolled back), which is **root-bearer-only** in
+  multi-user mode — an `aim_` API key gets 401 on `/admin/purge-session`.
+  Recovery: `memory_restore_page` (admin-only); take a git checkpoint
+  before any bulk sweep.
+- **Prefer decay maintenance over hand-purging stubs**: session stubs are
+  episodic-tier with natural decay/eviction; `decay.compact_cold_episodic`
+  (compact cold stubs to abstract+keep-tokens) and
+  `decay.dedup_cold_clusters` (collapse near-duplicate cold clusters) are
+  both enabled on king. Reserve manual deletion for durable pages of
+  retired projects.
 
 ## Verification
 
