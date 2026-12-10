@@ -139,6 +139,11 @@ need `./rebuild.sh`).
   sequence>'`. Verified live for the deferred-MCP activation probe below.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
+- **`session_start` event payload**: `event.reason` is
+  `"startup"|"reload"|"new"|"resume"|"fork"`; `event.previousSessionFile`
+  is present for new/resume/fork; current session via
+  `ctx.sessionManager.getSessionId()/getSessionFile()` (docs/extensions.md).
+  Gate cleanup logic on `reason` so reloads don't double-fire.
 - **Siblings travel with directory interpolation**: wire the extension as
   `"${./dir}/index.ts"` (interpolate the *directory*, not the file) so the
   store copy carries sibling data files (e.g. `soul.md`) beside `index.ts`;
@@ -305,6 +310,13 @@ need `./rebuild.sh`).
   truncation victim; raise `maxTokens` on the model (the qwen entry sets
   262144 since the fleet carries two full sessions) and/or instruct the agent
   to keep messages short.
+- **The session JSONL records the real per-turn API `usage`** (`input`,
+  `output`, `cacheRead`, `cacheWrite`, `reasoning`, `totalTokens` per
+  assistant message) — grep/parse it to measure context size instead of
+  estimating from char counts (`grep -o '"usage":{[^}]*' <session>.jsonl`).
+  cacheRead arrives in cache-block units (multiples of 16384 observed), so
+  sum input+cacheRead for the effective context of a turn. Verified Dec 2026
+  against the user's "just under 30k" first-turn figure.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
   markers can kill a pi turn silently (assistant text stops mid-task, no error).
