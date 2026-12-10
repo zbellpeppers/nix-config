@@ -59,7 +59,7 @@ This repo's pattern for retiring config is **move to `archive/`, not
    back — `git log --follow` then shows only the pre-deletion history and
    contradicts the working tree; settle current state first with
    `git ls-files <path>` + `ls` (modules/rtk, Dec 2026). If the config was
-   `rm`'d rather than archived (openclaw gateway trial, Dec 2026), restore
+   `rm`'d rather than archived (Dec 2026), restore
    the tree from the commit *before* removal:
    `git checkout <removal-commit>^ -- <paths>` (restores and stages the
    files), then rewire per step 3.
@@ -91,7 +91,7 @@ scratch dir logs an expected 401 "Unauthorized" from the memory self-check
 while generation completes normally — not drift (proven Dec 2026: the
 locked ai-memory 3.7.4 still emitted all skills the module expected).
 Upstream CLIs change output between versions; the module then
-fails at *build* time, not eval (proven on the openclaw revival, Dec 2026).
+fails at *build* time, not eval (proven Dec 2026).
 
 Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
@@ -139,13 +139,44 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    Dec 2026): the exit-1 kills `&&` chains while the index is already
    updated, so a "failed" add can silently land in the next commit. Use
    `git add -f` for archive/ paths (`git mv` renames stage fine without
-   it); after any exit-1 add, run `git status` before retrying.
+   it); after any exit-1 add, run `git status` before retrying. `git add -f`
+   on a *directory* also stages generated artifacts git would otherwise
+   ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
+   paths before committing.
 4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
    next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM
    deleted the stale `~/.config/<name>` store symlinks (dropshade verified
    Dec 2026 — no manual cleanup needed).
+
+## Purging archived config (user says "remove it all")
+
+Escalation when the user later asks for a full purge of an archived module
+— secrets, comments, home-dir user data (proven on hermes, Dec 2026):
+
+1. Back up first even for an explicit "all of it": `tar czf
+   /tmp/pi-scratch/<name>-purge-backup.tar.gz` of the home-dir data
+   (`~/.<name>`, `~/.config/<Name>`, `~/.local/state/<name>`). /tmp is
+   scratch space (disk-cleanup wipes it) — insurance, not storage.
+2. Stop leftovers before deleting: a dead app can leave its systemd user
+   slice loaded with no processes (`systemctl --user list-units --all |
+   rg -i <name>` → `systemctl --user stop <slice>`). `rm -rf` may refuse
+   read-only files some agent data dirs ship — `chmod -R u+rwX <dir>` and
+   retry.
+3. Repo: `git rm -r archive/<name>` (gitignore doesn't block `git rm` on
+   tracked files). Remove the secret end-to-end: `secrets/<name>.age` +
+   its entry in `secrets/secrets.nix` + the declaration in
+   `hosts/<host>/secrets/default.nix`. Dropping a `.age` changes the
+closure — eval smoke test after.
+4. Scrub prose, not just code: comments in surviving modules, README/INDEX
+   lines, and *examples inside other skills* — rewrite the example around
+   a surviving name rather than deleting the point (the hermes example
+   became the scalpel one). Keep factual rationale that outlives the name
+   (a firewall comment explaining "her hermes" survives as "her agent
+   harnesses").
+5. Eval smoke test + commit. Repo removal lands on the live system only
+   at the next `./rebuild.sh`.
 
 ## Rebuilds
 
@@ -212,7 +243,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
   `preStart`/`postRun` referencing `…-backupPrepareCommand`-style store paths, those are
   wrapped scripts that don't exist on disk until built — eval the option value itself
   (e.g. `services.restic.backups.<host>.backupPrepareCommand`) to inspect the content.
-- **HM user services — enablement lives in `Install.WantedBy`**: home-manager's `systemd.user.services.*` code reads `Install.WantedBy` from the unit attribute set and creates the `default.target.wants` symlink at activation (home-manager `modules/systemd.nix`). Upstream modules that render units often emit **no `[Install]` section**, so a `WantedBy=` override in the unit text's `[Unit]` section is dead code (systemd ignores it there; `systemctl --user enable` fails — no Install section). Wrong wiring shows as `inactive (dead)` + `preset: ignored` after a clean switch (openclaw-gateway trial, Dec 2026). Set `Install.WantedBy = [ "default.target" ]` in the HM unit attrs.
+- **HM user services — enablement lives in `Install.WantedBy`**: home-manager's `systemd.user.services.*` code reads `Install.WantedBy` from the unit attribute set and creates the `default.target.wants` symlink at activation (home-manager `modules/systemd.nix`). Upstream modules that render units often emit **no `[Install]` section**, so a `WantedBy=` override in the unit text's `[Unit]` section is dead code (systemd ignores it there; `systemctl --user enable` fails — no Install section). Wrong wiring shows as `inactive (dead)` + `preset: ignored` after a clean switch (Dec 2026). Set `Install.WantedBy = [ "default.target" ]` in the HM unit attrs.
 - **Don't verify systemd behavior by running it from an agent session**: `systemd-run`
   transient units fail with polkit "Access denied … interactive authentication", and
   `/bin/false` doesn't exist (immutable store; `command -v false` returns the shell
