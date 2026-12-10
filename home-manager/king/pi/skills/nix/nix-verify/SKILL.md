@@ -12,11 +12,10 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 - After editing the nix-config flake (hosts/king, home-manager/king, modules/, overlays/), before calling the change done.
 - When it is unclear whether a sudo/activation path is available in an agent session.
 
-## Privilege picture (agent-run activation restored 2026-12-09)
+## Privilege picture
 
-- **Agent-run activation via nix-agent is back** (commit ca74114): `programs.nix-agent.privilegedAutomation` is re-enabled for zachary — NOPASSWD sudoers rules for `dry-activate`/`switch` pinned to this flake + rollback/generation-switch. The rules only exist after `./rebuild.sh` + a pi restart, and nix-agent's bare `sudo` must resolve to the setuid wrapper (the pi MCP entry prepends `/run/wrappers/bin` to PATH — `home-manager/king/pi/default.nix`). Policy (soul.md is the user's official position): verify with `dry-activate`, apply with `switch`, confirm any switch Zachary hasn't asked for.
-- The `nixbld` group has nothing to do with sudo/activation — it backs the nix daemon's build users.
-- nix-agent MCP split — callable rootless: `build`, `diff`, `eval_config`, `locate_option`, `check lint`, `check dry-build`, `generations list`; sudo-path (need the wrapper + live rules): `switch`, `check dry-activate`, `generations rollback`. Tool surface and envelope detail: skill `nix-agent`.
+- Working sudo = the setuid wrapper `/run/wrappers/bin/sudo` (mode 4511). Agent sessions are non-login and don't source /etc/profile; plain `sudo` can resolve to the broken store binary — always call the wrapper by full path. The `nixbld` group has nothing to do with sudo/activation — it backs the nix daemon's build users.
+- Policy (soul.md is the user's official position): agents verify rootless; activation is the human's via `./rebuild.sh`. Confirm any system-wide change before proposing it.
 
 ## The human entrypoint
 
@@ -31,17 +30,15 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 0. For minor edits, start with the fast eval smoke test (~10–15 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` in ~/nix-config. It forces full evaluation — syntax, imports, option names/types, module merge — and catches eval-time errors without building. It does NOT catch build-time failures. Do NOT use `nix flake check` on this box: plain check queues build closures (observed 67 GiB fetch plan), and `--no-build` still fails misleadingly ("path ... is not valid") because this fork's derivationStrict validates embedded store paths — the flake deliberately has no `checks` output for this reason.
 1. If you created new files (or new dirs whose files the flake imports), run `git add -N .` first — the flake imports a git snapshot and untracked/new files are invisible (imports fail with "does not exist in Git repository").
-2. `check('lint')` if style matters; `check('dry-build')` — catches eval + build-plan errors cheaply. dry-build realizes nothing, so it never prints a closure diff.
-3. `build()` — or rootless `nix build .#nixosConfigurations.king.config.system.build.toplevel`, which leaves the `~/nix-config/result` symlink (gitignored) — when you need to INSPECT what was generated: units live under `<toplevel>/systemd/` in this layout; `fd -H 'pattern' ~/nix-config/result` finds unit files, etc/ entries, bins. Zero hits where a change should land = the change is not in effect.
-4. `diff()` — report the changeset (adds/removes/version bumps + closure size). A large removed list or shrinking closure means investigate before calling it done.
-5. Apply: the change is verified — apply with `switch` when Zachary has
-   asked for it (confirm any switch he hasn't asked for), or hand off with
-   the changeset and point at `./rebuild.sh`. Home-manager-side outputs
+2. `nix build --dry-run .#nixosConfigurations.king.config.system.build.toplevel` — catches build-plan errors cheaply. Dry-run realizes nothing, so it never prints a closure diff.
+3. Full `nix build .#nixosConfigurations.king.config.system.build.toplevel` leaves the `~/nix-config/result` symlink (gitignored) — use it when you need to INSPECT what was generated: units live under `<toplevel>/systemd/` in this layout; `fd -H 'pattern' ~/nix-config/result` finds unit files, etc/ entries, bins. Zero hits where a change should land = the change is not in effect.
+4. `nvd diff /run/current-system result` — report the changeset (adds/removes/version bumps + closure size). A large removed list or shrinking closure means investigate before calling it done.
+5. Apply: hand off with the changeset and point at `./rebuild.sh` (human
+   entrypoint). Home-manager-side outputs
    (e.g. `~/.pi/agent/mcp.json`, skill symlinks) render only at activation
    — system-side builds never show them.
 6. Regret after activation: boot the previous generation, or `sudo
-   nixos-rebuild switch --flake ~/nix-config --rollback` (agent path:
-   nix-agent `generations rollback`, sudo-gated).
+   nixos-rebuild switch --flake ~/nix-config --rollback`.
 
 ## Sudo quirks
 
@@ -54,7 +51,7 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 - When a nix command seems to hang, don't wait it out or raise the timeout — re-run with a short timeout (~60 s) and inspect what it's planning: `nix build --print-out-paths .#<attr> 2>&1 | rg -v 'copying path'` shows the queued derivations and the fetch list ("these N paths will be fetched"). `nix derivation show <drv> | jq` proves whether the target drv itself is trivial. That split found `nix flake check` queueing a 67 GiB closure for a one-line check.
 - **`nix eval` takes exactly ONE positional attr path** — a second `.#...` attr fails with `error: unexpected argument`. Evaluate attrs one at a time, or bundle with `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in { a = f.nixosConfigurations.king.config.<attr>.<leaf1>; b = ...; }'`.
-- **Never `nix build` a bare .drv file**: `nix build /nix/store/<name>.drv` fails "don't know how to build these paths … there is no substituter that can build it". Build through a flake reference instead — or nix-agent `build()`, which realizes the whole closure; afterward `cat` the rendered outputs directly. To find a rendered config file: `nix eval --raw .#nixosConfigurations.king.config.systemd.services.<svc>.serviceConfig.ExecStart | grep -o '/nix/store/[^"]*<file-suffix>'`. The `--impure --expr` getFlake route around ExecStart hits string-context errors ("expected a list but found a string with context", `unsafeDiscardStringContext` failures) — the plain flake-attr eval + grep is the reliable form.
+- **Never `nix build` a bare .drv file**: `nix build /nix/store/<name>.drv` fails "don't know how to build these paths … there is no substituter that can build it". Build through a flake reference instead; afterward `cat` the rendered outputs directly. To find a rendered config file: `nix eval --raw .#nixosConfigurations.king.config.systemd.services.<svc>.serviceConfig.ExecStart | grep -o '/nix/store/[^"]*<file-suffix>'`. The `--impure --expr` getFlake route around ExecStart hits string-context errors ("expected a list but found a string with context", `unsafeDiscardStringContext` failures) — the plain flake-attr eval + grep is the reliable form.
 - `nix path-info <file.drv>` returns the drv path, not its outputs. Read the `Derive([("out","/nix/store/...` line at the top of the drv file to get the output path. To build one specific drv and get its rendered output: `nix-store --realise /nix/store/<name>.drv` prints the realized output path (observed Dec 2026: `nix build --no-link --print-out-paths <file.drv>` printed the .drv path itself instead of the output, and `nix derivation show` piped to jq came back null — `nix-store --realise` is the reliable form).
 - **`builtins.getFlake` forms differ** — the path form works and is the
   standard way in: `(builtins.getFlake "/home/zachary/nix-config").inputs.<name>…`

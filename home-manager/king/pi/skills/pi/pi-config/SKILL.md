@@ -101,9 +101,8 @@ need `./rebuild.sh`).
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
    (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
-7. **`./rebuild.sh` is the human entrypoint** — agents verify with nix-agent
-   `dry-activate` and may `switch` when Zachary asks (confirm switches he
-   hasn't asked for; NOPASSWD rules pinned to this flake, skill `nix-verify`).
+7. **`./rebuild.sh` is the human entrypoint** — agents verify rootless (skill
+   `nix-verify`).
    Git stage/commit/push IS authorized via the commit flow (skill
    `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
    out of commits.
@@ -246,8 +245,7 @@ need `./rebuild.sh`).
 
 ## Activation & verification
 
-1. Inert validation of the Nix side: nix-agent `check('dry-build')` (or the
-   eval smoke test).
+1. Inert validation of the Nix side: the eval smoke test.
 2. Skill / settings / mcp.json changes reach the live dir only after the
    human runs `./rebuild.sh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.

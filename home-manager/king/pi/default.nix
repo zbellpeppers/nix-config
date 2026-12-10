@@ -184,17 +184,6 @@
           description = "Query NixOS system configuration, services, and options";
           exposure = "deferred";
         };
-        "nix-agent" = {
-          # wrapper resolves `sudo` to the setuid /run/wrappers/bin copy (the
-          # store sudo is not setuid-capable) — required by the
-          # privilegedAutomation rules in hosts/king/ai/nix-agent.nix
-          command = pkgs.writeShellScript "nix-agent-mcp" ''
-            export PATH=/run/wrappers/bin:$PATH
-            exec /run/current-system/sw/bin/nix-agent "$@"
-          '';
-          description = "Operate on this NixOS/Home Manager config: build, diff, eval_config, locate_option, check, generations";
-          exposure = "deferred";
-        };
         "context7" = {
           command = lib.getExe pkgs.context7-mcp;
           description = "Fetch up-to-date documentation for libraries and frameworks";

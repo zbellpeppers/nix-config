@@ -48,14 +48,6 @@
     # reasoning as shed).
     ai-memory.url = "github:akitaonrails/ai-memory/main";
 
-    # nix-agent: MCP server for NixOS/HM operations (build, diff, eval_config,
-    # locate_option, check, generations) against this flake. Paired with
-    # mcp-nixos (discovery vs operation). Pinned to a release tag.
-    # No nixpkgs.follows — its dep fastmcp-slim is marked broken against
-    # current nixpkgs (mcp >= 2); upstream's own pin (mcp 1.27.1) builds.
-    # Low-trust install: no privilegedAutomation.
-    nix-agent.url = "github:JEFF7712/nix-agent/v0.15.0";
-
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";

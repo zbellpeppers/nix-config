@@ -2,8 +2,8 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     git # also in ~/.profile via home-manager programs.git; system copy gives
-        # /run/current-system/sw/bin/git for root-context tools (nix-agent's
-        # sudo'd nixos-rebuild evaluates the flake as root and needs git)
+        # /run/current-system/sw/bin/git for root-context tools (sudo'd
+        # nixos-rebuild evaluates the flake as root and needs git)
     yq # YAML/XML/TOML processing (jq-style)
     ripgrep
     zip

@@ -181,13 +181,8 @@ closure — eval smoke test after.
 
 ## Rebuilds
 
-- Agent verification (all rootless, nix-agent MCP): `check('dry-build')`,
-  `diff()`, `build()`, `eval_config` — inert, no activation
-  - `dry-activate`/`switch`/rollback run via sudo; privilegedAutomation
-    rules are restored (2026-12-09, ca74114) but only live after
-    `./rebuild.sh` — until then they fail. Policy: verify with
-    `dry-activate`, apply with `switch`, confirm unasked-for switches
-    (soul.md). Human entrypoint stays `./rebuild.sh`.
+- Agent verification (all rootless): eval smoke test + `nix build` +
+  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.sh`.
   - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
@@ -197,9 +192,6 @@ closure — eval smoke test after.
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
 - Human entrypoint: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
-  Agent-run activation is restored (see Rebuilds policy above): verify with
-  `dry-activate`, apply with `switch` only when Zachary asks — confirm any
-  switch he hasn't asked for.
 - Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
@@ -282,7 +274,9 @@ closure — eval smoke test after.
 
 ## Validation
 
-Validate config changes before calling them done: nix-agent `check('dry-build')` + `diff()` (skill `nix-verify`). `switch`/`dry-activate`/rollback are sudo-gated via the NOPASSWD rules (restored ca74114, live after activation): policy is verify with `dry-activate`, apply with `switch` when Zachary asked for the change, confirm any switch he hasn't asked for; `./rebuild.sh` stays the human entrypoint.
+Validate config changes before calling them done: eval smoke test +
+`nix build` + `nvd diff` (skill `nix-verify`); `./rebuild.sh` stays the
+human entrypoint.
 
 ## Large refactors (draft-first)
 
@@ -291,8 +285,7 @@ For repo-wide restructuring (flake inputs, host layout):
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-5. Verify rootless with nix-agent `check('dry-build')` + `diff()`; report the "would
-   change" list to the user (apply via `switch` only when Zachary asks;
-   confirm unasked-for switches).
+5. Verify rootless with the eval smoke test + `nix build`; report the
+   changeset to the user (apply via `./rebuild.sh`).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).

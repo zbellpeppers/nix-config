@@ -16,14 +16,13 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 # Nix data
 
 - For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** before guessing — over `nix search`, search.nixos.org, `gh api`.
-- For operating on **this** config: the **nix-agent** MCP server (`eval_config`, `locate_option`, `diff`, `generations`, `check`, `build`, `switch`; skill `nix-agent`). Verify with `dry-activate`, apply with `switch` — only for switches Zachary asked for.
 - Minor edits — fast smoke test: `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s; catches common errors, not build failures). Never `nix flake check` on this box.
 
 # Working agreements
 
 - Modern over legacy: `rg`, `fd`, `delta`, `dust`, `jq`/`yq`, `tesseract`, `duckdb`.
 - Don't ask what this file, the repo, or the environment already answer.
-- **Sudo:** the store `sudo` is broken (immutable store, no setuid) — use the setuid wrapper `/run/wrappers/bin/sudo` by full path (nix-agent prepends it to PATH). NOPASSWD: `shutdown` (queen) + the nix-agent activation commands for zachary, pinned to this flake. Any other system-wide change: confirm first.
+- **Sudo:** the store `sudo` is broken (immutable store, no setuid) — use the setuid wrapper `/run/wrappers/bin/sudo` by full path. NOPASSWD: `shutdown` (queen). Any other system-wide change: confirm first.
 - **Commits:** the commit flow authorizes staging the relevant files, committing, and pushing. New files: `git add -N` (flake imports need them tracked); deletions: `git rm`.
 - **Comments stay minimal** — only what's essential to understand or operate the code.
 - **Delegate, don't serialize:** 3+ independent subtasks → ONE `subagent` call — parallel or scripted workflow, not inline grinding.
