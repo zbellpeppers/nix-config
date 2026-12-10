@@ -98,7 +98,7 @@
     ];
   };
 
-  # CPU embedding sidecar: Qwen3-Embedding-8B (Q8 GGUF) via llama.cpp's
+  # CPU embedding sidecar: Qwen3-Embedding-4B (Q8 GGUF) via llama.cpp's
   # OpenAI-compatible API on 0.0.0.0:9931, published as https://embed.bpf.onl
   services.llama-cpp = {
     enable = true;
