@@ -28,6 +28,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 - **Delegate, don't serialize:** 3+ independent subtasks → ONE `subagent` call — parallel or scripted workflow, not inline grinding.
 - **Long-running commands → `bg_run`** (pi-background-tasks; `/bg`): builds, switches, test suites, watchers — never block on them inline; the completion notification wakes the session - don't poll.
 - **Long-term memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See the ai-memory skill for usage, rules, omissions.
+- **Begin each task with a cursory `memory_query`,** then search the available tools prudent to the query with `semantic_tool_search` (deferred MCP/codemode tools) — don't answer from context alone when a live tool or prior session holds the answer.
 
 ## Output style
 
