@@ -96,13 +96,24 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   no rule and falls back to password auth — "a password is required"
   there is correct behavior, not a broken rule. Diagnosis: setuid-bit
   error = the wrapper wasn't used; "a password is required" = rules not
-  live yet OR the arguments aren't the pinned ones.
+  live yet, the arguments aren't the pinned ones, OR the command was
+  invoked via a path that doesn't literally equal the pinned one.
+- **sudo 1.9.17 matches the command path LITERALLY — no symlink
+  canonicalization.** sudoers matching compares the path as invoked against
+  the pinned rule; it does NOT resolve `/run/current-system/sw/bin/...`
+  symlinks to the store path. Calling via the symlink path while the rule
+  pins the store path = no match = password prompt, even though `sudo -l`
+  shows the rule "live" (hit + fixed Dec 2026: `agent-rebuild.sh` now
+  `readlink -f`s the wrapper before sudo; the direct store-path invocation
+  was verified to pass sudo). `sudo -n -l <cmd>` returning rc=0 only means
+  SOME rule matched (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches
+  everything) — it does not prove NOPASSWD applies.
 - **Pin the executable path, not the derivation dir.**
   `writeShellScriptBin` interpolates to the drv *directory*; the sudoers
-  command must be `${drv}/bin/agent-rebuild-priv` — sudo matches the
-  resolved command path, so a dir-path rule never matches and sudo falls
-  back to password auth (hit Dec 2026: `dry-activate` asked for a
-  password while the rule looked live in `sudo -l`).
+  command must be `${drv}/bin/agent-rebuild-priv` — a dir-path rule never
+  matches and sudo falls back to password auth (hit Dec 2026:
+  `dry-activate` asked for a password while the rule looked live in
+  `sudo -l`).
 - In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even
   authorized sudo cannot escalate.
 - **Root evaluates the flake as root** — system `git`

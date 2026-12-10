@@ -8,9 +8,9 @@
 # resolved command path, so a dir-path rule never matches and sudo falls
 # back to password auth) — with exact arguments; the wrapper hardcodes the
 # flake, so no caller-injectable --flake can redirect what gets built or
-# activated. sudo canonicalizes the /run/current-system/sw/bin symlink
-# before matching, so the rules stay valid across rebuilds with identical
-# wrapper content.
+# activated. NOTE: sudo 1.9.17 does NOT canonicalize symlinks for command
+# matching — the rules pin the store path, so callers must invoke the
+# resolved path (agent-rebuild.sh does readlink -f on the wrapper first).
 #
 # Chicken-and-egg: the NOPASSWD rules only exist on the running system
 # after the first ./rebuild.sh (sudoers renders at activation).

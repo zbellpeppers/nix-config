@@ -18,7 +18,10 @@ set -u
 
 repo="/home/zachary/nix-config"
 sudo_bin="/run/wrappers/bin/sudo"
-priv="/run/current-system/sw/bin/agent-rebuild-priv"
+# sudo 1.9.17 matches the command path LITERALLY against sudoers — it does
+# not canonicalize the /run/current-system symlink chain. The rules pin the
+# store path, so resolve the wrapper before invoking sudo.
+priv="$(readlink -f /run/current-system/sw/bin/agent-rebuild-priv)"
 
 sub="${1:-}"
 case "$sub" in
