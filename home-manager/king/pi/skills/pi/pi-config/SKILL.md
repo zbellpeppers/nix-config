@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools'."
 ---
 
 # pi-config
@@ -125,6 +125,22 @@ is never loaded.
   plus `pi -e <path> --list-models` (below) and the eval smoke test.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
+- **ai-memory bridge tool exposure = first-turn token cost.** The generated
+  `ai-memory-pi.ts` is a thin MCP proxy: it registers whatever the server's
+  `tools/list` returns — ~29 tools ≈ 12–15k tokens before the user's first
+  word. To keep only a few direct, pass `AI_MEMORY_PI_DIRECT_TOOLS='[...]'
+  (JSON array) as a build-time env to the `install-hooks` runCommand
+  (current: `directTools` in `pi/default.nix`); the generator bakes
+  `exposure: "direct"/"deferred"` into the bridge, which then self-enables
+  `tool_search`. Verify by regenerating in a scratch HOME and grepping the
+  emitted bridge for `exposure`.
+- **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
+  `tool_search` matches them; the built-in search is **BM25-only** (no
+  embedding/reranker knob) and declares **only the matched tools** on the
+  next model call, sticky for the session. Semantic matching is done with a
+  custom loader extension (extensions.md "Dynamic Tool Loading"): register a
+  small always-active loader tool that embeds the query against the local
+  embedder and declares the winners.
 - **home.file `.source` on a runCommand `$out` links the *directory*.** A
   `runCommand` that `cp`s the file into `$out` yields a directory output;
   home-manager then symlinks that whole directory to the target path.
