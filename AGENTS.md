@@ -17,6 +17,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - For nixpkgs/NixOS packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`** before guessing — over `nix search`, search.nixos.org, `gh api`.
 - Minor edits — fast smoke test: `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` (~10–15 s; catches common errors, not build failures). Never `nix flake check` on this box.
+- Rebuilds/activation of this config: skill `nix-rebuild` (`agent-rebuild.sh` — build/dry-activate/test/rollback). `switch`/`boot` stay human via `./rebuild.sh`.
 
 # Working agreements
 

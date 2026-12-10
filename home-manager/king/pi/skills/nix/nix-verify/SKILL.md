@@ -21,6 +21,9 @@ Verify nix-config changes rootless; know what an agent can run and what gets han
 
 `./rebuild.sh <boot|switch|test>` (shed; runs as the user, sudo prompts):
 
+Agent-side rebuilds/activation go through skill `nix-rebuild`
+(`agent-rebuild.sh` — build/dry-activate/test/rollback, NOPASSWD wrapper).
+
 - `boot`/`switch`: on success `git add . && git commit` (message prompted) + push; then `nvd diff` old generation → new.
 - On failure: restores `/etc/nixos` from a pre-rebuild backup.
 - `test`: **this host has no VM — `test` does a FULL SWITCH on the live system but creates NO boot entry.** Deliberate user action only.

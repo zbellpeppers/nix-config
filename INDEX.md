@@ -9,6 +9,7 @@ section notes.
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
+- `agent-rebuild.sh` — agent rebuild entrypoint (shed): build (rootless, nvd vs result) / dry-activate (preview) / test (live apply) / rollback, all flock-serialized; sudo-path subcommands go through the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`; switch/boot stay human via `rebuild.sh`. Skill: `nix-rebuild`.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
@@ -18,6 +19,7 @@ section notes.
 
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
+- `ai/agent-rebuild.nix` — privileged rebuild wrapper: `agent-rebuild-priv` writeShellScript (flake path hardcoded, subcommand allow-list dry-activate/test/rollback) exposed via systemPackages + NOPASSWD sudoers rules pinned to its store path with exact arguments (sudo canonicalizes the sw/bin symlink before matching); rules live only after activation.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
 - `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input tracks upstream `main`): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), LAN bind 0.0.0.0 behind root-bearer auth (agenix `ai_memory_env`; firewall scopes 49374 to 192.168.5.0/24) + login-gated web UI, radiance qwen LLM consolidation (incl. dream pass) + llama.cpp qwen3-embedding sidecar; pi reaches it via the generated hooks + routing skills (`install-hooks --agent pi` built in `king/pi/default.nix`, bumps regenerate, no re-vendoring; authenticates with user-scoped aim_ key `ai_memory_pi_key` out-of-store-symlinked to `~/.local/share/ai-memory/auth-token` — root bearer stays sealed in `ai_memory_env`, no user-readable copy), repo scope pinned by root `.ai-memory.toml`.
 - `ai/radiance/` — local vLLM "radiance" fleet: `radiance.yaml` (live single-model fleet config, bind-mounted into the `radiance` container since 2026-12-07), `rad_fleet.yaml` (legacy multi-model file, no longer mounted), `templates/` (jinja chat templates), `docs/` (build/convert notes, reference yaml).

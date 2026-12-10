@@ -7,6 +7,7 @@
 {
   imports = [
     ./agent_packages.nix
+    ./agent-rebuild.nix
     ./ai-memory.nix
   ];
   # Necessary for game access permissions
