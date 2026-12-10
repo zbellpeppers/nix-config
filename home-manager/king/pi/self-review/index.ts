@@ -156,9 +156,9 @@ export default function (pi: ExtensionAPI) {
 STEP 1 — GATE (bounded: at most 2 tool calls for the assessment itself,
 no transcript reads, no file edits yet). Skim your own context for what
 this window produced: corrections, friction, discoveries, and any files
-added/moved/renamed/deleted under hosts/, home-manager/, modules/,
-overlays/, or desktop-envs/. Then run at most one or two memory_query
-calls over the salient phrases of anything durable you found.
+added/moved/renamed/deleted anywhere in the config. Then run at most one
+two memory_query calls over the salient phrases of anything durable you
+found.
 
 STEP 2 — ROUTE on what the assessment found:
 • Nothing durable, or everything already captured in memory or the
@@ -221,10 +221,10 @@ You are a self-review agent for this pi installation.
    review — note overlaps in your report instead (consolidation is a separate
    pass).
 5. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo
-   map. If this window added, removed, moved, or renamed files under hosts/,
-   home-manager/, modules/, overlays/, or desktop-envs/ — or your step-4
-   changes alter the map — update only the affected entries, keeping the
-   one-line-per-entry format. If nothing structural changed, leave it alone.
+   map. If this window added, removed, moved, or renamed ANY FILES in the
+   config — or your step-4 changes alter the map — update only the affected
+   entries, keeping the one-line-per-entry format. If nothing structural
+   changed, leave it alone.
 6. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
    commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
 7. Budget and report: keep the review tight — aim for at most ~25 tool calls;
