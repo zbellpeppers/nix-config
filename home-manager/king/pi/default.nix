@@ -82,12 +82,10 @@
       packages = [
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
-        "npm:pi-smart-compact"
+        "npm:pi-voluntary-compaction"
         "npm:pi-break"
-        "npm:pi-hang-guard"
         "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
-        "npm:pi-markdown-preview"
       ];
       extensions = [
         # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
@@ -109,12 +107,10 @@
         "${pkgs.callPackage modules.pi-subagents { }}/lib/node_modules/pi-subagents"
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        "pi-smart-compact"
+        "pi-voluntary-compaction"
         "pi-break"
-        "pi-hang-guard"
         "pi-rtk-optimizer"
         "pi-attachments"
-        "pi-markdown-preview"
       ];
     };
   };
