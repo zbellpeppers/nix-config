@@ -43,6 +43,7 @@ Personal flake monorepo at `~/nix-config`.
   file paths); for GitHub-hosted inputs, reading the raw file (searxng
   `web_url_read` on raw.githubusercontent.com) works too.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
+- **Branch-ref inputs resolve against the eval-cache, not live GitHub** (this box: nix 2.35, `eval-cache = true`). `nix flake lock --update-input <name>` re-locks a subtree against the cached branch→rev mapping — observed (hermes revival, Dec 2026): after pruning the subtree from the lock and re-resolving fresh, `nixos-unstable` still returned the October rev while GitHub reported Dec 6. Consequence: an unpinned dep subtree whose cached revs are last-known-good builds byte-identically here (toplevel drvPath matches the pinned variant — the pins look redundant), but a fresh clone or cache expiry resolves to *today's* upstream, where the build can break. To test what fresh resolution really gives, compare against `git ls-remote <url>`; prune+re-add only proves the cache serves. State that residual risk whenever recommending unpinned inputs.
 
 ## Reviving archived/removed config
 
@@ -83,13 +84,25 @@ at build time from a flake-input CLI (e.g. ai-memory `install-hooks --agent
 <name>`), verify before rewiring that (a) the locked input's store path is
 the binary the running service uses (`nix eval` the input's outPath vs
 `ps aux`), and (b) the generator's current output still matches what the
-module expects — run it and diff its file list against the module's
-`cp`/imports. Upstream CLIs change output between versions; the module then
+module expects — run the locked generator binary in a scratch HOME (e.g.
+`HOME=/tmp/drift ai-memory setup --yes --agent <name> --no-service`) and
+diff its generated file list against the module's `cp`/imports. The tokenless
+scratch dir logs an expected 401 "Unauthorized" from the memory self-check
+while generation completes normally — not drift (proven on the hermes
+revival, Dec 2026: ai-memory 3.7.4 still emits all 6 hermes skills).
+Upstream CLIs change output between versions; the module then
 fails at *build* time, not eval (proven on the openclaw revival, Dec 2026).
 
 Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
 surrounding lines often moved since.
+
+Pitfall: the archived module may declare secrets/symlinks the **current tree
+has since taken ownership of** — reviving both declarations collides (hermes
+revival, Dec 2026: the archived `ai-memory.nix` declared the singular
+ai-memory `auth-token` symlink that `pi/default.nix` now owns; hermes kept
+only the plural `auth-tokens/default` decl + a cross-reference comment — one
+declaration site, both agents share the key).
 
 **Undoing a revival** (user changed their mind) — three traps learned the
 hard way:

@@ -180,6 +180,10 @@ is never loaded.
 
 ## pi-background-tasks (durable bg jobs)
 
+- **`isAgent` is a required boolean on `bg_run`** — omit it and the call
+  is rejected (`bg_run requires isAgent boolean`); `false` for
+  scripts/builds/tests/servers/ordinary commands, `true` only for LLM/agent
+  tasks.
 - **Survival matrix**: a `surviveReload:true` job (`bg_run` with
   `isAgent:false`, or `/bg --survive-reload`) keeps its exact PID/output
   across a real **same-process `/reload`** only. Default jobs (no flag)
@@ -209,6 +213,14 @@ is never loaded.
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
   concatenate/assemble with a script, instead of one huge `write`.
+- **`edit` exact-match retries on long blocks**: re-read the region fresh
+  first — an earlier read in a long session may not match what's on disk now
+  (observed: a flake.nix read earlier in-session contained lines no longer
+  present). If bytes still mismatch (long comment blocks, non-ASCII
+  encoding drift), stop retrying and switch to line-based scripted
+  replacement (`sed -i '<start>,<end>d'` / python), then verify with
+  `nix-instantiate --parse` — an off-by-one range silently leaves a dangling
+  line.
 - **Per-model `maxTokens` defaults to 16384** (`models` entries in
   `pi/default.nix` need it explicitly; `contextWindow` alone doesn't raise it).
   A subagent/delegate whose reply exceeds it dies with max-output truncation —
