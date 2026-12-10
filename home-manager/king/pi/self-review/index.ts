@@ -6,7 +6,11 @@ import os from "node:os";
 // Self-review nudge: at the end of a run, if enough turns have passed
 // since the LAST self-review for this session AND the new window shows
 // learning signals (user corrections or repeated tool failures), inject a
-// continuation asking the agent to spawn a review subagent. The subagent
+// continuation that FIRST asks the parent to gate the review itself: a
+// bounded self-assessment (memory check against ai-memory, hard tool-call
+// cap, no transcript reads) decides whether a self-review subagent would
+// actually gain something substantive. The parent may ignore the nudge.
+// Only when the gate passes does it spawn the review subagent, which
 // reads only the transcript since the last review and patches/creates
 // skills in the nix-config repo (the only writable location —
 // ~/.pi/agent/skills is a read-only nix-store symlink farm).
@@ -146,7 +150,23 @@ export default function (pi: ExtensionAPI) {
       const firstLine = windowStart + 1; // 1-based file line of the window start
 
       const nudge = `Self-review nudge (periodic).
-Spawn ONE subagent with agent 'delegate' (the lightweight builtin that inherits the parent model; there is no 'default' agent) and label "session self-review", with the exact task below, then tell the user in one line that it was dispatched and stop — do not do the review yourself.
+
+STEP 1 — GATE (bounded: at most 2 tool calls total, no transcript reads,
+no file edits). Decide whether a self-review subagent would gain anything
+substantive from this window. Skim your own context for the window's
+corrections, friction, and discoveries, then run at most one or two
+memory_query calls over their salient phrases. The gate PASSES only if
+something durable AND not already captured in memory or the skills came
+out of this window. If the window was routine, everything durable is
+already recorded, or you cannot identify a concrete candidate: IGNORE
+this nudge — reply with one line ("self-review: nothing new") and stop.
+Do not spawn anything, do not elaborate.
+
+STEP 2 — only if the gate passed: Spawn ONE subagent with agent
+'delegate' (the lightweight builtin that inherits the parent model; there
+is no 'default' agent) and label "session self-review", with the exact
+task below, then tell the user in one line that it was dispatched and
+stop — do not do the review yourself.
 
 --- REVIEWER TASK ---
 You are a self-review agent for this pi installation.
