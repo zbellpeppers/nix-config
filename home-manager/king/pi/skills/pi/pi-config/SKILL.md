@@ -125,7 +125,9 @@ need `./rebuild.xsh`).
 - **Verifying TS extensions**: `node --check` fails on `.ts` (`import
   type` syntax) — don't use it. Test behavior with a throwaway node
   harness that imports the extension file directly (node ≥24 strips
-  types) and feeds it a mocked ExtensionAPI + synthetic branch events;
+  types — but the scratch copy must keep the `.ts` extension; an `.mjs`
+  copy is parsed as plain JS and dies on `import type`) and feeds it a
+  mocked ExtensionAPI + synthetic branch events;
   plus `pi -e <path> --list-models` (below) and the eval smoke test. The nix
   build does **not** type-check in-repo extensions (no tsconfig anywhere under
   `pi/`) — a demo run is the real load test; for static checking use
@@ -242,7 +244,25 @@ need `./rebuild.xsh`).
   answers meta-questions ("do you have a tool for X?") from the catalog at zero
   cost — force routing with a per-message injector, and test with task-phrased
   queries ("look up what my live config says about earlyoom"), not
-  tool-presence questions.
+  tool-presence questions. **Validating the routing**: aim at a *fully
+  deferred* server (`mcp-nixos`) — servers whose main tools are `direct`
+  never exercise discovery (`searxng`'s `web_search`/`web_url_read`/
+  `reverse_image_search` are direct; only `search_suggestions`/`instance_info`
+  are codemode). The decisive observable is the `<auto-recall>` block:
+  auto-recall scores each turn against inactive `mcp__*` tools and at ≥
+  `ACTIVATE_MIN` (0.45, `PI_AR_ACTIVATE_MIN`) silently `setActiveTools()` —
+  the agent calls the tool directly with **no loader call** — below which it
+  injects `[call semantic_tool_search to activate]` (the loader band). Same
+  embedder as the loader, so the band is score-dependent (raise
+  `PI_AR_ACTIVATE_MIN` to isolate the loader). Verify from the session jsonl
+  (tool calls keyed `"name":"<tool>"`): grep `semantic_tool_search` /
+  `tool_search` / `mcp__<server>__*` plus the `[activated]` / `[call
+  semantic_tool_search to activate]` markers — `tool_search` must be zero.
+  (pi's `mcp_servers` prompt section would carry stale "load with
+  `tool_search`" wording, but it only lists servers absent from the codemode
+  section; with codemode active that section lists every indirect namespace,
+  so `mcp_servers` renders empty and is dropped — the stale wording never
+  reaches the model.)
 - **home.file `.source` on a runCommand `$out` links the *directory*.** A
   `runCommand` that `cp`s the file into `$out` yields a directory output;
   home-manager then symlinks that whole directory to the target path.
