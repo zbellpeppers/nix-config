@@ -55,11 +55,12 @@
     # Defer heavy/episodic built-ins behind the tool_search bridge (first use
     # costs one tool_search round-trip). An explicit list REPLACES the
     # upstream default wholesale (docs/hermes-yaml-reference.yml
-    # tools.tool_search.defer) — defaults kept verbatim, browser_exec added.
+    # tools.tool_search.defer) — defaults kept verbatim, browser_exec +
+    # skill_manage added.
     tools.tool_search.defer = [
       "computer_use" "session_search" "image_generate"
       "todo_list" "process_manage" "cronjob_manage" "browser_vault"
-      "text_to_speech" "manage_connections" "browser_exec"
+      "text_to_speech" "manage_connections" "browser_exec" "skill_manage"
       # Desktop GUI surface (desktop_ui, project and catalog toolsets)
       "drive_preview" "gui_tour" "desktop_preview" "annotate_preview"
       "manage_catalog" "show_tip" "desktop_project" "close_terminal"
