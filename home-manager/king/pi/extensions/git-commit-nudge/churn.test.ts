@@ -1,6 +1,6 @@
 // Regression test for the churn filter fix (root-level .pi/ porcelain lines
 // used to dodge the (^|/) anchor because of the "XY " status prefix).
-// Run: node --test home-manager/king/pi/git-commit-nudge/
+// Run: node --test home-manager/king/pi/extensions/git-commit-nudge/
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHURN, pathOf } from "./index.ts";

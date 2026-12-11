@@ -17,9 +17,9 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
-| `pi/soul/` | In-repo soul extension: `index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
-| `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
-| `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
+| `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
+| `pi/extensions/self-review/index.ts` | In-repo extension (self-review nudge) |
+| `pi/extensions/git-commit-nudge/index.ts` | In-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
 
 Live side (`~/.pi/agent/`):
@@ -47,7 +47,7 @@ In the agent dir (`~/.pi/agent/`) and the project tree (cwd + ancestors):
 | `skills/**/SKILL.md` | skills (name+description indexed, body on demand) |
 | `prompts/*.md` | prompt templates exposed as `/name` slash commands |
 
-`soul.md` is **not** native — the `pi/soul/` extension injects it; there is no
+`soul.md` is **not** native — the `pi/extensions/soul/` extension injects it; there is no
 `~/.pi/agent/soul.md` link anymore. `README.md`
 is never loaded.
 
@@ -76,9 +76,7 @@ need `./rebuild.xsh`).
    `enabled`) passes the build and only surfaces as a runtime warning;
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
-4. **Local (in-repo) extension**: add its file path to `extensions = [...]`,
-   e.g. `"${./self-review/index.ts}"`. Live path: TS edits take effect on the
-   next pi start, no rebuild needed.
+4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: TS edits take effect on the next pi start, no rebuild needed.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
    `pi/default.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).
