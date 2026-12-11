@@ -1,6 +1,6 @@
 ---
 name: nix-config
-description: "Use when editing nix-config: layout, rebuilds, secrets."
+description: "Use when editing the nix-config flake: flake.nix inputs, host registry, adding a host, flake refactor, 'flake check', 'nixpkgs.follows', lock update, reviving archived/removed config, retiring/archiving modules. Trigger signals: 'add a host', 'flake inputs', 'restructure flake', 'eval check', 'revive my deleted config', 'from git history', 'archive/', 'archive this module', 'retire module', 'move to archive'"
 ---
 
 # nix-config repo workflow
@@ -10,8 +10,6 @@ description: "Use when editing nix-config: layout, rebuilds, secrets."
 Any time you edit, debug, or validate anything under `~/nix-config` — the repo layout, rebuilds, secrets, shell conventions.
 
 Personal flake monorepo at `~/nix-config`.
-
-> Provenance: adapted 2026-12-08 from the pi copy (`home-manager/king/pi/skills/nix/nix-config/SKILL.md`, archived then — pi retired 2026-12-08, revived 2026-12-09). Capability-dependent claims (sudo paths, skill references) verified against the live Hermes session; pi-tree skills are not installed in hermes (pi discovers its own catalog from `~/.agents/skills`).
 
 **Nix:** this box runs **Nix** as its Nix implementation. Every `nix`/`nix-*` command on this system resolves to Nix (`nix eval`, `nix build`, `nix hash path`, `nix-prefetch-url`…). `nixos-rebuild` (nixos-rebuild-ng) is unchanged.
 
@@ -23,17 +21,31 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.sh` — human activation entrypoint
+- `rebuild.xsh` — human activation entrypoint
 
 ## Eval smoke test & follows
 
-- Fast eval smoke test for minor edits (~10–15 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-verify` step 0.
+- Fast eval smoke test for minor edits (~9 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-rebuild`.
 - After every `flake.nix` edit, syntax-check with `nix-instantiate --parse flake.nix` before evaluating. Pitfall learned the hard way: `//` on its own line after a closing `}` parses as the attrset merge operator, not a comment — keep explanatory comments inside the record.
 - In flake `outputs`, `nixpkgs` is the flake **input**, not an instantiated pkgs — use `nixpkgs.legacyPackages.<system>` for `runCommand`/`mkDerivation`. Also: `runCommandNoCC` no longer exists in current nixpkgs (use `runCommand`).
 - **This flake has no `packages` output.** Self-maintained packages under `modules/` are wired via `pkgs.callPackage` inside home-manager, not exposed as flake attrs — `nix build .#packages.x86_64-linux.<name>` fails. Build one standalone against the flake's own pinned nixpkgs:
   `nix build --impure --no-link --print-build-logs --expr 'let flake = builtins.getFlake (toString ./.); pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux; in pkgs.callPackage ./modules/<name>/<file>.nix { }'`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
-- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval.
+- **Python derivations can't take `buildPythonPackage` directly**: a plain
+  `pkgs.callPackage` only auto-injects top-level `pkgs` attrs, and
+  `buildPythonPackage`/`setuptools` live in `python3Packages` — declaring them
+  as function args fails with `callPackageWith: Function called without
+  required argument "buildPythonPackage"`. Declare
+  `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
+  setuptools;` (repo pattern: `modules/xontrib-engine-autosuggest/default.nix`,
+  modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
+- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
+  **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
+  (`refs/tags/vX.Y.Z`) and the peeled commit (`refs/tags/vX.Y.Z^{}`);
+  nix pins a tag input to the **peeled commit** (observed: hermes-agent
+  v1.0.2 → `750c82d8`, the `^{}` rev, not tag object `1b2bfa83`) — that is
+  correct resolution, not eval-cache staleness; verify tag pins against the
+  `^{}` line.
 - **Inspecting a pinned flake input's source**: HM program options (e.g.
   `programs.zed-editor`) are NOT visible under
   `nixosConfigurations.king.options` — they live in the home-manager input's
@@ -44,31 +56,33 @@ Personal flake monorepo at `~/nix-config`.
   `builtins.readFile` directly on `f.outputs.<attr>` fails (outputs aren't
   file paths); for GitHub-hosted inputs, reading the raw file (searxng
   `web_url_read` on raw.githubusercontent.com) works too.
-- **Inspecting a home-manager option value**: HM user options live at
-  `nixosConfigurations.king.config.home-manager.users.<name>.<option-path>` — `users.<name>`
-  IS the user's HM config directly; there is no nested `.config` attr (that path evals as
-  "does not provide attribute"). Extract a pure-data subtree with
-  `nix eval --raw '.#<path>' --apply 'x: builtins.toJSON x'`: plain `--json` fails on
-  function-bearing subtrees ("cannot convert a function to JSON"), and `--apply` without
-  `--raw` prints the JSON backslash-escaped.
 - **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
+- **Branch-ref inputs resolve against the eval-cache, not live GitHub** (this box: nix 2.35, `eval-cache = true`). `nix flake lock --update-input <name>` re-locks a subtree against the cached branch→rev mapping — observed (Dec 2026): after pruning the subtree from the lock and re-resolving fresh, `nixos-unstable` still returned the October rev while GitHub reported Dec 6. Consequence: an unpinned dep subtree whose cached revs are last-known-good builds byte-identically here (toplevel drvPath matches the pinned variant — the pins look redundant), but a fresh clone or cache expiry resolves to *today's* upstream, where the build can break. To test what fresh resolution really gives, compare against `git ls-remote <url>`; prune+re-add only proves the cache serves. State that residual risk whenever recommending unpinned inputs.
 
 ## Reviving archived/removed config
 
 This repo's pattern for retiring config is **move to `archive/`, not
-`rm`** (current examples: exiled-exchange, scalpel; hermes was archived and later
-revived — commit 668e45a). Revival procedure:
+`rm`** (e.g. scalpel → `archive/scalpel`). Revival procedure:
 
 1. Find the retiring commit: `git log --all --oneline --diff-filter=D
 -- '*<name>*'` catches deletions, but a move-to-archive shows as a
    *rename* — use `git log --all --oneline -- '*<name>*'` (no filter)
    and `git show <c> --stat=250` (wide stat shows `{old => new}` paths).
    Check `ls archive/` first — the config may still be there intact.
+   A later revival may **re-add the file fresh** instead of renaming it
+   back — `git log --follow` then shows only the pre-deletion history and
+   contradicts the working tree; settle current state first with
+   `git ls-files <path>` + `ls` (modules/rtk, Dec 2026). If the config was
+   `rm`'d rather than archived (Dec 2026), restore
+   the tree from the commit *before* removal:
+   `git checkout <removal-commit>^ -- <paths>` (restores and stages the
+   files), then rewire per step 3. Removals are often **staged across
+   several commits** (openclaw, Dec 2026: main config in `0f3ab9df`,
+   secret+skill purge in `4c4e88a4`) — map every removed path across ALL
+   removal commits (`git show <c> --stat` each) and restore each path
+   from its OWN `<removal-commit>^`, not one rev.
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
    the flake's git-snapshot imports then see the files tracked.
-   Truly-deleted variant (no archive copy; e.g. rtk, Dec 2026):
-   `git checkout <retiring-commit>^ -- <path>` restores the file from
-   before the deletion and stages it — then re-wire as below.
 3. Re-wire every removal point, reading the retiring commit's diff for
    the exact lines (`git show <c> -- flake.nix hosts/ ...`): flake input
    in `flake.nix`, HM import (`home-manager/<host>/default.nix`), and in
@@ -83,9 +97,80 @@ revived — commit 668e45a). Revival procedure:
    path (`rg -n 'archive/<name>'`) — comments/docs still point at
    `archive/` until fixed.
 
+**Drift pre-check (build-time generators)**: if the config generates files
+at build time from a flake-input CLI (e.g. ai-memory `install-hooks --agent
+<name>`), verify before rewiring that (a) the locked input's store path is
+the binary the running service uses (`nix eval` the input's outPath vs
+`ps aux`) — a package attr's outPath may be a **directory** (ai-memory's
+default package: the CLI is `<outPath>/bin/ai-memory`); `ls` the evaluated
+outPath before running it — executing it directly fails `Is a directory`
+(rc 126; observed Dec 2026) — and (b) the generator's current output still
+matches what the module expects — run the locked generator binary in a
+scratch HOME (e.g. `HOME=/tmp/agents/<name>-drift ai-memory setup --yes
+--agent <name> --no-service`) and diff its generated file list against the
+module's `cp`/imports. The tokenless
+scratch dir logs an expected 401 "Unauthorized" from the memory self-check
+while generation completes normally — not drift (proven Dec 2026: the
+locked ai-memory 3.7.4 still emitted all skills the module expected).
+Upstream CLIs change output between versions; the module then
+fails at *build* time, not eval (proven Dec 2026).
+
 Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
 surrounding lines often moved since.
+
+Pitfall: a purge can leave **orphaned fragments** — openclaw's `0f3ab9df`
+removed the :18789 firewall rule but left its comment, so the current file
+looked half-wired. Don't trust any single commit's diff or the current file
+alone for wiring state: reconstruct each piece from the commit that
+introduced it (`git show 99caa900 -- hosts/king/network/default.nix` for
+the rule) and restore comment and rule together.
+
+Pitfall: things purged **after** the removal commit stay purged — a revival
+restores the subject config, not independently-removed dependencies
+(openclaw's revived MCP fleet referenced nix-agent, purged system-wide
+later in `b65d962e`; user correction: "Nix-agent should stay removed").
+For every module/binary the revived config references, check it still
+exists in the current tree (`git log --oneline -- <dep-path>`); drop dead
+entries and delete any purged tool's files from the revived bundle (its
+skill dir). Snapshot bundles carry stale operational instructions —
+scrub what points at removed tools, report the rest as known drift, and
+don't half-modernize a snapshot.
+
+Pitfall: a restored `.age` may be sealed to a **rotated host key** (host
+keys rotate; a purge-era secret predates the current one — the openclaw
+token was one rotation behind: still decryptable via the identity key,
+but repo convention rekeys on rotation). Detect by comparing recipient
+stanzas (public info) against a known-current `.age`: the armored body is
+ONE continuous base64 stream — no in-file blank line between header and
+payload — so base64-decode the whole body first; the decoded stream's
+first `->` line is the stanza header, whose real layout is
+`-> ssh-ed25519 <field3> <field4>`: field3 is CONSTANT across every file
+sealed to the same recipient set, field4 is a per-file random value —
+neither field is a public-key blob, so `ssh-keygen -lf` cannot fingerprint
+them (an older recipe — take field 2, base64-decode, `ssh-keygen -lf` —
+fails with decode errors on every file; observed Dec 2026). Detection that
+works: field3 identical across the restored file and all current `.age`
+files ⇒ same recipient set ⇒ no rotation, no rekey; differing ⇒ rotated ⇒
+rekey below. Then prove decryptability with the identity-key roundtrip
+(print byte counts only) and tie the identity key to the declared repo
+key: `ssh-keygen -lf ~/.ssh/id_ed25519.pub` fingerprint must equal the
+fingerprint of the `secrets/secrets.nix` pubkey string. Fix, plaintext
+never touching
+disk: stdin-pipe `age -d -i ~/.ssh/id_ed25519 old.age | age --armor -r
+<current recipients> -o /tmp/…/new.age` (the passphrase-free identity key
+still decrypts across the rotation; current recipients come from
+`secrets/secrets.nix`'s key set / another current `.age`). Verify with a
+roundtrip: `sha256sum` of both decryptions, print MATCH/DIFFER only.
+Always `--armor` — plain `age -o` writes binary while the repo convention
+is armored PEM. Then move into place and `git add`.
+
+Pitfall: the archived module may declare secrets/symlinks the **current tree
+has since taken ownership of** — reviving both declarations collides (Dec
+2026 revival: the archived `ai-memory.nix` declared the singular
+ai-memory `auth-token` symlink that `pi/ai-memory/default.nix` now owns; the archived
+module kept only the plural `auth-tokens/default` decl + a cross-reference
+comment — one declaration site, both agents share the key).
 
 **Undoing a revival** (user changed their mind) — three traps learned the
 hard way:
@@ -103,36 +188,70 @@ hard way:
 
 ## Retiring config to archive/
 
-Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
+Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshade (Dec 2026):
 
-1. `git mv modules/<name> archive/<name>` — history preserved as a rename.
-   (The pi stack retired 2026-12-08 as one umbrella: `archive/pi/` with
-   mirrored subpaths — `home-manager/king/{pi,pi-web}` + `modules/*` — plus a
-   README.md revival map; `git add -f` the README since `archive/` is
-   gitignored. Revived 2026-12-09 via the same map; only
-   `modules/tokenjuice` remains archived.)
+1. `git mv modules/<name> archive/<name>` — history preserved as a rename
+   (system modules live under `archive/system/`, e.g. dropshade). Move the
+   module's pi skill too (e.g. to `archive/<name>/pi-skill/`), and any
+   desktop-envs/DE config slice with it — nest it under the archive dir and
+   unwire the DE's `home.nix` (dropshade's COSMIC config went to
+   `archive/system/dropshade/cosmic-config/`).
 2. Unwire every reference — find them with
    `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
    entry, `callPackage` lines in the host file (e.g.
    `hosts/king/gaming/default.nix`), the `modules/update.py` MODULES dict +
    docstring, README/INDEX lines, and examples in other skills.
-3. Eval smoke test, then commit. **`archive/` is gitignored** — a plain
-   `git add archive/` fails ("paths are ignored"); the `git mv` renames are
-   already staged, so just `git add` the *modified* files (use `-f` only for
-   genuinely new files under `archive/`).
-4. Hermes skills (`~/.hermes/skills/`) are manual copies — delete the
-   Hermes copy when archiving. (The old pi `~/.agents/skills/*` symlink
-   mechanism retired with pi on 2026-12-08; HM removes any leftover
-   symlinks on the next switch.)
+3. Eval smoke test, then commit. **`archive/` is gitignored** — `git add`
+   on ANY path under it exits 1 ("paths are ignored") *even for a tracked,
+   modified file*, yet still stages that file's change (git 2.56, observed
+   Dec 2026): the exit-1 kills `&&` chains while the index is already
+   updated, so a "failed" add can silently land in the next commit. Use
+   `git add -f` for archive/ paths (`git mv` renames stage fine without
+   it); after any exit-1 add, run `git status` before retrying. `git add -f`
+   on a *directory* also stages generated artifacts git would otherwise
+   ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
+   paths before committing.
+4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
+   next `./rebuild.xsh` (the skills module `readDir`s the tree) — it disappears
+   on its own; don't hand-fix the live dir.
+5. After activation, confirm removal: `command -v <name>` is empty and HM
+   deleted the stale `~/.config/<name>` store symlinks (dropshade verified
+   Dec 2026 — no manual cleanup needed).
+
+## Purging archived config (user says "remove it all")
+
+Escalation when the user later asks for a full purge of an archived module
+— secrets, comments, home-dir user data (proven Dec 2026):
+
+1. Back up first even for an explicit "all of it": `tar czf
+   /tmp/pi-scratch/<name>-purge-backup.tar.gz` of the home-dir data
+   (`~/.<name>`, `~/.config/<Name>`, `~/.local/state/<name>`). /tmp is
+   scratch space (disk-cleanup wipes it) — insurance, not storage.
+2. Stop leftovers before deleting: a dead app can leave its systemd user
+   slice loaded with no processes (`systemctl --user list-units --all |
+   rg -i <name>` → `systemctl --user stop <slice>`). `rm -rf` may refuse
+   read-only files some agent data dirs ship — `chmod -R u+rwX <dir>` and
+   retry.
+3. Repo: `git rm -r archive/<name>` (gitignore doesn't block `git rm` on
+   tracked files). Remove the secret end-to-end: `secrets/<name>.age` +
+   its entry in `secrets/secrets.nix` + the declaration in
+   `hosts/<host>/secrets/default.nix`. Dropping a `.age` changes the
+closure — eval smoke test after.
+4. Scrub prose, not just code: comments in surviving modules, README/INDEX
+   lines, and *examples inside other skills* — rewrite the example around
+   a surviving name rather than deleting the point (rewrite the retired
+   name's example around a surviving one).
+   Keep factual rationale that outlives the name
+   (a firewall comment naming the retired agent survives as "her agent
+   harnesses").
+5. Eval smoke test + commit. Repo removal lands on the live system only
+   at the next `./rebuild.xsh`.
 
 ## Rebuilds
 
-- Agent entrypoint: nix-agent MCP — rootless verification only (`build`, `diff`,
-  `check lint/dry-build`, `eval_config`, `locate_option`). `dry-activate`/`switch` are
-  policy-allowed but runtime-blocked from agent sessions (hermes gateway self-sandboxes
-  into a user namespace, uid 0 unmapped — sudo can never escalate). Activation is human
-  (`./rebuild.sh`). boot/test stay human. Details: skill `nix-verify`.
-- `plasma-update.sh` (shed; alias `upplasma`) regenerates
+- Agent verification (all rootless): eval smoke test + `nix build` +
+  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.xsh`.
+  - `plasma-update.xsh` (xonsh; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
   the dump yields an empty skeleton and a big phantom diff. Pre-existing
@@ -140,53 +259,39 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   is re-selected. When a ported/regeneration script produces suspicious output,
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
-- Human activation: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot)
-  — **the activation path** (test/boot + the commit/push flow); agents verify rootless
-  via nix-agent (activation is human-only — hermes runtime userns blocks agent-side sudo;
-  skill `nix-verify`). On success it prompts for a commit
-  message, then runs `git add . && git commit && git push` — check `git status` before
-  recommending it: unrelated churn (exclusion list below) rides along in that commit; commit
-  or stash it first.
-- Commits: the commit flow authorizes the agent to stage the relevant
+- Human entrypoint: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
-  machine-generated churn (`desktop-envs/cosmic/cosmic-ctl-back/cosmic-settings.json`).
-  Commit-flow skills live in pi's catalog (revived 2026-12-09), not installed
-  in hermes: `home-manager/king/pi/skills/pi/generate-git-commit` and
-  `home-manager/king/pi/skills/nix/git-signing-hang` (kill+report on a
-  GPG-pinentry hang; never `--no-gpg-sign`).
+  machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
+  lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). See skills
+  `generate-git-commit`. On a GPG-pinentry/signing hang: kill+report, never
+  `--no-gpg-sign` (diagnosis: ai-memory page `procedures/git-signing-hang.md`).
 
 ## Conventions
 
 - **Config placement**: new host settings go in the matching `hosts/king/<area>/`
   directory — hardware-specific daemons (fwupd, lact) in `hardware/`, nix hygiene
   (gc, auto-optimise-store, nix CLI tools like nom) in `nix/`, general daemons
-  (earlyoom, opensnitch) in `services/`. Kernel history: the CachyOS kernel flake
-  was removed 2026-12-07 — king runs mainline `linuxPackages_latest` (design doc
-  `docs/designs/2026-12-07-remove-cachyos-kernel-flake-design.md`); sched-ext/scx
-  scheduling is not used on king (user confirmation, 2026-12-08), so don't propose
-  scheduler-tuning changes. system76-scheduler remains dropped.
+  (earlyoom, opensnitch) in `services/`. system76-scheduler was dropped —
+  CachyOS kernel ships its own scheduler tuning (scx-bpfland/sched-ext was
+  tried and removed: king's CachyOS zen4 build does NOT expose
+  `/sys/kernel/sched_ext` despite `CONFIG_SCHED_CLASS_EXT=y`, dmesg silent;
+  if a sched-ext kernel ever lands, use the nixpkgs option
+  `services.scx-loader` with `config.default_sched`, not a hand-rolled unit).
   Before wiring a batch
   of new settings, present a placement plan (target file per change) for
   sign-off — the user wants the tree organized and may relocate items.
-- **hermes-agent config**: declarative `services.hermes-agent.settings` +
-  managed config-file merge, plugins (`extraPlugins`/`extraPackages`/
-  allow-list) and HERMES_HOME files — all moved to skill `hermes-config`
-  (`home-manager/king/hermes/skills/hermes-config/SKILL.md`), Dec 2026.
-- **hermes skills**: repo-managed skills (`skills.external_dirs`, read-only),
-  the `skills.write_approval` gate, and the self-improvement review's skill
-  rules — all moved to skill `hermes-skills`
-  (`home-manager/king/hermes/skills/hermes-skills/SKILL.md`), Dec 2026.
 - **Hand-written systemd units — check for an official NixOS option first**
   (user correction: asked to verify a module option existed before
   re-rolling a hand-written unit; `services.scx-loader` did). Query options
-  via the nixos MCP tools (`mcp__nixos__*`; skill `mcp-nixos`) or the
-  option manual before writing a custom `systemd.services.*` entry.
+  via skill `mcp-nixos` (`type=options`) or the option manual before writing
+  a custom `systemd.services.*` entry.
 - **Hand-written systemd units**: unit directives live under `serviceConfig`
   (`ConditionPathExists`, `Restart`, …) — there is no top-level
   `conditionPathExists` option; the eval error just says "Did you mean
   …confinement/conflicts/unitConfig". Kernel-feature services should gate on
-  the sysfs path they need (`ConditionPathExists=/sys/...`) so they skip
-  cleanly on kernels lacking the feature instead of flapping. **A dry-build cannot catch
+  the sysfs path (`ConditionPathExists=/sys/kernel/sched_ext`) so they skip
+  cleanly on old generations instead of flapping. **A dry-build cannot catch
   a wrong `ExecStart` binary name** — verify the binary exists in the package
   (`nix eval` the store path + `ls bin/`, or grep the built package) and
   confirm with `systemctl is-active <unit>` after activation.
@@ -199,6 +304,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   `preStart`/`postRun` referencing `…-backupPrepareCommand`-style store paths, those are
   wrapped scripts that don't exist on disk until built — eval the option value itself
   (e.g. `services.restic.backups.<host>.backupPrepareCommand`) to inspect the content.
+- **HM user services — enablement lives in `Install.WantedBy`**: home-manager's `systemd.user.services.*` code reads `Install.WantedBy` from the unit attribute set and creates the `default.target.wants` symlink at activation (home-manager `modules/systemd.nix`). Upstream modules that render units often emit **no `[Install]` section**, so a `WantedBy=` override in the unit text's `[Unit]` section is dead code (systemd ignores it there; `systemctl --user enable` fails — no Install section). Wrong wiring shows as `inactive (dead)` + `preset: ignored` after a clean switch (Dec 2026). Set `Install.WantedBy = [ "default.target" ]` in the HM unit attrs.
 - **Don't verify systemd behavior by running it from an agent session**: `systemd-run`
   transient units fail with polkit "Access denied … interactive authentication", and
   `/bin/false` doesn't exist (immutable store; `command -v false` returns the shell
@@ -211,7 +317,7 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **shed** is the unified shell — both users' login shells (`getent passwd zachary`/`queen` → `pkgs.shed`) and all repo scripting (`#!/usr/bin/env shed`); xonsh is fully removed, and don't introduce fish either. **shed** (`github:km-clay/shed`, a POSIX shell with modal editor, SQLite history): flake input (nixpkgs pinned — see follows section) + overlay + NixOS/HM modules, user config in `home-manager/common/configs/shed/default.nix`. shed pitfall: `defer` + piped command substitutions panics or silently corrupts in 0.49.1 — use `trap ... EXIT` (pi skill `shell-scripting` at `home-manager/king/pi/skills/code/shell-scripting`, pitfall 20).
+- Shell: **unified under xonsh** (shed fully removed 2026-12: flake input, overlay, system/HM modules, and both users' login shells — now `pkgs.bash`). Archived reference: skill `shed-old-shell-scripting`; retired HM config under `archive/shed/`. Don't introduce fish. Interactive xonsh: `programs.xonsh` in `hosts/king/programs/default.nix` + `home-manager/common/configs/xonsh/` + `modules/xonsh-prewarmed/` wrappers.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
@@ -230,13 +336,15 @@ Mirror of the revive procedure, proven on exiled-exchange + scalpel (Dec 2026):
   `git check-ignore secrets/<name>.age` is empty first. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
 - **Secret masking is nondeterministic and hits generation too** (`TOKEN=*** got rewritten to `TOKEN=*** same `)` syntax error; a moment later the identical construction in a probe survived). Don't fight it with a live secret: **offer the user a copy-pasteable snippet to run in their own shell** (users often volunteer — accepting is the clean division of labor), and wire up all token-independent config (declarations, service/firewall/symlink edits reference only secret *names*) in parallel, then validate once the `.age` files exist. Path-literal `.age` references fail eval/parse until the files exist — `nix-instantiate --parse` each edited file as an early syntax check, deferring files that reference the missing secrets.
 - **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
-- The store `sudo` binary is broken (the immutable store can't permit setuid); use the setuid wrapper `/run/wrappers/bin/sudo`. **Agent sessions cannot sudo at all** — the hermes gateway self-sandboxes into a user namespace (uid_map `1000 1000 1`, uid 0 unmapped); nix-agent's NOPASSWD rules + the NoNewPrivileges override exist but are unreachable from agent sessions. Activation is human from foot terminal (init ns, sudo works). Fall back to rootless builds and hand activation to the user (skill `nix-verify`).
+- The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.
-- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (shed, opnsense-mcp-server, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-verify skill has details). Both tools are *path* searches, not content.
+- **Searching `/nix/store`:** for store paths by name, use **fd** (`fd -H 'pattern' /nix/store`) — sub-second to ~9s wall, always current. For the inverse — which package provides a file path (`nix-locate 'bin/foo'`) — use **nix-locate**: its DB is **prebuilt via the `nix-index-database` flake input** (weekly upstream; NixOS module wired in `hosts/default.nix`, overriding `programs.nix-index.package`), so it works out of the box. Two caveats: (1) the prebuilt DB indexes **nixpkgs packages only** — self-maintained/overlay packages (pi-web, …) have store paths it doesn't know; use `fd` for those. (2) Refresh with `nix flake update nix-index-database` when you want fresher coverage. **Don't** try to build the DB locally with `nix-index` — it's broken on this box (nix-rebuild skill has details). Both tools are *path* searches, not content.
 
 ## Validation
 
-Validate config changes starting with the eval smoke test, then rootless nix-agent tools: `check(level='dry-build')` + `build` + `diff` (package-level nvd view). `dry-activate`/`switch` are runtime-blocked from agent sessions (hermes userns). **Activation is human**: `./rebuild.sh` from foot terminal. `test`/`boot` stay human. Decision table: skill `nix-verify`.
+Validate config changes before calling them done: eval smoke test +
+`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.xsh` stays the
+human entrypoint.
 
 ## Large refactors (draft-first)
 
@@ -245,6 +353,7 @@ For repo-wide restructuring (flake inputs, host layout):
 2. `git add -N draft/...` then `nix-instantiate --parse <file>` for a syntax check on each draft (untracked files are invisible to flake eval otherwise).
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
-5. Verify with the eval smoke test + rootless nix-agent (`check(level='dry-build')`, `build` for artifact inspection, `diff`); report results to the user — activation is human (`./rebuild.sh`), apply only once the user signs off.
+5. Verify rootless with the eval smoke test + `nix build`; report the
+   changeset to the user (apply via `./rebuild.xsh`).
 
-Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes.
+Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).
