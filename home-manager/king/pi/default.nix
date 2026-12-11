@@ -73,7 +73,7 @@
 
       # Off due to the usage of Voluntary Compaction
       compaction = {
-        enabled = false;
+        enabled = true;
         reserveTokens = 24576;
       };
 
@@ -91,14 +91,14 @@
         "npm:pi-background-tasks"
         "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
-        "npm:pi-voluntary-compaction"
+        "npm:pi-smart-compact"
       ];
       extensions = (import ./extensions { inherit pkgs modules; }) ++ [
         "rpiv-ask-user-question"
         "pi-background-tasks"
         "pi-rtk-optimizer"
         "pi-attachments"
-        "pi-voluntary-compaction"
+        "pi-smart-compact"
       ];
     };
   };
