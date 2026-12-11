@@ -4,6 +4,6 @@
 { pkgs }:
 ps: with pkgs; [
   xonsh.xontribs.xontrib-vox
-  xonsh.xontribs.xontrib-fish-completer
+  xonsh.xontribs.xontrib-jedi
   xonsh.xontribs.xonsh-direnv
 ]
