@@ -1,6 +1,6 @@
 ---
 name: generate-git-commit
-description: "Use when asked for a git commit message, when the git-commit nudge fires, or for a one-line summary of current repo changes. Trigger signals: 'commit message', 'write a commit msg', 'summarize the changes', 'what should I commit', 'commit nudge'."
+description: "Use when asked for a git commit message, when the git-commit nudge fires, or for a one-line summary of current repo changes. Trigger signals: 'commit message', 'write a commit msg', 'summarize the changes', 'what should I commit', 'commit nudge', 'split one file into two commits', 'mixed hunk', 'two intents one file'."
 ---
 
 # generate-git-commit
@@ -89,3 +89,19 @@ and push. Activation (`./rebuild.xsh`) stays human-only — never run it.
   = your part staged, theirs still in the worktree) and
   `git diff --cached --stat` before committing; leave their hunks untouched
   and mention them in the report.
+- **Two intents sharing ONE file with a MERGED hunk** — when git collapses
+  both intents' changes into a single `@@` hunk (other hunks are cleanly
+  separable, but this one mixes them, joined only by context lines), the
+  patch-surgery above can't split it without recomputing line numbers.
+  Verified fallback — **temp-isolation** (Dec 2026: `xonsh-scripting/SKILL.md`
+  carried a self-review benchmark patch + three rewire wiring lines in one
+  mixed hunk; split into `086cfe88` + `7469eea8`):
+  1. Back up the FINAL desired state: `cp <file> <scratch>/final &&
+     sha256sum <scratch>/final`.
+  2. Temporarily revert the SMALLER intent's edits in place (exact inverse
+     edits, restoring those lines to their HEAD state).
+  3. Verify `git diff <file>` now shows only the other intent; `git add
+     <file>` alone; confirm `git diff --cached --name-only`; commit intent A.
+  4. `cp <scratch>/final <file>` back; verify the sha256 matches the backup.
+  5. Stage intent B's files (including the restored file), check the staged
+     list, commit. Clean the scratch dir after.
