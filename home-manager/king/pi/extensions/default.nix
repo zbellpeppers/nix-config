@@ -1,7 +1,8 @@
-# Nix-wired extensions: in-repo dirs + the self-maintained pi-subagents
-# package. The npm-named ones stay in pi/default.nix's settings.extensions
-# (they need no path here).
-{ pkgs, modules }:
+# Nix-wired extensions: in-repo dirs. The npm-named ones stay in
+# pi/default.nix's settings.extensions (they need no path here).
+# pi-subagents was removed 2026-12-11 (self-review went inline; archived
+# at archive/pi-subagents).
+{ }:
 [
   # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
   # dir is interpolated so soul.md lands beside index.ts in the store
@@ -18,8 +19,4 @@
   "${./auto-recall}/index.ts"
   # in-repo: closes stale ai-memory pi sessions on new-session start
   "${./ai-memory-reaper}/index.ts"
-  # self-maintained nix package (modules/pi-subagents) with the king
-  # defer-wake-while-busy delivery fix; replaces the npm:pi-subagents
-  # package so the patch survives reinstalls/updates
-  "${pkgs.callPackage modules.pi-subagents { }}/lib/node_modules/pi-subagents"
 ]

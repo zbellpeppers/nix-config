@@ -43,7 +43,7 @@
                 max = null;
               };
               contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
-              # Default 16384 truncated long subagent reviews; the fleet now
+              # Default 16384 truncated long reviews; the fleet now
               # carries two full sessions, so a large output cap is safe.
               maxTokens = 327680;
             }
@@ -100,7 +100,7 @@
         "npm:pi-attachments"
         "npm:pi-smart-compact"
       ];
-      extensions = (import ./extensions { inherit pkgs modules; }) ++ [
+      extensions = (import ./extensions { }) ++ [
         "rpiv-ask-user-question"
         "pi-background-tasks"
         "pi-rtk-optimizer"

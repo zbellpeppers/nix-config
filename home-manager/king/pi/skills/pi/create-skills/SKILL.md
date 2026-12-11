@@ -98,8 +98,7 @@ Rules:
   services/endpoints, check the unit is running) before calling anything
   dead.
 - **Bundled skills can't be pruned individually**: skills shipped inside an
-  npm extension (e.g. `council-mode` in pi-subagents) only go away with
-  the whole package.
+  npm extension only go away with the whole package.
 - **Moving a skill directory** (e.g. into a new category): `git mv` keeps
   history as a rename; routing is unaffected because skill names come from
   frontmatter, not paths — only the `<location>` changes after the rebuild.
@@ -107,8 +106,8 @@ Rules:
   then (1) fold any content still worth keeping into a surviving skill and
   **move the deleted skill's trigger phrases into that skill's
   `description`** — routing dies with the skill if the triggers don't move
-  (e.g. `pi-agent-roster`'s "Unknown agent: default" pitfall → `pi-config`
-  roster section); (2) sweep references with `rg -ln '<skill-name>'` across
+  (e.g. `pi-agent-roster`'s pitfalls → `pi-config`
+  `description`); (2) sweep references with `rg -ln '<skill-name>'` across
   the repo, **including other skills' prose** — retired skills are often
   cited as examples (create-skills once cited `pi-agent-roster` as its
   rename-eval name) and must be repointed. Skills are store symlinks

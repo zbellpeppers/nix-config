@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -31,9 +31,9 @@ Live side (`~/.pi/agent/`):
 | `settings.json`, `mcp.json` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
 | `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
-| `npm/` | pi package installs (the `packages = [...]` npm entries land here; nix-loaded extensions like pi-subagents leave stale remnants) |
+| `npm/` | pi package installs (the `packages = [...]` npm entries land here; extensions moved from npm to nix-loading leave stale remnants here) |
 | `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here). npm extensions may keep **user-owned config** here as plain files (verified: pi-rtk-optimizer → `extensions/pi-rtk-optimizer/config.json`; found via `CONFIG_PATH` in its source) — unlike `settings.json`/`mcp.json` these are NOT store symlinks, so in-place edits are safe and survive rebuilds; it's runtime state, not nix-managed. To find any extension's config location, grep its installed source for `CONFIG_PATH`/config-store |
-| `memories/`, `missions/`, `pi-plan-mode/`, `pi-subagents/`, `pi-web-run/` | extension runtime data (live) |
+| `memories/`, `missions/`, `pi-plan-mode/`, `pi-web-run/` | extension runtime data (live) |
 | `auth.json`, `models.json`, `models-store.json`, `self-review-watermarks.json`, `web-push.json`, `pi-web-session-*.json`, `mcp.log` | pi runtime state (live) |
 
 ## Native Markdown files (what pi loads on its own)
@@ -309,8 +309,9 @@ need `./rebuild.xsh`).
   wake; user-launched `/bg` tasks are notification-only (no model wake).
 - `PI_BG_FEATURES=process,attested` is set in the pi-web unit environment
   (`home-manager/king/pi-web/default.nix`). `process` is mandatory; other
-  lanes are `delegate,fusion,attribution` — trim lanes you don't want
-  competing with pi-subagents.
+  lanes are `delegate,fusion,attribution` — `delegate`/`fusion` are pi-core's
+  native subagent lanes, kept trimmed to avoid duplicating the removed
+  pi-subagents extension (2026-12-11).
 - Authoritative detail: the extension's own README at
   `~/.pi/agent/npm/node_modules/pi-background-tasks/README.md`.
 
@@ -352,9 +353,9 @@ need `./rebuild.xsh`).
   `export VAR=` is redaction, not quoting.
 - **Per-model `maxTokens` defaults to 16384** (`models` entries in
   `pi/default.nix` need it explicitly; `contextWindow` alone doesn't raise it).
-  A subagent/delegate whose reply exceeds it dies with max-output truncation —
-  a delegate that "died before making any changes" with no other error is a
-  truncation victim; raise `maxTokens` on the model (the qwen entry sets
+  A reply that exceeds it dies with max-output truncation — an agent that
+  "died before making any changes" with no other error is a truncation
+  victim; raise `maxTokens` on the model (the qwen entry sets
   262144 since the fleet carries two full sessions) and/or instruct the agent
   to keep messages short.
 - **The session JSONL records the real per-turn API `usage`** (`input`,
@@ -389,41 +390,6 @@ need `./rebuild.xsh`).
   extension name merely appearing in the transcript is not evidence it
   loaded or fired. pi-break's `/break` SIGKILLs the in-flight call
   (exit 137, "Broken by /break"); the turn continues.
-
-## pi-subagents agent roster (this box)
-
-Builtins ship with the self-maintained nix package (`modules/pi-subagents`,
-loaded from `<store>/lib/node_modules/pi-subagents/agents/` via
-`pkgs.callPackage` in `pi/default.nix` — NOT the stale
-`~/.pi/agent/npm/node_modules/pi-subagents` remnant):
-`delegate` (generic, inherits parent model — the default choice),
-`reviewer` (diffs/plans), `worker` (implementation), `researcher`
-(web briefs), `oracle` (decision-consistency), `scout` (codebase recon),
-`evidence-auditor` (independent evidence review of research claims),
-plus external-CLI agents (`claude-code`, `codex-exec`, `cursor-agent` +
-`-writer` variants — need their own auth; avoid unless asked). There is
-**no `default` agent** — `agent: "default"` fails with `Unknown agent:
-default` and the error lists the valid names; read that list instead of
-guessing. New builtins appear after a pi-subagents package bump (update
-`modules/pi-subagents` via `modules/update.py`).
-
-### Watching a live subagent run
-
-Async runs mirror everything under
-`/tmp/pi-subagents-uid-1000/async-subagent-runs/<runId>/`:
-`events.jsonl` (every event), `output-<n>.log` (human-readable tail),
-`status.json`, `mission.json`. `events.jsonl` carries wrapper events
-**plus the child's own Pi events**, so both tool calls and thinking are
-watchable live (user ask, Dec 2026 — raw JSON is not human-friendly):
-
-- Tool calls as they happen:
-  `tail -f -n 0 <runDir>/events.jsonl | jq -r 'select(.type=="tool_execution_start") | "\(.toolName): \((.args.command // .args.path // (.args|tostring)) | tostring | gsub("\n";" ") | .[0:110])"'`
-- Child thinking + visible replies (same file):
-  `tail -f -n 0 <runDir>/events.jsonl | jq -r 'select(.type=="message_end" and .message.role=="assistant") | .message.content[]? | if .type=="thinking" then "🧠 " + (.thinking // .text) elif .type=="text" then "💬 " + .text else empty end'`
-
-Note the field names: tool args live under `.args` (not `.arguments`);
-`message_end` nests the child message under `.message`. Full artifact
-layout: pi-subagents `docs/observability.md` (in the nix package).
 
 ### Configured MCP servers
 
