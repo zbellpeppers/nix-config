@@ -34,7 +34,8 @@
       nix-direnv.enable = true;
     };
 
-    # unified shell — host policy lives here, not in the registry
+    # shell policy lives here, not in the registry — formerly unified
+    # under shed, transitioning to unified under xonsh
     shed.enable = true;
 
     xonsh = {
