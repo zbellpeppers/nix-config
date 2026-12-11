@@ -86,7 +86,7 @@ section notes.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
 - `pi-subagents/default.nix` — pi delegation extension (npm pi-subagents 0.90.0, prebuilt bundle) + the king defer-wake-while-busy delivery fix (patch script fails loudly if upstream reshapes the bundle).
-- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.21.0; tarball ships prebuilt .next, npm build skipped); callPackage'd directly by `king/pi-web` (not in the modules registry).
+- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
 - `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs; in `hosts/king/ai/default.nix` systemPackages. Consumed by pi via the `pi-rtk-optimizer` extension (`home-manager/king/pi/default.nix`).
 - `update.py` — shared update helper for module packages.
 - `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
