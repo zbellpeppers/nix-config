@@ -5,6 +5,7 @@ import re
 xontrib load vox
 xontrib load jedi
 xontrib load direnv
+xontrib load engine_autosuggest
 
 def get_os_id():
 	with open('/etc/os-release') as file:
