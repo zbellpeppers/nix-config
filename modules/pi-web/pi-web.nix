@@ -29,12 +29,19 @@ buildNpmPackage (finalAttrs: {
   # tarball ships no lockfile — vendor one generated against this package.json.
   # It also lacks scripts/ but package.json carries lifecycle scripts npm would
   # run; nothing needs them (postinstall = macOS chmod workaround) — drop.
+  # Upstream pins every @earendil-works/* dep exactly (1.9.0); rewrite to the
+  # version the vendored lock carries so `npm ci` stays in sync.
   postPatch = ''
     cp ${./package-lock.json} package-lock.json
 
     ${lib.getExe' nodejs "node"} --eval '
       const pkg = require("./package.json");
       delete pkg.scripts;
+      for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
+        for (const [name, range] of Object.entries(pkg[section] ?? {})) {
+          if (name.startsWith("@earendil-works/") && range === "1.9.0") pkg[section][name] = "1.9.1";
+        }
+      }
       require("fs").writeFileSync("package.json", JSON.stringify(pkg, null, 2));
     '
   '';
@@ -67,7 +74,7 @@ buildNpmPackage (finalAttrs: {
     '
   '';
 
-  npmDepsHash = "sha256-L4ZntN2S5pFpj0Fuu+aZCjW7zduTkBdnHRma+G08lBU=";
+  npmDepsHash = "sha256-cFzA7DThUiEz32gqvhc6u/LE3a6z38i6lKKgXloOgns=";
 
   meta = {
     description = "Web UI for the pi coding agent";
