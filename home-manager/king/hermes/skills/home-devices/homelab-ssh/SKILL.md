@@ -16,7 +16,9 @@ Known hosts (as of 2026-12, pre-XCP-ng migration):
 | `opnsense` | 192.168.5.1 | Router; user `zachary` |
 | `pve-host` | 192.168.5.10 | Proxmox host; user `root` |
 | `pve-main` | 192.168.5.11 | Debian 13 Docker VM (19 stacks); user `zachary` |
+| `pve-haos` | 192.168.5.13 | VM on pve; user `zachary` (role not verified here) |
 | (NAS) | 192.168.5.15 | NFS server: `192.168.5.15:/mnt/main_8tb_redundant/nfs` |
+| `queen` | 192.168.5.40 | Second PC; user `sarah` — not a homelab box, but the alias exists |
 
 Host aliases live in `~/.ssh/config` — use the alias, not the IP.
 

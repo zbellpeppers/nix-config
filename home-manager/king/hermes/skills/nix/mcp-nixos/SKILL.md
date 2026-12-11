@@ -6,7 +6,7 @@ version: "1"
 metadata:
   hermes:
     tags: [nix, nixpkgs, mcp, search]
-    related_skills: [nix-config, nix-verify]
+    related_skills: [nix-config, nix-rebuild]
 ---
 
 # mcp-nixos
@@ -89,6 +89,20 @@ are normalized automatically. nix.dev `info` query may be a bare docname
 - Ambiguous pnames: `info` matches the exact attribute path first, then pname;
   the canonical attribute wins (firefox → 161.0, not firefox-esr).
 - Errors are clean and trustworthy: `Error (NOT_FOUND): Package 'X' not found`.
+- **Never conclude "not in nixpkgs" from `nix search nixpkgs <term>`** — it
+  does loose substring matching and buries the real package (searching
+  "oil" surfaced soil/boilr/autosubst2 while missing `oils-for-unix`).
+  Confirm absence with `info` (exact attribute match), not search output.
+- **A failed attribute lookup ≠ absence, and ≠ "not installed".**
+  `nix eval nixpkgs#<name>.version` erroring (or `info` NOT_FOUND on the
+  bare name) doesn't prove the software is unpackaged — binaries often
+  ship as `<name>-bin` / `<name>-wrapped` / versioned attributes (query
+  "mojo": no such attribute, but `mojo-bin` 1.2.0 is the real package).
+  Try `<name>-bin` and `search` before concluding. Also check the local
+  machine first — `command -v <exe>` and `ls /run/current-system/sw/bin/`
+  — the user may already have it installed; a wrong "mojo not in nixpkgs /
+  needs a special toolchain" premise (it was `mojo-bin`, already on PATH)
+  produced a whole wrong analysis.
 - Channels as of 2026-12: 25.11, 26.05, 26.11, beta, unstable; `stable` = 26.11.
 
 ## When not to use

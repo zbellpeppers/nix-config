@@ -259,7 +259,7 @@ toolbar icon, a non-matching rule silently falls back to Direct).
   way the old uv-tool install did (a `~/.local` cleanup emptied `uv tool list` and took the binary
   with it in Dec 2026, which reads exactly like "MCP server down"). If the
   opnsense MCP tools disappear, check the entry in
-  `home-manager/king/hermes/mcp.nix` and whether `./rebuild.sh` has run since —
+  `home-manager/king/hermes/mcp.nix` and whether `./rebuild.xsh` has run since —
   not `uv tool list`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
