@@ -79,5 +79,5 @@ aliases.update({
 	"nrba":"{HOME}/nix-config/rebuild.xsh dry-activate".format(HOME=$HOME),
 	"nrbr":"{HOME}/nix-config/rebuild.xsh dry-run".format(HOME=$HOME),
 	"upflake":"cd {HOME}/nix-config && nix flake update".format(HOME=$HOME),
-	"upplasma":"{HOME}/nix-config/plasma-update.sh".format(HOME=$HOME)
+	"upplasma":"{HOME}/nix-config/plasma-update.xsh".format(HOME=$HOME)
 })

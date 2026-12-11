@@ -85,7 +85,7 @@
       nrba = "/home/zachary/nix-config/rebuild.xsh dry-activate";
       nrbr = "/home/zachary/nix-config/rebuild.xsh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
-      upplasma = "/home/zachary/nix-config/plasma-update.sh";
+      upplasma = "/home/zachary/nix-config/plasma-update.xsh";
     };
 
     ## Functions

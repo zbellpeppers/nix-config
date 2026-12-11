@@ -176,4 +176,4 @@ del aliases['banana']
 
 - Upstream docs (authoritative for syntax/semantics): https://xon.sh — `docs/subprocess.rst`, `docs/error_handling.rst`, `docs/tutorial.rst`, `docs/macros.rst` (also reachable via context7 `/xonsh/xonsh`).
 - king wiring: `modules/xonsh-xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh-prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
-- Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — still authoritative for legacy `*.sh` repo scripts (e.g. `plasma-update.sh`) until they are ported.
+- Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — all repo `*.sh` scripts have been ported to xonsh; the archived skill covers shed syntax only if legacy material resurfaces.

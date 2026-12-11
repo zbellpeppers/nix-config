@@ -11,7 +11,7 @@ section notes.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `agent-rebuild.xsh` — agent rebuild entrypoint (xonsh): build (rootless, nvd vs result) / dry-activate (preview) / test (live apply) / rollback, all flock-serialized; sudo-path subcommands go through the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`; switch/boot stay human via `rebuild.xsh`. Skill: `nix-rebuild`.
 - `rebuild.xsh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
-- `plasma-update.sh` — plasma-manager input update helper.
+- `plasma-update.xsh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key).
 

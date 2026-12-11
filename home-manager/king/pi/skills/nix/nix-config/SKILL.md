@@ -183,7 +183,7 @@ closure — eval smoke test after.
 
 - Agent verification (all rootless): eval smoke test + `nix build` +
   `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.xsh`.
-  - `plasma-update.sh` (shed; alias `upplasma`) regenerates
+  - `plasma-update.xsh` (xonsh; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
   the dump yields an empty skeleton and a big phantom diff. Pre-existing
