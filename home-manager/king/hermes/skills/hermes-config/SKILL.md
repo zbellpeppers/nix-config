@@ -58,13 +58,28 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   documents e.g. per-model `agent.reasoning_overrides`). Settings whose keys
   contain dots (`reasoning_overrides` entries) have no `hermes config set`
   CLI support — the declarative block is the only path.
+- Effort display ≠ effort wiring: the desktop composer's effort picker reads
+  the GLOBAL `agent.reasoning_effort` for its label; when it is unset the
+  picker shows the route default (custom route = medium) even though
+  `agent.reasoning_overrides.<model>` already pins actual requests higher.
+  Declare the global too when you want the UI to agree with the wire.
+- Thinking-block display is NOT a config.yaml key: the desktop "Collapse
+  thinking" toggle (Settings → Appearance) persists as
+  `hermes.desktop.reasoning.collapsedByDefault` in `~/.hermes/ui-preferences.json`
+  — runtime UI state, no declarative lever. CLI/TUI equivalents:
+  `display.show_reasoning` (default true) and `display.reasoning_full`
+  (default false = recap collapses to 10 lines).
 - Verify merge behavior without activating: run the store's
   `hermes-config-merge` script (built alongside the generation) over a temp
   copy of the live `~/.hermes/config.yaml` + the built `hermes-config.yaml`
   JSON — usage `hermes-config-merge <nix.json> <config.yaml>`, rewrites the
-  config in place (deep_merge(existing, nix), YAML 1.1). Find that built JSON
-  by content — `rg -l '<new-key>' /nix/store/*-hermes-config.yaml` — every
-  store path carries an epoch mtime, so `ls -t` finds stale files.
+  config in place (deep_merge(existing, nix), YAML 1.1). Find the
+  generation's exact built JSON deterministically:
+  `nix-store --query --requisites <new toplevel .drv> | rg hermes-config`
+  yields the `hermes-config.yaml.drv`; `nix-store --realise` it (the realised
+  output path differs from the .drv basename). Content-grep over
+  `/nix/store/*-hermes-config.yaml` finds stale files — every store path
+  carries an epoch mtime, so `ls -t` misleads.
 
 ## Plugins
 
