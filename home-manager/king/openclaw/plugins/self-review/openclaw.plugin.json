@@ -1,8 +1,12 @@
 {
   "id": "self-review",
   "name": "Session Self-Review",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Watermark-gated post-turn self-review: forks the finished turn into a hidden reviewer run that patches/creates skills in the nix-config repo (never commits), the OpenClaw counterpart of pi's self-review extension.",
+  "activation": {
+    "onStartup": true,
+    "onCapabilities": ["hook"]
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,

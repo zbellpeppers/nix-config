@@ -22,7 +22,10 @@
     "${aiMemoryOpenclawPlugin}"
     # Vendored upstream plugin (rtk repo openclaw/ @ v1.3.0, matching
     # modules/rtk); the gateway needs rtk on its runtime PATH too
-    # (../default.nix runtimePackages).
+    # (../default.nix runtimePackages). The manifest declares
+    # activation.onStartup — the 12.x activation planner no longer
+    # startup-loads plugins that omit it (that is why the bare vendored
+    # copy silently never loaded).
     "${./rtk-rewrite}"
     # Repo plugin ported from pi's self-review extension: watermark-gated
     # agent_end fires a forked reviewer run (read/ls/exec) that edits skills
