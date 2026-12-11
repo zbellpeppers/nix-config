@@ -64,9 +64,10 @@ the repo. After a repo skill goes live, delete any duplicate
 The post-turn self-improvement review inherits this repo's SOUL.md and may
 save or update skills. Its rules:
 - Load this skill and follow it before touching any skill.
-- Repo-managed skills are read-only — never patch in place; an improvement is
-  a repo edit (above), which the fork can't make directly — surface it for the
-  user instead.
+- Repo-managed skills are read-only at runtime — never patch the installed
+  copy; an improvement is a repo edit (above). The active self-review fork
+  makes those repo edits directly, within its granted scope (skill
+  `hermes-plugin`).
 - Anything it creates via `skill_manage` is approval-gated (`write_approval`)
   — staged for `/skills`, never applied silently.
 - Generated `ai-memory-*` skills are build artifacts — don't edit them.

@@ -1,6 +1,6 @@
 ---
 name: hermes-plugin
-description: "Use when developing or editing hermes plugin code in nix-config: hooks, capability grants, inject_message routing, fork tool whitelists — and the session_key kwarg redaction pitfall."
+description: "Use when developing or editing hermes plugin code in nix-config: hooks, capability grants, inject_message routing, fork tool whitelists, live verification & trigger testing — and the session_key kwarg redaction pitfall."
 ---
 
 # hermes plugin development
@@ -55,3 +55,39 @@ self-review (`plugins/self-review/`); the gateway-side API is
   as one-shot context (e.g. the `pre_llm_call` channel), never as persisted
   user turns — user turns get recorded as ai-memory observations and replayed
   by session recovery, which compounds plugin control text into memory.
+
+## Live verification & trigger testing
+
+- **What the gateway actually loaded**: activation symlinks each extraPlugins
+  derivation as `~/.hermes/plugins/nix-managed-<pname>`; `ls -la
+  ~/.hermes/plugins/` shows the exact store path + version per plugin.
+  Plugins load at gateway startup — after a rebuild the gateway must be
+  restarted before new code runs (`hermes plugins list` reads disk state:
+  what the next startup loads, not necessarily what the running process
+  holds).
+- **Post-rebuild sanity checks** on the installed copy: grep for the
+  change's behavior markers; `grep -c '\*\*\*' __init__.py` = 0 (redaction
+  pitfall above); `py_compile` from a writable copy (`cp` to `/tmp/agents/`
+  — the store is read-only, `__pycache__` writes fail there).
+- **Self-review gate mechanics** (reference plugin): first fire needs ≥ 8
+  assistant turns + ≥ 2 user messages + a learning signal (a `CORRECTION`
+  regex hit in a user message, ≥ 3 failed tool calls in the window, or the
+  ≥ 40-turn bypass); later fires need ≥ 15 assistant turns past the
+  watermark. State lives in `$HERMES_HOME/self-review-watermarks.json`
+  (v2: watermarks/failures/turn_counts), loaded only at registration —
+  editing it under a running gateway does nothing. The nudge phase
+  (pending → nudged) is in-memory only: a restart drops a queued nudge, and
+  the scope marker is consumed only while the phase exists (2 h TTL from
+  delivery).
+- **Observation points** (`agent.log`, logger `hermes_plugins.self_review`):
+  `nudge queued sid=` → `context delivered via pre_llm_call sid=` →
+  `parent skipped the review` | `self-review fork sid=… scope=… outcome=…
+  report=…` | `completion ping sent|not routed`. The fork run itself logs
+  `agent.plugin_session_fork: session_fork plugin=<name> outcome=… calls=…`,
+  and its turns show `origin=plugin_fork:<name>`.
+- **No external trigger exists**: the gate is evaluated in-process from turn
+  and friction accumulation — there is no CLI/config lever, and pasting
+  nudge text as a user message does not arm the flow (the marker is only
+  consumed when the gateway's in-memory phase exists for that sid). Pasting
+  control text as a user turn is also the compounding anti-pattern above.
+  Let the gate fire naturally.
