@@ -7,7 +7,7 @@ description: "Use when asked for a git commit message, when the git-commit nudge
 
 Produce ONE concise, descriptive commit line for the current changes in
 `~/nix-config`, then stage the relevant files, commit with that message,
-and push. Activation (`./rebuild.sh`) stays human-only — never run it.
+and push. Activation (`./rebuild.xsh`) stays human-only — never run it.
 
 ## Procedure
 

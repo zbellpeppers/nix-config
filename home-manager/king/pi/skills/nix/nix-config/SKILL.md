@@ -21,7 +21,7 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.sh` — human activation entrypoint
+- `rebuild.xsh` — human activation entrypoint
 
 ## Eval smoke test & follows
 
@@ -144,7 +144,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
    paths before committing.
 4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
-   next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
+   next `./rebuild.xsh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM
    deleted the stale `~/.config/<name>` store symlinks (dropshade verified
@@ -177,12 +177,12 @@ closure — eval smoke test after.
    (a firewall comment naming the retired agent survives as "her agent
    harnesses").
 5. Eval smoke test + commit. Repo removal lands on the live system only
-   at the next `./rebuild.sh`.
+   at the next `./rebuild.xsh`.
 
 ## Rebuilds
 
 - Agent verification (all rootless): eval smoke test + `nix build` +
-  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.sh`.
+  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.xsh`.
   - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
@@ -191,7 +191,7 @@ closure — eval smoke test after.
   is re-selected. When a ported/regeneration script produces suspicious output,
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
-- Human entrypoint: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Human entrypoint: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
 - Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
@@ -275,7 +275,7 @@ closure — eval smoke test after.
 ## Validation
 
 Validate config changes before calling them done: eval smoke test +
-`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.sh` stays the
+`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.xsh` stays the
 human entrypoint.
 
 ## Large refactors (draft-first)
@@ -286,6 +286,6 @@ For repo-wide restructuring (flake inputs, host layout):
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
 5. Verify rootless with the eval smoke test + `nix build`; report the
-   changeset to the user (apply via `./rebuild.sh`).
+   changeset to the user (apply via `./rebuild.xsh`).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).

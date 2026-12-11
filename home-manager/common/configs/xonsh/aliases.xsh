@@ -72,12 +72,12 @@ if bool(shutil.which("eza")):
 ## OS Specific
 # Nixos
 aliases.update({
-	"nrt":"{HOME}/nix-config/rebuild.sh test".format(HOME=$HOME),
-	"nrs":"{HOME}/nix-config/rebuild.sh switch".format(HOME=$HOME),
-	"nrb":"{HOME}/nix-config/rebuild.sh boot".format(HOME=$HOME),
-	"nrbd":"{HOME}/nix-config/rebuild.sh dry-build".format(HOME=$HOME),
-	"nrba":"{HOME}/nix-config/rebuild.sh dry-activate".format(HOME=$HOME),
-	"nrbr":"{HOME}/nix-config/rebuild.sh dry-run".format(HOME=$HOME),
+	"nrt":"{HOME}/nix-config/rebuild.xsh test".format(HOME=$HOME),
+	"nrs":"{HOME}/nix-config/rebuild.xsh switch".format(HOME=$HOME),
+	"nrb":"{HOME}/nix-config/rebuild.xsh boot".format(HOME=$HOME),
+	"nrbd":"{HOME}/nix-config/rebuild.xsh dry-build".format(HOME=$HOME),
+	"nrba":"{HOME}/nix-config/rebuild.xsh dry-activate".format(HOME=$HOME),
+	"nrbr":"{HOME}/nix-config/rebuild.xsh dry-run".format(HOME=$HOME),
 	"upflake":"cd {HOME}/nix-config && nix flake update".format(HOME=$HOME),
 	"upplasma":"{HOME}/nix-config/plasma-update.sh".format(HOME=$HOME)
 })

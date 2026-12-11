@@ -184,7 +184,7 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   the same token makes every pi request 401. Ship both in one change; the
   gap window is seconds and self-healing (pi re-resolves per request; hook
   captures spool offline). home-manager here is a **NixOS module** (single
-  `./rebuild.sh` activates system + HM together — no separate step).
+  `./rebuild.xsh` activates system + HM together — no separate step).
 - **Firewall**: NixOS firewall drops inbound by default — `bind = "0.0.0.0"`
   alone exposes nothing. The module's `openFirewall` opens the port to
   *everyone*; for subnet scoping add a
@@ -328,7 +328,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
 2. Rootless verification (skill `nix-rebuild`): eval smoke test + `nix build`
-   + `nvd diff`; `./rebuild.sh` stays the human entrypoint.
+   + `nvd diff`; `./rebuild.xsh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server

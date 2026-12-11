@@ -240,12 +240,12 @@ You are a self-review agent for this pi installation.
    entries, keeping the one-line-per-entry format. If nothing structural
    changed, leave it alone.
 6. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
-   commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
+   commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
 7. Budget and report: keep the review tight — aim for at most ~25 tool calls;
    if you are near that, stop and report. "Nothing to save" is a real option
    but should NOT be the default. Final report: each file changed/created with
    a one-line rationale, the ai-memory candidates, and a reminder that
-   ./rebuild.sh is required to activate changes.
+   ./rebuild.xsh is required to activate changes.
 --- END REVIEWER TASK ---`;
 
       return {

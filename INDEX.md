@@ -9,8 +9,8 @@ section notes.
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
-- `agent-rebuild.sh` — agent rebuild entrypoint (shed): build (rootless, nvd vs result) / dry-activate (preview) / test (live apply) / rollback, all flock-serialized; sudo-path subcommands go through the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`; switch/boot stay human via `rebuild.sh`. Skill: `nix-rebuild`.
-- `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
+- `agent-rebuild.sh` — agent rebuild entrypoint (shed): build (rootless, nvd vs result) / dry-activate (preview) / test (live apply) / rollback, all flock-serialized; sudo-path subcommands go through the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`; switch/boot stay human via `rebuild.xsh`. Skill: `nix-rebuild`.
+- `rebuild.xsh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key).

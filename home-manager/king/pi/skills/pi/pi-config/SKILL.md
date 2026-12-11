@@ -53,14 +53,14 @@ is never loaded.
 
 Repo-tree `AGENTS.md` is read **live** at session start — an edit there takes
 effect in the next session with no rebuild (only extensions/skills/settings
-need `./rebuild.sh`).
+need `./rebuild.xsh`).
 
 ## Editing rules
 
 1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
    **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
-   fix must take effect before the human runs `./rebuild.sh`, edit
+   fix must take effect before the human runs `./rebuild.xsh`, edit
    `~/.pi/agent/mcp.json` in place (`jq '…' … > /tmp/x && mv /tmp/x …` —
    the mv replaces the store symlink with a real file). The next pi start /
    pi-web restart picks it up. Home-manager overwrites the live file from
@@ -101,7 +101,7 @@ need `./rebuild.sh`).
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
    (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
-7. **`./rebuild.sh` is the human entrypoint** — agents verify rootless (skill
+7. **`./rebuild.xsh` is the human entrypoint** — agents verify rootless (skill
    `nix-rebuild`).
    Git stage/commit/push IS authorized via the commit flow (skill
    `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
@@ -247,7 +247,7 @@ need `./rebuild.sh`).
 
 1. Inert validation of the Nix side: the eval smoke test.
 2. Skill / settings / mcp.json changes reach the live dir only after the
-   human runs `./rebuild.sh`.
+   human runs `./rebuild.xsh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.
    A *running* session keeps the skill list and extension code it loaded at
    startup — new skills appear only in sessions started, **or resumed**, after

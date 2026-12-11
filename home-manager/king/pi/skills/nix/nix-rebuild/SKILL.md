@@ -8,7 +8,7 @@ description: "Use when rebuilding, activating, or rolling back this NixOS config
 Rebuild this config through `~/nix-config/agent-rebuild.sh` — the agent
 entrypoint. It enforces the policy (flake pinned, subcommand allow-list,
 nvd diff after every change) so you never assemble a raw `nixos-rebuild`
-invocation yourself. `switch`/`boot` stay human-only via `./rebuild.sh`.
+invocation yourself. `switch`/`boot` stay human-only via `./rebuild.xsh`.
 
 Use it after editing the flake (hosts/king, home-manager/king, modules/,
 overlays/) — before calling a change done — and whenever a
@@ -88,7 +88,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   users.
 - **NOPASSWD rules need activation.** The sudoers rules render from
   `hosts/king/ai/agent-rebuild.nix` at activation — they exist on the
-  running system only after a `./rebuild.sh` (or an earlier successful
+  running system only after a `./rebuild.xsh` (or an earlier successful
   `test`). Before the rules are live, sudo-path subcommands fail with "a
   password is required"; that's the chicken-and-egg, not a bug.
 - **Rules pin the wrapper's store path AND exact arguments.** Any other
@@ -130,7 +130,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
 
 ## The human entrypoint
 
-`./rebuild.sh <boot|switch|test>` (shed; runs as the user, sudo prompts):
+`./rebuild.xsh <boot|switch|test>` (xonsh; runs as the user, sudo prompts):
 
 - `boot`/`switch`: on success `git add . && git commit` (message
   prompted) + push; then `nvd diff` old generation → new. On failure:
@@ -153,8 +153,8 @@ running`.
 - **`dry-activate` produces no diff** — it activates nothing. The
   package-level diff comes from `build`; don't wait for nvd output after
   `dry-activate`.
-- **Concurrent rebuilds** (human `./rebuild.sh` + agent, or two agents):
-  the lock covers agent-vs-agent; `./rebuild.sh` doesn't take this lock,
+- **Concurrent rebuilds** (human `./rebuild.xsh` + agent, or two agents):
+  the lock covers agent-vs-agent; `./rebuild.xsh` doesn't take this lock,
   so a human rebuild racing an agent one is still possible — check
   `pgrep -f nixos-rebuild` if something looks wedged.
 

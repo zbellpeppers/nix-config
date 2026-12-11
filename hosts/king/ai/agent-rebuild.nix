@@ -13,7 +13,7 @@
 # resolved path (agent-rebuild.sh does readlink -f on the wrapper first).
 #
 # Chicken-and-egg: the NOPASSWD rules only exist on the running system
-# after the first ./rebuild.sh (sudoers renders at activation).
+# after the first ./rebuild.xsh (sudoers renders at activation).
 { pkgs, ... }:
 
 let

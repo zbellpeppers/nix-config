@@ -101,7 +101,7 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
    `--unsafe-git` for anything touching git; `osh` alone can't parse OIL —
    needs `--oil`).
 6. **Porting a script whose contract is restore/cleanup-on-failure**
-   (`rebuild.sh`): test the **failure path
+   (`rebuild.xsh`): test the **failure path
    first** — force a fast bogus failure (bogus version → 404 beats
    downloading the 117 MB success-path artifact), assert the target file
    restored byte-identical, no leftover temp dirs, correct exit code —

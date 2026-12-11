@@ -8,7 +8,7 @@
 #   test          sudo: live apply, no boot entry; nvd diff old→new
 #   rollback      sudo: switch --rollback to the previous generation
 #
-# switch/boot stay human-only via ./rebuild.sh. flock serializes concurrent
+# switch/boot stay human-only via ./rebuild.xsh. flock serializes concurrent
 # invocations (human or agent): first holder wins, the rest fail fast with
 # a clear message instead of racing the nix daemon lock or the profile
 # swap. The sudo wrapper (hosts/king/ai/agent-rebuild.nix) hardcodes the
@@ -40,7 +40,7 @@ flock -n 9 || {
 
 cd "$repo" || exit 1
 
-# rebuild.sh's pattern: capture the running generation BEFORE anything
+# rebuild.xsh's pattern: capture the running generation BEFORE anything
 # can move it, diff against the new one after.
 old_sys="$(readlink -f /run/current-system 2>/dev/null)"
 
