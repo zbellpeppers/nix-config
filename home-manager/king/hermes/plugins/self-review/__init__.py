@@ -27,6 +27,10 @@ rewrite of the delegation flow:
 - ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries the
   watermark, the failure/turn counters, and the pending nudge across a
   session_id rotation.
+- After the fork settles, the watcher diffs ~/nix-config git refs (HEAD,
+  origin/main) against a pre-fork snapshot; any movement is WARNING-logged
+  and queued as a one-shot parent-turn context block. Detection only — no
+  revert is prescribed; the user decides what the fork's commits mean.
 
 Cadence constants mirror the pi extension. State (watermarks, failure counter,
 turn counter) persists to ``$HERMES_HOME/self-review-watermarks.json`` so a
@@ -39,6 +43,7 @@ import json
 import logging
 import os
 import re
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -65,6 +70,13 @@ NUDGE_TTL_S = 2 * 60 * 60       # an unanswered nudge expires after this
 # (or a name outside the grant) yields a tool-less fork or a None return. Keep in
 # sync with fork_tools in ../self-review.nix.
 FORK_TOOLS = ("read_file", "search_files", "patch", "write_file", "terminal")
+
+# Git drift detection: the fork's terminal runs as the user with full git
+# access (identity + SSH push credentials), so the NEVER-commit rule is
+# prompt-only. Snapshot refs before the fork, re-check when it settles, and
+# surface movement loudly instead of trusting the prompt.
+REPO = Path.home() / "nix-config"  # same tree the reviewer prompts name
+GIT_TIMEOUT_S = 10
 
 CORRECTION = re.compile(
     r"\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)"
@@ -255,6 +267,9 @@ _turn_counts: dict[str, dict] = {}
 # sid -> {"state": "pending"|"nudged", "ts": float}; NOT persisted — a restart
 # drops pending nudges (the watermark file keeps the cadence).
 _phases: dict[str, dict] = {}
+# sid -> one-shot git drift report queued by the fork watcher for the parent's
+# next turn. NOT persisted — agent.log keeps the WARNING record across restarts.
+_drift_queue: dict[str, str] = {}
 _fork_denial_warned = False
 
 
@@ -330,20 +345,30 @@ def _text_of(content) -> str:
 
 
 def _on_pre_llm_call(**kw) -> dict | None:
-    """Deliver a queued nudge as turn context on the parent's next turn."""
+    """Deliver a queued nudge and/or git drift report as turn context."""
     try:
         sid = kw.get("session_id") or ""
+        parts: list[str] = []
         with _lock:
+            drift = _drift_queue.pop(sid, None)
+            if drift:
+                parts.append(drift)
             phase = _phases.get(sid)
-            if not phase or phase["state"] != "pending":
-                return None
-            if time.time() - phase["ts"] > NUDGE_TTL_S:
-                del _phases[sid]
-                return None
-            phase["state"] = "nudged"  # one-shot: the marker is expected from here on
-            phase["ts"] = time.time()  # fresh TTL from delivery, not gate time
-        logger.info("self-review: nudge delivered via pre_llm_call context sid=%s", sid)
-        return {"context": NUDGE}
+            if phase and phase["state"] == "pending":
+                if time.time() - phase["ts"] > NUDGE_TTL_S:
+                    del _phases[sid]
+                    logger.info("self-review: nudge for sid=%s expired unanswered", sid)
+                else:
+                    phase["state"] = "nudged"  # one-shot: the marker is expected from here on
+                    phase["ts"] = time.time()  # fresh TTL from delivery, not gate time
+                    parts.append(NUDGE)
+        if not parts:
+            return None
+        logger.info(
+            "self-review: context delivered via pre_llm_call sid=%s (%d block(s))",
+            sid, len(parts),
+        )
+        return {"context": "\n\n".join(parts)}
     except Exception:
         logger.debug("self-review: pre_llm_call nudge failed", exc_info=True)
         return None
@@ -380,13 +405,69 @@ def _on_post_compaction(**kw) -> None:
                     _turn_counts[new] = _turn_counts.pop(old)
                 if old in _phases:
                     _phases[new] = _phases.pop(old)
+                if old in _drift_queue:
+                    _drift_queue[new] = _drift_queue.pop(old)
                 _save()
     except Exception:
         logger.debug("self-review: post_compaction remap failed", exc_info=True)
 
 
-def _watch(handle, sid: str, scope: str) -> None:
-    """Log the fork's outcome/report once it settles (daemon thread)."""
+def _git(*args: str) -> str | None:
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(REPO), *args],
+            capture_output=True, text=True, timeout=GIT_TIMEOUT_S,
+        )
+        return r.stdout.strip() if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def _git_snapshot() -> dict | None:
+    """(head, origin/main) shas, or None when the repo is unreachable."""
+    head = _git("rev-parse", "HEAD")
+    if not head:
+        return None
+    return {"head": head, "upstream": _git("rev-parse", "origin/main")}
+
+
+def _drift_report(sid: str, scope: str, before: dict) -> str | None:
+    """Compare post-fork refs against the pre-fork snapshot. Returns a
+    facts-only report for the parent's next turn, or None when nothing moved.
+    A concurrent legitimate commit/push by the user also trips this — the
+    commit list in the report makes attribution obvious."""
+    after = _git_snapshot()
+    if after is None:
+        return None
+    head_moved = after["head"] != before["head"]
+    upstream_moved = after["upstream"] != before["upstream"]
+    facts: list[str] = []
+    if head_moved:
+        commits = _git("log", "--oneline", "--max-count=10",
+                       f"{before['head']}..{after['head']}")
+        facts.append(f"HEAD moved {before['head'][:8]} -> {after['head'][:8]}")
+        if commits:
+            facts.append("new commits:\n" + commits)
+        if upstream_moved and after["upstream"] == after["head"]:
+            facts.append("pushed to origin/main")
+    elif upstream_moved:
+        facts.append("origin/main moved without a local commit "
+                     "(external push or fetch — not necessarily the fork)")
+    if not facts:
+        return None
+    body = "\n".join(facts)
+    logger.warning("self-review git drift sid=%s scope=%s:\n%s", sid, scope, body)
+    return (
+        "Self-review git drift notice — the review fork for this session ran "
+        f"git commands that moved refs (scope: {scope}):\n{body}\n"
+        "Report this to the user. No revert is prescribed — they decide what "
+        "the fork's commits mean."
+    )
+
+
+def _watch(handle, sid: str, scope: str, git_before: dict | None) -> None:
+    """Log the fork's outcome/report once it settles, then check for git
+    drift (daemon thread)."""
     deadline = time.monotonic() + FORK_WATCH_TIMEOUT_S
     try:
         while not handle.done and time.monotonic() < deadline:
@@ -396,12 +477,17 @@ def _watch(handle, sid: str, scope: str) -> None:
             "self-review fork sid=%s scope=%s outcome=%s report=%.2000s",
             sid, scope, handle.outcome, result or "(no report)",
         )
+        if git_before is not None and len(_drift_queue) < 50:
+            report = _drift_report(sid, scope, git_before)
+            if report:
+                _drift_queue[sid] = report
     except Exception:
         logger.debug("self-review: fork watch failed", exc_info=True)
 
 
 def _spawn_fork(token, scope: str, sid: str) -> None:
     global _fork_denial_warned
+    git_before = _git_snapshot()  # drift baseline; None = repo unreachable
     handle = _CTX.fork_session(
         token, _fork_prompt(scope), tools=FORK_TOOLS,
         max_iterations=MAX_FORK_ITERATIONS,
@@ -415,7 +501,9 @@ def _spawn_fork(token, scope: str, sid: str) -> None:
                 "and that FORK_TOOLS matches its fork_tools allow-list"
             )
         return
-    threading.Thread(target=_watch, args=(handle, sid, scope), daemon=True).start()
+    threading.Thread(
+        target=_watch, args=(handle, sid, scope, git_before), daemon=True
+    ).start()
 
 
 def _bump_turns(sid: str, assistant_turns: int) -> None:

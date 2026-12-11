@@ -10,7 +10,7 @@
     extraPlugins = [
       (pkgs.stdenvNoCC.mkDerivation {
         pname = "self-review";
-        version = "0.2.3";
+        version = "0.2.4";
         src = ./self-review;
         installPhase = ''
           runHook preInstall
