@@ -1,0 +1,116 @@
+# services.hermes-agent.settings — everything except the plugins.* subtree
+# (plugins/default.nix: allow-list; plugins/<name>.nix: derivations + grants).
+#
+# The hermes-agent module deep-merges these definitions into config.yaml at
+# activation (lib.recursiveUpdate): attrsets merge, but lists REPLACE — every
+# list-valued key must be declared in exactly one file. Nix keys win over the
+# live file; runtime keys nix never declares are preserved. Full key schema:
+# docs/hermes-yaml-reference.yml (skill hermes-config).
+{ ... }:
+{
+  services.hermes-agent.settings = {
+    model = {
+      base_url = "http://127.0.0.1:8000/v1";
+      default = "qwen";
+      key_env = "RADIANCE_API_KEY";
+    };
+    # Keep auxiliary/compression LLM calls on radiance too: the default
+    # summary model would reach for OpenRouter, which has no key here.
+    # threshold 0.8 also overrides the 0.75 floor for sub-512K windows
+    # (default compact point: 50%).
+    compression = {
+      summary_model = "qwen";
+      threshold = 0.8;
+    };
+    webapp.enabled = false; # desktop app replaces the browser webapp
+    updates.check = false; # declarative box: no self-update checks
+    # Declarative box: nothing installs or fetches at runtime outside the store.
+    model_catalog.enabled = false; # picker lists from the in-repo snapshot
+    security.allow_lazy_installs = false;
+    lsp.install_strategy = "manual";
+    telemetry.shared_metrics = {
+      enabled = false;
+      send = false;
+    };
+    sessions = {
+      auto_prune = true;
+      retention_days = 90; # only ENDED sessions; open/pinned untouched
+    };
+    # agent.reasoning_overrides is checked before the global
+    # agent.reasoning_effort (docs/hermes-yaml-reference.yml).
+    agent.reasoning_overrides = {
+      qwen = "high";
+    };
+    # Drop web (no cloud keys). platform_toolsets.cli replaces the CLI
+    # default set, so "hermes-cli" is repeated; video is default-off and
+    # pinned here.
+    agent.disabled_toolsets = [
+      "web"
+      "image_gen"
+      "tts"
+    ];
+    platform_toolsets.cli = [
+      "hermes-cli"
+      "video"
+    ];
+    display.skin = "dark-kanagawa";
+    display.message_reactions = true;
+    # "verbose": memory saves report WHAT changed (content previews) as
+    # persistent transcript rows instead of the generic one-liner.
+    display.memory_notifications = "verbose";
+    # Replaced by the self-review plugin (plugins/self-review.nix), which
+    # edits repo skills instead of ~/.hermes state. /refine still works.
+    auxiliary.background_review.enabled = false;
+
+    # Built-in memory stores off — long-term memory is ai-memory via MCP
+    # (./ai-memory.nix).
+    memory = {
+      memory_enabled = false;
+      user_profile_enabled = false;
+    };
+    # external_dirs pins the repo skills/ tree into the store READ-ONLY:
+    # skill_manage creations still land in ~/.hermes/skills/, so declarative
+    # skills cannot drift — edit the repo copy + rebuild. write_approval
+    # gates every skill_manage mutation behind /skills pending -> diff ->
+    # approve.
+    skills = {
+      external_dirs = [ "${./skills}" ];
+      write_approval = true;
+    };
+
+    # Model-routes ladder (advanced-delegation model_map backend): one local
+    # model, so routes differ only in reasoning effort — cheap tiers keep
+    # background subagents off the interactive session's GPU queue (radiance
+    # caps at max-num-seqs=2). `default` serves tasks that pick no route.
+    # Schema: plugin model_map.py ROUTE_FIELDS.
+    delegation = {
+      backend = "model_map";
+      backends.model_map = {
+        options = [
+          {
+            name = "fast";
+            description = "Fully specified, verifiable work: renames, reformatting, bulk edits.";
+            base_url = "http://127.0.0.1:8000/v1";
+            model = "qwen";
+            reasoning_effort = "low";
+          }
+          {
+            name = "standard";
+            description = "Specified feature slice or bug fix with tests.";
+            base_url = "http://127.0.0.1:8000/v1";
+            model = "qwen";
+            reasoning_effort = "medium";
+          }
+          {
+            name = "deep";
+            description = "Cross-module work, hard debugging, final review.";
+            base_url = "http://127.0.0.1:8000/v1";
+            model = "qwen";
+            reasoning_effort = "high";
+          }
+        ];
+        default = "standard";
+      };
+    };
+  };
+}

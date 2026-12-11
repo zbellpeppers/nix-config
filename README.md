@@ -15,7 +15,7 @@ Lets break down each section!
 
 2. **home-manager:** Here we have the shared + host-specific home-manager setups.
    - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.), organized under `common/configs/` (alacritty, helix, starship, xonsh, yazi, zed, zellij).
-   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `mcp.nix`, and — only when `desktop = "plasma"` — the `plasma/` folder.
+   - **`king/`** — the host-specific home-manager config for my user (`zachary`), which imports `common`, plus `git`, `hermes`, `mcp.nix`, and — only when `desktop = "plasma"` — the `plasma/` folder.
      Note: this will NOT enable the home-manager commands. You don't run `home-manager switch` to update home-manager — it's managed through `nixos-rebuild` instead. I built two near-identical PCs so I didn't need to delegate a separate section per host.
      **Zed round-trip:** the `conf-to-nix` binary (built from `modules/conf-to-nix/`, installed as a system package) converts a JSON _or_ TOML settings file into valid Nix. If you change a Zed setting in the editor, run the new JSON through it and update `common/configs/zed/default.nix` — otherwise the next `nixos-rebuild` will overwrite your change with the stale Nix (same deal as the plasma dump below). It takes a path argument, or — run bare — pops a file-picker dialog (kdialog) to select any `.json`/`.toml` file (auto-detecting the format if the extension is missing); with no GUI it falls back to a prompt, then to `~/.config/zed/settings.json`. The Zed desktop entry also injects my agenix `github_access_token` as `GITHUB_PERSONAL_ACCESS_TOKEN` on launch, and `EDITOR`/`VISUAL` are set to `zeditor`.
 
