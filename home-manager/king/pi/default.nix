@@ -70,10 +70,15 @@
         autoTriggerStrategy = "background";
       };
 
-      # built-in auto-compaction off; pi-smart-compact + /compact remain.
-      # workspace/checkpoint policy handles context instead.
+      # Pi's own auto-compaction stays ON as a backstop: _checkCompaction
+      # gates BOTH the threshold trigger and overflow recovery on `enabled`,
+      # so off = a provider overflow error has no automatic recovery. Pi
+      # fires at ~88% (reserveTokens = 12% of radiance's 262144 window);
+      # smart-compact's 80% idle gate gets first chance, Pi's threshold is
+      # the late net for long tool runs that reach no idle boundary.
       compaction = {
-        enabled = false;
+        enabled = true;
+        reserveTokens = 31456;
       };
 
       # Tools
@@ -88,7 +93,7 @@
       packages = [
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
-        "npm:pi-voluntary-compaction"
+        "npm:pi-smart-compact"
         "npm:pi-break"
         "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
@@ -115,7 +120,7 @@
         "${pkgs.callPackage modules.pi-subagents { }}/lib/node_modules/pi-subagents"
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        "pi-voluntary-compaction"
+        "pi-smart-compact"
         "pi-break"
         "pi-rtk-optimizer"
         "pi-attachments"
