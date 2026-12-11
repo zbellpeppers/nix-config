@@ -5,9 +5,10 @@ Ported from pi's self-review extension
 rewrite of the delegation flow:
 
 - ``post_llm_call`` counts assistant turns per session against a persisted
-  watermark; when enough turns passed since the last fire AND the window shows
-  learning signals (a user correction, or repeated tool failures), it nudges
-  the PARENT session instead of forking directly.
+  watermark; when enough turns passed since the last fire AND either the window
+  shows a learning signal (a user correction, repeated tool failures) OR the
+  session's peak turn count reaches ``BYPASS_ASSISTANT_TURNS``, it nudges the
+  PARENT session instead of forking directly.
 - The nudge reaches the parent via ``ctx.inject_message`` (a queued user turn;
   needs ``allow_gateway_injection``) or — when injection is refused — as
   ``pre_llm_call`` context on the parent's next turn (one-shot).
@@ -23,11 +24,12 @@ rewrite of the delegation flow:
 - Memory-scope forks reach ai-memory through the CLI over ``terminal``
   (``call``/``write-page``/``delete-page``) — plugin forks hold no MCP tools.
 - ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries the
-  watermark and the pending nudge across a session_id rotation.
+  watermark, the failure/turn counters, and the pending nudge across a
+  session_id rotation.
 
-Cadence constants mirror the pi extension. State (watermarks) persists to
-``$HERMES_HOME/self-review-watermarks.json`` so a gateway restart does not
-reset the cadence.
+Cadence constants mirror the pi extension. State (watermarks, failure counter,
+turn counter) persists to ``$HERMES_HOME/self-review-watermarks.json`` so a
+gateway restart does not reset the cadence or accumulated friction.
 """
 
 from __future__ import annotations
@@ -47,6 +49,10 @@ MIN_TURNS_BETWEEN_REVIEWS = 15  # assistant turns since the last fire
 MIN_FIRST_ASSISTANT_TURNS = 8   # first fire needs a real session
 MIN_USER_MESSAGES = 2           # skip single-shot sessions (first fire only)
 MIN_FAILED_TOOLS = 3            # repeated friction in the window
+BYPASS_ASSISTANT_TURNS = 40     # peak assistant turns at which the learning-signal
+                                # requirement is waived: a session that has done this
+                                # much work has likely produced durable lessons even
+                                # without a correction or tool friction
 MAX_TRACKED_SESSIONS = 200      # prune stale state in long-lived processes
 WATERMARK_MAX_AGE_S = 7 * 24 * 60 * 60  # drop watermarks older than a week
 MAX_FORK_ITERATIONS = 12        # reviewer loop cap (host max is 16)
@@ -233,7 +239,14 @@ def _fork_prompt(scope: str) -> str:
 _CTX = None
 _lock = threading.Lock()
 _watermarks: dict[str, dict] = {}
-_failures: dict[str, int] = {}
+# sid -> {"n": int, "ts": float}: tool failures since the last fire (popped on
+# fire). Persisted — friction is not re-derivable from history and a gateway
+# restart must not wipe it.
+_failures: dict[str, dict] = {}
+# sid -> {"n": int, "ts": float}: peak assistant turns seen (monotonic). Drives
+# the BYPASS_ASSISTANT_TURNS gate; monotonic + persisted so a compaction that
+# shrinks the history cannot un-trip it.
+_turn_counts: dict[str, dict] = {}
 # sid -> {"state": "pending"|"nudged", "ts": float}; NOT persisted — a restart
 # drops pending nudges (the watermark file keeps the cadence).
 _phases: dict[str, dict] = {}
@@ -246,32 +259,59 @@ def _watermark_file() -> Path:
 
 
 def _load() -> None:
-    global _watermarks
+    global _watermarks, _failures, _turn_counts
+    _watermarks, _failures, _turn_counts = {}, {}, {}
     try:
         raw = json.loads(_watermark_file().read_text())
-        if isinstance(raw, dict):
+        if not isinstance(raw, dict):
+            return
+        if raw.get("version") == 2:
+            w, f, t = raw.get("watermarks"), raw.get("failures"), raw.get("turn_counts")
+            if isinstance(w, dict):
+                _watermarks = {k: v for k, v in w.items() if isinstance(v, dict)}
+            if isinstance(f, dict):
+                _failures = {k: v for k, v in f.items() if isinstance(v, dict)}
+            if isinstance(t, dict):
+                _turn_counts = {k: v for k, v in t.items() if isinstance(v, dict)}
+        else:
+            # legacy: the top-level mapping IS the watermark map
             _watermarks = {k: v for k, v in raw.items() if isinstance(v, dict)}
     except Exception:
-        _watermarks = {}  # missing/corrupt file = no history
+        _watermarks, _failures, _turn_counts = {}, {}, {}  # missing/corrupt file = no history
+
+
+def _prune_stale(d: dict, now: float) -> None:
+    """Drop entries older than WATERMARK_MAX_AGE_S, then cap at
+    MAX_TRACKED_SESSIONS by ts (caller holds _lock)."""
+    for key in [k for k, v in d.items() if not isinstance(v, dict) or now - v.get("ts", 0) > WATERMARK_MAX_AGE_S]:
+        del d[key]
+    if len(d) > MAX_TRACKED_SESSIONS:
+        excess = sorted(d, key=lambda k: d[k].get("ts", 0))[: len(d) - MAX_TRACKED_SESSIONS]
+        for key in excess:
+            del d[key]
 
 
 def _save() -> None:
-    """Persist watermarks (caller holds _lock). Best-effort: a failed write
-    only loses cadence memory."""
+    """Persist watermark + failure + turn-counter state (caller holds _lock).
+    Best-effort: a failed write only loses cadence/friction memory."""
     now = time.time()
-    for key in [k for k, v in _watermarks.items() if now - v.get("ts", 0) > WATERMARK_MAX_AGE_S]:
-        del _watermarks[key]
-    if len(_watermarks) > MAX_TRACKED_SESSIONS:
-        for key in sorted(_watermarks, key=lambda k: _watermarks[k].get("ts", 0))[: len(_watermarks) - MAX_TRACKED_SESSIONS]:
-            del _watermarks[key]
+    _prune_stale(_watermarks, now)
+    _prune_stale(_failures, now)
+    _prune_stale(_turn_counts, now)
     try:
         path = _watermark_file()
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(_watermarks, indent=1) + "\n")
+        payload = {
+            "version": 2,
+            "watermarks": _watermarks,
+            "failures": _failures,
+            "turn_counts": _turn_counts,
+        }
+        tmp.write_text(json.dumps(payload, indent=1) + "\n")
         tmp.replace(path)
     except Exception:
-        logger.debug("self-review: watermark write failed", exc_info=True)
+        logger.debug("self-review: state write failed", exc_info=True)
 
 
 def _text_of(content) -> str:
@@ -311,7 +351,12 @@ def _on_post_tool_call(**kw) -> None:
             sid = kw.get("session_id") or ""
             if sid:
                 with _lock:
-                    _failures[sid] = _failures.get(sid, 0) + 1
+                    cur = _failures.get(sid)
+                    _failures[sid] = {
+                        "n": (cur.get("n", 0) if cur else 0) + 1,
+                        "ts": time.time(),
+                    }
+                    _save()  # persist at once: friction is not re-derivable
     except Exception:
         logger.debug("self-review: post_tool_call gate failed", exc_info=True)
 
@@ -326,6 +371,8 @@ def _on_post_compaction(**kw) -> None:
                     _watermarks[new] = _watermarks.pop(old)
                 if old in _failures:
                     _failures[new] = _failures.pop(old)
+                if old in _turn_counts:
+                    _turn_counts[new] = _turn_counts.pop(old)
                 if old in _phases:
                     _phases[new] = _phases.pop(old)
                 _save()
@@ -366,6 +413,14 @@ def _spawn_fork(token, scope: str, sid: str) -> None:
     threading.Thread(target=_watch, args=(handle, sid, scope), daemon=True).start()
 
 
+def _bump_turns(sid: str, assistant_turns: int) -> None:
+    """Record the session's peak assistant turns (monotonic; caller holds _lock)."""
+    cur = _turn_counts.get(sid)
+    peak = assistant_turns if not cur else max(assistant_turns, cur.get("n", 0))
+    if not cur or peak != cur.get("n"):
+        _turn_counts[sid] = {"n": peak, "ts": time.time()}
+
+
 def _on_post_llm_call(**kw) -> None:
     try:
         sid = kw.get("session_id") or ""
@@ -381,6 +436,7 @@ def _on_post_llm_call(**kw) -> None:
         )
 
         with _lock:
+            _bump_turns(sid, assistant_turns)
             phase = _phases.get(sid)
             if phase is not None:
                 if time.time() - phase["ts"] > NUDGE_TTL_S:
@@ -413,7 +469,8 @@ def _on_post_llm_call(**kw) -> None:
             elif assistant_turns < MIN_FIRST_ASSISTANT_TURNS or user_turns < MIN_USER_MESSAGES:
                 return
             # Learning signals, counted only over the window since the last
-            # fire — old friction must not re-trigger a review.
+            # fire — old friction must not re-trigger a review. The turn bypass
+            # is session-wide (peak turns), not window-scoped.
             start = min(prev.get("msg_len", 0) if prev else 0, len(history))
             correction = any(
                 isinstance(m, dict)
@@ -421,8 +478,11 @@ def _on_post_llm_call(**kw) -> None:
                 and CORRECTION.search(_text_of(m.get("content")))
                 for m in history[start:]
             )
-            fails = _failures.get(sid, 0)
-            if not (correction or fails >= MIN_FAILED_TOOLS):
+            fcur = _failures.get(sid)
+            fails = fcur.get("n", 0) if fcur else 0
+            tcur = _turn_counts.get(sid)
+            bypass = bool(tcur and tcur.get("n", 0) >= BYPASS_ASSISTANT_TURNS)
+            if not (correction or fails >= MIN_FAILED_TOOLS or bypass):
                 return
             # Fire: record the watermark for the next interval (persisted).
             _watermarks[sid] = {
