@@ -78,7 +78,7 @@ need `./rebuild.xsh`).
    `enabled`) passes the build and only surfaces as a runtime warning;
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
-4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: TS edits take effect on the next pi start, no rebuild needed.
+4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: the extension file is copied into the store at build time (`settings.json` references the store derivation), so repo edits need `./rebuild.xsh` before the next pi start picks them up.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
    `pi/mcp.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).

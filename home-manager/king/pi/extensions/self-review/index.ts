@@ -15,7 +15,10 @@ import os from "node:os";
 // skills in the nix-config repo (the only writable location —
 // ~/.pi/agent/skills is a read-only nix-store symlink farm). The gate has
 // three outcomes: ignore (nothing new), fix INDEX.md inline for structural
-// drift with no skill-worthy lessons (no spawn), or spawn the full review.
+// drift with no skill-worthy lessons (no spawn), or pick ONE of three
+// reviewer scopes — skills only, memory only, or both — and spawn the
+// review subagent with the matching scope block pasted on top (ported
+// from the hermes self-review plugin's parent-gated three-scope fork).
 //
 // Cadence: no once-per-session cap. A review can only fire
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one (the
@@ -167,12 +170,12 @@ export default function (pi: ExtensionAPI) {
 
       const nudge = `Self-review nudge (periodic).
 
-STEP 1 — GATE (bounded: at most 2 tool calls for the assessment itself,
+STEP 1 — ASSESS (bounded: at most 2 tool calls for the assessment itself,
 no transcript reads, no file edits yet). Skim your own context for what
 this window produced: corrections, friction, discoveries, and any files
-added/moved/renamed/deleted anywhere in the config. Then run at most one
-two memory_query calls over the salient phrases of anything durable you
-found.
+added/moved/renamed/deleted anywhere in the config. For anything durable
+you spot, run at most two memory_query calls over its salient phrases to
+check it is not already captured in memory or the skills.
 
 STEP 2 — ROUTE on what the assessment found:
 • Nothing durable, or everything already captured in memory or the
@@ -180,16 +183,38 @@ STEP 2 — ROUTE on what the assessment found:
   new") and stop. Do not spawn anything, do not elaborate.
 • Structural file drift but no skill-worthy lessons → fix INDEX.md
   yourself, inline: compare git status/diff against the entries and add
-  or adjust the one-line-per-file lines to match. No subagent, no commit.
+  or adjust the one-line-per-file lines to match. No subagent, no commit,
+  then reply "self-review: nothing new".
 • Something durable AND not already captured in memory or the skills →
-  Spawn ONE subagent with agent 'delegate' (the lightweight builtin that
-  inherits the parent model; there is no 'default' agent) and label
-  "session self-review", with the exact task below, then tell the user in
-  one line that it was dispatched and stop — do not do the review
-  yourself.
+  pick ONE scope and spawn ONE subagent with agent 'delegate' (the
+  lightweight builtin that inherits the parent model; there is no
+  'default' agent) and label "session self-review". Its task = ONE scope
+  block from below, pasted verbatim as the first lines, followed by the
+  exact REVIEWER TASK below. Then tell the user in one line which scope
+  was dispatched and stop — do not do the review yourself.
+
+SCOPE BLOCKS — the reviewer runs with exactly ONE of these three contexts:
+
+[skills]
+SCOPE: SKILLS ONLY — you may add or update skills in the repo skill tree
+(task steps 4-5). Do NOT write ai-memory: list memory candidates in your
+final report instead.
+
+[memory]
+SCOPE: MEMORY ONLY — you may create or delete ai-memory pages (task step
+6, the MEMORY RECIPE). Do NOT edit or create files in the repo skill
+tree, INDEX.md, or anywhere under ~/nix-config — report skill and INDEX
+candidates in your final report instead.
+
+[both]
+SCOPE: SKILLS + MEMORY — you may add or update skills (task steps 4-5)
+AND create/delete ai-memory pages (task step 6). Route each lesson to
+exactly one place (step 3).
 
 --- REVIEWER TASK ---
-You are a self-review agent for this pi installation.
+You are a self-review agent for this pi installation. The parent session
+ran a bounded assessment and chose your scope — the SCOPE block at the
+top of your task.
 0. FIRST, read these two skills in full and follow them for everything below:
    - ~/nix-config/home-manager/king/pi/skills/pi/pi-config/SKILL.md
    - ~/nix-config/home-manager/king/pi/skills/pi/create-skills/SKILL.md
@@ -215,11 +240,13 @@ You are a self-review agent for this pi installation.
      independently verified alternative — never the dead ends.
 3. Route each lesson to EXACTLY ONE place (never both — duplication is how a
    memory page ends up restating a SKILL.md until both hit their limits):
-   • "How to do this class of task" → a skill (step 4).
+   • "How to do this class of task" → a skill (step 4, when your scope
+     allows skill work).
    • Durable facts about the user, this machine, or current operational state
-     → ai-memory. You cannot write memory: list memory candidates in your
-     final report instead.
-4. Skill updates — preference ladder, earliest fit wins:
+     → ai-memory (when your scope allows it — the MEMORY RECIPE section
+     below; otherwise list memory candidates in your final report).
+4. Skill updates — preference ladder, earliest fit wins (only when your
+   scope allows skill work):
    1. Patch a skill that was loaded or consulted during the window.
    2. Patch an existing umbrella skill. Skills live in the nix-config repo at
       ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md
@@ -234,18 +261,40 @@ You are a self-review agent for this pi installation.
    quoted from the transcript does not count. NEVER delete a skill during a
    review — note overlaps in your report instead (consolidation is a separate
    pass).
-5. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo
-   map. If this window added, removed, moved, or renamed ANY FILES in the
+5. INDEX.md maintenance (only when your scope allows repo edits):
+   ~/nix-config/INDEX.md is the one-line-per-entry repo map. If this
+   window added, removed, moved, or renamed ANY FILES in the
    config — or your step-4 changes alter the map — update only the affected
    entries, keeping the one-line-per-entry format. If nothing structural
    changed, leave it alone.
-6. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
+6. MEMORY RECIPE (only when your scope includes memory) — you hold no MCP
+   tools; write memory through the ai-memory CLI over bash:
+   • Invoke as: ai-memory call TOOL 'JSON' — the CLI finds the server
+     (127.0.0.1:49374) and its bearer token automatically; do NOT pass
+     --data-dir.
+   • All memory access goes through "call" with one JSON object:
+     memory_query (duplicate check BEFORE writing), memory_read_page,
+     memory_write_page, memory_delete_page. The write-page / delete-page
+     CLI subcommands are root-only on this server (403 in multi-user
+     mode) — never use them.
+   • ALWAYS pass workspace "default" and project "zbellpeppers-nix-config"
+     explicitly in the JSON — implicit scope resolves to the wrong
+     project; the response echoes the resolved path — verify it.
+   • Multi-line bodies: build the JSON with jq or python json.dumps,
+     never hand-escape newlines.
+   • Read ~/nix-config/home-manager/king/pi/skills/nix/ai-memory/SKILL.md
+     first for the page-writing rules (title = first # H1 line, kinds,
+     tiers, pinned decisions).
+   • Deletions: only pages clearly wrong or superseded; list every
+     deletion in the report.
+7. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
    commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
-7. Budget and report: keep the review tight — aim for at most ~25 tool calls;
+8. Budget and report: keep the review tight — aim for at most ~25 tool calls;
    if you are near that, stop and report. "Nothing to save" is a real option
-   but should NOT be the default. Final report: each file changed/created with
-   a one-line rationale, the ai-memory candidates, and a reminder that
-   ./rebuild.xsh is required to activate changes.
+   but should NOT be the default. Final report: each file changed/created
+   with a one-line rationale, every ai-memory page written or deleted (or
+   the memory candidates when your scope excluded memory), and a reminder
+   that ./rebuild.xsh is required to activate changes.
 --- END REVIEWER TASK ---`;
 
       return {
