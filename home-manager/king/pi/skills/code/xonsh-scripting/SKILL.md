@@ -1,0 +1,179 @@
+---
+name: xonsh-scripting
+description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails."
+---
+
+# xonsh Scripting
+
+## When to Use
+
+- Writing an xonsh script (`*.xsh`), an xonsh **rc** (`~/.config/xonsh/rc.xsh`), or a xontrib-backed workflow on king. **xonsh is the shell king is migrating to** as its unified shell (successor to shed); existing `*.sh` repo scripts stay shed until explicitly ported.
+- Porting a bash/POSIX/shed script to xonsh, or debugging one that misbehaves under xonsh.
+- Reaching for xonsh's Python-in-shell model: `try`/`except`, comprehensions, `$(...)`/`!(...)` capture, the `aliases` dict, `@()` interpolation, command decorators (`@lines`, `@json`, `@path`), per-command error control (`@error_ignore`/`@error_raise`).
+
+Verified against **xonsh 0.25.0** on king (live runs + the `docs/` shipped upstream, cross-checked via context7 `/xonsh/xonsh`). xonsh is a **Python** shell: a script is a Python file with subprocess-syntax extensions, so the whole Python stdlib is in scope. Syntax extensions make a script xonsh-specific — keep them where they earn their keep.
+
+## Environment
+
+- Binary: `xonsh` (system `programs.xonsh` + the `xonshWithXontribs` override used by the prewarmed screen/tmux/zellij wrappers and foot). Shebang: `#!/usr/bin/env xonsh`.
+- Invocation: `xonsh script.xsh args...`, `xonsh -c 'code'`, `xonsh -n` (parse/compile only, no execute — the syntax check), `--no-rc`, `--rc RC...`, `-D VAR=*** `-st {best,ptk,rl,dumb}` (shell type), `--timings`, `--no-script-cache`, `--cache-everything`, `--save-origin-env`/`--load-origin-env`, `-l` (login), `-i` (force interactive).
+- **Tooling subcommands** (shed has none of these): `xonsh check FILE...` (syntax errors without running, `-q`), `xonsh lint FILE...` (env-var typos, bad values, deprecated vars, unused imports; `--ignore XSH001,XSH101`), `xonsh format FILE...` (formatter; `--check`/`--diff` exit 1 if changes needed). Use these in place of a linter.
+- rc files: xonsh sources `~/.config/xonsh/rc.xsh` (home-manager, `home-manager/common/configs/xonsh/default.nix` links `rc.xsh` + `aliases.xsh` via `xdg.configFile`) plus system dirs (`$XONSH_SYS_CONFIG_DIR`). **Both `xonsh script.xsh` and `xonsh -c` load the rc by default** — pass `--no-rc` for a hermetic run. An rc that errors (e.g. a failing `xontrib load`) is **non-fatal**: xonsh prints the error and keeps sourcing the rest of the rc, then runs your code.
+- Script cache: `$XONSH_CACHE_SCRIPTS` is **True** by default — scripts compile to bytecode under `$XONSH_CACHE_DIR` (`~/.cache/xonsh`). `$XONSH_CACHE_EVERYTHING` is False. `--no-script-cache` disables.
+- **Env isolation (critical):** xonsh keeps its own env (`XSH.env`, read/written as `$FOO`) **separate from `os.environ`** by default (`$UPDATE_OS_ENVIRON = False`). `$FOO = "x"` is visible to subprocesses (`echo $FOO` works) and to `$FOO`, but **not** to `os.environ`. Writing `os.environ["FOO"]="x"` is **not** visible as `$FOO`. Set `$UPDATE_OS_ENVIRON = True` to mirror xonsh-env writes into `os.environ`. There is **no `export` builtin** (see pitfalls).
+- king xontribs are declared in one place — `modules/xonsh-xontribs.nix` — consumed by `programs.xonsh` (`hosts/king/programs/default.nix`) and by the `xonshWithXontribs` override (`hosts/king/packages/default.nix`, `home-manager/common/configs/foot/default.nix`). Edit that one file to change the installed xontrib set; rebuild to apply.
+
+## Anatomy of a script
+
+```xonsh
+#!/usr/bin/env xonsh
+# Python is the default mode; a line that looks like a command runs in subprocess mode.
+import subprocess, sys, os
+
+tmpdir = $(mktemp -d).strip()          # capture stdout as str
+try:
+    $(curl -fsSL @(url) -o @(tmpdir)/artifact)   # @() interpolates a Python value
+except subprocess.CalledProcessError as e:
+    print(f"fetch failed rc={e.returncode}", file=sys.stderr)
+    sys.exit(1)
+
+count = $(wc -l < @(tmpdir)/artifact).strip()    # redirect works in subprocess mode
+print("lines:", count)
+```
+
+- `$?`, `&&`/`||`, `;`, `|`, `>`/`>>`/`2>`/`&>`, globs, and `$VAR`/`@(expr)` all work **in subprocess mode**. Python (`for`, `if`, `def`, comprehensions, `import`, f-strings) works **in Python mode**. xonsh decides per line; a bare name that is a Python builtin stays Python unless `$XONSH_BUILTINS_TO_CMD` is set (pitfall 12).
+- `set -u`/`set -e`/`trap`/`local`/`getopts`/arrays/`[[ =~ ]]` **do not exist** — this is Python, not POSIX. Use `try`/`except`, `argparse`/manual `sys.argv`, `dict`/`list`, and `re`.
+- Script args: `sys.argv` (`argv[0]` is the script path). Exit with `sys.exit(n)` or `exit(n)` → that status; a clean fall-through → 0; an **uncaught** exception → 1 (not the failing command's code).
+
+## Subprocess invocation forms
+
+| Form | Returns | Raises on non-zero? | Notes |
+|---|---|---|---|
+| `cmd` (bare) | runs, prints to tty | **yes** | the everyday form |
+| `$(cmd)` | `str` of stdout (or list with `$XONSH_SUBPROC_OUTPUT_FORMAT='list_lines'`) | **yes** | simplest capture; strips trailing NL on single-line output (pitfall 6) |
+| `$[cmd]` | captured value | **yes** | variant of `$()` |
+| `![cmd]` | `HiddenCommandPipeline` | **yes** | capture that still echoes |
+| `!(cmd)` | `CommandPipeline` object | **no — the only exemption** | non-blocking, terminal-detached; full control (pitfalls 7–9) |
+
+`@$(cmd)` / `@$[cmd]` inject the captured text into an enclosing subprocess command.
+
+## Error handling — the headline shed→xonsh difference
+
+**xonsh raises on failure by default; shed continues silently.** `$XONSH_SUBPROC_RAISE_ERROR` is **True**, so a standalone failing command (bare, `$(...)`, `$[...]`, `![...]`) raises `subprocess.CalledProcessError` and aborts the script. This is the single most important thing to internalize when coming from shed (where errexit is off).
+
+```xonsh
+import subprocess
+
+# 1. catch it, Python-style
+try:
+    $(mount @(dev) @(target))
+except subprocess.CalledProcessError as e:
+    print(f"mount failed rc={e.returncode} cmd={e.cmd}", file=sys.stderr)
+
+# 2. opt out globally -> shed-like "keep going on failure"
+$XONSH_SUBPROC_RAISE_ERROR = False
+$(false)            # no longer raises; script continues
+$XONSH_SUBPROC_RAISE_ERROR = True
+
+# 3. per-command control (aliases @error_ignore / @error_raise)
+@error_ignore ls /may-not-exist      # never raises for this command
+@error_raise  true                   # always raises (even mid-chain)
+
+# 4. !(...) never raises — you own the error handling
+p = !(false)
+if p.rtn != 0:                       # .rtn / .returncode blocks until done
+    print("failed", p.rtn)
+```
+
+- The raised type is `subprocess.CalledProcessError` (`.returncode`, `.cmd`, `.output`, `.stderr`). `XonshCalledProcessError` exists but the documented catch target is `subprocess.CalledProcessError`.
+- `$XONSH_SUBPROC_CMD_RAISE_ERROR` is **False** by default: xonsh does *not* raise on every individual command — only on the **final** pipeline of a standalone statement / `&&`/`||` chain. So `ls nono || echo ok` does not raise (the `|| echo ok` succeeds), but a bare `ls nono` does.
+- `&&`/`||` short-circuit on returncode like a shell; the chain's final result decides whether to raise.
+
+## Capture, pipelines, and the CommandPipeline
+
+```xonsh
+s = $(printf "hello\n")        # -> 'hello'  (str; single-line trailing NL stripped)
+
+p = !(printf "a\nb\n")         # CommandPipeline, NON-blocking, returns immediately
+p.rtn                          # blocks until the process finishes, then the exit code
+p.output                       # stdout as str  (forces ending; '' if not finished yet)
+p.out                          # alias that forces ending
+p.end()                        # explicitly block until done
+p.lines                        # list of stdout lines (each keeps its '\n')
+list(p)                        # iterate stdout lines
+p.stdout / p.stderr            # BytesIO — one-shot; reading twice raises ValueError
+p.returncode / p.pid / p.args  # exit code / pid / argv
+bool(p)                        # True iff returncode == 0
+```
+
+- **`!()` is non-blocking and detaches the terminal.** It is for **non-interactive** tools only. `!(ls | fzf)` or `!(python -c "input()")` will be suspended by the OS — use `$(...)`, `$[...]`, or `![...]` for anything interactive.
+- `.output`/`.lines`/`.stdout` can read **empty** until the pipeline has completed; touch `.rtn`/`.returncode`/`.out` or call `.end()` first (pitfall 8). `.stdout` is a one-shot `BytesIO`.
+- Piping and redirection inside subprocess mode: `cmd1 | cmd2`, `cmd > file`, `cmd >> file`, `cmd 2> file`, `cmd &> file`. **`>&2` (fd-to-fd redirect) is a syntax error** — there is no `>&2`; redirect to a file with `2>`/`&>` instead, or capture with `!(...)` and read `.stderr`.
+- `$XONSH_SUBPROC_OUTPUT_FORMAT`: `'stream_lines'` (default) → `$(...)` returns `str`; `'list_lines'` → returns a **list of lines**.
+
+### Command decorators (prefix form: `@dec cmd args`)
+
+`@lines` (list of lines), `@json`/`@jsonl`/`@toml`/`@xml`/`@yaml` (parse structured output — need the matching Python lib), `@path`/`@paths` (output → `pathlib.Path`), `@stream`/`@thread`/`@unthread` (streaming / threading control). Example: `@($(json := @json curl -s ...))` or `$(@lines printf "a\nb\n")` → `['a','b']`.
+
+## Interpolation, quoting, and env expansion (subprocess mode)
+
+- `$VAR` / `${VAR}` inside a subprocess command expands the **environment** variable (governed by `$EXPAND_ENV_VARS`, default True). `print("my home is $HOME")` in **Python** mode does *not* expand (it's a literal); `echo "my home is $HOME"` in **subprocess** mode does.
+- `@(expr)` evaluates a **Python** expression and injects the result. `@(msg)` where `msg` contains a real newline injects the newline. A list/tuple `@()` **expands to multiple arguments**; two `@()` lists take the cross product (`echo @(['a','b']):@('x','y')` → `a:x a:y b:x b:y`).
+- `@!(expr)` injects the **literal source text** (no evaluation): `echo @!(2+2)` → `2+2`, whereas `echo @(2+2)` → `4`.
+- Quoting: `'...'` and `"..."` both pass contents as a single argument and strip special chars. Wrap any token that collides with xonsh syntax (`echo '${'`). To force a `$HOME`-looking string to stay literal, wrap it in `@(...)`: `echo @("my home is $HOME")` → prints `$HOME` unexpanded.
+- **`\n` inside quotes is a literal backslash-n**, not a newline (same as bash). To emit real newlines: `printf "%s\n" x y` (printf interprets `\n` in the format), or interpolate a Python string via `@(msg)`.
+- **ANSI-C `$'...'` quoting is NOT supported** — `$'a\nb'` is passed through literally (pitfall 4).
+
+## Aliases and commands
+
+```xonsh
+aliases['ll'] = ['ls', '-la']          # list form (no shell quoting needed)
+aliases['g']  = 'git status -sb'       # string form
+aliases['find-big'] = lambda ctx: ...  # callable alias (Python)
+aliases |= {'gp': ['git','pull'], 'gco': 'git checkout'}
+del aliases['banana']
+```
+
+- Useful builtins/aliases: `cd`, `source FILE`, `exec`/`execx`, `xexec`, `xonfig`, `xontrib`, `jobs`/`fg`/`bg`/`disown`, `which`, `showcmd`, `history`, `dirs`/`pushd`/`popd`, `timeit`, `trace`, `xpython`, `xpip`, `@error_ignore`, `@error_raise`, and the decorators above.
+- `source FILE.xsh` runs a file in the current namespace; `execx($(cmd))` executes a command's **output as xonsh code** (this is how `rc.xsh` loads `$(starship init xonsh)` and `$(zoxide init xonsh)`).
+- Command lookup is cached (`$ENABLE_COMMANDS_CACHE = True`, `CommandsCache`, invalidated asynchronously). There is **no `rehash`/`hash` builtin** — a newly installed binary is picked up when the cache next refreshes (or restart the shell).
+- `$XONSH_BUILTINS_TO_CMD` (default False): when True, Python-builtin names (`dir`, `type`, `zip`, `id -a`) run as the matching command instead of evaluating as Python.
+
+## Xontribs
+
+- `xontrib load NAME` / `xontrib unload NAME` / `xontrib list` (list shows loaded vs not-loaded). **`NAME` is the module name with underscores, not the PyPI hyphenated name** — `xontrib load jedi`, `xontrib load fish_completer`, not `fish-completer` (pitfall 1).
+- king's set lives in `modules/xonsh-xontribs.nix`: **vox** (Python venv manager), **jedi** (Jedi-based Python completer), **direnv**. The `coreutils` xontrib (Python `echo`/`cat`/`pwd`/…) and `autovox`/`voxapi` also ship.
+- **jedi** (the completion xontrib king is switching to from fish-completer): packaged as `xonsh.xontribs.xontrib-jedi` (0.2.0); add it to `xonsh-xontribs.nix`, then `xontrib load jedi` in `rc.xsh`. Tunables already referenced in king's rc: `$XONTRIB_JEDI_FUZZY`, `$XONTRIB_JEDI_CASE_SENSITIVE`.
+- `xontrib list` enumerates what's installed **in the running env only** — a xontrib present in nixpkgs but not in the active `extraPackages` set will show as missing and `xontrib load` will fail.
+
+## Pitfalls (verified on 0.25.0)
+
+1. **`xontrib load <hyphen-name>` fails** — "enabled but not installed". Use the underscore module name (`fish_completer`, `jedi`, `vox`, `direnv`). king's `rc.xsh` currently has `xontrib load fish-completer`, which errors on **every** shell/script start (non-fatal, but noisy) because the running env has `jedi`, not `fish_completer`. Switching to `xontrib load jedi` clears it.
+2. **Raises on failure by default** — `$XONSH_SUBPROC_RAISE_ERROR=True` aborts the script on a failing command (opposite of shed's silent continue). Set it False for shed-like behavior, or wrap in `try`/`except subprocess.CalledProcessError`, or use `@error_ignore`/`!(...)`.
+3. **No heredocs** — `<<EOF ... EOF` is a `SyntaxError`. Build multi-line input with `@(python_string)` interpolation or `printf`, or feed stdin from a file.
+4. **No ANSI-C `$'...'` quoting** — `$'a\nb'` is literal. Use `printf` (interprets `\n` in the format) or `@()`-interpolate a Python string containing `chr(10)`/`\n`.
+5. **`\n` in quotes is literal** — `echo 'a\nb'` prints `a\nb`. Only `printf`'s *format* interprets escapes; `@()` injects real control chars.
+6. **`$(cmd)` trailing-newline handling is inconsistent** — single-line output has its trailing NL stripped (`$(echo hi)` → `'hi'`), multi-line keeps it (`$(printf "a\nb\n")` → `'a\nb\n'`). It is **not byte-exact** (shed's `>@var` is). `.strip()`/`.rstrip()` deliberately, or use `!(cmd).output`, when the exact bytes matter. No NUL-safety guarantee like shed's capture.
+7. **`$(false)` raises; `!(false)` does not** — `!(...)` is the only subprocess form exempt from raise-on-fail. Don't reach for `$(...)` when you intend to inspect the exit code yourself.
+8. **CommandPipeline reads empty until complete** — `!(cmd).output`/`.lines`/`.stdout` can be `''`/`[]` if accessed before the process finishes. Touch `.rtn`/`.returncode`/`.out` or call `.end()` first. `.stdout`/`.stderr` are one-shot `BytesIO` (second `.read()` → `ValueError: I/O operation on closed file`).
+9. **`!()` detaches the terminal** — non-blocking and for non-interactive tools only; `!(ls | fzf)` / `!(... input())` get suspended by the OS. Use `$(...)`/`$[...]`/`![...]` for interactive commands.
+10. **xonsh env ≠ `os.environ`** — `$FOO=x` sets `XSH.env` (subprocesses see `$FOO`), not `os.environ`; `os.environ[...]` writes aren't seen as `$FOO`. Bridge with `$UPDATE_OS_ENVIRON = True` (xonsh→os.environ) or set both explicitly.
+11. **No `export`, no `rehash`/`hash`** — use `$FOO=x` (xonsh env) or `os.environ`; the CommandsCache invalidates asynchronously, so a just-installed binary may not resolve until refresh/restart.
+12. **Python builtins shadow commands** — with `$XONSH_BUILTINS_TO_CMD=False` (default), a bare `dir`/`type`/`zip` evaluates as Python and `id -a` parses as the BinOp `id - a`. Set `$XONSH_BUILTINS_TO_CMD = True` to run them as commands.
+13. **`>&2` is a syntax error** — no fd-to-fd redirection; use `2>`/`&>` to a file or capture with `!(...)`.
+14. **Scripts and `-c` source the rc** — `xonsh script.xsh` and `xonsh -c` load `~/.config/xonsh/rc.xsh` by default, so a broken rc line prints errors into every run. Use `--no-rc` for hermetic scripts/CI; keep scripts independent of rc state (PATH, aliases, `$OS`).
+15. **`echo`/`cat`/`pwd` are external by default** — the Python `coreutils` xontrib is not loaded unless you `xontrib load coreutils`; otherwise these resolve to `/run/current-system/sw/bin/*`. Don't assume a builtin `echo`.
+16. **Version drift** — re-verify against `xonsh --version` after upgrades; the raise/decorator semantics (`XONSH_SUBPROC_*`, `@error_*`) and the `xonsh check/lint/format` subcommands are the load-bearing pieces to re-check.
+
+## Verification
+
+- Syntax/lint/format a script: `xonsh check script.xsh`, `xonsh lint script.xsh`, `xonsh format --check script.xsh`.
+- Hermetic smoke test: `xonsh --no-rc -c '<code>'` (bypasses rc); `xonsh -n script.xsh` to parse without executing.
+- Inspect the live shell: `xontrib list` (loaded xontribs), `xonsh --timings` (startup), `xonfig` (config summary).
+- After changing `modules/xonsh-xontribs.nix` or the HM `rc.xsh`/`aliases.xsh`: rebuild (skill `nix-rebuild`), then start a fresh xonsh and confirm `xontrib list` shows the intended set with no "not installed" errors.
+
+## Reference
+
+- Upstream docs (authoritative for syntax/semantics): https://xon.sh — `docs/subprocess.rst`, `docs/error_handling.rst`, `docs/tutorial.rst`, `docs/macros.rst` (also reachable via context7 `/xonsh/xonsh`).
+- king wiring: `modules/xonsh-xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh-prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
+- Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — still authoritative for existing `*.sh` repo scripts (`rebuild.sh`, etc.) until they are ported.

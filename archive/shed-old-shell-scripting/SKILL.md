@@ -1,6 +1,6 @@
 ---
-name: shell-scripting
-description: "Use when writing shed shell scripts — king's POSIX shell for all repo scripting (shed is the unified shell). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
+name: shed-old-shell-scripting
+description: "ARCHIVED shed reference — use when reading or porting existing shed shell scripts — king's POSIX shell for all repo scripting (shed is the unified shell). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
 ---
 
 # shed Shell Scripting
