@@ -30,7 +30,7 @@ Live side (`~/.pi/agent/`):
 | `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
 | `npm/` | pi package installs (the `packages = [...]` npm entries land here; nix-loaded extensions like pi-subagents leave stale remnants) |
-| `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here) |
+| `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here). npm extensions may keep **user-owned config** here as plain files (verified: pi-rtk-optimizer → `extensions/pi-rtk-optimizer/config.json`; found via `CONFIG_PATH` in its source) — unlike `settings.json`/`mcp.json` these are NOT store symlinks, so in-place edits are safe and survive rebuilds; it's runtime state, not nix-managed. To find any extension's config location, grep its installed source for `CONFIG_PATH`/config-store |
 | `memories/`, `missions/`, `pi-plan-mode/`, `pi-subagents/`, `pi-web-run/` | extension runtime data (live) |
 | `auth.json`, `models.json`, `models-store.json`, `self-review-watermarks.json`, `web-push.json`, `pi-web-session-*.json`, `mcp.log` | pi runtime state (live) |
 
