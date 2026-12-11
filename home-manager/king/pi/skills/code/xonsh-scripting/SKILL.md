@@ -1,6 +1,6 @@
 ---
 name: xonsh-scripting
-description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively', 'fish-like suggestions', 'autosuggest not showing', 'complete_line'."
+description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively', 'fish-like suggestions', 'autosuggest not showing', 'complete_line', 'xonsh startup slow', 'make xonsh faster', 'xonsh startup benchmark'."
 ---
 
 # xonsh Scripting
@@ -157,7 +157,7 @@ del aliases['banana']
 7. **`$(false)` raises; `!(false)` does not** — `!(...)` is the only subprocess form exempt from raise-on-fail. Don't reach for `$(...)` when you intend to inspect the exit code yourself.
 8. **CommandPipeline reads empty until complete** — `!(cmd).output`/`.lines`/`.stdout` can be `''`/`[]` if accessed before the process finishes. Touch `.rtn`/`.returncode`/`.out` or call `.end()` first. `.stdout`/`.stderr` are one-shot `BytesIO` (second `.read()` → `ValueError: I/O operation on closed file`).
 9. **`!()` detaches the terminal** — non-blocking and for non-interactive tools only; `!(ls | fzf)` / `!(... input())` get suspended by the OS. Use `$(...)`/`$[...]`/`![...]` for interactive commands.
-10. **xonsh env ≠ `os.environ`** — `$FOO=x` sets `XSH.env` (subprocesses see `$FOO`), not `os.environ`; `os.environ[...]` writes aren't seen as `$FOO`. Bridge with `$UPDATE_OS_ENVIRON = True` (xonsh→os.environ) or set both explicitly.
+10. **xonsh env ≠ `os.environ`** — `$FOO=x` sets `XSH.env` (subprocesses see `$FOO`), not `os.environ`; `os.environ[...]` writes aren't seen as `$FOO`. Bridge with `$UPDATE_OS_ENVIRON = True` (xonsh→os.environ) or set both explicitly. `$UPDATE_OS_ENVIRON` mirrors only writes made **after** it takes effect — a `$FOO=x` set earlier (in the rc, or earlier in a probe) never reaches `os.environ` (verified by probe, Dec 2026: same write, reordered, flipped None→mirrored).
 11. **No `export`, no `rehash`/`hash`** — use `$FOO=x` (xonsh env) or `os.environ`; the CommandsCache invalidates asynchronously, so a just-installed binary may not resolve until refresh/restart.
 12. **Python builtins shadow commands** — with `$XONSH_BUILTINS_TO_CMD=False` (default), a bare `dir`/`type`/`zip` evaluates as Python and `id -a` parses as the BinOp `id - a`. Set `$XONSH_BUILTINS_TO_CMD = True` to run them as commands.
 13. **`>&2` is a syntax error** — no fd-to-fd redirection; use `2>`/`&>` to a file or capture with `!(...)`.
@@ -255,13 +255,41 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
   the patch is live in-process (e.g. `import xonsh.shells.ptk_shell as m;
   print(m.AutoSuggestFromHistory.__name__)`) and that the entry point fires.
 
+### Benchmarking xonsh startup (hermetic)
+
+- `xonsh --timings -c exit` prints **nothing useful** in `-c` mode (only the
+  result repr) — wall-clock subprocess timing is the method of record.
+- Procedure (verified Dec 2026, xonsh 0.25.0):
+  1. Take the user's **real PATH** from a live xonsh —
+     `tr '\0' '\n' < /proc/$(pgrep -x xonsh | head -1)/environ | rg '^PATH=' | cut -d= -f2-`
+     (the agent session's PATH is wrong; see the /proc bullet above).
+  2. Isolate **`XDG_CACHE_HOME`** to a scratch dir under `/tmp/agents/` so
+     priming/warm runs never touch the real `~/.cache/xonsh`.
+  3. Env-var overrides (`COMMANDS_CACHE_SAVE_INTERMEDIATE=True` etc.) can be
+     passed as plain **OS env vars** — xonsh parses them to the right types
+     (bools included).
+  4. Commands-cache file: `$XONSH_CACHE_DIR/path-commands-cache.json` —
+     written **only** when the var is truthy **and** a command lookup
+     happens (the rc's `$(starship init xonsh)` triggers it; a bare
+     `--no-rc -c 'print()'` never writes it). Validity is **per-PATH-dir
+     mtime**: warm runs skip the `executables_in()` scans; after a rebuild
+     touching PATH dirs, exactly those dirs rescan once.
+  5. Time each `xonsh -c exit` subprocess run with `time.perf_counter()`;
+     **median of ~12 after warmup**. `-c exit` skips a few ms of PTY init —
+     constant across variants, so deltas stay valid; state the warm-page-cache
+     caveat (cold-boot scans cost more).
+- Baseline for king (Dec 2026): ~365 ms total, **rc ~250 ms dominates**
+  (xontrib imports: engine_autosuggest ~44, jedi ~35, direnv ~7 ms);
+  commands-cache persistence saves only ~12 ms (3.4%). Measured numbers +
+  caveats: ai-memory page `notes/xonsh-startup-profile-king.md`.
+
 ## Verification
 
 - Syntax/lint a script: `xonsh check script.xsh`, `xonsh lint script.xsh`.
   `xonsh format --check script.xsh` is fine as a signal, but review its
   diffs before applying (pitfall 18).
 - Hermetic smoke test: `xonsh --no-rc -c '<code>'` (bypasses rc); `xonsh -n script.xsh` to parse without executing.
-- Inspect the live shell: `xontrib list` (loaded xontribs), `xonsh --timings` (startup), `xonfig` (config summary).
+- Inspect the live shell: `xontrib list` (loaded xontribs), `xonsh --timings` (startup — silent in `-c` mode; use "Benchmarking xonsh startup" above), `xonfig` (config summary).
 - After changing `modules/xonsh-xontribs.nix` or the HM `rc.xsh`/`aliases.xsh`: rebuild (skill `nix-rebuild`), then start a fresh xonsh and confirm `xontrib list` shows the intended set with no "not installed" errors.
 
 ## Reference
