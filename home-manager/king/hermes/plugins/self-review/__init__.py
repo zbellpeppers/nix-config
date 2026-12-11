@@ -27,10 +27,13 @@ rewrite of the delegation flow:
 - ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries the
   watermark, the failure/turn counters, and the pending nudge across a
   session_id rotation.
-- After the fork settles, the watcher diffs ~/nix-config git refs (HEAD,
-  origin/main) against a pre-fork snapshot; any movement is WARNING-logged
-  and queued as a one-shot parent-turn context block. Detection only — no
-  revert is prescribed; the user decides what the fork's commits mean.
+- Once the fork settles, its final report is queued for the parent's next
+  turn as a one-shot context block — the parent relays it to the user
+  (never injected as a user turn: ai-memory would record and replay it).
+  The same watcher diffs ~/nix-config git refs (HEAD, origin/main) against
+  a pre-fork snapshot; movement is WARNING-logged and queued alongside.
+  Detection only — no revert is prescribed; the user decides what the
+  fork's commits mean.
 
 Cadence constants mirror the pi extension. State (watermarks, failure counter,
 turn counter) persists to ``$HERMES_HOME/self-review-watermarks.json`` so a
@@ -267,9 +270,10 @@ _turn_counts: dict[str, dict] = {}
 # sid -> {"state": "pending"|"nudged", "ts": float}; NOT persisted — a restart
 # drops pending nudges (the watermark file keeps the cadence).
 _phases: dict[str, dict] = {}
-# sid -> one-shot git drift report queued by the fork watcher for the parent's
-# next turn. NOT persisted — agent.log keeps the WARNING record across restarts.
-_drift_queue: dict[str, str] = {}
+# sid -> one-shot context blocks (fork report, git drift) queued by the fork
+# watcher for the parent's next turn. NOT persisted — agent.log keeps the
+# records across restarts.
+_pending_context: dict[str, list[str]] = {}
 _fork_denial_warned = False
 
 
@@ -350,9 +354,7 @@ def _on_pre_llm_call(**kw) -> dict | None:
         sid = kw.get("session_id") or ""
         parts: list[str] = []
         with _lock:
-            drift = _drift_queue.pop(sid, None)
-            if drift:
-                parts.append(drift)
+            parts.extend(_pending_context.pop(sid, []))
             phase = _phases.get(sid)
             if phase and phase["state"] == "pending":
                 if time.time() - phase["ts"] > NUDGE_TTL_S:
@@ -405,8 +407,8 @@ def _on_post_compaction(**kw) -> None:
                     _turn_counts[new] = _turn_counts.pop(old)
                 if old in _phases:
                     _phases[new] = _phases.pop(old)
-                if old in _drift_queue:
-                    _drift_queue[new] = _drift_queue.pop(old)
+                if old in _pending_context:
+                    _pending_context[new] = _pending_context.pop(old)
                 _save()
     except Exception:
         logger.debug("self-review: post_compaction remap failed", exc_info=True)
@@ -477,10 +479,28 @@ def _watch(handle, sid: str, scope: str, git_before: dict | None) -> None:
             "self-review fork sid=%s scope=%s outcome=%s report=%.2000s",
             sid, scope, handle.outcome, result or "(no report)",
         )
-        if git_before is not None and len(_drift_queue) < 50:
-            report = _drift_report(sid, scope, git_before)
-            if report:
-                _drift_queue[sid] = report
+        blocks: list[str] = []
+        if result:
+            text = result[:4000] + ("\n…[truncated]" if len(result) > 4000 else "")
+            blocks.append(
+                "Self-review fork report (scope: %s, outcome: %s) — the fork "
+                "finished; relay this report to the user:\n%s"
+                % (scope, handle.outcome, text)
+            )
+        elif handle.outcome not in (None, "ok"):
+            blocks.append(
+                "Self-review fork (scope: %s) finished with outcome '%s' and "
+                "no report — relay to the user." % (scope, handle.outcome)
+            )
+        if git_before is not None:
+            drift = _drift_report(sid, scope, git_before)
+            if drift:
+                blocks.append(drift)
+        if blocks:
+            with _lock:
+                q = _pending_context.setdefault(sid, [])
+                if len(q) < 8:
+                    q.extend(blocks)
     except Exception:
         logger.debug("self-review: fork watch failed", exc_info=True)
 
