@@ -52,6 +52,12 @@ WATERMARK_MAX_AGE_S = 7 * 24 * 60 * 60  # drop watermarks older than a week
 MAX_FORK_ITERATIONS = 12        # reviewer loop cap (host max is 16)
 FORK_WATCH_TIMEOUT_S = 30 * 60  # watcher thread gives up after this
 NUDGE_TTL_S = 2 * 60 * 60       # an unanswered nudge expires after this
+# Tools the reviewer fork names in ctx.fork_session(tools=...). The host builds
+# the fork's whitelist as named-tools ∩ allowlist (allowlist = plugin's own tools
+# + plugins.entries.self-review.fork_tools + session-advertised); naming nothing
+# (or a name outside the grant) yields a tool-less fork or a None return. Keep in
+# sync with fork_tools in ../self-review.nix.
+FORK_TOOLS = ("read_file", "search_files", "patch", "write_file", "terminal")
 
 CORRECTION = re.compile(
     r"\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)"
@@ -345,14 +351,16 @@ def _watch(handle, sid: str, scope: str) -> None:
 def _spawn_fork(token, scope: str, sid: str) -> None:
     global _fork_denial_warned
     handle = _CTX.fork_session(
-        token, _fork_prompt(scope), max_iterations=MAX_FORK_ITERATIONS
+        token, _fork_prompt(scope), tools=FORK_TOOLS,
+        max_iterations=MAX_FORK_ITERATIONS,
     )
     if handle is None:
         if not _fork_denial_warned:
             _fork_denial_warned = True
             logger.warning(
                 "self-review: ctx.fork_session returned None — check the "
-                "llm.session_fork capability grant (plugins.entries.self-review)"
+                "llm.session_fork capability grant (plugins.entries.self-review) "
+                "and that FORK_TOOLS matches its fork_tools allow-list"
             )
         return
     threading.Thread(target=_watch, args=(handle, sid, scope), daemon=True).start()

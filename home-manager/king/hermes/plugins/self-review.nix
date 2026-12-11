@@ -10,7 +10,7 @@
     extraPlugins = [
       (pkgs.stdenvNoCC.mkDerivation {
         pname = "self-review";
-        version = "0.2.0";
+        version = "0.2.1";
         src = ./self-review;
         installPhase = ''
           runHook preInstall
@@ -27,6 +27,9 @@
       # user turn); without this grant the nudge falls back to pre_llm_call
       # context on the parent's next turn.
       allow_gateway_injection = true;
+      # Must match FORK_TOOLS in ./self-review/__init__.py: the fork's
+      # whitelist is the tools it NAMES ∩ this allow-list (host builds it as
+      # own-tools ∩ operator grant); either side alone yields a tool-less fork.
       fork_tools = [
         "read_file"
         "search_files"
