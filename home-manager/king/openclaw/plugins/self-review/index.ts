@@ -1,5 +1,5 @@
 // Session self-review for the king OpenClaw gateway — the counterpart of
-// pi's self-review extension (home-manager/king/pi/self-review/index.ts).
+// pi's self-review extension (home-manager/king/pi/extensions/self-review/index.ts).
 //
 // Gate: at agent_end, if enough assistant turns passed since the last fire
 // for this session AND the new window shows learning signals (a user
@@ -9,6 +9,11 @@
 // read/ls/exec; it patches/creates skills in the nix-config repo — the only
 // writable skill location (the store bundle under /nix/store is read-only).
 // It never commits, pushes, rebuilds, or sudoes.
+//
+// The fork runs pi's gate-the-spawn adapted to the fork model: a bounded
+// self-assessment over the inherited context (no transcript reads) with
+// three outcomes — nothing durable → stop; structural drift only → fix
+// INDEX.md inline; durable lessons → full review.
 //
 // Cadence: no once-per-session cap; a review can only fire MIN_TURNS_BETWEEN
 // _REVIEWS assistant turns after the previous one, so long sessions get
@@ -105,25 +110,46 @@ function sessionKeyOf(event: any, ctx: any): string | undefined {
   return typeof key === "string" && key.length > 0 ? key : undefined;
 }
 
-const REVIEWER_TASK = `You are the self-review agent for this OpenClaw installation (king). The conversation above is the evidence; the watermark pacing means an earlier review may already have covered older parts — extract only what is durable NOW.
+const REVIEWER_TASK = `You are the self-review agent for this OpenClaw installation (king). The conversation above is the evidence; the watermark pacing means an earlier review may already have covered older parts — extract only what is durable NOW. If an earlier self-review fork's report is visible in the inherited context, everything it covered is already reviewed — never re-extract from it.
 
-1. Extract only durable, reusable lessons: procedures that took trial and error, corrections the user gave, tool or environment quirks, recurring pitfalls. Do NOT capture (these become persistent self-imposed constraints that bite later when the environment changes):
+0. FIRST read the repo-conventions skill in full and follow it for everything below:
+   ~/nix-config/home-manager/king/openclaw/skills/nix/nix-config/SKILL.md
+   (INDEX.md rule, git/commit rules, eval smoke test.)
+
+1. GATE — bounded self-assessment; no file edits yet. The conversation is
+   already in your context: skim it for what this window produced —
+   corrections, friction, discoveries, and any files added/moved/renamed/
+   deleted anywhere in the config. At most 2 tool calls for the assessment
+   itself, no transcript reads. Check durability against the ai-memory
+   briefing injected at session start (recently updated pages) and the
+   current SKILL.md files.
+
+2. ROUTE on what the assessment found:
+   • Nothing durable, or everything already captured in memory or the
+     skills → stop: reply with one line ("self-review: nothing new") and
+     do nothing else.
+   • Structural file drift but no skill-worthy lessons → fix INDEX.md
+     yourself, inline: compare git status/diff against the entries and add
+     or adjust the one-line-per-entry lines to match. No further steps.
+   • Something durable AND not already captured → run the full review below.
+
+3. Extract only durable, reusable lessons: procedures that took trial and error, corrections the user gave, tool or environment quirks, recurring pitfalls. Do NOT capture (these become persistent self-imposed constraints that bite later when the environment changes):
    • Environment-dependent failures (missing binaries, "command not found", unconfigured credentials, fresh-install errors) — capture the FIX, never "X does not work".
    • Negative claims about tools or features — they harden into refusals cited against yourself for months after the problem was fixed.
    • Transient errors that resolved before the session ended; if a retry worked, the lesson is the retry pattern, not the failure.
    • One-off task narratives — a specific removal/migration/decision is not a class of work that warrants a skill.
    • Unresolved failures: if no working method was found, do NOT write the attempts up as guidance. Say "Nothing to save", or capture ONLY an independently verified alternative — never the dead ends.
-2. Route each lesson to EXACTLY ONE place (never both — duplication is how a memory page ends up restating a SKILL.md until both hit their limits):
-   • "How to do this class of task" → a skill (step 3).
+4. Route each lesson to EXACTLY ONE place (never both — duplication is how a memory page ends up restating a SKILL.md until both hit their limits):
+   • "How to do this class of task" → a skill (step 5).
    • Durable facts about the user, this machine, or current operational state → ai-memory. You cannot write memory: list memory candidates in your final report instead.
-3. Skill updates — preference ladder, earliest fit wins:
+5. Skill updates — preference ladder, earliest fit wins:
    1. Patch a skill that was loaded or consulted during the conversation.
-   2. Patch an existing umbrella skill. Skills live in the nix-config repo at ~/nix-config/home-manager/king/openclaw/skills/<category>/<name>/SKILL.md (categories: code, home-devices, nix, openclaw, pi, radiance-fleet). The running gateway loads a read-only nix-store bundle rebuilt from that tree — never write under /nix/store. List the existing skill directories and their descriptions first.
+   2. Patch an existing umbrella skill. Skills live in the nix-config repo at ~/nix-config/home-manager/king/openclaw/skills/<category>/<name>/SKILL.md (categories: code, home-devices, nix, openclaw, radiance-fleet). The running gateway loads a read-only nix-store bundle rebuilt from that tree — never write under /nix/store. List the existing skill directories and their descriptions first.
    3. Never create per-session or per-incident skills/support files. A new skill name MUST be class-level — not an error string, codename, or "fix-X-today" artifact. If the name only makes sense for today's task, it is wrong: fall back to 1 or 2.
    Read-before-write: read a SKILL.md in full before patching it; content quoted from the conversation does not count. NEVER delete a skill during a review — note overlaps in your report instead (consolidation is a separate pass).
-4. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo map. If this window added, removed, moved, or renamed files under hosts/, home-manager/, modules/, overlays/, or desktop-envs/ — or your step-3 changes alter the map — update only the affected entries, keeping the one-line-per-entry format. If nothing structural changed, leave it alone.
-5. Git rules in ~/nix-config: run git add -N for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
-6. Budget and report: keep the review tight — aim for at most ~25 tool calls; if you are near that, stop and report. "Nothing to save" is a real option but should NOT be the default. Final report: each file changed/created with a one-line rationale, the ai-memory candidates, and a reminder that ./rebuild.sh is required to activate changes.`;
+6. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo map. If this window added, removed, moved, or renamed ANY FILES in the config — or your step-5 changes alter the map — update only the affected entries, keeping the one-line-per-entry format. If nothing structural changed, leave it alone.
+7. Git rules in ~/nix-config: run git add -N for anything new; NEVER git commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
+8. Budget and report: keep the review tight — aim for at most ~25 tool calls; if you are near that, stop and report. "Nothing to save" is a real option but should NOT be the default. Final report: each file changed/created with a one-line rationale, the ai-memory candidates, and a reminder that ./rebuild.xsh is required to activate changes.`;
 
 export default function register(api: any) {
   const lastReview = loadWatermarks();

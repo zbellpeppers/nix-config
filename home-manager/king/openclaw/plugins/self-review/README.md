@@ -2,7 +2,7 @@
 
 Watermark-gated session self-review for the king OpenClaw gateway — the
 counterpart of pi's self-review extension
-(`home-manager/king/pi/self-review/index.ts`).
+(`home-manager/king/pi/extensions/self-review/index.ts`).
 
 ## How it works
 
@@ -16,11 +16,14 @@ counterpart of pi's self-review extension
    `api.runtime.subagent.runForkedTurn` with `read`/`ls`/`exec` — a hidden
    reviewer run on the session's own model and cached prefix, fire-and-forget
    (forks of this plugin serialize one at a time, 10-minute budget).
-4. The reviewer extracts durable lessons only (no negative claims, no
-   environment-dependent failures, no one-off narratives) and edits skills in
+4. The reviewer first self-gates (bounded assessment over the inherited
+   context — pi's gate-the-spawn adapted to the fork model): nothing durable
+   → stop; structural drift only → fix `INDEX.md` inline; otherwise it
+   extracts durable lessons only (no negative claims, no environment-
+   dependent failures, no one-off narratives) and edits skills in
    `home-manager/king/openclaw/skills/` plus `INDEX.md`. It runs
    `git add -N` for new files and never commits, pushes, rebuilds, or sudoes.
-   Activation is a human `./rebuild.sh`.
+   Activation is a human `./rebuild.xsh`.
 
 Watermarks persist to `~/.openclaw/self-review-watermarks.json` (runtime
 state; a gateway restart re-counts the live window but keeps cadence).

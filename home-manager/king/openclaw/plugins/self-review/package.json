@@ -1,6 +1,6 @@
 {
   "name": "@zachary/openclaw-self-review",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Watermark-gated session self-review for the king OpenClaw gateway; reviewer forks edit the nix-config repo directly, never commit.",
   "main": "index.ts",
   "license": "MIT",
