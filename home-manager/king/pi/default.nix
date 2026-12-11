@@ -73,7 +73,7 @@
 
       # Off due to the usage of Voluntary Compaction
       compaction = {
-        enabled = true;
+        enabled = false;
         reserveTokens = 24576;
       };
 
