@@ -13,7 +13,7 @@ section notes.
 - `rebuild.xsh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
 - `plasma-update.xsh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, openclaw gateway token).
 
 ## hosts/king — system configuration
 
@@ -53,8 +53,13 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
+- `king/openclaw/default.nix` — openclaw gateway HM root: local-mode WebUI (0.0.0.0 bind + token auth, OPNsense vhost trusted proxy), radiance `vllm/qwen` route, generated ai-memory plugin + skills bundle + workspace bootstrap; imports the nix-openclaw flake HM module + `king/openclaw/mcp.nix`. Revived 2026-12-11 (removed in 0f3ab9df).
+- `king/openclaw/mcp.nix` — openclaw MCP fleet (ai-memory stdio bridge, opnsense, github, context7, searxng, docker, mcp-nixos); agenix secrets resolved at spawn. nix-agent entry dropped — purged from the system in b65d962e.
+- `king/openclaw/plugins/` — vendored openclaw plugins (rtk-rewrite, self-review ported from pi) + catalog wiring (diffs, diffs-language-pack via `pkgs.openclawRuntimePlugins`).
+- `king/openclaw/skills/` — declarative skills bundle baked into one store path (openclaw `skills.load.extraDirs`).
+- `king/openclaw/workspace/` — gateway bootstrap files (SOUL/AGENTS/TOOLS/IDENTITY/USER).
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow/maxTokens 262144 = radiance max-model-len; apiKey via `!cat /run/agenix/radiance_api_key`), settings (smart-compact background strategy), npm packages + extensions assembled from `king/pi/extensions/default.nix` + npm names; imports `king/pi/mcp.nix` + `king/pi/ai-memory/`. Revived from `archive/pi/` 2026-12-09.
 - `king/pi/extensions/default.nix` — the nix-wired extension list (in-repo dirs + self-maintained pi-subagents), imported by `default.nix` into `settings.extensions`; npm-named extensions stay in `default.nix`.
 - `king/pi/mcp.nix` — hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (imported by `default.nix`); per-server `exposure`/`toolExposure`, agenix secrets via `!…` shell resolution.

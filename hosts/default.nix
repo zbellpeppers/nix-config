@@ -80,7 +80,9 @@ let
       username = "zachary";
       desktop = "cosmic";
 
-      overlays = [ ];
+      overlays = [
+        inputs.nix-openclaw.overlays.default # pkgs.openclaw (gateway)
+      ];
 
       extraModules = [
         inputs.nur.modules.nixos.default
