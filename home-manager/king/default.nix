@@ -7,7 +7,6 @@
   imports = [
     ../common
     ./git
-    ./mcp.nix
     ./pi
     ./pi-web
   ]

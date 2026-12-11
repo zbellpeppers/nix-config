@@ -53,11 +53,11 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + mcp + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
-- `king/mcp.nix` — declarative MCP for HM-managed programs (zed).
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow/maxTokens 262144 = radiance max-model-len; apiKey via `!cat /run/agenix/radiance_api_key`), settings (smart-compact background strategy), npm packages + extensions assembled from `king/pi/extensions/default.nix` + npm names, ai-memory pi extension via `king/pi/ai-memory/default.nix`, owns the ai-memory auth-token symlink `~/.local/share/ai-memory/auth-token` (one declaration site). Revived from `archive/pi/` 2026-12-09.
 - `king/pi/extensions/default.nix` — the nix-wired extension list (in-repo dirs + self-maintained pi-subagents), imported by `default.nix` into `settings.extensions`; npm-named extensions stay in `default.nix`.
+- `king/pi/mcp.nix` — hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (imported by `default.nix`); per-server `exposure`/`toolExposure`, agenix secrets via `!…` shell resolution.
 - `king/pi/skills/default.nix` — owns `~/.pi/agent/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`. Skill `nix-verify` merged into `nix-rebuild` 2026-12-10 (verification + rebuild + sudo are one workflow).
 - `king/pi/extensions/self-review/index.ts` — self-review nudge extension (edits repo skills + INDEX.md directly, never commits).

@@ -15,7 +15,8 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 
 | Repo path | What it owns |
 |---|---|
-| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
+| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`); imports `pi/mcp.nix` |
+| `pi/mcp.nix` | Hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (`builtins.toJSON { mcpServers = ... }`) |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/extensions/self-review/index.ts` | In-repo extension (self-review nudge) |
@@ -65,7 +66,7 @@ need `./rebuild.xsh`).
    the mv replaces the store symlink with a real file). The next pi start /
    pi-web restart picks it up. Home-manager overwrites the live file from
    source at the next rebuild, so the nix source stays authoritative —
-   always make the identical edit in `pi/default.nix` too.
+   always make the identical edit in `pi/mcp.nix` too.
 2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
@@ -78,7 +79,7 @@ need `./rebuild.xsh`).
    it.
 4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: TS edits take effect on the next pi start, no rebuild needed.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
-   `pi/default.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
+   `pi/mcp.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).
    Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
    `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
@@ -167,7 +168,7 @@ need `./rebuild.xsh`).
   `tools/list` returns — ~29 tools ≈ 12–15k tokens before the user's first
   word. To keep only a few direct, pass `AI_MEMORY_PI_DIRECT_TOOLS='[...]'
   (JSON array) as a build-time env to the `install-hooks` runCommand
-  (current: `directTools` in `pi/default.nix`); the generator bakes
+  (current: `directTools` in `pi/ai-memory/default.nix`); the generator bakes
   `exposure: "direct"/"deferred"` into the bridge, which then self-enables
   `tool_search`. Verify by regenerating in a scratch HOME and grepping the
   emitted bridge for `exposure`. Tool descriptions come from the server's
