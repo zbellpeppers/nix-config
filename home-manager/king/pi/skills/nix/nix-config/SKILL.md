@@ -70,7 +70,11 @@ This repo's pattern for retiring config is **move to `archive/`, not
    `rm`'d rather than archived (Dec 2026), restore
    the tree from the commit *before* removal:
    `git checkout <removal-commit>^ -- <paths>` (restores and stages the
-   files), then rewire per step 3.
+   files), then rewire per step 3. Removals are often **staged across
+   several commits** (openclaw, Dec 2026: main config in `0f3ab9df`,
+   secret+skill purge in `4c4e88a4`) — map every removed path across ALL
+   removal commits (`git show <c> --stat` each) and restore each path
+   from its OWN `<removal-commit>^`, not one rev.
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
    the flake's git-snapshot imports then see the files tracked.
 3. Re-wire every removal point, reading the retiring commit's diff for
@@ -104,6 +108,41 @@ fails at *build* time, not eval (proven Dec 2026).
 Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
 surrounding lines often moved since.
+
+Pitfall: a purge can leave **orphaned fragments** — openclaw's `0f3ab9df`
+removed the :18789 firewall rule but left its comment, so the current file
+looked half-wired. Don't trust any single commit's diff or the current file
+alone for wiring state: reconstruct each piece from the commit that
+introduced it (`git show 99caa900 -- hosts/king/network/default.nix` for
+the rule) and restore comment and rule together.
+
+Pitfall: things purged **after** the removal commit stay purged — a revival
+restores the subject config, not independently-removed dependencies
+(openclaw's revived MCP fleet referenced nix-agent, purged system-wide
+later in `b65d962e`; user correction: "Nix-agent should stay removed").
+For every module/binary the revived config references, check it still
+exists in the current tree (`git log --oneline -- <dep-path>`); drop dead
+entries and delete any purged tool's files from the revived bundle (its
+skill dir). Snapshot bundles carry stale operational instructions —
+scrub what points at removed tools, report the rest as known drift, and
+don't half-modernize a snapshot.
+
+Pitfall: a restored `.age` may be sealed to a **rotated host key** (host
+keys rotate; a purge-era secret predates the current one — the openclaw
+token was one rotation behind: still decryptable via the identity key,
+but repo convention rekeys on rotation). Detect by comparing recipient
+stanzas (public info) against a known-current `.age`: the armored body is
+ONE continuous base64 stream — no in-file blank line between header and
+payload — so base64-decode the whole body first, then split the DECODED
+stream on the first `\n\n` to reach the stanza header; fingerprint each
+`ssh-ed25519 <blob>` via `ssh-keygen -lf`. Fix, plaintext never touching
+disk: stdin-pipe `age -d -i ~/.ssh/id_ed25519 old.age | age --armor -r
+<current recipients> -o /tmp/…/new.age` (the passphrase-free identity key
+still decrypts across the rotation; current recipients come from
+`secrets/secrets.nix`'s key set / another current `.age`). Verify with a
+roundtrip: `sha256sum` of both decryptions, print MATCH/DIFFER only.
+Always `--armor` — plain `age -o` writes binary while the repo convention
+is armored PEM. Then move into place and `git add`.
 
 Pitfall: the archived module may declare secrets/symlinks the **current tree
 has since taken ownership of** — reviving both declarations collides (Dec
