@@ -52,13 +52,9 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   hand-deleted). Removing a setting = delete it from nix AND from the live
   config (backup first; restart hermes afterwards). Hand-deleting such a
   leftover is the one sanctioned exception to "never hand-edit" — the merge
-  preserves absences, so the deletion survives future activations. (`hermes
-  mcp remove <name>` prints "✓ Removed" but cannot save in managed mode —
-  verify with grep, never trust that success line.)
-- Consult `docs/hermes-yaml-reference.yml` before guessing key names (it
-  documents e.g. per-model `agent.reasoning_overrides`). Settings whose keys
-  contain dots (`reasoning_overrides` entries) have no `hermes config set`
-  CLI support — the declarative block is the only path.
+  preserves absences, so the deletion survives future activations. (`hermes mcp remove <name>` prints "✓ Removed" but cannot save in managed mode — verify with grep, never trust that success line; `hermes config unset` likewise refuses in managed mode.)
+- `tools.tool_search.defer` behaves the same way: an explicit declaration REPLACES upstream's default defer list wholesale — keep the upstream defaults plus additions. Observed Dec 2026: `manage_connections` showed eager despite being in upstream defaults (suspected platform-level override); declaring it explicitly is the lever to try.
+- Consult `docs/hermes-yaml-reference.yml` before guessing key names (it documents e.g. per-model `agent.reasoning_overrides`); keys the schema doesn't know are silently ignored yet still merged into the live file (example: `compression.summary_model` never existed — the summarizer knob is `auxiliary.compression.model`, found Dec 2026). Settings whose keys contain dots (`reasoning_overrides` entries) have no `hermes config set` CLI support — the declarative block is the only path.
 - Effort display ≠ effort wiring: the desktop composer's effort picker reads
   the GLOBAL `agent.reasoning_effort` for its label; when it is unset the
   picker shows the route default (custom route = medium) even though
