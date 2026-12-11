@@ -101,6 +101,9 @@
         "npm:pi-smart-compact"
       ];
       extensions = (import ./extensions { }) ++ [
+        # built-in BM25 tool_search disabled; semantic_tool_search is the
+        # sole deferred-tool loader (see king/pi/extensions/semantic-tool-search)
+        "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
         "pi-rtk-optimizer"

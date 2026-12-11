@@ -17,7 +17,7 @@ directly.
 - Debugging `{"errorMessage":"Endpoint not found"}` or `{"result":"failed"}`
   on nginx API calls
 Do NOT use for: firewall rules, DNS/Unbound, ACME — the MCP server covers
-those (`tool_search` for `opn_*`).
+those (`semantic_tool_search` for `opn_*`).
 
 ## API facts (verified on OPNsense 26.7, os-nginx 1.36)
 

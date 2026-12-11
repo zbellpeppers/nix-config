@@ -1,12 +1,12 @@
 // semantic-tool-search — load deferred/codemode tools by meaning.
 //
-// Built-in tool_search ranks with BM25 over tool metadata, which misses
-// paraphrased queries. This extension registers one always-active loader
-// that embeds the query with the box's local qwen3-embed sidecar (radiance
+// The built-in BM25 tool_search is disabled (`-builtin:tool-search` in
+// settings.extensions); this extension is the sole discovery loader. It
+// embeds the query with the box's local qwen3-embed sidecar (radiance
 // vLLM, openai-compat /v1/embeddings) and reranks a BM25-ish lexical
 // shortlist by cosine similarity, then activates the top matches with
 // pi.setActiveTools() (verified: deferred MCP tools activate and are
-// callable on the next model turn). Built-in tool_search stays as fallback.
+// callable on the next model turn).
 //
 // Config via env: PI_STS_EMBED_URL, PI_STS_EMBED_MODEL, PI_STS_TOP_K.
 
@@ -33,6 +33,16 @@ const QUERY_PREFIX =
   "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
 const LEXICAL_BONUS = 0.2;
 const MCP_WAIT_MS = 10_000;
+
+// Built-ins pi registers even when deliberately disabled (defaultTools),
+// plus codemode/tool_search and our own tool: never candidates — ranking
+// them would silently re-activate a disabled built-in. Everything else
+// inactive (deferred MCP tools, the ai-memory bridge's deferred tools,
+// other extensions' inactive tools) is rankable.
+const NEVER_RANK = new Set([
+  "read", "bash", "powershell", "edit", "write", "grep", "find", "ls",
+  "codemode", "tool_search", "semantic_tool_search",
+]);
 
 // description -> vector, per session; descriptions are static per server version
 const embedCache = new Map<string, number[]>();
@@ -89,9 +99,9 @@ export default function (pi: ExtensionAPI) {
     name: "semantic_tool_search",
     label: "Semantic Tool Search",
     description:
-      "Find and activate tools that are not currently declared (deferred MCP servers, codemode tools) by describing the capability needed in plain language. Returns the activated tool names with relevance scores; call them next. Prefer this over keyword tool_search when the query is a paraphrase of tool descriptions.",
+      "Find and activate tools that are not currently declared (deferred MCP servers, deferred bridge tools, codemode tools) by describing the capability needed in plain language. Returns the activated tool names with relevance scores; call them next.",
     promptGuidelines: [
-      "Use semantic_tool_search (not keyword tool_search) when looking for a deferred tool by meaning; it activates the best matches so they are callable on the next turn.",
+      "Use semantic_tool_search when looking for a deferred tool by meaning; it activates the best matches so they are callable on the next turn.",
     ],
     parameters: Type.Object({
       query: Type.String({
@@ -111,7 +121,11 @@ export default function (pi: ExtensionAPI) {
       // wait for — skip the 10 s stall.
       const isMcp = (t: any) => String(t.name).startsWith("mcp__");
       const snapshot = () =>
-        pi.getAllTools().filter((t: any) => isMcp(t) && !activeNow.has(t.name));
+        pi
+          .getAllTools()
+          .filter(
+            (t: any) => !activeNow.has(t.name) && !NEVER_RANK.has(String(t.name)),
+          );
       let candidates = snapshot();
       const mcpRegistered = pi.getAllTools().some(isMcp);
       for (
@@ -182,7 +196,7 @@ export default function (pi: ExtensionAPI) {
           content: [
             {
               type: "text",
-              text: `Embedder unreachable (${err?.message ?? err}). Fallback: use built-in tool_search, candidates are: ${candidates
+              text: `Embedder unreachable (${err?.message ?? err}). Cannot rank; candidates are: ${candidates
                 .slice(0, 20)
                 .map((t: any) => t.name)
                 .join(", ")}`,

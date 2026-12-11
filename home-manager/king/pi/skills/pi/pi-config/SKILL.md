@@ -170,13 +170,17 @@ need `./rebuild.xsh`).
   word. To keep only a few direct, pass `AI_MEMORY_PI_DIRECT_TOOLS='[...]'
   (JSON array) as a build-time env to the `install-hooks` runCommand
   (current: `directTools` in `pi/ai-memory/default.nix`); the generator bakes
-  `exposure: "direct"/"deferred"` into the bridge, which then self-enables
-  `tool_search`. Verify by regenerating in a scratch HOME and grepping the
+  `exposure: "direct"/"deferred"` into the bridge, whose `tool_search`
+  references (prompt guideline + self-enable `setActiveTools`) are retargeted
+  to `semantic_tool_search` by the build-time patcher — the built-in
+  `tool_search` is disabled (`-builtin:tool-search` in `pi/default.nix`).
+  Verify by regenerating in a scratch HOME and grepping the
   emitted bridge for `exposure`. Tool descriptions come from the server's
   `tools/list` at runtime; reviewed condensed overrides for the direct tools
   live in `pi/ai-memory/ai-memory-descriptions.json` and are injected into the bridge
-  at build time by `pi/ai-memory/ai-memory-patch-bridge.py` (asserts on both anchor
-  lines — an ai-memory bump that moves them fails the build loudly). Edit
+  at build time by `pi/ai-memory/ai-memory-patch-bridge.py` (asserts on all
+  four anchor lines — an ai-memory bump that moves one fails the build
+  loudly). Edit
   the JSON to re-condense; rebuild to apply. New-session stale-session
   cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
   finalized on `session_start` only after 10 min transcript silence — quiet-gate
@@ -204,23 +208,27 @@ need `./rebuild.xsh`).
   extension that logs each decision point (reason, session file, entry
   count, token presence — never the token value) to /tmp and run it in
   print mode (side-effect caveat below).
-- **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
-  `tool_search` matches them; the built-in search is **BM25-only** (no
-  embedding/reranker knob) and declares **only the matched tools** on the
-  next model call, sticky for the session. Semantic matching is done with a
-  custom loader extension (extensions.md "Dynamic Tool Loading"): register a
-  small always-active loader tool that embeds the query against the local
-  embedder and declares the winners. **Verified live (Dec 2026)** — deferred
-  MCP tools are registered and visible via `pi.getAllTools()` (just undeclared
-  to the model), and `pi.setActiveTools(["mcp__server__tool"])` activates them:
-  the model calls the tool next turn, activation is recorded in the session
-  (sticky, same as `tool_search`). Loader quirks: (1) names are sanitized —
-  hyphens → underscores (`mcp-nixos` → `mcp__mcp_nixos__nix`); read exact names
-  from `getAllTools()`, never construct them; (2) MCP servers register
+- **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until a
+  loader declares them. The built-in BM25 `tool_search` is **disabled**
+  (`"-builtin:tool-search"` in `settings.extensions`, `pi/default.nix`):
+  built-in extensions load by default and `-builtin:<name>` removes one
+  (docs/settings.md); the MCP extension only auto-activates a tool named
+  `tool_search` that declares `reachesTools`, so with the extension gone it
+  is never activated and never reaches the model. Discovery is the in-repo
+  `semantic-tool-search` extension (extensions.md "Dynamic Tool Loading"):
+  register a small always-active loader tool that embeds the query against
+  the local embedder and declares the winners. **Verified live (Dec 2026)** —
+  deferred MCP tools are registered and visible via `pi.getAllTools()` (just
+  undeclared to the model), and `pi.setActiveTools(["mcp__server__tool"])`
+  activates them: the model calls the tool next turn, activation is recorded
+  in the session (sticky). Loader quirks: (1) names are sanitized —
+  hyphens → underscores (`mcp-nixos` → `mcp__mcp_nixos__nix`); read exact
+  names from `getAllTools()`, never construct them; (2) MCP servers register
   asynchronously — wait/retry loop (≤10 s) before first ranking; (3)
   `getAllTools()` includes deliberately-disabled built-ins (`edit`, `grep`,
-  `codemode`) — rank `mcp__*` candidates only or you silently re-activate
-  them. In-repo implementations: `semantic-tool-search` (query tool) and
+  `codemode`) — the loader blocklists the built-in names (`NEVER_RANK`);
+  everything else inactive is rankable, so ai-memory bridge deferred tools
+  are reachable too. In-repo implementations: `semantic-tool-search` (query tool) and
   `auto-recall` (per-message injector on the `before_agent_start` hook — fires
   on every user run with `event.prompt`, can inject a session message and call
   `setActiveTools` inline; memory side = `memory_query` retrieval only (no
