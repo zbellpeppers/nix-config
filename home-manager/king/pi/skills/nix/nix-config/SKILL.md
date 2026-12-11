@@ -39,7 +39,13 @@ Personal flake monorepo at `~/nix-config`.
   `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
   setuptools;` (repo pattern: `modules/xontrib-engine-autosuggest/default.nix`,
   modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
-- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist.
+- `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
+  **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
+  (`refs/tags/vX.Y.Z`) and the peeled commit (`refs/tags/vX.Y.Z^{}`);
+  nix pins a tag input to the **peeled commit** (observed: hermes-agent
+  v1.0.2 → `750c82d8`, the `^{}` rev, not tag object `1b2bfa83`) — that is
+  correct resolution, not eval-cache staleness; verify tag pins against the
+  `^{}` line.
 - **Inspecting a pinned flake input's source**: HM program options (e.g.
   `programs.zed-editor`) are NOT visible under
   `nixosConfigurations.king.options` — they live in the home-manager input's
@@ -95,10 +101,14 @@ This repo's pattern for retiring config is **move to `archive/`, not
 at build time from a flake-input CLI (e.g. ai-memory `install-hooks --agent
 <name>`), verify before rewiring that (a) the locked input's store path is
 the binary the running service uses (`nix eval` the input's outPath vs
-`ps aux`), and (b) the generator's current output still matches what the
-module expects — run the locked generator binary in a scratch HOME (e.g.
-`HOME=/tmp/drift ai-memory setup --yes --agent <name> --no-service`) and
-diff its generated file list against the module's `cp`/imports. The tokenless
+`ps aux`) — a package attr's outPath may be a **directory** (ai-memory's
+default package: the CLI is `<outPath>/bin/ai-memory`); `ls` the evaluated
+outPath before running it — executing it directly fails `Is a directory`
+(rc 126; observed Dec 2026) — and (b) the generator's current output still
+matches what the module expects — run the locked generator binary in a
+scratch HOME (e.g. `HOME=/tmp/agents/<name>-drift ai-memory setup --yes
+--agent <name> --no-service`) and diff its generated file list against the
+module's `cp`/imports. The tokenless
 scratch dir logs an expected 401 "Unauthorized" from the memory self-check
 while generation completes normally — not drift (proven Dec 2026: the
 locked ai-memory 3.7.4 still emitted all skills the module expected).
@@ -133,9 +143,20 @@ token was one rotation behind: still decryptable via the identity key,
 but repo convention rekeys on rotation). Detect by comparing recipient
 stanzas (public info) against a known-current `.age`: the armored body is
 ONE continuous base64 stream — no in-file blank line between header and
-payload — so base64-decode the whole body first, then split the DECODED
-stream on the first `\n\n` to reach the stanza header; fingerprint each
-`ssh-ed25519 <blob>` via `ssh-keygen -lf`. Fix, plaintext never touching
+payload — so base64-decode the whole body first; the decoded stream's
+first `->` line is the stanza header, whose real layout is
+`-> ssh-ed25519 <field3> <field4>`: field3 is CONSTANT across every file
+sealed to the same recipient set, field4 is a per-file random value —
+neither field is a public-key blob, so `ssh-keygen -lf` cannot fingerprint
+them (an older recipe — take field 2, base64-decode, `ssh-keygen -lf` —
+fails with decode errors on every file; observed Dec 2026). Detection that
+works: field3 identical across the restored file and all current `.age`
+files ⇒ same recipient set ⇒ no rotation, no rekey; differing ⇒ rotated ⇒
+rekey below. Then prove decryptability with the identity-key roundtrip
+(print byte counts only) and tie the identity key to the declared repo
+key: `ssh-keygen -lf ~/.ssh/id_ed25519.pub` fingerprint must equal the
+fingerprint of the `secrets/secrets.nix` pubkey string. Fix, plaintext
+never touching
 disk: stdin-pipe `age -d -i ~/.ssh/id_ed25519 old.age | age --armor -r
 <current recipients> -o /tmp/…/new.age` (the passphrase-free identity key
 still decrypts across the rotation; current recipients come from
