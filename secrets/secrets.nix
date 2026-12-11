@@ -1,7 +1,7 @@
 let
   zachary = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAiBbREJW37Mnp1bYUp1boVZYTVOTDQoI7t5gxsgEjlr";
   # users = [ zachary ];
-  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZ6/dbcWAsDJd9EeYU91/xnSp6fFnTWlUQ+9h/BEyl1";
+  king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAtUq9RSESZb5aZDPvvmVTg2JNQHDwuylHz4xrVjm4Ky";
   # systems = [ king ];
 in
 {
