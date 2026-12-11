@@ -36,8 +36,10 @@
       auto_prune = true;
       retention_days = 90; # only ENDED sessions; open/pinned untouched
     };
-    # agent.reasoning_overrides is checked before the global
-    # agent.reasoning_effort (docs/hermes-yaml-reference.yml).
+    # Global default effort (what the desktop composer reads; what
+    # /reasoning --global writes). agent.reasoning_overrides is checked
+    # before it (docs/hermes-yaml-reference.yml).
+    agent.reasoning_effort = "high";
     agent.reasoning_overrides = {
       qwen = "high";
     };
