@@ -56,6 +56,7 @@ section notes.
 - `king/default.nix` — king HM root: common + git + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
 - `king/openclaw/default.nix` — openclaw gateway HM root: local-mode WebUI (0.0.0.0 bind + token auth, OPNsense vhost trusted proxy), radiance `vllm/qwen` route, generated ai-memory plugin + skills bundle + workspace bootstrap; imports the nix-openclaw flake HM module + `king/openclaw/mcp.nix`. Revived 2026-12-11 (removed in 0f3ab9df).
+- `king/openclaw/docs/openclaw-config-reference.md` — full `programs.openclaw.config` option tree (2280 paths, type + default), parsed from nix-openclaw's generated schema (v2026.12.8 / upstream rev d62c5728); regenerate by re-parsing `nix/generated/openclaw-config-options.nix`.
 - `king/openclaw/mcp.nix` — openclaw MCP fleet (ai-memory stdio bridge, opnsense, github, context7, searxng, docker, mcp-nixos); agenix secrets resolved at spawn. nix-agent entry dropped — purged from the system in b65d962e.
 - `king/openclaw/plugins/` — vendored openclaw plugins (rtk-rewrite, self-review ported from pi) + catalog wiring (diffs, diffs-language-pack via `pkgs.openclawRuntimePlugins`).
 - `king/openclaw/skills/` — declarative skills bundle baked into one store path (openclaw `skills.load.extraDirs`); mirror of the pi skill catalog (re-synced 2026-12-11) minus the pi-only `pi/` category, plus the openclaw-only `openclaw/` category (openclaw-config, openclaw-plugin-install).

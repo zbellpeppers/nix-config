@@ -152,6 +152,14 @@ in
       # ~/.pi/agent/skills — so this bundle is the sole source.
       skills.load.extraDirs = [ "${skillsBundle}" ];
 
+      # Built-in memory system off (ai-memory is the memory system):
+      # the session-memory hook writes workspace memory/ daily notes on
+      # /new//reset/auto-reset, and the pre-compaction memory flush
+      # appends to them — both off. memory-core itself is disabled in
+      # plugins/default.nix. Option tree: docs/openclaw-config-reference.md.
+      hooks.internal.entries.session-memory.enabled = false;
+      agents.defaults.compaction.memoryFlush.enabled = false;
+
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
       plugins = import ./plugins { inherit aiMemoryOpenclawPlugin pkgs; };

@@ -52,6 +52,9 @@
     hooks.allowConversationAccess = true;
   };
   # Stock bundled plugins, enabled by id (no packaging needed).
+  # memory-core (memory_search/memory_get, dreaming) stays OFF even though
+  # the allowlist exempts it: ai-memory is the memory system (AGENTS.md).
+  entries.memory-core.enabled = false;
   entries.browser.enabled = true;
   entries.deep-research.enabled = true;
   entries.document-extract.enabled = true;
