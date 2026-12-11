@@ -99,8 +99,8 @@ FORK_HEADER = (
 
 FORK_BASE = (
     "0. FIRST read these two repo skills in full and follow them for everything below:\n"
-    "   - ~/nix-config/home-manager/king/hermes/skills/hermes-skills/SKILL.md\n"
-    "   - ~/nix-config/home-manager/king/hermes/skills/hermes-config/SKILL.md\n"
+    "   - ~/nix-config/home-manager/king/hermes/skills/hermes/hermes-skills/SKILL.md\n"
+    "   - ~/nix-config/home-manager/king/hermes/skills/hermes/hermes-config/SKILL.md\n"
     "1. Extract only durable, reusable lessons from this session: procedures that took trial and "
     "error, corrections the user gave, tool or environment quirks, recurring pitfalls. Do NOT "
     "capture (they harden into self-imposed constraints that bite later when the environment "
@@ -124,7 +124,7 @@ FORK_BASE = (
     "work):\n"
     "   1. Patch a skill that was loaded or consulted during the window.\n"
     "   2. Patch an existing umbrella skill. Skills live in the nix-config repo at "
-    "~/nix-config/home-manager/king/hermes/skills/<name>/SKILL.md (flat tree). The installed "
+    "~/nix-config/home-manager/king/hermes/skills/<category>/<name>/SKILL.md (categorized tree). The installed "
     "~/.hermes store paths are READ-ONLY: never write there, and do NOT use skill_manage — it "
     "stages the wrong tree (profile-local + write_approval). List the existing skill directories "
     "and their SKILL.md descriptions first.\n"
@@ -180,7 +180,7 @@ MEMORY_RECIPE_TMPL = (
     "   ALWAYS pass workspace \"default\" and project \"zbellpeppers-nix-config\" explicitly in "
     "`call` JSON — implicit scope resolves to the wrong project; write-page/delete-page take "
     "--workspace/--project and announce the resolved scope on stderr — verify it.\n"
-    "   Read ~/nix-config/home-manager/king/hermes/skills/memory/SKILL.md first for the "
+    "   Read ~/nix-config/home-manager/king/hermes/skills/nix/memory/SKILL.md first for the "
     "page-writing rules (title = first # H1 line, families, kinds, tiers, pinned decisions, "
     "precondition fields).\n"
     "   Deletions: preview with --dry-run, delete only pages that are clearly wrong or "

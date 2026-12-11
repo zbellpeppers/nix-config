@@ -30,7 +30,8 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   rides in `rtk-rewrite.nix`)
 - `ai-memory.nix` — lifecycle hooks + generated routing skills (flake input)
 - `mcp.nix` — MCP server declarations for the gateway
-- `skills/` — repo-managed skills (nix-config, nix-verify, hermes-config, hermes-skills)
+- `skills/` — repo-managed skills, grouped into category subdirs
+  (`nix/`, `code/`, `home-devices/`, `hermes/`, `docker/`); see skill `hermes-skills`
 - `docs/SOUL.md` — installed via hermesHomeFiles;
   `docs/hermes-yaml-reference.yml` — vendored full settings-key schema
 

@@ -28,13 +28,16 @@ schema: `home-manager/king/hermes/docs/hermes-yaml-reference.yml`.
 - **Plugin-shipped** — e.g. `advanced-delegation:model-routing`.
 
 A dir containing `SKILL.md` is a skill; a dir without one is a category
-(children load as `<category>/<name>`). The repo `skills/` tree mirrors this.
+(children load as `<category>/<name>`). The repo `skills/` tree is grouped
+into categories: `nix/`, `code/`, `home-devices/`, `hermes/`, `docker/`.
 
 ## Repo-managed skills workflow
 
-- **Add**: `home-manager/king/hermes/skills/<name>/SKILL.md` with frontmatter
-  `name` + `description`; `git add -N` it (flake eval must see it tracked);
-  add an INDEX.md line; eval smoke, then commit. It loads after rebuild.
+- **Add**: `home-manager/king/hermes/skills/<category>/<name>/SKILL.md` with
+  frontmatter `name` + `description` (drop it in the skill's category, or add a
+  new category as a plain dir); `git add -N` it (flake eval must see it
+  tracked); add an INDEX.md line; eval smoke, then commit. It loads after
+  rebuild.
 - **Edit**: change the repo SKILL.md, keep INDEX.md current, commit; the user
   rebuilds. Never edit the installed copy — the `external_dirs` store path is
   read-only, and `skill_manage` patches against it fail.
