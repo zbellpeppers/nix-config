@@ -11,3 +11,4 @@ __pycache__/
 # pi state: bg task logs / session metadata — never commit (may contain sensitive output)
 .pi/
 drafts
+.openclaw/
