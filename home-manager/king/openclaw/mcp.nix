@@ -74,14 +74,14 @@ in
         export OPNSENSE_VERIFY_SSL="false"
         export OPNSENSE_ALLOW_WRITES="false"
         exec ${lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server { })} "$@"
-      ''}/bin/opnsense-mcp";
+      ''}";
     };
 
     github = {
       command = "${pkgs.writeShellScript "github-mcp" ''
         export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat /run/agenix/github_access_token)"
         exec ${lib.getExe pkgs.github-mcp-server} stdio "$@"
-      ''}/bin/github-mcp";
+      ''}";
     };
   };
 }
