@@ -31,6 +31,14 @@ Personal flake monorepo at `~/nix-config`.
 - **This flake has no `packages` output.** Self-maintained packages under `modules/` are wired via `pkgs.callPackage` inside home-manager, not exposed as flake attrs — `nix build .#packages.x86_64-linux.<name>` fails. Build one standalone against the flake's own pinned nixpkgs:
   `nix build --impure --no-link --print-build-logs --expr 'let flake = builtins.getFlake (toString ./.); pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux; in pkgs.callPackage ./modules/<name>/<file>.nix { }'`.
   The `nix hash to-sri` subcommand is deprecated — use `nix hash convert`.
+- **Python derivations can't take `buildPythonPackage` directly**: a plain
+  `pkgs.callPackage` only auto-injects top-level `pkgs` attrs, and
+  `buildPythonPackage`/`setuptools` live in `python3Packages` — declaring them
+  as function args fails with `callPackageWith: Function called without
+  required argument "buildPythonPackage"`. Declare
+  `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
+  setuptools;` (repo pattern: `modules/xontrib-engine-autosuggest/default.nix`,
+  modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist.
 - **Inspecting a pinned flake input's source**: HM program options (e.g.
   `programs.zed-editor`) are NOT visible under

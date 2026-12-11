@@ -1,6 +1,6 @@
 ---
 name: xonsh-scripting
-description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively'."
+description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively', 'fish-like suggestions', 'autosuggest not showing', 'complete_line'."
 ---
 
 # xonsh Scripting
@@ -206,7 +206,10 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
     (history-fed; wired in `shells/ptk_shell/__init__.py`), gated by
     `$XONSH_PROMPT_AUTO_SUGGEST` (default True). `$AUTO_SUGGEST_IN_COMPLETIONS`
     only controls whether Tab accepts the suggestion — it does not toggle the
-    gray hint.
+    gray hint. The suggestion *source* is hardcoded to history — no env var
+    switches it to path/engine suggestions; king extends it with the
+    self-maintained `xontrib-engine-autosuggest` (`modules/xontrib-engine-autosuggest/`,
+    loaded in `rc.xsh`): history first, xonsh completion-engine fallback.
   - **Tab completion**: the completer/xontrib path (jedi, fish_completer…).
 - **Pipe mode never runs the completer** (`printf 'cd D\t' | xonsh -i` proves
   nothing). The reliable pty probe from an agent session is tmux (not on
@@ -227,6 +230,30 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
 - Inspect history backends directly: sqlite `~/.local/share/xonsh/xonsh-history.sqlite`
   (table `xonsh_history`); json `~/.local/share/xonsh/history_json/xonsh-<uuid>.json`
   (`data.cmds`).
+- **Test xontrib changes before a rebuild with an rc override**: the deployed
+  rc.xsh is a store symlink (repo edits don't reach it until activation), and
+  the running shell has already captured its suggester at `cmdloop` start —
+  monkey-patching from a live shell or from `xonsh -c` won't affect the probe
+  shell. Launch the probe with `XONSHRC=/tmp/test_rc.xsh` (a file whose only
+  line is `xontrib load <name>`) plus `PYTHONPATH` pointing at a scratch
+  site-packages copy, so the xontrib loads before `cmdloop` starts. Note the
+  override rc also replaces the user prompt (plain xonsh `@` prompt, no
+  starship) — adjust capture greps accordingly.
+- **Programmatic completion queries**: `Completer.complete()` silently returns
+  nothing unless you pass `multiline_text` + `cursor_index` (or a pre-parsed
+  `completion_context`) — it builds the completion context from those, and with
+  neither it returns empty. Use the `Completer.complete_line(text)` wrapper,
+  which constructs the context itself (cursor at end of line). The live shell
+  exposes the completer as `XSH.shell.pt_completer`. Verified xonsh 0.25.0
+  while building `xontrib-engine-autosuggest`.
+- **Engine-fallback probes must avoid history prefixes**: if any history entry
+  starts with the typed text (e.g. typed `cd D`, history has `cd Doc`), the
+  history suggester short-circuits and the engine path never runs. Pick a
+  prefix absent from history (or clear history) when testing the fallback.
+- **When an instrumented code path logs nothing**, suspect the code never ran
+  (stale store copy, pre-captured object) before suspecting logic bugs — prove
+  the patch is live in-process (e.g. `import xonsh.shells.ptk_shell as m;
+  print(m.AutoSuggestFromHistory.__name__)`) and that the entry point fires.
 
 ## Verification
 
