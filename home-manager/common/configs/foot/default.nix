@@ -1,9 +1,17 @@
-{ pkgs, ... }: {
+{ pkgs, modules, ... }: let
+  # Same xonsh `programs.xonsh` installs (WITH xontribs), pinned into the
+  # prewarmed wrapper so foot lands in a reserved xonsh session instantly.
+  # Identical callPackage args as hosts/king/packages → same store path.
+  xonshWithXontribs =
+    pkgs.xonsh.override
+    { extraPackages = import ../../../../modules/xonsh-xontribs.nix { inherit pkgs; }; };
+  xonshPrewarmed = pkgs.callPackage modules.xonsh-prewarmed { xonsh = xonshWithXontribs; };
+in {
   programs.foot = {
     enable = true;
     settings = {
       main = {
-        shell = "${pkgs.zellij}/bin/zellij";
+        shell = "${xonshPrewarmed}/bin/xonsh-prewarmed-zellij";
         initial-window-mode = "maximized";
         # fontconfig format: family + attributes
         font = "IosevkaTerm Nerd Font Mono:size=12";
