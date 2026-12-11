@@ -50,7 +50,7 @@
     # pkgs overlay). Pinned to a release tag; bump the tag in the URL and
     # refresh with nix flake lock --update-input nix-openclaw.
     nix-openclaw = {
-      url = "github:openclaw/nix-openclaw/v2026.12.3";
+      url = "github:openclaw/nix-openclaw/v2026.12.8";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
