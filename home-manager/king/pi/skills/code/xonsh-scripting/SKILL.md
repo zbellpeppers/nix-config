@@ -1,6 +1,6 @@
 ---
 name: xonsh-scripting
-description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails."
+description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively'."
 ---
 
 # xonsh Scripting
@@ -196,6 +196,37 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
 5. `git rm` the old script; `chmod +x` + `git update-index --chmod=+x` the
    new one. Stage per skill `generate-git-commit` — one bogus pathspec makes
    `git add` stage nothing at all; verify the staged list.
+
+## Probing the interactive shell (completions, prompts, rc effects)
+
+- "Completion" is two distinct features — ask which the user means before
+  debugging (Dec 2026: user's "completions" was the gray inline hint, not
+  tab completion):
+  - **Gray inline auto-suggest**: prompt_toolkit `AutoSuggestFromHistory`
+    (history-fed; wired in `shells/ptk_shell/__init__.py`), gated by
+    `$XONSH_PROMPT_AUTO_SUGGEST` (default True). `$AUTO_SUGGEST_IN_COMPLETIONS`
+    only controls whether Tab accepts the suggestion — it does not toggle the
+    gray hint.
+  - **Tab completion**: the completer/xontrib path (jedi, fish_completer…).
+- **Pipe mode never runs the completer** (`printf 'cd D\t' | xonsh -i` proves
+  nothing). The reliable pty probe from an agent session is tmux (not on
+  king; supply via `nix-shell -p tmux`):
+  `tmux -f /dev/null new-session -d -s probe -x 100 -y 30 /run/current-system/sw/bin/xonsh`
+  → `tmux send-keys -t probe "cd D"` → `tmux capture-pane -t probe -p` to read
+  the rendered screen → `tmux kill-session -t probe`. (pexpect pty spawns of
+  the PTK prompt were flaky in Dec 2026 tests; tmux capture-pane is the
+  method of record.)
+- **Reproduce the user's real terminal env**, never a hand-built stripped one:
+  parse `/proc/<live-shell-pid>/environ`. A stripped PATH (missing
+  `/etc/profiles/per-user/zachary/bin`) breaks starship and rc-dependent
+  wiring — a failure your harness invented that the user never sees.
+- **Live shells and zellij sessions outlive rebuilds**: xonsh processes
+  started before a rebuild keep the old env/config; restart the shell before
+  testing rc changes. Stale zellij panes persist too (`zellij ls` shows them;
+  a removed prewarmed setup left a `xonsh_sess_reserve` session behind).
+- Inspect history backends directly: sqlite `~/.local/share/xonsh/xonsh-history.sqlite`
+  (table `xonsh_history`); json `~/.local/share/xonsh/history_json/xonsh-<uuid>.json`
+  (`data.cmds`).
 
 ## Verification
 
