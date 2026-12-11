@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'memory doesn't remember answers', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session', 'never ended notice'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session', 'never ended notice', 'idle auto-end', 'idle_end_after_hours', 'cold session auto-finalize'."
 ---
 
 # ai-memory
@@ -197,10 +197,32 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `docs/users.md`); the default deployment is tokenless-anonymous, so never
   expose it without auth.
 
-## Closing open sessions (`finalize-session`)
+## Closing open sessions (idle auto-end; `finalize-session`)
 
-Stale/never-ended sessions (crashed terminals, agents without SessionEnd hooks)
-are closed with `ai-memory finalize-session` — it lists the scope's open
+**Automatic counterpart — server-side idle auto-end** (verified against the
+locked upstream source, Dec 2026): `[sessions] idle_end_after_hours` in
+`services.ai-memory.settings` (declared in `hosts/king/ai/ai-memory.nix`;
+`0` or maintenance-off disables it) makes the `serve` maintenance scheduler
+run `run_idle_end_tick` every **15 min** (`IDLE_END_INTERVAL_SECS`,
+stateless + idempotent — no persisted cadence). It ends open sessions whose
+last activity is older than the cutoff with the full effects of a real
+SessionEnd (summary page, consolidation job, watermark) — but it **never
+creates a handoff** (that stays the hook path's decision). Mechanics:
+
+- Batch cap **25/tick** (`IDLE_END_BATCH`); the selection over-fetches past
+  active-run exclusions so a backlog of excluded sessions can't starve it.
+- Sessions bound to an active managed run are excluded (their lifecycle
+  belongs to the run).
+- A real `SessionEnd` landing mid-tick wins at every seam (summary page is a
+  conditional write keyed on the version seen at selection; the end stamp
+  re-verifies open-state + observation count in a CAS) — the tick never
+  steals a session a live hook owns.
+- Distinct from the dream pass (compacts cold *pages*) and from the manual
+  CLI below. Source: `crates/ai-memory-hooks/src/idle_end.rs`,
+  `crates/ai-memory-cli/src/commands/serve.rs`.
+
+Manual path — stale/never-ended sessions (crashed terminals, agents without
+SessionEnd hooks) are closed with `ai-memory finalize-session` — it lists the scope's open
 sessions and posts a synthetic `session-end` per match (normal SessionEnd
 consolidation runs, `ended_at` stamped). Run it from the repo dir so
 `.ai-memory.toml` picks the right scope.
@@ -289,6 +311,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 `docs/config-properties.md` (key defaults table — `capture_assistant`,
 `consolidate_on_session_end`, …),
 `crates/ai-memory-hooks/src/assistant_capture.rs` (Stop-event capture hook),
+`crates/ai-memory-hooks/src/idle_end.rs` (idle auto-end tick),
 `nix/settings-options.nix` (typed NixOS options). Same procedure as skill
 `nix-config` "Inspecting a pinned flake input's source".
 
@@ -326,7 +349,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 
 ## Verification
 
-1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
+1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr. Use `--json` for non-string attrs — `--raw` on an int fails with `cannot coerce an integer to a string` (observed Dec 2026 reading `settings.sessions.idle_end_after_hours`; the error still confirms the value).
 2. Rootless verification (skill `nix-rebuild`): eval smoke test + `nix build`
    + `nvd diff`; `./rebuild.xsh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
