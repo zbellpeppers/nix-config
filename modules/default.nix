@@ -9,5 +9,4 @@
   pi-coding-agent = import ./pi-coding-agent;
   pi-subagents = import ./pi-subagents;
   rtk = import ./rtk;
-  xonsh-prewarmed = import ./xonsh-prewarmed;
 }

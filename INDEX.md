@@ -87,7 +87,6 @@ section notes.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.21.0; tarball ships prebuilt .next, npm build skipped); callPackage'd directly by `king/pi-web` (not in the modules registry).
 - `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs; in `hosts/king/ai/default.nix` systemPackages. Consumed by pi via the `pi-rtk-optimizer` extension (`home-manager/king/pi/default.nix`).
 - `update.py` — shared update helper for module packages.
-- `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
 - `xonsh-xontribs.nix` — single source of truth for xonsh Python env (vox/jedi/direnv); consumed by `programs.xonsh` in `hosts/king/programs/default.nix`.
 
 ## overlays
