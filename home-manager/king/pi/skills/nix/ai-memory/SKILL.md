@@ -13,7 +13,7 @@ binary as a hardened systemd service, tracking upstream `main` via the
 pi reaches it through the generated `ai-memory-pi` extension (live at
 `~/.pi/agent/extensions/ai-memory-pi.ts`, a store symlink), built at build
 time by running the flake input's `install-hooks --agent pi --apply`
-(`king/pi/default.nix`) — ai-memory bumps regenerate it automatically;
+(`king/pi/ai-memory/default.nix`) — ai-memory bumps regenerate it automatically;
 there is no committed copy to re-vendor. The generated pi
 `.source` must point at the **file inside `$out`**, not the runCommand
 output directory — a directory symlink at the extensions path is silently
@@ -149,7 +149,7 @@ both halves:
   turn only, capped by `assistant_excerpt_max_bytes` (default 2000 bytes,
   hard-clamped 16 KiB), sanitized client- and server-side before store.
 - **Client**: `--capture-assistant` on the `install-hooks` run in
-  `home-manager/king/pi/default.nix` — the generated `ai-memory-pi` bridge
+  `home-manager/king/pi/ai-memory/default.nix` — the generated `ai-memory-pi` bridge
   carries the hook; without the flag it sends nothing.
 
 Session pages additionally need `consolidate_on_session_end = true` (same

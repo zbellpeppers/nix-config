@@ -100,7 +100,7 @@ surrounding lines often moved since.
 Pitfall: the archived module may declare secrets/symlinks the **current tree
 has since taken ownership of** — reviving both declarations collides (Dec
 2026 revival: the archived `ai-memory.nix` declared the singular
-ai-memory `auth-token` symlink that `pi/default.nix` now owns; the archived
+ai-memory `auth-token` symlink that `pi/ai-memory/default.nix` now owns; the archived
 module kept only the plural `auth-tokens/default` decl + a cross-reference
 comment — one declaration site, both agents share the key).
 

@@ -25,6 +25,9 @@ Complements the `pi-config` skill (the map); this is the procedure.
 4. **Wire it** in `home-manager/king/pi/default.nix` — BOTH arrays:
    - `packages = [ "npm:<name>" ]` — installs the package
    - `extensions = [ "<ext-name>" ]` — enables it
+   (npm-named extensions go in the npm list in `default.nix`; in-repo
+   extensions instead live in `pi/extensions/<name>/` and are listed in
+   `pi/extensions/default.nix` — skill `pi-config`.)
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
    For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
