@@ -15,6 +15,7 @@
     "advisor"
     "rtk-rewrite"
     "self-review"
+    "auto-recall"
     "diffs"
     "diffs-language-pack"
   ];
@@ -32,6 +33,11 @@
     # + INDEX.md in this repo, never commits. Replaces the stock
     # skill-workshop reviewer, which could only write its ad-hoc store.
     "${./self-review}"
+    # Repo plugin ported from pi's auto-recall extension (memory half):
+    # per-turn memory_query answer synthesis prepended to substantive user
+    # prompts. pi-specific tool-activation half omitted (Tool Search owns
+    # deferred tools here).
+    "${./auto-recall}"
     # Official catalog plugins packaged by the nix-openclaw overlay
     # (pkgs.openclawRuntimePlugins, locked to the flake input's release);
     # same wiring the module's runtimePlugins option does, spelled out
@@ -48,6 +54,13 @@
   # Forks finished turns via runtime.subagent.runForkedTurn; same
   # conversation-access requirement as ai-memory.
   entries.self-review = {
+    enabled = true;
+    hooks.allowConversationAccess = true;
+  };
+  # Per-turn mem0-style recall; reads the current prompt in
+  # before_prompt_build, so it needs the conversation-access grant like
+  # ai-memory's handoff injection.
+  entries.auto-recall = {
     enabled = true;
     hooks.allowConversationAccess = true;
   };

@@ -1,0 +1,18 @@
+{
+  "name": "@zachary/openclaw-auto-recall",
+  "version": "1.0.0",
+  "description": "Per-turn mem0-style ai-memory recall for the king OpenClaw gateway; port of pi's auto-recall extension (memory half).",
+  "main": "index.ts",
+  "license": "MIT",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "auto-recall",
+    "ai-memory"
+  ],
+  "files": [
+    "index.ts",
+    "openclaw.plugin.json",
+    "README.md"
+  ]
+}

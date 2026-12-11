@@ -1,0 +1,15 @@
+{
+  "id": "auto-recall",
+  "name": "Auto-Recall",
+  "version": "1.0.0",
+  "description": "Per-turn mem0-style ai-memory recall: on substantive user prompts, memory_query answer synthesis over the project corpus is prepended to the turn. OpenClaw counterpart of pi's auto-recall extension.",
+  "activation": {
+    "onStartup": true,
+    "onCapabilities": ["hook"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
