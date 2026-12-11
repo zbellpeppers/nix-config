@@ -23,7 +23,7 @@ defaults:
 models:
   qwen:
     model: /models/qwen4-35b-a3b-ktq-v1-m464-mtp.rad
-    override-chat-template: /chat-templates/qwen4_testing_v2.jinja
+    override-chat-template: /chat-templates/qwen4_main.jinja
     tp: 1
     priority: 10
     flex: true
