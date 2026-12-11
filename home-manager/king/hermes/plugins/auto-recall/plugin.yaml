@@ -1,0 +1,6 @@
+name: auto-recall
+version: 0.1.0
+description: "mem0-style per-turn ai-memory recall (port of pi's auto-recall extension): on each substantive user message, pre_llm_call queries the local ai-memory server (memory_query with server-side LLM synthesis + citations) and injects the result as turn context. Gated on lexical relevance and on synthesis-insufficiency phrasings so weak matches or 'no information' answers inject nothing. Timeout-bounded; silently skips on any failure."
+author: zachary
+provides_hooks:
+  - pre_llm_call

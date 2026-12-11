@@ -9,6 +9,7 @@
 {
   imports = [
     ./advanced-delegation.nix
+    ./auto-recall.nix
     ./rtk-rewrite.nix
     ./self-review.nix
     ./intelligent-tool-break.nix
@@ -24,6 +25,7 @@
       "disk-cleanup"
       "security-guidance"
       "advanced-delegation"
+      "auto-recall"
       "rtk-rewrite"
       "self-review"
       "intelligent-tool-break"
