@@ -1,6 +1,6 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass', 'embedder HTTP 400', 'batch exceeds admission limit', 'embeddings 429'."
 ---
 
 # Radiance fleet config (king)
@@ -64,6 +64,17 @@ by the harness (skill `nix-config`, secret masking). Lessons:
   is `qwen`, not `qwen4`").
 - **Keep probes short**: small `max_tokens`, short timeout — a 180 s timeout
   on a reasoning probe is too long (user flagged it).
+- **`/v1/embeddings` refuses batches above the admission cap (48 observed) as
+  a whole**: HTTP 400 `input: batch of N exceeds this server's admission limit
+  (at most 48); split it` — single-prompt requests are unaffected, so a client
+  that embeds one text at a time never sees it. Chunk client-side; also retry
+  transient 429 `admission queue is full; retry after 1s`. When an embedding
+  client reports a generic "unreachable"/auth-style error, the true rejection
+  reason is in `docker logs radiance` on the `refused` lines — check there
+  before suspecting auth or reachability. (Dec 2026: pi's semantic-tool-search
+  + auto-recall extensions batched all ~158 tool descriptions in one request
+  and died with 400; fixed by chunking at 48 — `PI_STS_EMBED_BATCH` /
+  `PI_AR_EMBED_BATCH`.)
 - **Thinking defaults to on** (`enable_thinking` defaults true in these
   templates): reasoning can eat the entire `max_tokens` budget →
   `finish_reason: "length"` with `tool_calls: null` — that's a budget

@@ -346,6 +346,14 @@ Validate config changes before calling them done: eval smoke test +
 `nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.xsh` stays the
 human entrypoint.
 
+Home-manager pi extensions (`home-manager/king/pi/extensions/*/index.ts`) are
+wired as raw store paths — pi type-strips them at session start, so no build
+step catches TS syntax errors. Syntax-check an edited extension rootless
+before rebuild: copy it to a scratch dir, symlink its npm deps (e.g. `typebox`
+from pi-web's `node_modules/`) into the scratch `node_modules/`, and run
+`node --no-warnings -e 'await import("./<file>.ts")'` (node 24 strips types
+natively) — a clean import means the module parses and its top level runs.
+
 ## Large refactors (draft-first)
 
 For repo-wide restructuring (flake inputs, host layout):
