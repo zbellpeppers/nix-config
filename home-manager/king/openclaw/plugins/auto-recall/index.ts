@@ -39,6 +39,22 @@ const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
 const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
+// Insufficiency phrasings from the synthesis LLM: when the answer says the
+// snippets lack information it is noise — inject nothing. Broadened after
+// the first live turn exposed unqualified phrasings ("do not contain
+// information about ...", "I cannot answer this question"): the qualifier
+// (enough/any/sufficient) is optional, have/include/provide variants and
+// cannot-answer / insufficient / no-information forms are covered.
+const INSUFFICIENT_ANSWER = new RegExp(
+  [
+    String.raw`\b(?:do|does)\s+not\s+(?:contain|have|include|provide)\s+(?:enough\s+|any\s+|sufficient\s+)?(?:information|info\b|data\b|details\b|context\b)`,
+    String.raw`\bdo(?:es)?n['’]?t\s+(?:contain|have|include|provide)\s+(?:enough\s+|any\s+|sufficient\s+)?(?:information|info\b|data\b|details\b|context\b)`,
+    String.raw`\b(?:cannot|can\s*not|can['’]?t)\s+answer\b`,
+    String.raw`\binsufficient\s+(?:information|info\b|data\b|context\b)\b`,
+    String.raw`\bno\s+(?:information|info\b|data|records)\s+(?:about|on|regarding|concerning)\b`,
+  ].join("|"),
+  "i",
+);
 // Sessions that never recall: subagents, cron, heartbeat, incognito, ACP
 // (same gate as the self-review plugin).
 const NON_INTERACTIVE = /(^|:)(subagent|cron|heartbeat|incognito|acp)(:|$)/i;
@@ -179,14 +195,8 @@ async function memoryContext(prompt: string): Promise<string | null> {
   if (answer) {
     // Insufficiency gate: when the synthesis LLM says the snippets lack
     // information, the answer is noise — inject nothing instead, as
-    // if the extension never fired. Covers "enough" and "any" (e.g.
-    // "do not contain any information about ...") plus the
-    // "don't/doesn't" contractions (straight or curly apostrophe).
-    if (
-      /\b(?:do|does)\s+not\s+contain\s+(?:enough|any)\s+(?:information|info\b)|\bdo(?:es)?n['’]?t\s+contain\s+(?:enough|any)\s+(?:information|info\b)/i.test(
-        answer,
-      )
-    ) {
+    // if the extension never fired (see INSUFFICIENT_ANSWER above).
+    if (INSUFFICIENT_ANSWER.test(answer)) {
       return null;
     }
     const cites: string[] = (parsed.answer.citations ?? []).map(String);
