@@ -1,6 +1,6 @@
 # agent-rebuild — the agent's privileged rebuild path.
 #
-# The repo-side entrypoint (agent-rebuild.sh) runs the rootless half itself
+# The repo-side entrypoint (agent-rebuild.xsh) runs the rootless half itself
 # (build + nvd diff); dry-activate/test/rollback need root, so they go
 # through this wrapper via sudo. The sudoers rules pin the wrapper's
 # executable store path — <drv>/bin/agent-rebuild-priv, NOT the bare drv
@@ -10,7 +10,7 @@
 # flake, so no caller-injectable --flake can redirect what gets built or
 # activated. NOTE: sudo 1.9.17 does NOT canonicalize symlinks for command
 # matching — the rules pin the store path, so callers must invoke the
-# resolved path (agent-rebuild.sh does readlink -f on the wrapper first).
+# resolved path (agent-rebuild.xsh does readlink -f on the wrapper first).
 #
 # Chicken-and-egg: the NOPASSWD rules only exist on the running system
 # after the first ./rebuild.xsh (sudoers renders at activation).
