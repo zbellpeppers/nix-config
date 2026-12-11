@@ -42,10 +42,10 @@
                 xhigh = "xhigh";
                 max = null;
               };
-              contextWindow = 262144; # radiance max-model-len (2 full sessions in the KV pool)
+              contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
               # Default 16384 truncated long subagent reviews; the fleet now
               # carries two full sessions, so a large output cap is safe.
-              maxTokens = 262144;
+              maxTokens = 327680;
             }
           ];
         };
@@ -71,8 +71,7 @@
         autoTriggerStrategy = "background";
       };
 
-      # Pi's own auto-compaction stays ON as a backstop to pi-smart-compact
-      # Fires when 'reserveTokens' tokens remain within usable context window
+      # Off due to the usage of Voluntary Compaction
       compaction = {
         enabled = true;
         reserveTokens = 24576;
@@ -90,18 +89,16 @@
       packages = [
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
-        "npm:pi-smart-compact"
-        "npm:pi-break"
         "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
+        "npm:pi-voluntary-compaction"
       ];
       extensions = (import ./extensions { inherit pkgs modules; }) ++ [
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        "pi-smart-compact"
-        "pi-break"
         "pi-rtk-optimizer"
         "pi-attachments"
+        "pi-voluntary-compaction"
       ];
     };
   };
