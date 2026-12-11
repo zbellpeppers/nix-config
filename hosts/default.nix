@@ -80,9 +80,7 @@ let
       username = "zachary";
       desktop = "cosmic";
 
-      overlays = [
-        inputs.shed.overlays.default # pkgs.shed
-      ];
+      overlays = [ ];
 
       extraModules = [
         inputs.nur.modules.nixos.default
@@ -99,7 +97,6 @@ let
           ];
         }
         inputs.globalprotect-openconnect.nixosModules.default
-        inputs.shed.nixosModules.shed
         # COSMIC night light — warms the screen through cosmic-comp's own DRM
         # master handle (works on tty1 where drm-colortemp's SETGAMMA gets
         # EACCES). Enabled in desktop-envs/cosmic/host.nix.

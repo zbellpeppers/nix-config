@@ -67,14 +67,6 @@
       url = "github:cosmic-nightlight/cosmic-ext-nightlight/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # ---- shells ----------------------------------------------------------
-    # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
-    # autocmds.
-    shed = {
-      url = "github:km-clay/shed";
-      inputs.nixpkgs.url = "github:nixos/nixpkgs/d233902339c02a9c334e7e593de68855ad26c4cb";
-    };
   };
 
   outputs =

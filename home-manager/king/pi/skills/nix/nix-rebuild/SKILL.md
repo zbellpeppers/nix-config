@@ -210,8 +210,8 @@ running`.
   deprecated-alias eval break; the identical nix-env command succeeds
   standalone, cause unresolved — Nix-fork quirk when nix-env runs as a
   grandchild of the nix-index binary). Coverage caveat: the prebuilt DB
-  indexes nixpkgs packages — self-maintained/overlay packages (pi-web,
-  shed) are absent; use `fd -H 'pattern' /nix/store` for those. Refresh:
+  indexes nixpkgs packages — self-maintained/overlay packages (pi-web)
+  are absent; use `fd -H 'pattern' /nix/store` for those. Refresh:
   `nix flake update nix-index-database`.
 - Store `bin/` executables are bash wrapper scripts that rewrite PATH,
   prepending their own dependency store paths — so a `PATH=/shim:$PATH`

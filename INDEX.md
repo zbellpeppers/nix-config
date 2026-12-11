@@ -17,7 +17,7 @@ section notes.
 
 ## hosts/king — system configuration
 
-- `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, shed shell).
+- `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, bash shell).
 - `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
 - `ai/agent-rebuild.nix` — privileged rebuild wrapper: `agent-rebuild-priv` writeShellScript (flake path hardcoded, subcommand allow-list dry-activate/test/rollback) exposed via systemPackages + NOPASSWD sudoers rules pinned to its store path with exact arguments (sudo canonicalizes the sw/bin symlink before matching); rules live only after activation.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
@@ -35,7 +35,7 @@ section notes.
 - `nix/default.nix` — nix settings: flakes, gc, substituters, experimental features.
 - `packages/default.nix` — general system packages (incl. self-maintained helix-trainer).
 - `printer/default.nix` — CUPS + Canon laser driver, avahi browsing.
-- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, nix-index, ydotool, appimage.
+- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, xonsh, nix-index, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
 - `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix`.
@@ -47,7 +47,6 @@ section notes.
 - `common/configs/default.nix` — imports the per-tool config modules below.
 - `common/configs/foot/default.nix` — foot terminal (runs zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
-- `common/configs/shed/default.nix` — shed shell config (login shell + repo scripting; renders `~/.config/shed/shedrc`).
 - `common/configs/starship/default.nix` — starship prompt.
 - `common/configs/xonsh/` — interactive xonsh config (`default.nix` deploys `rc.xsh` + `aliases.xsh` to `~/.config/xonsh/`; revived 2026-12).
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).

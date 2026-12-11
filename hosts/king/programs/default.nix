@@ -34,10 +34,7 @@
       nix-direnv.enable = true;
     };
 
-    # shell policy lives here, not in the registry — formerly unified
-    # under shed, transitioning to unified under xonsh
-    shed.enable = true;
-
+    # shell policy lives here, not in the registry — unified under xonsh
     xonsh = {
       enable = true;
       # See modules/xonsh-xontribs.nix to adjust installed xontribs

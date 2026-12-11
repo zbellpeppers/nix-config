@@ -7,7 +7,7 @@ description: "Use when writing or debugging xonsh scripts and config on king —
 
 ## When to Use
 
-- Writing an xonsh script (`*.xsh`), an xonsh **rc** (`~/.config/xonsh/rc.xsh`), or a xontrib-backed workflow on king. **xonsh is the shell king is migrating to** as its unified shell (successor to shed); existing `*.sh` repo scripts stay shed until explicitly ported.
+- Writing an xonsh script (`*.xsh`), an xonsh **rc** (`~/.config/xonsh/rc.xsh`), or a xontrib-backed workflow on king. **xonsh is king's unified shell** (shed fully removed 2026-12; all repo `*.sh` scripts have been ported).
 - Porting a bash/POSIX/shed script to xonsh, or debugging one that misbehaves under xonsh.
 - Reaching for xonsh's Python-in-shell model: `try`/`except`, comprehensions, `$(...)`/`!(...)` capture, the `aliases` dict, `@()` interpolation, command decorators (`@lines`, `@json`, `@path`), per-command error control (`@error_ignore`/`@error_raise`).
 
@@ -164,10 +164,44 @@ del aliases['banana']
 14. **Scripts and `-c` source the rc** — `xonsh script.xsh` and `xonsh -c` load `~/.config/xonsh/rc.xsh` by default, so a broken rc line prints errors into every run. Use `--no-rc` for hermetic scripts/CI; keep scripts independent of rc state (PATH, aliases, `$OS`).
 15. **`echo`/`cat`/`pwd` are external by default** — the Python `coreutils` xontrib is not loaded unless you `xontrib load coreutils`; otherwise these resolve to `/run/current-system/sw/bin/*`. Don't assume a builtin `echo`.
 16. **Version drift** — re-verify against `xonsh --version` after upgrades; the raise/decorator semantics (`XONSH_SUBPROC_*`, `@error_*`) and the `xonsh check/lint/format` subcommands are the load-bearing pieces to re-check.
+17. **Unquoted `#` in a subprocess token starts a comment** — a bare `.#flake-attr` (e.g. `$(nix eval .#nixosConfigurations…)` or `$(nix build --print-out-paths .#nixosConfigurations.king…)`) breaks parsing with a *misleading* `SyntaxError: code: (` pointing at the line AFTER the bad token. Quote the whole token: `$(nix build ".#nixosConfigurations.king.config.system.build.toplevel")` (verified with minimal repros, Dec 2026 — nix-config scripts pass `.#` attrs constantly, so this is the common case).
+18. **`xonsh format` can corrupt literal args adjacent to `@()` expansions** — observed: `sudo nixos-rebuild @(command) @(flags) --log-format bar-with-logs` was reformatted to `bar-with -logs` (a space injected at an expansion boundary; 0.25.0, Dec 2026). Never apply `xonsh format` output blindly — review its diff, and verify real interpolation behavior with a harmless probe instead (`xonsh --no-rc -c 'cmd="switch"; print($(echo @(cmd) --log-format bar-with-logs))'`). `xonsh check`/`lint` are the trustworthy validators.
+
+## Porting an existing `*.sh` script
+
+Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
+`agent-rebuild.sh`, `plasma-update.sh` → `.xsh`):
+
+1. **Port the current `.sh`, not the old `.xsh` in git history** — the `.sh`
+   may carry newer fixes/paths than the deleted predecessor (observed:
+   `rebuild.sh` had the `aa66edcd` nvd-diff fix the old `rebuild.xsh` lacked;
+   the old `plasma-update.xsh` predated the `plasma/` subdir move). Check
+   history first: `git log --all --oneline --diff-filter=D -- <old>` then
+   `git show <del>^:<old>` — compare, don't assume the `.xsh` is ahead.
+2. Validate with `xonsh check` + `xonsh lint`, then probe the tricky
+   constructs hermetically (`xonsh --no-rc -c`): expansions, captures, and
+   `.#` attrs (pitfalls 17–18). Don't trust `xonsh format` output.
+3. Smoke-run for real where safe (rootless builds, idempotent dumps) and
+   `git diff` any generated artifact — a live regeneration run is the
+   strongest port test. Suspicious output? Run the upstream tool directly
+   first to separate port bugs from environment causes (e.g. a config
+   dumper run outside its target session dumps an empty skeleton).
+4. Sweep references in the same change: aliases (`configs/xonsh/aliases.xsh`),
+   `INDEX.md`, `README.md`, `AGENTS.md`, skills.
+   Watch for **substring collisions between sibling names**: `\brebuild\.sh`
+   also matches inside `agent-rebuild.sh` (`-` is a word boundary), so a
+   plain sweep renames the wrong script — use a negative lookbehind
+   (`perl -pi -e 's/(?<!agent-)\brebuild\.sh\b/rebuild.xsh/g'`, or the same
+   pattern with `rg --pcre2`) and re-grep the old name afterwards.
+5. `git rm` the old script; `chmod +x` + `git update-index --chmod=+x` the
+   new one. Stage per skill `generate-git-commit` — one bogus pathspec makes
+   `git add` stage nothing at all; verify the staged list.
 
 ## Verification
 
-- Syntax/lint/format a script: `xonsh check script.xsh`, `xonsh lint script.xsh`, `xonsh format --check script.xsh`.
+- Syntax/lint a script: `xonsh check script.xsh`, `xonsh lint script.xsh`.
+  `xonsh format --check script.xsh` is fine as a signal, but review its
+  diffs before applying (pitfall 18).
 - Hermetic smoke test: `xonsh --no-rc -c '<code>'` (bypasses rc); `xonsh -n script.xsh` to parse without executing.
 - Inspect the live shell: `xontrib list` (loaded xontribs), `xonsh --timings` (startup), `xonfig` (config summary).
 - After changing `modules/xonsh-xontribs.nix` or the HM `rc.xsh`/`aliases.xsh`: rebuild (skill `nix-rebuild`), then start a fresh xonsh and confirm `xontrib list` shows the intended set with no "not installed" errors.

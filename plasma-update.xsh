@@ -19,7 +19,7 @@ except subprocess.CalledProcessError:
     print("nix run plasma-manager failed", file=sys.stderr)
     sys.exit(1)
 
-# strip the wrapping "{" (shed version: ${dumped_conf#[\{]})
+# strip the wrapping "{"
 if dumped.startswith("{"):
     dumped = dumped[1:]
 

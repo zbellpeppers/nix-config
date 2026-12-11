@@ -29,7 +29,7 @@
     # linger keeps the user manager (user services, detached daemons like the
     # pi-web server) alive after logout.
     linger = true;
-    shell = pkgs.shed;
+    shell = pkgs.bash;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -51,7 +51,7 @@
     isNormalUser = true;
     description = "Queen";
     uid = 1001;
-    shell = pkgs.shed;
+    shell = pkgs.bash;
     extraGroups = [ "networkmanager" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG044UXz+3J3Y9LIke65CLlxRQIcf1aITVykxZoG1kKJ"

@@ -8,7 +8,7 @@
 Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-rebuild` for verification + rebuild + sudo rules.
-- Shell: **formerly unified under shed**, currently **transitioning to unified under xonsh**. All shed scripts, when discovered, should be suggested to be rewritten as `.xsh` scripts (skill `xonsh-scripting`; archived shed reference: skill `shed-old-shell-scripting`).
+- Shell: **unified under xonsh** (shed fully removed 2026-12; login shells are plain `bash`). Archived shed reference: skill `shed-old-shell-scripting`; retired HM config under `archive/shed/`. Don't introduce fish.
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 - **INDEX.md is the map**: adding/moving/renaming/deleting ANY FILES within this config → update the one-line-per-file entries in the same change, before committing.
 
