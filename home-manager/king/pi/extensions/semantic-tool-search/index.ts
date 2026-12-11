@@ -8,7 +8,8 @@
 // pi.setActiveTools() (verified: deferred MCP tools activate and are
 // callable on the next model turn).
 //
-// Config via env: PI_STS_EMBED_URL, PI_STS_EMBED_MODEL, PI_STS_TOP_K.
+// Config via env: PI_STS_EMBED_URL, PI_STS_EMBED_MODEL, PI_STS_EMBED_BATCH,
+// PI_STS_TOP_K.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -18,6 +19,10 @@ const EMBED_URL =
   process.env.PI_STS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
 const EMBED_MODEL = process.env.PI_STS_EMBED_MODEL ?? "qwen3-embed";
 const TOP_K = Number(process.env.PI_STS_TOP_K ?? "5");
+// radiance refuses embedding batches above its admission limit (observed 48:
+// "batch of 158 exceeds this server's admission limit (at most 48); split it"
+// -> HTTP 400). Chunk client-side.
+const EMBED_BATCH = Number(process.env.PI_STS_EMBED_BATCH ?? "48");
 // radiance vLLM is key-gated; pi itself reads the same agenix file (models.json)
 const KEY_FILE =
   process.env.PI_STS_EMBED_KEY_FILE ?? "/run/agenix/radiance_api_key";
@@ -47,22 +52,38 @@ const NEVER_RANK = new Set([
 // description -> vector, per session; descriptions are static per server version
 const embedCache = new Map<string, number[]>();
 
+async function embedChunk(chunk: string[]): Promise<number[][]> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(EMBED_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(apiKey() ? { authorization: `Bearer ${apiKey()}` } : {}),
+      },
+      body: JSON.stringify({ model: EMBED_MODEL, input: chunk }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.ok) {
+      const payload: any = await res.json();
+      return [...(payload.data ?? [])]
+        .sort((a: any, b: any) => a.index - b.index)
+        .map((d: any) => d.embedding as number[]);
+    }
+    // Admission queue full: retry per the server's "retry after 1s" hint.
+    if (res.status === 429 && attempt < 2) {
+      await sleep(1100);
+      continue;
+    }
+    throw new Error(`embedder HTTP ${res.status}`);
+  }
+}
+
 async function embed(texts: string[]): Promise<number[][]> {
-  const res = await fetch(EMBED_URL, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(apiKey() ? { authorization: `Bearer ${apiKey()}` } : {}),
-    },
-    body: JSON.stringify({ model: EMBED_MODEL, input: texts }),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) throw new Error(`embedder HTTP ${res.status}`);
-  const payload: any = await res.json();
-  const sorted = [...(payload.data ?? [])].sort(
-    (a: any, b: any) => a.index - b.index,
-  );
-  return sorted.map((d: any) => d.embedding as number[]);
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += EMBED_BATCH) {
+    out.push(...(await embedChunk(texts.slice(i, i + EMBED_BATCH))));
+  }
+  return out;
 }
 
 function cosine(a: number[], b: number[]): number {

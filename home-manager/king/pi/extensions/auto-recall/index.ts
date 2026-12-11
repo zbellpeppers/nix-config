@@ -34,6 +34,10 @@ const TOKEN_FILE =
 const EMBED_URL =
   process.env.PI_AR_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
 const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "qwen3-embed";
+// radiance refuses embedding batches above its admission limit (observed 48:
+// HTTP 400 "batch of N exceeds this server's admission limit (at most 48);
+// split it"). Chunk client-side.
+const EMBED_BATCH = Number(process.env.PI_AR_EMBED_BATCH ?? "48");
 const CHAT_URL =
   process.env.PI_AR_CHAT_URL ?? "http://127.0.0.1:8000/v1/chat/completions";
 const SUMMARY_MODEL = process.env.PI_AR_SUMMARY_MODEL ?? "qwen";
@@ -239,18 +243,35 @@ function radianceHeaders(): Record<string, string> {
   return headers;
 }
 
+async function embedChunk(chunk: string[]): Promise<number[][]> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(EMBED_URL, {
+      method: "POST",
+      headers: radianceHeaders(),
+      body: JSON.stringify({ model: EMBED_MODEL, input: chunk }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.ok) {
+      const payload: any = await res.json();
+      return [...(payload.data ?? [])]
+        .sort((a: any, b: any) => a.index - b.index)
+        .map((d: any) => d.embedding as number[]);
+    }
+    // Admission queue full: retry per the server's "retry after 1s" hint.
+    if (res.status === 429 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, 1100));
+      continue;
+    }
+    throw new Error(`embedder HTTP ${res.status}`);
+  }
+}
+
 async function embed(texts: string[]): Promise<number[][]> {
-  const res = await fetch(EMBED_URL, {
-    method: "POST",
-    headers: radianceHeaders(),
-    body: JSON.stringify({ model: EMBED_MODEL, input: texts }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`embedder HTTP ${res.status}`);
-  const payload: any = await res.json();
-  return [...(payload.data ?? [])]
-    .sort((a: any, b: any) => a.index - b.index)
-    .map((d: any) => d.embedding as number[]);
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += EMBED_BATCH) {
+    out.push(...(await embedChunk(texts.slice(i, i + EMBED_BATCH))));
+  }
+  return out;
 }
 
 function cosine(a: number[], b: number[]): number {
