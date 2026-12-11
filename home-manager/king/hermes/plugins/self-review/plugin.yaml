@@ -1,5 +1,5 @@
 name: self-review
-version: 0.2.2
+version: 0.2.3
 description: "Pi-style periodic session self-review, parent-gated: a signal-gated nudge makes the parent session choose one of three scopes (skills-only, memory-only, both) before a background fork (ctx.fork_session) extracts durable lessons into the nix-config repo skills and/or ai-memory pages. Replaces the built-in auxiliary.background_review fork, which this box disables."
 author: zachary
 capabilities:

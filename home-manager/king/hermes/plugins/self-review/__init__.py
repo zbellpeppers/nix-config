@@ -9,9 +9,10 @@ rewrite of the delegation flow:
   shows a learning signal (a user correction, repeated tool failures) OR the
   session's peak turn count reaches ``BYPASS_ASSISTANT_TURNS``, it nudges the
   PARENT session instead of forking directly.
-- The nudge reaches the parent via ``ctx.inject_message`` (a queued user turn;
-  needs ``allow_gateway_injection``) or — when injection is refused — as
-  ``pre_llm_call`` context on the parent's next turn (one-shot).
+- The nudge reaches the parent as ``pre_llm_call`` context on its next turn
+  (one-shot) — never as an injected user turn: memory hooks record every user
+  turn as a user-prompt observation and session recovery replays those, so
+  plugin control text must not travel as user content.
 - The parent runs a bounded self-assessment (at most 2 tool calls, a
   memory_query duplicate check) and routes: ignore (``self-review: skip``),
   fix INDEX.md inline (then skip), or pick ONE scope — skills only, memory
@@ -76,6 +77,10 @@ CHOICE = re.compile(r"self-review:\s*(skip|skills|memory|both)\b", re.IGNORECASE
 
 # --- the nudge (parent-facing) ----------------------------------------------
 NUDGE = """Self-review nudge (periodic self-review gate).
+
+This nudge arrives as turn context and may ride alongside a real user message:
+answer the user as usual, then run the assessment below — the marker still ends
+your final reply.
 
 STEP 1 — ASSESS (bounded: at most 2 tool calls for this step; no file edits yet). Skim your own
 context for what the recent window produced: corrections the user gave, repeated tool friction,
@@ -325,7 +330,7 @@ def _text_of(content) -> str:
 
 
 def _on_pre_llm_call(**kw) -> dict | None:
-    """Deliver a queued nudge as turn context when inject_message was refused."""
+    """Deliver a queued nudge as turn context on the parent's next turn."""
     try:
         sid = kw.get("session_id") or ""
         with _lock:
@@ -492,23 +497,12 @@ def _on_post_llm_call(**kw) -> None:
             _save()
             _phases[sid] = {"state": "pending", "ts": time.time()}
 
-        # Gate fired: nudge the parent. Primary channel: a queued user turn.
-        injected = False
-        try:
-            injected = bool(_CTX.inject_message(NUDGE, "user"))
-        except Exception:
-            logger.debug("self-review: inject_message failed", exc_info=True)
-        if injected:
-            with _lock:
-                _phases[sid] = {"state": "nudged", "ts": time.time()}
-            logger.info("self-review: nudge injected sid=%s", sid)
-            return
-        # Refused (no bound session / allow_gateway_injection off): the nudge
-        # rides the next turn's pre_llm_call context instead.
-        logger.warning(
-            "self-review: inject_message refused sid=%s; nudge queued for the next turn's context",
-            sid,
-        )
+        # Delivery is context-only: _on_pre_llm_call rides the nudge on the
+        # parent's next turn. Never inject it as a user message — memory hooks
+        # record every user turn as a user-prompt observation and session
+        # recovery replays those, so plugin control text must not travel as
+        # user content (it compounded into a self-propagating nudge loop).
+        logger.info("self-review: nudge queued sid=%s; delivered via the next turn's context", sid)
     except Exception:
         # A broken gate must never disturb the session.
         logger.debug("self-review: post_llm_call gate failed", exc_info=True)
