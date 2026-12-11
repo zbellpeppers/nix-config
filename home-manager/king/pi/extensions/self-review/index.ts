@@ -127,12 +127,6 @@ function textOf(content: unknown): string {
 
 export default function (pi: ExtensionAPI) {
   const lastReview = loadState();
-  // Sessions whose nudge fired but whose capture pass has not settled yet.
-  // The watermark is stamped on that post-capture settle (see handler), so
-  // the review's own turns are excluded from the next interval and signal
-  // window. In-memory only: a pi-web restart between fire and capture drops
-  // the marker and degrades to stamping at the next fire evaluation.
-  const pendingStamps = new Set<string>();
 
   const stamp = (
     key: string,
@@ -177,17 +171,26 @@ export default function (pi: ExtensionAPI) {
         else if (entry.message.role === "user") user++;
       }
 
-      // A nudge fired on a previous settle => this settle is the capture
-      // pass completing. Stamp the watermark now (post-capture) and skip
-      // gate evaluation: the review's own turns must neither count toward
-      // nor re-trigger the next review.
-      if (pendingStamps.has(key)) {
-        pendingStamps.delete(key);
+      // Durable pending detection: the last self-review-nudge entry in the
+      // branch is the marker. If it postdates the last watermark stamp, this
+      // settle is that nudge's capture completing -> stamp post-capture and
+      // skip the gate, so the review's own turns neither count toward nor
+      // re-trigger the next review. In-memory state does NOT survive pi-web's
+      // per-run extension instances (skill pi-config; git-commit-nudge); the
+      // branch does — the same rule that extension follows.
+      let lastNudgeIdx = -1;
+      for (let i = branch.length - 1; i >= 0; i--) {
+        const e = branch[i] as { type?: string; customType?: string };
+        if (e.type === "custom_message" && e.customType === "self-review-nudge") {
+          lastNudgeIdx = i;
+          break;
+        }
+      }
+      const prev = lastReview.get(key);
+      if (lastNudgeIdx !== -1 && (!prev || prev.entryCount < lastNudgeIdx)) {
         stamp(key, sessionFile, branch.length, assistant);
         return;
       }
-
-      const prev = lastReview.get(key);
       const inWindow = assistant - (prev?.assistantTurns ?? 0);
 
       // Hard turn interval since the last fire (first fire: since start).
@@ -224,10 +227,10 @@ export default function (pi: ExtensionAPI) {
 
       if (!fire) return;
 
-      // Arm the deferred stamp: the watermark is recorded when the capture
-      // pass settles (post-capture), not now — see pendingStamps. Firing
-      // must not count toward its own next trigger.
-      pendingStamps.add(key);
+      // Emit the nudge and do NOT stamp: its branch entry is the durable
+      // "capture pending" marker consumed at the next settle (post-capture
+      // stamp), so this review's turns never count toward its own trigger.
+      // No in-memory arming — it would not survive pi-web's per-run instances.
 
       const nudge = `Self-review nudge (periodic).
 
