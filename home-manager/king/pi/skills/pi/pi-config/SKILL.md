@@ -364,6 +364,15 @@ need `./rebuild.xsh`).
   replacement (`sed -i '<start>,<end>d'` / python), then verify with
   `nix-instantiate --parse` — an off-by-one range silently leaves a dangling
   line.
+- **The `read` tool's rendering re-wraps long lines — it is not the file's
+  bytes**: an `edit` anchor copied from `read` output can fail exact match
+  even when the file is unchanged (observed Dec 2026: a comment line rendered
+  split one word earlier than on disk — the trailing word moved to the next
+  line — and the multi-edit batch was atomically rejected on that block).
+  This is the concrete cause behind the "grep/cat -A confirm the bytes but
+  edit rejects" mismatches above on long comment blocks. Source every
+  `oldText` anchor from raw bash output (`sed -n '<start>,<end>p'` /
+  `cat -A`), never from `read` rendering.
 - **Check store paths by their exact names, never a guessed shape**:
   file-interpolated extension entries are single store *files* named
   `<hash>-index.ts` (verbatim in `settings.json`); testing the directory
