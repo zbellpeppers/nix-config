@@ -62,7 +62,7 @@ section notes.
 - `king/pi/mcp.nix` — hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (imported by `default.nix`); per-server `exposure`/`toolExposure`, agenix secrets via `!…` shell resolution.
 - `king/pi/skills/default.nix` — owns `~/.pi/agent/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies).
 - `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`. Skill `nix-verify` merged into `nix-rebuild` 2026-12-10 (verification + rebuild + sudo are one workflow).
-- `king/pi/extensions/self-review/index.ts` — self-review nudge extension (edits repo skills + INDEX.md directly, never commits).
+- `king/pi/extensions/self-review/index.ts` — self-review nudge extension: parent-gated three-scope review (skills/memory/both), long-session turn bypass, git drift detection on the repo (facts-only report, never commits); reviewer edits repo skills + INDEX.md directly or writes ai-memory pages via the CLI.
 - `king/pi/extensions/soul/` — soul extension: `index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt; replaces npm:pi-soul.
 - `king/pi/extensions/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files in pi sessions); churn filter + `pathOf` exported, covered by `churn.test.ts` (`node --test home-manager/king/pi/extensions/git-commit-nudge/churn.test.ts`).
 - `king/pi/extensions/disk-cleanup/index.ts` — scratch-file janitor (`/disk-cleanup`; sweeps `/tmp/pi-scratch` after 24h).
