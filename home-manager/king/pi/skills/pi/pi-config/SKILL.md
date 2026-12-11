@@ -223,10 +223,12 @@ need `./rebuild.xsh`).
   them. In-repo implementations: `semantic-tool-search` (query tool) and
   `auto-recall` (per-message injector on the `before_agent_start` hook — fires
   on every user run with `event.prompt`, can inject a session message and call
-  `setActiveTools` inline; user-requested insufficiency gate: injects nothing
-  when the synthesis answer says the snippets "do not contain enough
-  information" — match negation/contraction variants (`doesn't contain`) and
-  test the regex against real phrasings collected from transcripts). Prompt-level nudges ("use semantic_tool_search
+  `setActiveTools` inline; memory side = `memory_query` retrieval only (no
+  `answer:true` — the server's synthesis prompt is hardcoded to ANSWER the
+  query, injecting a reply to the user instead of a memory briefing, and
+  `[query_answer]` exposes no prompt knob) + our own radiance chat call with a
+  summarize-only prompt; model replies `INSUFFICIENT` → inject nothing; a
+  failed summary call falls back to the durable-first snippet list). Prompt-level nudges ("use semantic_tool_search
   when…", even via AGENTS.md) don't reliably force the path: pi lists every
   deferred/codemode server in the system prompt (docs/mcp.md), so a smart model
   answers meta-questions ("do you have a tool for X?") from the catalog at zero
