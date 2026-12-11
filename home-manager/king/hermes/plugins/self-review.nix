@@ -10,7 +10,7 @@
     extraPlugins = [
       (pkgs.stdenvNoCC.mkDerivation {
         pname = "self-review";
-        version = "0.2.5";
+        version = "0.2.6";
         src = ./self-review;
         installPhase = ''
           runHook preInstall
@@ -23,10 +23,14 @@
 
     settings.plugins.entries.self-review = {
       granted_capabilities = [ "llm.session_fork" ];
-      # No allow_gateway_injection on purpose: the gate delivers the nudge as
-      # pre_llm_call context, never as an injected user turn — user turns get
-      # recorded as user-prompt observations by ai-memory and replayed by
-      # session recovery, which compounded plugin control text into memory.
+      # 0.2.6 hybrid completion delivery: on fork completion the plugin pings
+      # the parent with ONE short injected line (gated by this flag) so the
+      # report lands as context on the next turn instead of waiting for the
+      # user. The report BODY still rides the pre_llm_call context channel —
+      # never a persisted user turn — so the ai-memory compounding bug (user
+      # turns recorded as observations and replayed by session recovery) cannot
+      # recur: the ping is one-shot and carries no report text.
+      allow_gateway_injection = true;
       # Must match FORK_TOOLS in ./self-review/__init__.py: the fork's
       # whitelist is the tools it NAMES ∩ this allow-list (host builds it as
       # own-tools ∩ operator grant); either side alone yields a tool-less fork.

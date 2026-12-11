@@ -27,11 +27,15 @@ rewrite of the delegation flow:
 - ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries the
   watermark, the failure/turn counters, and the pending nudge across a
   session_id rotation.
-- Once the fork settles, its final report is queued for the parent's next
-  turn as a one-shot context block — the parent relays it to the user
-  (never injected as a user turn: ai-memory would record and replay it).
-  The same watcher diffs ~/nix-config git refs (HEAD, origin/main) against
-  a pre-fork snapshot; movement is WARNING-logged and queued alongside.
+- Once the fork settles, its final report is queued as a one-shot context
+  block, and the watcher pings the parent session (a single short
+  user-role line, gated by allow_gateway_injection) so the report rides
+  THAT turn's pre_llm_call instead of waiting for the user's next message;
+  a refused or untargeted ping just falls back to next-turn delivery. The
+  report text itself is never injected as user content — ai-memory records
+  and replays user turns, so plugin prose must not travel that way. The
+  same watcher diffs ~/nix-config git refs (HEAD, origin/main) against a
+  pre-fork snapshot; movement is WARNING-logged and queued alongside.
   Detection only — no revert is prescribed; the user decides what the
   fork's commits mean.
 
@@ -467,9 +471,46 @@ def _drift_report(sid: str, scope: str, before: dict) -> str | None:
     )
 
 
-def _watch(handle, sid: str, scope: str, git_before: dict | None) -> None:
-    """Log the fork's outcome/report once it settles, then check for git
-    drift (daemon thread)."""
+def _bound_session_key() -> str:
+    """The parent's stable routing key, read inside the turn's context — the
+    watcher thread carries no session context of its own. Empty when the host
+    binds none; the completion ping is then skipped and the queued report
+    still rides the parent's next pre_llm_call."""
+    try:
+        from gateway.session_context import bound_session_key
+        return bound_session_key() or ""
+    except Exception:
+        return ""
+
+
+def _ping_parent(parent_key: str, sid: str, scope: str, outcome) -> None:
+    """Wake the parent now that the fork settled, so the queued report rides
+    THAT turn's pre_llm_call instead of waiting for the user's next message.
+    Gated by plugins.entries.self-review.allow_gateway_injection; the ping is
+    one short user-role line — the only transcript cost. Refused or untargeted
+    (no live session under the key) is a no-op: the report still delivers on
+    the parent's next turn."""
+    if not parent_key or _CTX is None:
+        return
+    try:
+        ok = _CTX.inject_message(
+            "[self-review] the background review fork finished (scope: %s, "
+            "outcome: %s). Its report is attached to this turn as injected "
+            "context — relay it to the user." % (scope, outcome),
+            **{"session_key": parent_key}
+        )
+        logger.info(
+            "self-review: completion ping %s sid=%s scope=%s",
+            "sent" if ok else "not routed; report rides the next turn", sid, scope,
+        )
+    except Exception:
+        logger.debug("self-review: completion ping failed sid=%s", sid, exc_info=True)
+
+
+def _watch(handle, sid: str, scope: str, git_before: dict | None,
+           parent_key: str = "") -> None:
+    """Log the fork's outcome/report once it settles, check for git drift,
+    and ping the parent so the queued report delivers now (daemon thread)."""
     deadline = time.monotonic() + FORK_WATCH_TIMEOUT_S
     try:
         while not handle.done and time.monotonic() < deadline:
@@ -501,6 +542,7 @@ def _watch(handle, sid: str, scope: str, git_before: dict | None) -> None:
                 q = _pending_context.setdefault(sid, [])
                 if len(q) < 8:
                     q.extend(blocks)
+            _ping_parent(parent_key, sid, scope, handle.outcome)
     except Exception:
         logger.debug("self-review: fork watch failed", exc_info=True)
 
@@ -508,6 +550,7 @@ def _watch(handle, sid: str, scope: str, git_before: dict | None) -> None:
 def _spawn_fork(token, scope: str, sid: str) -> None:
     global _fork_denial_warned
     git_before = _git_snapshot()  # drift baseline; None = repo unreachable
+    parent_key = _bound_session_key()  # stable route for the completion ping
     handle = _CTX.fork_session(
         token, _fork_prompt(scope), tools=FORK_TOOLS,
         max_iterations=MAX_FORK_ITERATIONS,
@@ -522,7 +565,7 @@ def _spawn_fork(token, scope: str, sid: str) -> None:
             )
         return
     threading.Thread(
-        target=_watch, args=(handle, sid, scope, git_before), daemon=True
+        target=_watch, args=(handle, sid, scope, git_before, parent_key), daemon=True
     ).start()
 
 
