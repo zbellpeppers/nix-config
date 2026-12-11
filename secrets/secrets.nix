@@ -53,9 +53,4 @@ in
     zachary
     king
   ];
-  # openclaw gateway auth token (local-mode WebUI login).
-  "openclaw_gateway_token.age".publicKeys = [
-    zachary
-    king
-  ];
 }

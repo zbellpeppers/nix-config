@@ -13,7 +13,7 @@ section notes.
 - `rebuild.xsh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify rootless (eval smoke test + nix build + nvd diff); boot/test stay human.
 - `plasma-update.xsh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, openclaw gateway token).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key). The openclaw gateway token file is retained for a possible revival though no longer declared.
 
 ## hosts/king — system configuration
 
@@ -53,14 +53,8 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
-- `king/openclaw/default.nix` — openclaw gateway HM root: local-mode WebUI (0.0.0.0 bind + token auth, OPNsense vhost trusted proxy), radiance `vllm/qwen` route, generated ai-memory plugin + skills bundle + workspace bootstrap; imports the nix-openclaw flake HM module + `king/openclaw/mcp.nix`. Revived 2026-12-11 (removed in 0f3ab9df).
-- `king/openclaw/docs/openclaw-config-reference.md` — full `programs.openclaw.config` option tree (2280 paths, type + default), parsed from nix-openclaw's generated schema (v2026.12.8 / upstream rev d62c5728); regenerate by re-parsing `nix/generated/openclaw-config-options.nix`.
-- `king/openclaw/mcp.nix` — openclaw MCP fleet (ai-memory stdio bridge, opnsense, github, context7, searxng, docker, mcp-nixos); agenix secrets resolved at spawn. nix-agent entry dropped — purged from the system in b65d962e.
-- `king/openclaw/plugins/` — vendored openclaw plugins (rtk-rewrite, self-review + auto-recall ported from pi) + catalog wiring (diffs, diffs-language-pack via `pkgs.openclawRuntimePlugins`).
-- `king/openclaw/skills/` — declarative skills bundle baked into one store path (openclaw `skills.load.extraDirs`); mirror of the pi skill catalog (re-synced 2026-12-11) minus the pi-only `pi/` category, plus the openclaw-only `openclaw/` category (openclaw-config, openclaw-plugin-install).
-- `king/openclaw/workspace/` — gateway bootstrap files (SOUL/AGENTS/TOOLS/IDENTITY/USER).
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow/maxTokens 262144 = radiance max-model-len; apiKey via `!cat /run/agenix/radiance_api_key`), settings (smart-compact background strategy), npm packages + extensions assembled from `king/pi/extensions/default.nix` + npm names; imports `king/pi/mcp.nix` + `king/pi/ai-memory/`. Revived from `archive/pi/` 2026-12-09.
 - `king/pi/extensions/default.nix` — the nix-wired extension list (in-repo dirs + self-maintained pi-subagents), imported by `default.nix` into `settings.extensions`; npm-named extensions stay in `default.nix`.
 - `king/pi/mcp.nix` — hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (imported by `default.nix`); per-server `exposure`/`toolExposure`, agenix secrets via `!…` shell resolution.
@@ -110,5 +104,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-12: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
