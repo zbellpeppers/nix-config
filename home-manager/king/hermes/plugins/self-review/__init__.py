@@ -1,20 +1,29 @@
-"""Pi-style periodic session self-review for Hermes.
+"""Pi-style periodic session self-review for Hermes — parent-gated, three scopes.
 
-Replaces the built-in ``auxiliary.background_review`` fork (which this box
-disables in nix-config) with a signal-gated reviewer, ported from pi's
-self-review extension (home-manager/king/pi/self-review/index.ts):
+Ported from pi's self-review extension
+(home-manager/king/pi/extensions/self-review/index.ts) plus a hermes-native
+rewrite of the delegation flow:
 
-- ``post_llm_call`` counts user turns per session against a persisted
-  watermark; when enough turns passed since the last review AND the window
-  shows learning signals (a user correction, or repeated tool failures), it
-  spends the turn's ``side_question_token`` on ``ctx.fork_session`` with a
-  reviewer prompt.
-- The fork sees the whole session on its warm prompt cache and edits the
-  nix-config repo's hermes skills directly — the installed copies are
-  read-only store paths, and ``skill_manage`` would stage the wrong tree
-  (profile-local + write_approval).
-- ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries
-  the watermark across a session_id rotation.
+- ``post_llm_call`` counts assistant turns per session against a persisted
+  watermark; when enough turns passed since the last fire AND the window shows
+  learning signals (a user correction, or repeated tool failures), it nudges
+  the PARENT session instead of forking directly.
+- The nudge reaches the parent via ``ctx.inject_message`` (a queued user turn;
+  needs ``allow_gateway_injection``) or — when injection is refused — as
+  ``pre_llm_call`` context on the parent's next turn (one-shot).
+- The parent runs a bounded self-assessment (at most 2 tool calls, a
+  memory_query duplicate check) and routes: ignore (``self-review: skip``),
+  fix INDEX.md inline (then skip), or pick ONE scope — skills only, memory
+  only, or both — replying with a ``self-review: <scope>`` marker line.
+- On the marker, that turn's ``post_llm_call`` spends the ``side_question_token``
+  on ``ctx.fork_session`` with the scope-specific reviewer prompt. The fork
+  sees the whole session on its warm prompt cache and edits the nix-config repo
+  directly — the installed copies are read-only store paths, and ``skill_manage``
+  would stage the wrong tree (profile-local + write_approval).
+- Memory-scope forks reach ai-memory through the CLI over ``terminal``
+  (``call``/``write-page``/``delete-page``) — plugin forks hold no MCP tools.
+- ``post_tool_call`` feeds the failure counter; ``post_compaction`` carries the
+  watermark and the pending nudge across a session_id rotation.
 
 Cadence constants mirror the pi extension. State (watermarks) persists to
 ``$HERMES_HOME/self-review-watermarks.json`` so a gateway restart does not
@@ -34,13 +43,15 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 # --- cadence / signal gates (ported from the pi self-review extension) ------
-MIN_TURNS_BETWEEN_REVIEWS = 8   # user turns since the last fire
-MIN_FIRST_USER_TURNS = 4        # first fire needs a real session
+MIN_TURNS_BETWEEN_REVIEWS = 15  # assistant turns since the last fire
+MIN_FIRST_ASSISTANT_TURNS = 8   # first fire needs a real session
+MIN_USER_MESSAGES = 2           # skip single-shot sessions (first fire only)
 MIN_FAILED_TOOLS = 3            # repeated friction in the window
 MAX_TRACKED_SESSIONS = 200      # prune stale state in long-lived processes
 WATERMARK_MAX_AGE_S = 7 * 24 * 60 * 60  # drop watermarks older than a week
 MAX_FORK_ITERATIONS = 12        # reviewer loop cap (host max is 16)
 FORK_WATCH_TIMEOUT_S = 30 * 60  # watcher thread gives up after this
+NUDGE_TTL_S = 2 * 60 * 60       # an unanswered nudge expires after this
 
 CORRECTION = re.compile(
     r"\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)"
@@ -49,46 +60,177 @@ CORRECTION = re.compile(
     re.IGNORECASE,
 )
 
-REVIEW_PROMPT = (
-    "You are a session self-review fork for this Hermes installation (king, NixOS). "
-    "The conversation is already in your context — the session you forked from — and "
-    "earlier review passes may have covered its earlier part. Extract only lessons "
-    "NOT already captured by the skills; read before you write.\n"
-    "\n"
+CHOICE = re.compile(r"self-review:\s*(skip|skills|memory|both)\b", re.IGNORECASE)
+
+# --- the nudge (parent-facing) ----------------------------------------------
+NUDGE = """Self-review nudge (periodic self-review gate).
+
+STEP 1 — ASSESS (bounded: at most 2 tool calls for this step; no file edits yet). Skim your own
+context for what the recent window produced: corrections the user gave, repeated tool friction,
+discoveries, files added/moved/renamed/deleted. For anything durable you spot, run at most one
+memory_query call (ai-memory MCP; workspace "default", project "zbellpeppers-nix-config") to
+check it is not already captured in memory or the skills.
+
+STEP 2 — ROUTE. The final line of your reply must be the marker below, exactly as written:
+• Nothing durable, or everything already captured → reply: self-review: skip
+• Structural drift in ~/nix-config/INDEX.md only (files added/moved/renamed this window, but no
+  lesson worth a skill or a page) → fix INDEX.md yourself inline (edit only the affected entries,
+  keep the one-line-per-entry format), then reply: self-review: skip
+• Something durable AND not yet captured → pick ONE scope and reply with its marker:
+  - self-review: skills   (repo skill add/update/remove only)
+  - self-review: memory   (ai-memory page create/update/delete only)
+  - self-review: both     (skills and memory)
+A background review fork runs right after this turn with the matching instructions. Do not do the
+review yourself, and do not spawn subagents."""
+
+# --- the reviewer prompt (fork-facing), ported from the pi REVIEWER TASK ----
+FORK_HEADER = (
+    "You are a session self-review fork for this Hermes installation (king, NixOS). The "
+    "conversation is already in your context — the session you forked from — and earlier review "
+    "passes may have covered its earlier part. The parent session ran a bounded assessment and "
+    "chose your scope. Read before you write.\n"
+)
+
+FORK_BASE = (
     "0. FIRST read these two repo skills in full and follow them for everything below:\n"
     "   - ~/nix-config/home-manager/king/hermes/skills/hermes-skills/SKILL.md\n"
     "   - ~/nix-config/home-manager/king/hermes/skills/hermes-config/SKILL.md\n"
-    "1. Extract only durable, reusable lessons from this session: procedures that took "
-    "trial and error, corrections the user gave, tool or environment quirks, recurring "
-    "pitfalls. Skip one-off task details, code snippets, and session outcomes. A smooth "
-    "session with nothing new: change nothing and say so.\n"
-    "2. Skills live in the nix-config repo at "
-    "~/nix-config/home-manager/king/hermes/skills/<name>/SKILL.md (flat tree).\n"
-    "   - Installed copies (~/.hermes store paths) are READ-ONLY: never write there, and "
-    "do NOT use skill_manage — edit the repo copies directly.\n"
-    "   - List the existing skill directories and their SKILL.md descriptions first.\n"
-    "   - Prefer patching an existing skill. Create a new skill only when nothing "
-    "existing covers the pattern AND it is clearly reusable across sessions.\n"
-    "   - New skills: directory + SKILL.md with frontmatter name + description; the "
-    "description carries the trigger signals.\n"
-    "3. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo map. "
-    "If this session added, removed, moved, or renamed files under hosts/, "
-    "home-manager/, modules/, overlays/, or desktop-envs/ — or your step-2 changes alter "
-    "the map — update the affected entries only, keeping the format. If nothing "
-    "structural changed, leave it alone.\n"
-    "4. Durable decisions/rules/gotchas that belong in ai-memory rather than a skill: "
-    "this fork cannot write memory — list them as suggested memory pages in your final "
-    "report instead.\n"
-    "5. Git rules in ~/nix-config: run `git add -N <new files>` for anything you create; "
-    "NEVER git commit, NEVER push, NEVER run ./rebuild.sh, never sudo.\n"
-    "6. Final report: each file changed/created with a one-line rationale, the ai-memory "
-    "candidates, and a reminder that `./rebuild.sh` is required to activate skill changes."
+    "1. Extract only durable, reusable lessons from this session: procedures that took trial and "
+    "error, corrections the user gave, tool or environment quirks, recurring pitfalls. Do NOT "
+    "capture (they harden into self-imposed constraints that bite later when the environment "
+    "changes):\n"
+    "   • Environment-dependent failures (missing binaries, \"command not found\", unconfigured "
+    "credentials) — capture the FIX, never \"X does not work\".\n"
+    "   • Negative claims about tools or features — they harden into refusals cited against "
+    "yourself for months after the problem was fixed.\n"
+    "   • Transient errors that resolved before the session ended; if a retry worked, the lesson "
+    "is the retry pattern, not the failure.\n"
+    "   • One-off task narratives — a specific removal/migration/decision is not a class of work "
+    "that warrants a skill or a page.\n"
+    "   • Unresolved failures: if no working method was found, do NOT write the attempts up as "
+    "guidance — capture ONLY an independently verified alternative.\n"
+    "2. Route each lesson to EXACTLY ONE place (never both — duplication is how a memory page "
+    "ends up restating a SKILL.md until both hit their limits):\n"
+    "   • \"How to do this class of task\" → a skill (step 3).\n"
+    "   • Durable facts about the user, this machine, or current operational state → ai-memory "
+    "(only when your scope allows it; otherwise list memory candidates in your final report).\n"
+    "3. Skill updates — preference ladder, earliest fit wins (only when your scope allows skill "
+    "work):\n"
+    "   1. Patch a skill that was loaded or consulted during the window.\n"
+    "   2. Patch an existing umbrella skill. Skills live in the nix-config repo at "
+    "~/nix-config/home-manager/king/hermes/skills/<name>/SKILL.md (flat tree). The installed "
+    "~/.hermes store paths are READ-ONLY: never write there, and do NOT use skill_manage — it "
+    "stages the wrong tree (profile-local + write_approval). List the existing skill directories "
+    "and their SKILL.md descriptions first.\n"
+    "   3. Never create per-session or per-incident skills/support files. A new skill name MUST "
+    "be class-level — not an error string, codename, or \"fix-X-today\" artifact. If the name "
+    "only makes sense for today's task, it is wrong: fall back to 1 or 2.\n"
+    "   Read a SKILL.md in full before patching it; content quoted from the transcript does not "
+    "count.\n"
+    "4. INDEX.md maintenance (only when your scope allows repo edits): ~/nix-config/INDEX.md is "
+    "the one-line-per-entry repo map. If this window added, removed, moved, or renamed ANY FILES "
+    "in the config — or your step-3 changes alter the map — update only the affected entries, "
+    "keeping the format. If nothing structural changed, leave it alone.\n"
+    "5. Git rules in ~/nix-config: run `git add -N <new files>` for anything you create; NEVER "
+    "git commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.\n"
+    "6. Budget and report: keep the review tight — aim for at most ~25 tool calls; if you are "
+    "near that, stop and report. \"Nothing to save\" is a real option but should NOT be the "
+    "default. Final report: each file changed/created with a one-line rationale, the ai-memory "
+    "candidates, and a reminder that ./rebuild.xsh is required to activate skill changes.\n"
 )
+
+SCOPE_LINES = {
+    "skills": (
+        "SCOPE: SKILLS ONLY — you may add, update, or remove skills in the repo skill tree "
+        "(steps 3-4). Do not write ai-memory: list memory candidates in your final report "
+        "instead.\n"
+    ),
+    "memory": (
+        "SCOPE: MEMORY ONLY — you may create, update, or delete ai-memory pages; do not touch "
+        "the repo skill tree, INDEX.md, or any other file under ~/nix-config (report skill and "
+        "INDEX candidates in your final report instead).\n"
+    ),
+    "both": (
+        "SCOPE: SKILLS + MEMORY — you may add/update/remove skills (steps 3-4) AND "
+        "create/update/delete ai-memory pages (CLI recipe below). Route each lesson to exactly "
+        "one (step 2).\n"
+    ),
+}
+
+REMOVAL_RULE = (
+    "Skill removal: delete a skill only when it is clearly superseded or duplicated by another; "
+    "list every removal in your final report with its replacement. When in doubt, note the "
+    "overlap in the report instead of removing.\n"
+)
+
+MEMORY_RECIPE_TMPL = (
+    "Memory recipe — you have NO MCP tools; write memory through the ai-memory CLI over "
+    "terminal. {cli_note}\n"
+    "   Always invoke it as: <cli> --data-dir {data_dir} <subcommand>. Subcommands: "
+    "`call memory_query '<json>'` (duplicate check BEFORE writing), `call memory_read_page`, "
+    "`call memory_patch_page`, `call memory_write_page`, "
+    "`write-page --path <p> --body - --kind <fact|rule|decision|gotcha>` (body from stdin; "
+    "REPLACES the whole page), `delete-page --path <p> [--dry-run]`.\n"
+    "   ALWAYS pass workspace \"default\" and project \"zbellpeppers-nix-config\" explicitly in "
+    "`call` JSON — implicit scope resolves to the wrong project; write-page/delete-page take "
+    "--workspace/--project and announce the resolved scope on stderr — verify it.\n"
+    "   Read ~/nix-config/home-manager/king/hermes/skills/memory/SKILL.md first for the "
+    "page-writing rules (title = first # H1 line, families, kinds, tiers, pinned decisions, "
+    "precondition fields).\n"
+    "   Deletions: preview with --dry-run, delete only pages that are clearly wrong or "
+    "superseded, and list every deletion in the report.\n"
+)
+
+CLI_NOTE_RESOLVED = (
+    "CLI: {cli} (resolved from the hermes config hooks block; if that path is gone, re-resolve "
+    "it the same way)."
+)
+CLI_NOTE_UNRESOLVED = (
+    "Resolve <cli> and <data_dir> first: read the hooks block of ~/.hermes/config.yaml and take "
+    "the first token of hooks.pre_tool_call[0].command (the CLI path) and its --data-dir value "
+    "(the store path changes on every ai-memory bump)."
+)
+
+
+def _ai_memory_cli() -> tuple[str, str] | None:
+    """(cli path, data dir) from the hermes config's generated hooks block, or None."""
+    try:
+        home = os.environ.get("HERMES_HOME", "").strip() or str(Path.home() / ".hermes")
+        import yaml
+
+        cfg = yaml.safe_load((Path(home) / "config.yaml").read_text()) or {}
+        events = (cfg.get("hooks") or {}).get("pre_tool_call") or []
+        parts = str((events[0] or {}).get("command", "")).split()
+        if len(parts) >= 3 and parts[1] == "--data-dir":
+            return parts[0], parts[2]
+    except Exception:
+        logger.debug("self-review: ai-memory CLI resolution failed", exc_info=True)
+    return None
+
+
+def _fork_prompt(scope: str) -> str:
+    parts = [FORK_HEADER, SCOPE_LINES[scope], FORK_BASE]
+    if scope in ("skills", "both"):
+        parts.append(REMOVAL_RULE)
+    if scope in ("memory", "both"):
+        resolved = _ai_memory_cli()
+        if resolved:
+            cli, data_dir = resolved
+            note = CLI_NOTE_RESOLVED.format(cli=cli)
+        else:
+            data_dir = "<data_dir>"
+            note = CLI_NOTE_UNRESOLVED
+        parts.append(MEMORY_RECIPE_TMPL.format(cli_note=note, data_dir=data_dir))
+    return "\n".join(parts)
+
 
 _CTX = None
 _lock = threading.Lock()
 _watermarks: dict[str, dict] = {}
 _failures: dict[str, int] = {}
+# sid -> {"state": "pending"|"nudged", "ts": float}; NOT persisted — a restart
+# drops pending nudges (the watermark file keeps the cadence).
+_phases: dict[str, dict] = {}
 _fork_denial_warned = False
 
 
@@ -136,6 +278,26 @@ def _text_of(content) -> str:
     return ""
 
 
+def _on_pre_llm_call(**kw) -> dict | None:
+    """Deliver a queued nudge as turn context when inject_message was refused."""
+    try:
+        sid = kw.get("session_id") or ""
+        with _lock:
+            phase = _phases.get(sid)
+            if not phase or phase["state"] != "pending":
+                return None
+            if time.time() - phase["ts"] > NUDGE_TTL_S:
+                del _phases[sid]
+                return None
+            phase["state"] = "nudged"  # one-shot: the marker is expected from here on
+            phase["ts"] = time.time()  # fresh TTL from delivery, not gate time
+        logger.info("self-review: nudge delivered via pre_llm_call context sid=%s", sid)
+        return {"context": NUDGE}
+    except Exception:
+        logger.debug("self-review: pre_llm_call nudge failed", exc_info=True)
+        return None
+
+
 def _on_post_tool_call(**kw) -> None:
     try:
         status = kw.get("status")
@@ -158,12 +320,14 @@ def _on_post_compaction(**kw) -> None:
                     _watermarks[new] = _watermarks.pop(old)
                 if old in _failures:
                     _failures[new] = _failures.pop(old)
+                if old in _phases:
+                    _phases[new] = _phases.pop(old)
                 _save()
     except Exception:
         logger.debug("self-review: post_compaction remap failed", exc_info=True)
 
 
-def _watch(handle, sid: str) -> None:
+def _watch(handle, sid: str, scope: str) -> None:
     """Log the fork's outcome/report once it settles (daemon thread)."""
     deadline = time.monotonic() + FORK_WATCH_TIMEOUT_S
     try:
@@ -171,31 +335,74 @@ def _watch(handle, sid: str) -> None:
             time.sleep(1.0)
         result = (handle.result or "").strip()
         logger.info(
-            "self-review fork sid=%s outcome=%s report=%.2000s",
-            sid, handle.outcome, result or "(no report)",
+            "self-review fork sid=%s scope=%s outcome=%s report=%.2000s",
+            sid, scope, handle.outcome, result or "(no report)",
         )
     except Exception:
         logger.debug("self-review: fork watch failed", exc_info=True)
 
 
+def _spawn_fork(token, scope: str, sid: str) -> None:
+    global _fork_denial_warned
+    handle = _CTX.fork_session(
+        token, _fork_prompt(scope), max_iterations=MAX_FORK_ITERATIONS
+    )
+    if handle is None:
+        if not _fork_denial_warned:
+            _fork_denial_warned = True
+            logger.warning(
+                "self-review: ctx.fork_session returned None — check the "
+                "llm.session_fork capability grant (plugins.entries.self-review)"
+            )
+        return
+    threading.Thread(target=_watch, args=(handle, sid, scope), daemon=True).start()
+
+
 def _on_post_llm_call(**kw) -> None:
     try:
-        # Unattended turns (cron, subagents, forks) get no lease token.
-        token = kw.get("side_question_token")
         sid = kw.get("session_id") or ""
-        if not token or not sid or _CTX is None:
+        if not sid or _CTX is None:
             return
+        token = kw.get("side_question_token")  # None on unattended turns
         history = kw.get("conversation_history") or []
+        assistant_turns = sum(
+            1 for m in history if isinstance(m, dict) and m.get("role") == "assistant"
+        )
         user_turns = sum(
             1 for m in history if isinstance(m, dict) and m.get("role") == "user"
         )
+
         with _lock:
-            prev = _watermarks.get(sid)
-            # Hard interval since the last fire (first fire: since start).
-            if prev is not None:
-                if user_turns - prev.get("turns", 0) < MIN_TURNS_BETWEEN_REVIEWS:
+            phase = _phases.get(sid)
+            if phase is not None:
+                if time.time() - phase["ts"] > NUDGE_TTL_S:
+                    del _phases[sid]
+                    logger.info("self-review: nudge for sid=%s expired unanswered", sid)
                     return
-            elif user_turns < MIN_FIRST_USER_TURNS:
+                # A nudge is outstanding: this turn's reply may carry the choice.
+                match = CHOICE.search(_text_of(kw.get("assistant_response")))
+                if not match:
+                    return  # waiting for the decision; the gate stays suppressed
+                scope = match.group(1).lower()
+                del _phases[sid]
+                if scope == "skip":
+                    logger.info("self-review: parent skipped the review sid=%s", sid)
+                    return
+                if not token:
+                    logger.warning(
+                        "self-review: parent chose %r but this turn has no lease token sid=%s",
+                        scope, sid,
+                    )
+                    return
+                _spawn_fork(token, scope, sid)
+                return
+
+            # Gate: hard interval since the last fire (first fire: since start).
+            prev = _watermarks.get(sid)
+            if prev is not None:
+                if assistant_turns - prev.get("turns", 0) < MIN_TURNS_BETWEEN_REVIEWS:
+                    return
+            elif assistant_turns < MIN_FIRST_ASSISTANT_TURNS or user_turns < MIN_USER_MESSAGES:
                 return
             # Learning signals, counted only over the window since the last
             # fire — old friction must not re-trigger a review.
@@ -210,21 +417,30 @@ def _on_post_llm_call(**kw) -> None:
             if not (correction or fails >= MIN_FAILED_TOOLS):
                 return
             # Fire: record the watermark for the next interval (persisted).
-            _watermarks[sid] = {"turns": user_turns, "msg_len": len(history), "ts": time.time()}
+            _watermarks[sid] = {
+                "turns": assistant_turns, "msg_len": len(history), "ts": time.time(),
+            }
             _failures.pop(sid, None)
             _save()
+            _phases[sid] = {"state": "pending", "ts": time.time()}
 
-        handle = _CTX.fork_session(token, REVIEW_PROMPT, max_iterations=MAX_FORK_ITERATIONS)
-        if handle is None:
-            global _fork_denial_warned
-            if not _fork_denial_warned:
-                _fork_denial_warned = True
-                logger.warning(
-                    "self-review: ctx.fork_session returned None — check the "
-                    "llm.session_fork capability grant (plugins.entries.self-review)"
-                )
+        # Gate fired: nudge the parent. Primary channel: a queued user turn.
+        injected = False
+        try:
+            injected = bool(_CTX.inject_message(NUDGE, "user"))
+        except Exception:
+            logger.debug("self-review: inject_message failed", exc_info=True)
+        if injected:
+            with _lock:
+                _phases[sid] = {"state": "nudged", "ts": time.time()}
+            logger.info("self-review: nudge injected sid=%s", sid)
             return
-        threading.Thread(target=_watch, args=(handle, sid), daemon=True).start()
+        # Refused (no bound session / allow_gateway_injection off): the nudge
+        # rides the next turn's pre_llm_call context instead.
+        logger.warning(
+            "self-review: inject_message refused sid=%s; nudge queued for the next turn's context",
+            sid,
+        )
     except Exception:
         # A broken gate must never disturb the session.
         logger.debug("self-review: post_llm_call gate failed", exc_info=True)
@@ -234,6 +450,7 @@ def register(ctx) -> None:
     global _CTX
     _CTX = ctx
     _load()
+    ctx.register_hook("pre_llm_call", _on_pre_llm_call)
     ctx.register_hook("post_llm_call", _on_post_llm_call)
     ctx.register_hook("post_tool_call", _on_post_tool_call)
     ctx.register_hook("post_compaction", _on_post_compaction)

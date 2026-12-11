@@ -1,5 +1,7 @@
-# self-review: pi-style periodic session self-review — the reviewer fork
-# edits repo skills under ../skills (never skill_manage, never commits).
+# self-review: pi-style periodic session self-review — parent-gated reviewer
+# fork. The gate nudges the parent session, which picks one of three scopes
+# (skills-only / memory-only / both) for the fork; the fork edits repo skills
+# under ../skills and ai-memory via the CLI (never skill_manage, never commits).
 # Replaces the built-in auxiliary.background_review fork (disabled in
 # settings.nix).
 { pkgs, ... }:
@@ -8,7 +10,7 @@
     extraPlugins = [
       (pkgs.stdenvNoCC.mkDerivation {
         pname = "self-review";
-        version = "0.1.0";
+        version = "0.2.0";
         src = ./self-review;
         installPhase = ''
           runHook preInstall
@@ -21,6 +23,10 @@
 
     settings.plugins.entries.self-review = {
       granted_capabilities = [ "llm.session_fork" ];
+      # The gate nudges the parent session via ctx.inject_message (a queued
+      # user turn); without this grant the nudge falls back to pre_llm_call
+      # context on the parent's next turn.
+      allow_gateway_injection = true;
       fork_tools = [
         "read_file"
         "search_files"

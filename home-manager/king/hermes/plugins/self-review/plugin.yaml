@@ -1,10 +1,11 @@
 name: self-review
-version: 0.1.0
-description: "Pi-style periodic session self-review: a signal-gated background fork (ctx.fork_session) extracts durable lessons into the nix-config repo skills. Replaces the built-in auxiliary.background_review fork, which this box disables."
+version: 0.2.0
+description: "Pi-style periodic session self-review, parent-gated: a signal-gated nudge makes the parent session choose one of three scopes (skills-only, memory-only, both) before a background fork (ctx.fork_session) extracts durable lessons into the nix-config repo skills and/or ai-memory pages. Replaces the built-in auxiliary.background_review fork, which this box disables."
 author: zachary
 capabilities:
   - llm.session_fork
 provides_hooks:
+  - pre_llm_call
   - post_llm_call
   - post_tool_call
   - post_compaction
