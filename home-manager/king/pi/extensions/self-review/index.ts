@@ -26,10 +26,12 @@ import os from "node:os";
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one
 // (the first one after session start), so long sessions that span
 // several compactions get reviewed repeatedly, each pass scoped to the
-// new context only. Past BYPASS_ASSISTANT_TURNS assistant turns the
-// learning-signal requirement is waived: a session that has done this
-// much work has likely produced durable lessons even without a
-// correction or tool friction.
+// new context only. The watermark is stamped when the capture pass
+// settles — after the review's own turns — so a review never counts
+// toward, or triggers, its own next fire. Past BYPASS_ASSISTANT_TURNS
+// assistant turns the learning-signal requirement is waived: a session
+// that has done this much work has likely produced durable lessons even
+// without a correction or tool friction.
 //
 // State is kept per session file (a pi-web process serves many sessions)
 // and PERSISTED to a small JSON file, so a pi/pi-web restart does not
@@ -38,7 +40,7 @@ import os from "node:os";
 // the v2 driftPending map from the removed subagent design is read but
 // no longer written.
 
-const MIN_TURNS_BETWEEN_REVIEWS = 15; // hard interval since the last fire
+const MIN_TURNS_BETWEEN_REVIEWS = 20; // hard interval since the last fire
 const MIN_FIRST_ASSISTANT_TURNS = 8; // first fire needs a real session
 const MIN_USER_MESSAGES = 2; // skip single-shot sessions (first fire only)
 const MIN_FAILED_TOOLS = 3; // repeated friction in the window
@@ -125,6 +127,35 @@ function textOf(content: unknown): string {
 
 export default function (pi: ExtensionAPI) {
   const lastReview = loadState();
+  // Sessions whose nudge fired but whose capture pass has not settled yet.
+  // The watermark is stamped on that post-capture settle (see handler), so
+  // the review's own turns are excluded from the next interval and signal
+  // window. In-memory only: a pi-web restart between fire and capture drops
+  // the marker and degrades to stamping at the next fire evaluation.
+  const pendingStamps = new Set<string>();
+
+  const stamp = (
+    key: string,
+    sessionFile: string,
+    branchLength: number,
+    assistant: number,
+  ): void => {
+    // The parent captures inline and does not read the transcript file —
+    // the line count is kept only for watermark schema stability.
+    let lineCount = branchLength;
+    try {
+      lineCount = readFileSync(sessionFile, "utf8").split("\n").filter((l) => l !== "").length;
+    } catch {
+      /* in-memory session: fall back to the branch index */
+    }
+    lastReview.set(key, {
+      assistantTurns: assistant,
+      entryCount: branchLength,
+      lineCount,
+      ts: Date.now(),
+    });
+    saveState(lastReview);
+  };
 
   pi.on("agent_before_settle", async (event, ctx) => {
     try {
@@ -144,6 +175,16 @@ export default function (pi: ExtensionAPI) {
         if (entry.type !== "message") continue;
         if (entry.message.role === "assistant") assistant++;
         else if (entry.message.role === "user") user++;
+      }
+
+      // A nudge fired on a previous settle => this settle is the capture
+      // pass completing. Stamp the watermark now (post-capture) and skip
+      // gate evaluation: the review's own turns must neither count toward
+      // nor re-trigger the next review.
+      if (pendingStamps.has(key)) {
+        pendingStamps.delete(key);
+        stamp(key, sessionFile, branch.length, assistant);
+        return;
       }
 
       const prev = lastReview.get(key);
@@ -181,25 +222,12 @@ export default function (pi: ExtensionAPI) {
           assistant >= BYPASS_ASSISTANT_TURNS;
       }
 
-      if (fire) {
-        // Record the watermark for the next interval (persisted). The
-        // parent captures inline and does not read the transcript file —
-        // the line count is kept only for watermark schema stability.
-        let lineCount = branch.length;
-        try {
-          lineCount = readFileSync(sessionFile, "utf8").split("\n").filter((l) => l !== "").length;
-        } catch {
-          /* in-memory session: fall back to the branch index */
-        }
-        lastReview.set(key, {
-          assistantTurns: assistant,
-          entryCount: branch.length,
-          lineCount,
-          ts: Date.now(),
-        });
-        saveState(lastReview);
-      }
       if (!fire) return;
+
+      // Arm the deferred stamp: the watermark is recorded when the capture
+      // pass settles (post-capture), not now — see pendingStamps. Firing
+      // must not count toward its own next trigger.
+      pendingStamps.add(key);
 
       const nudge = `Self-review nudge (periodic).
 
