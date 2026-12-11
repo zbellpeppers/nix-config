@@ -257,7 +257,7 @@ closure — eval smoke test after.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **unified under xonsh** (shed fully removed 2026-12: flake input, overlay, system/HM modules, and both users' login shells — now `pkgs.bash`). Archived reference: skill `shed-old-shell-scripting`; retired HM config under `archive/shed/`. Don't introduce fish. Interactive xonsh: `programs.xonsh` in `hosts/king/programs/default.nix` + `home-manager/common/configs/xonsh/`.
+- Shell: **unified under xonsh** (shed fully removed 2026-12: flake input, overlay, system/HM modules, and both users' login shells — now `pkgs.bash`). Archived reference: skill `shed-old-shell-scripting`; retired HM config under `archive/shed/`. Don't introduce fish. Interactive xonsh: `programs.xonsh` in `hosts/king/programs/default.nix` + `home-manager/common/configs/xonsh/` + `modules/xonsh-prewarmed/` wrappers.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather

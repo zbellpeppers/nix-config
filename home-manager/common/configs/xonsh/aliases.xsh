@@ -9,6 +9,10 @@ aliases.update({
 	"ports":"ss -tulanp",
 	"reboot":"systemctl reboot",
 	"shutdown":"systemctl shutdown",
+	# Prewarmed zellij: launch a fast-starting xonsh session from a reserved
+	# background zellij session (see modules/xonsh-prewarmed). Overwrites stock
+	# `zellij` — do not run this from inside an existing zellij pane (nested sessions).
+	"zellij":"xonsh-prewarmed-zellij",
 	"poweroff":"systemctl poweroff",
 	"halt":"systemctl halt",
 	# Systemd
