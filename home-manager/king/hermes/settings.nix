@@ -14,13 +14,10 @@
       default = "qwen";
       key_env = "RADIANCE_API_KEY";
     };
-    # Keep auxiliary/compression LLM calls on radiance too: the default
-    # summary model would reach for OpenRouter, which has no key here.
-    # threshold 0.8 also overrides the 0.75 floor for sub-512K windows
-    # (default compact point: 50%).
+    # Keep auxiliary/compression LLM calls on radiance too
     compression = {
       summary_model = "qwen";
-      threshold = 0.8;
+      threshold = 0.85;
     };
     webapp.enabled = false; # desktop app replaces the browser webapp
     updates.check = false; # declarative box: no self-update checks
@@ -54,6 +51,19 @@
     platform_toolsets.cli = [
       "hermes-cli"
       "video"
+    ];
+    # Defer heavy/episodic built-ins behind the tool_search bridge (first use
+    # costs one tool_search round-trip). An explicit list REPLACES the
+    # upstream default wholesale (docs/hermes-yaml-reference.yml
+    # tools.tool_search.defer) — defaults kept verbatim, browser_exec added.
+    tools.tool_search.defer = [
+      "computer_use" "session_search" "image_generate"
+      "todo_list" "process_manage" "cronjob_manage" "browser_vault"
+      "text_to_speech" "manage_connections" "browser_exec"
+      # Desktop GUI surface (desktop_ui, project and catalog toolsets)
+      "drive_preview" "gui_tour" "desktop_preview" "annotate_preview"
+      "manage_catalog" "show_tip" "desktop_project" "close_terminal"
+      "set_theme" "read_terminal" "read_window_below" "focus_pane"
     ];
     display.skin = "dark-kanagawa";
     display.message_reactions = true;
