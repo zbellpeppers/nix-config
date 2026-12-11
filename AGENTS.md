@@ -27,6 +27,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 - **Comments stay minimal** — only what's essential to understand or operate the code.
 - **Long-running commands → `bg_run`** (pi-background-tasks; `/bg`): the completion notification wakes the session - don't poll.
 - **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See ai-memory skill.
+- **Scratch:** all throwaway scripts, probes, and temporary outputs go under `/tmp/agents/` — never project trees, never bare `/tmp`. systemd-tmpfiles deletes anything untouched for over 1d (daily sweep at 08:20); actively used scratch survives.
 
 ## Output style
 

@@ -71,6 +71,14 @@
     };
   };
 
+  # Agent scratch root (see AGENTS.md "Scratch"). systemd-tmpfiles-clean
+  # (daily 08:20) deletes entries untouched for over 1d — the default file
+  # age policy requires atime+btime+ctime+mtime all expired, so actively
+  # used scratch survives and only abandoned scratch ages out.
+  systemd.tmpfiles.rules = [
+    "d /tmp/agents 0755 zachary users 1d"
+  ];
+
   environment = {
     variables = {
       EDITOR = "hx";
