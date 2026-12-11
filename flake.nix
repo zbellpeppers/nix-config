@@ -42,11 +42,8 @@
     ragenix.url = "github:yaxitech/ragenix";
 
     # ai-memory: long-term memory server for the box's agents (pi hooks +
-    # routing skills). Tracks upstream main (unpinned 2026-12); refresh with
-    # nix flake lock --update-input ai-memory. No nixpkgs.follows — ai-memory
-    # pins its own nixpkgs/rust toolchain for reproducible builds (same
-    # reasoning as shed).
-    ai-memory.url = "github:akitaonrails/ai-memory/main";
+    # routing skills).
+    ai-memory.url = "github:akitaonrails/ai-memory";
 
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
