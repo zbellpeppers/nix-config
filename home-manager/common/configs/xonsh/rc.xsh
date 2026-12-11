@@ -67,6 +67,11 @@ def _checkport(args):
 aliases['checkport'] = _checkport
 
 ## Xonsh settings
+$COMMANDS_CACHE_SAVE_INTERMEDIATE = True
+$XONSH_HISTORY_SIZE = (50000, 'commands')
+$XONSH_HISTORY_MATCH_ANYWHERE = True
+$UPDATE_OS_ENVIRON = True
+$XONSH_BUILTINS_TO_CMD = True
 $XONSH_COLOR_STYLE = 'one-dark'
 $COMPLETIONS_CONFIRM = True # Selecting a tab completion won't execute
 $AUTO_CD = True # Typing directory name will cd to it
