@@ -1,13 +1,10 @@
 {
-  config,
-  lib,
   pkgs,
   modules,
-  inputs,
   ...
 }:
 {
-  imports = [ ./skills ./mcp.nix ];
+  imports = [ ./skills ./mcp.nix ./ai-memory ];
 
   # self-maintained package — tracks upstream without waiting on nixpkgs
   programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
@@ -114,19 +111,4 @@
   # pi-markdown-preview launches a headless Chromium for browser/PDF preview;
   # its probe list has no vivaldi, so point it at the daily browser
   home.sessionVariables.PUPPETEER_EXECUTABLE_PATH = "${pkgs.vivaldi}/bin/vivaldi";
-
-  # ai-memory pi extension: generated + patched in pi/ai-memory/ at build
-  # time from the flake input (no committed copy). Pi auto-discovers the
-  # deployed file in ~/.pi/agent/extensions/, so it is deliberately NOT in
-  # the extensions list above.
-  home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
-    # point at the file inside $out — linking the directory itself leaves a
-    # directory at the extensions path, which pi's loader ignores (no memory tools)
-    "${(import ./ai-memory { inherit pkgs lib inputs; })}/ai-memory-pi.ts";
-
-  # Auth for the generated extension: out-of-store symlink to the user-scoped
-  # aim_ key so the secret never enters the store and rotation needs no
-  # rebuild.
-  home.file.".local/share/ai-memory/auth-token".source =
-    config.lib.file.mkOutOfStoreSymlink "/run/agenix/ai_memory_pi_key";
 }

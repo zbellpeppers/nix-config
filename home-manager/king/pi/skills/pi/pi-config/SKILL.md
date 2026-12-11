@@ -17,6 +17,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 |---|---|
 | `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`); imports `pi/mcp.nix` |
 | `pi/mcp.nix` | Hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (`builtins.toJSON { mcpServers = ... }`) |
+| `pi/ai-memory/` | ai-memory pi integration module (imported by `default.nix`): builds + patches the bridge extension at build time; declares the auth-token out-of-store symlink `~/.local/share/ai-memory/auth-token` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
 | `pi/extensions/self-review/index.ts` | In-repo extension (self-review nudge) |
