@@ -115,47 +115,14 @@
   # its probe list has no vivaldi, so point it at the daily browser
   home.sessionVariables.PUPPETEER_EXECUTABLE_PATH = "${pkgs.vivaldi}/bin/vivaldi";
 
-  # ai-memory pi extension: generated at build time by the ai-memory
-  # installer (`install-hooks --agent pi --apply`) from the flake input's
-  # package, so every ai-memory bump regenerates it — no manual re-vendoring.
-  # Pure local generation; the bearer token resolves at runtime from
-  # ~/.local/share/ai-memory/auth-token, so no secret enters the store. Pi
-  # auto-discovers it in ~/.pi/agent/extensions/, so it is deliberately NOT
-  # in the extensions array below.
+  # ai-memory pi extension: generated + patched in pi/ai-memory/ at build
+  # time from the flake input (no committed copy). Pi auto-discovers the
+  # deployed file in ~/.pi/agent/extensions/, so it is deliberately NOT in
+  # the extensions list above.
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
-    let
-      # Only these stay direct (declared every turn); the rest register as
-      # deferred and load on demand via tool_search (~20k first-turn tokens
-      # saved; upstream ai-memory#2428).
-      directTools = [
-        "memory_query"
-        "memory_read_page"
-        "memory_recent"
-        "memory_read_session_observations"
-        "memory_handoff_begin"
-        "memory_handoff_list"
-        "memory_handoff_accept"
-        "memory_write_page"
-      ];
-      ext = pkgs.runCommand "ai-memory-pi-extension" {
-        nativeBuildInputs = [ pkgs.python3 ];
-      } ''
-        mkdir -p $TMP/home $TMP/agent
-        HOME=$TMP/home PI_CODING_AGENT_DIR=$TMP/agent \
-          AI_MEMORY_PI_DIRECT_TOOLS='${builtins.toJSON directTools}' \
-          ${lib.getExe inputs.ai-memory.packages.${pkgs.system}.default} \
-          install-hooks --agent pi --apply --capture-assistant --server-url http://127.0.0.1:49374
-        mkdir -p $out
-        cp $TMP/agent/extensions/ai-memory-pi.ts $out/ai-memory-pi.ts
-        # swap the pass-through description for reviewed overrides (first-turn
-        # token cost); the script's asserts fail the build on upstream drift
-        python3 ${./ai-memory-patch-bridge.py} \
-          $out/ai-memory-pi.ts ${./ai-memory-descriptions.json}
-      '';
-    in
     # point at the file inside $out — linking the directory itself leaves a
     # directory at the extensions path, which pi's loader ignores (no memory tools)
-    "${ext}/ai-memory-pi.ts";
+    "${(import ./ai-memory { inherit pkgs lib inputs; })}/ai-memory-pi.ts";
 
   # Auth for the generated extension: out-of-store symlink to the user-scoped
   # aim_ key so the secret never enters the store and rotation needs no
