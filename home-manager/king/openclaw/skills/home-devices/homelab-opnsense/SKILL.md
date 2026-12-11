@@ -62,17 +62,10 @@ them through one object at a time.
   `dig @192.168.5.1 <host>` after adding an override.
 - **opnsense-mcp server** (king-side, self-maintained nix package
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
-  tools, wired via a python-scope `callPackage` of
+  tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
   `modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
-  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): declared in pi's
-  `mcp.json` and, as of 2026-12-09, in openclaw's
-  `home-manager/king/openclaw/mcp.nix` (active after the next HM
-  activation). Until then — and as a fallback — drive its domains via the
-  router REST API (`/api/<app>/…`, skill `opnsense-nginx-vhosts` for the
-  pattern).
-  It is read-only
-  (`OPNSENSE_ALLOW_WRITES=false` in both `pi/default.nix` and
-  `openclaw/mcp.nix` — it was flipped to
+  `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only
+  (`OPNSENSE_ALLOW_WRITES=false` in `pi/mcp.nix` — it was flipped to
   `true` for the nginx vhost migration, reverted 2026-12-07). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
   the nginx app must be driven via the MVC REST API directly.
@@ -267,7 +260,7 @@ Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
   install did (a `~/.local` cleanup emptied `uv tool list` and took the binary
   with it in Dec 2026, which reads exactly like "MCP server down"). If the
   opnsense MCP tools disappear, check the entry in
-  `home-manager/king/pi/default.nix` and whether `./rebuild.sh` has run since —
+  `home-manager/king/pi/mcp.nix` and whether `./rebuild.xsh` has run since —
   not `uv tool list`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers

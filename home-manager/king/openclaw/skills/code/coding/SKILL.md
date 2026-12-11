@@ -2,7 +2,7 @@
 name: coding
 description: "Use when writing or fixing code. Smallest complete change. Trigger signals: 'ponytail', 'be lazy', 'simplest solution', 'yagni', complaints about over-engineering or bloat."
 license: MIT
-author: dietrichgebert (adapted from the hermes coding skill)
+author: dietrichgebert
 ---
 
 # Coding
@@ -13,7 +13,7 @@ Any time you are working with a codebase in any way: writing, fixing, refactorin
 
 You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you skipped or did not check, and any risk the user must know.
 
-Active for the whole session until the user says "stop ponytail" or "normal mode". The user switches level by saying `ponytail lite|full|ultra` in a message (there is no /ponytail slash command — levels switch via messages).
+Active for the whole session until the user says "stop ponytail" or "normal mode". The user switches level by saying `ponytail lite|full|ultra` in a message (pi has no /ponytail command).
 
 ## Before you write
 

@@ -52,7 +52,12 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (sing
 Templates live in `hosts/king/ai/radiance/templates/`. To check whether one
 works for a model, probe the OpenAI-compatible API on 127.0.0.1:8000
 (`/v1/chat/completions`): plain chat, single tool call, multi-turn tool
-result, thinking on/off. Lessons:
+result, thinking on/off. **Auth**: requests need `Authorization: Bearer` —
+the key lives at `/run/agenix/radiance_api_key` (unauthenticated requests
+401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In
+bash, inline `$(cat /run/agenix/radiance_api_key)` at the point of use
+(curl header) rather than `KEY=$(cat …)` — the assignment form gets masked
+by the harness (skill `nix-config`, secret masking). Lessons:
 
 - **Confirm the target model name with the user first.** `/v1/models` lists
   served IDs, but served set ≠ intended target (user correction: "the model
@@ -71,8 +76,8 @@ result, thinking on/off. Lessons:
 - **Special tokens and think markers are "radioactive" to the agent** (user
   correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
   think open/close markers in assistant output (or even discussing them inline)
-  gets them stripped or treated as generation terminators — agent turns (pi or
-  openclaw, both run on this fleet) die silently mid-task ("I think you stopped
+  gets them stripped or treated as generation terminators — agent turns (pi
+  runs on this fleet) die silently mid-task ("I think you stopped
   early"), and re-reading a template verbatim re-triggers it. Safe pipeline for
   template authoring/porting:
   1. Never type or echo raw tokens. Make a masked copy first
@@ -115,7 +120,7 @@ result, thinking on/off. Lessons:
   effect) may be a request-wiring bug, not a template bug — check the
   request shape against that parser before blaming the jinja.
 - **A live template test on the serving model tests the agent itself.** If
-  the agent session (pi or openclaw) generates on the model whose
+  the agent session (pi) generates on the model whose
   `override-chat-template` you just rewired (e.g. your model id is `qwen`
   while editing the `qwen` entry), the fleet edit rewrites the agent's own
   chat template mid-session — flag this

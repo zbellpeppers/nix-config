@@ -1,6 +1,6 @@
 ---
 name: ai-memory
-description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory using the wrong model', 'ai-memory config.toml', 'unknown LLM task'."
+description: "Use when configuring or operating the ai-memory long-term memory server on king (hosts/king/ai/ai-memory.nix): its LLM settings (consolidation, the 'dream'/sleep-time pass), enabling background jobs, reading its rendered config, or forcing a memory job to run, including swapping the embedding model. Trigger signals: 'ai-memory embedding', 'swap embedding model', 'embedding dim mismatch', 'expected dim X got Y', 'ai-memory config', 'ai-memory sleep settings', 'dream pass', 'dream run', 'memory consolidation', 'memory not consolidating', 'force ai-memory to run', 'ai-memory config.toml', 'unknown LLM task', 'close open sessions', 'open sessions', 'finalize-session', 'stale session', 'session not closing', 'No open ... sessions matched', 'assistant capture', 'capture_assistant', 'stop observation empty', 'session page stub', 'M3 no-LLM heuristic', 'consolidate_on_session_end', 'auto-recall irrelevant', 'purge-session', 'never ended notice', 'idle auto-end', 'idle_end_after_hours', 'cold session auto-finalize'."
 ---
 
 # ai-memory
@@ -13,15 +13,8 @@ binary as a hardened systemd service, tracking upstream `main` via the
 pi reaches it through the generated `ai-memory-pi` extension (live at
 `~/.pi/agent/extensions/ai-memory-pi.ts`, a store symlink), built at build
 time by running the flake input's `install-hooks --agent pi --apply`
-(`king/pi/default.nix`) — ai-memory bumps regenerate it automatically;
-there is no committed copy to re-vendor. **openclaw reaches it two ways**
-(`home-manager/king/openclaw/default.nix`): the generated plugin (same
-`install-hooks --agent openclaw`, wired via `config.plugins.load.paths` +
-a home-scope `.ai-memory.toml` project marker pinning the monorepo) and
-the `mcp.servers.ai-memory` stdio bridge (`mcp-bridge --no-session-id`;
-bearer resolved at runtime from
-`~/.local/share/ai-memory/auth-token`, an out-of-store symlink to the
-agenix `ai_memory_pi_key` — no secret in the store). The generated pi
+(`king/pi/ai-memory/default.nix`) — ai-memory bumps regenerate it automatically;
+there is no committed copy to re-vendor. The generated pi
 `.source` must point at the **file inside `$out`**, not the runCommand
 output directory — a directory symlink at the extensions path is silently
 ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
@@ -35,7 +28,7 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
   writing them (see below).
 - The rendered config is a store file passed via `--config` on ExecStart:
   find it with `systemctl cat ai-memory` (or eval the ExecStart attr — skill
-  `nix-verify`) and `cat` it. It is not an editable file under
+  `nix-rebuild`) and `cat` it. It is not an editable file under
   `/var/lib/ai-memory`.
 - Global LLM keys already point at radiance vLLM: `llm_provider =
   "openai-compat"`, `llm_model = "qwen"`, `llm_base_url =
@@ -124,12 +117,46 @@ not radiance vLLM.
   `journalctl -u ai-memory -f -o cat | grep -i dream` and look for
   `dream pass tick completed` — `merged=0, superseded=0` is also a success
   signal (pass ran, nothing cold enough to merge).
-- Any memory tool call from any agent session (pi, openclaw) bumps the
+- Any memory tool call from any agent session (pi) bumps the
   shared activity clock and skips/cancels the tick.
 - To check whether the dream config is live at all, grep the **running**
   rendered config (store path from `systemctl cat ai-memory`) for the key —
   committed-but-not-activated config shows 0 matches there even after the
-  nix commit (a switch applies it — skill `nix-verify`).
+  nix commit (a switch applies it — skill `nix-rebuild`).
+- Dream can only merge pages that already exist — when session pages are
+  metadata stubs (M3 heuristic footer), the gap is upstream: assistant
+  capture / session-end consolidation (next section).
+
+## Assistant answer capture & session-end consolidation
+
+**Symptom**: a question asked across several sessions comes back from
+memory/auto-recall as thin metadata stubs — retrieval ranks fine but the
+corpus never contained the answers. Diagnose before touching retrieval:
+
+1. `memory_read_session_observations` with `kinds:["stop"]` on a session
+   that asked it: empty `body` = the assistant's answer was never captured
+   (the bridge records `user-prompt` and truncated `post-tool-use` bodies
+   either way).
+2. Session page ending `_Synthesised by ai-memory (M3, no-LLM heuristic)._`
+   with `consolidation: null` = no LLM pass ever upgraded the page.
+
+Both gaps default OFF; assistant capture is a **double opt-in** — enable
+both halves:
+
+- **Server**: `capture_assistant = true` in `services.ai-memory.settings`
+  (upstream `docs/config-properties.md`: server-side half of the assistant
+  turn capture opt-in on native Stop events, Pi included). Stores the final
+  turn only, capped by `assistant_excerpt_max_bytes` (default 2000 bytes,
+  hard-clamped 16 KiB), sanitized client- and server-side before store.
+- **Client**: `--capture-assistant` on the `install-hooks` run in
+  `home-manager/king/pi/ai-memory/default.nix` — the generated `ai-memory-pi` bridge
+  carries the hook; without the flag it sends nothing.
+
+Session pages additionally need `consolidate_on_session_end = true` (same
+settings block, default `false`) — that queues the LLM consolidation that
+replaces the M3 stub at SessionEnd. Correct pipeline: capture answers →
+consolidate at session end → dream compacts/merges later (dream is
+downstream — it can't invent answers that were never captured).
 
 ## Exposing to the LAN with auth (root bearer)
 
@@ -157,7 +184,7 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   the same token makes every pi request 401. Ship both in one change; the
   gap window is seconds and self-healing (pi re-resolves per request; hook
   captures spool offline). home-manager here is a **NixOS module** (single
-  `./rebuild.sh` activates system + HM together — no separate step).
+  `./rebuild.xsh` activates system + HM together — no separate step).
 - **Firewall**: NixOS firewall drops inbound by default — `bind = "0.0.0.0"`
   alone exposes nothing. The module's `openFirewall` opens the port to
   *everyone*; for subnet scoping add a
@@ -169,6 +196,91 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   per-project `restricted` flags for stronger isolation (upstream
   `docs/users.md`); the default deployment is tokenless-anonymous, so never
   expose it without auth.
+
+## Closing open sessions (idle auto-end; `finalize-session`)
+
+**Automatic counterpart — server-side idle auto-end** (verified against the
+locked upstream source, Dec 2026): `[sessions] idle_end_after_hours` in
+`services.ai-memory.settings` (declared in `hosts/king/ai/ai-memory.nix`;
+`0` or maintenance-off disables it) makes the `serve` maintenance scheduler
+run `run_idle_end_tick` every **15 min** (`IDLE_END_INTERVAL_SECS`,
+stateless + idempotent — no persisted cadence). It ends open sessions whose
+last activity is older than the cutoff with the full effects of a real
+SessionEnd (summary page, consolidation job, watermark) — but it **never
+creates a handoff** (that stays the hook path's decision). Mechanics:
+
+- Batch cap **25/tick** (`IDLE_END_BATCH`); the selection over-fetches past
+  active-run exclusions so a backlog of excluded sessions can't starve it.
+- Sessions bound to an active managed run are excluded (their lifecycle
+  belongs to the run).
+- A real `SessionEnd` landing mid-tick wins at every seam (summary page is a
+  conditional write keyed on the version seen at selection; the end stamp
+  re-verifies open-state + observation count in a CAS) — the tick never
+  steals a session a live hook owns.
+- Distinct from the dream pass (compacts cold *pages*) and from the manual
+  CLI below. Source: `crates/ai-memory-hooks/src/idle_end.rs`,
+  `crates/ai-memory-cli/src/commands/serve.rs`.
+
+Manual path — stale/never-ended sessions (crashed terminals, agents without
+SessionEnd hooks) are closed with `ai-memory finalize-session` — it lists the scope's open
+sessions and posts a synthetic `session-end` per match (normal SessionEnd
+consolidation runs, `ended_at` stamped). Run it from the repo dir so
+`.ai-memory.toml` picks the right scope.
+
+```sh
+ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
+```
+
+- **`--agent` defaults to `codex`** (backward compat) — omitting it prints
+  `No open codex sessions matched …` and finalizes nothing for pi/hermes/
+  openclaw sessions. One agent kind per run; loop over agents to drain all.
+- **Owner filter**: by default only your own + unattributed sessions are
+  visible (protects teammates'/other actors' live sessions). Pass
+  `--all-owners` to include sessions captured under other actor identities —
+  but that closes *every* open session of that agent in the scope, including
+  genuinely-live ones; prefer `--session-id <uuid>` targeting when unsure.
+- **Root-token auth + owner filter don't mix**: authenticating with the root
+  token makes the caller the root actor, so the default owner filter matches
+  nobody — root token without `--all-owners` prints `No open pi sessions
+  matched` even with open sessions present (observed Dec 2026: same call,
+  same scope, flipped only by the flag). The safe admin-cleanup combo is
+  root token + `--all-owners` + exact `--session-id` — the pin keeps the
+  flag from widening the target set. There is no per-owner selector flag.
+- `--reopen --session-id <id>` re-finalizes an already-ended session (picks
+  up late observations).
+- Inspect before closing via the HTTP API (port from `systemctl cat
+  ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
+  pi extension's `aim_` user token gets 403 `admin operation is root-only`
+  (no token at all → 401 `auth required`); use the root token from
+  `/run/agenix/ai_memory_env` (`AI_MEMORY_AUTH_TOKEN=`, don't print it). Query params are all required:
+  `workspace`, `project`, `agent` — and the endpoint **caps at 1 result
+  unless `all=true`** (a capped probe looks like "no sessions"):
+
+  ```sh
+  t=$(sed -n 's/^AI_MEMORY_AUTH_TOKEN=//p' /run/agenix/ai_memory_env)
+  curl -s -H "Authorization: Bearer $t" \
+    'http://127.0.0.1:<port>/admin/open-sessions?workspace=default&project=<proj>&agent=pi&all=true&all_owners=true' \
+    | jq -r '.sessions[].session_id'
+  ```
+
+- **Count discrepancies are expected, not drift**: the webui/registry
+  `open_session_count` counts every actor's open sessions, while a plain
+  per-agent query shows only your own (and never more than 1 without
+  `all=true`). Sum `all=true&all_owners=true` per agent to reconcile.
+- An agent accumulating many never-ending sessions (e.g. openclaw) usually
+  means its hooks aren't installed or its gateway died without FIN — worth a
+  separate look if the number keeps growing.
+- **"Never ended" compass/briefing notices are heuristics — verify before
+  debugging**: they fire whenever transcript activity is newer than the last
+  server-side session-end. Observed false-alarm chain (Dec 2026): a session
+  ran `finalize-session --session-id <own-id>` as a live test, then kept
+  running 12 more minutes — the server marked it ended while its transcript
+  kept growing, so the next session's briefing claimed it "never ended".
+  Verify: open-sessions probe (`all=true&all_owners=true`) → journal
+  `session ended … session=<id>` lines → transcript mtime vs end timestamp.
+  **Don't test finalize against your own live session** — it marks a running
+  session ended; cosmetic only (the natural SessionEnd at real end
+  re-summarizes the whole transcript; `--reopen` re-stamps meanwhile).
 
 ## Bumping the flake input (tracking main)
 
@@ -196,6 +308,10 @@ cd $(nix eval --raw --impure --expr '(builtins.getFlake "/home/zachary/nix-confi
 Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 `crates/ai-memory-consolidate/src/dream.rs` (dream behavior/defaults),
 `crates/ai-memory-cli/src/commands/serve.rs` (scheduler),
+`docs/config-properties.md` (key defaults table — `capture_assistant`,
+`consolidate_on_session_end`, …),
+`crates/ai-memory-hooks/src/assistant_capture.rs` (Stop-event capture hook),
+`crates/ai-memory-hooks/src/idle_end.rs` (idle auto-end tick),
 `nix/settings-options.nix` (typed NixOS options). Same procedure as skill
 `nix-config` "Inspecting a pinned flake input's source".
 
@@ -210,15 +326,34 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   cost as a skill description. When moving a skill into memory to shed
   per-session weight, keep the page unpinned; make it discoverable by
   putting the literal error strings in the body instead.
+- **Bulk page deletion from codemode: probe the result shape first.**
+  `memory_recent` may return a JSON *string* rather than an array (Dec
+  2026: a delete loop read `h.path` off an unparsed string → `undefined`
+  → every `memory_delete_page` call arrived as `{}` and failed
+  `path: missing`). Normalize (`typeof r === "string" ? JSON.parse(r) : r`)
+  and run a bounded test delete of a few pages before the full sweep.
+- **Page deletion ≠ session purge.** `memory_delete_page` removes the wiki
+  page (search/recall go blind to it) but leaves the underlying session
+  rows/observations in the DB — status counts still show them. True purge
+  is `ai-memory purge-session --session-id <uuid>` (previews counts without
+  `--confirm`; dry run is rolled back), which is **root-bearer-only** in
+  multi-user mode — an `aim_` API key gets 401 on `/admin/purge-session`.
+  Recovery: `memory_restore_page` (admin-only); take a git checkpoint
+  before any bulk sweep.
+- **Prefer decay maintenance over hand-purging stubs**: session stubs are
+  episodic-tier with natural decay/eviction; `decay.compact_cold_episodic`
+  (compact cold stubs to abstract+keep-tokens) and
+  `decay.dedup_cold_clusters` (collapse near-duplicate cold clusters) are
+  both enabled on king. Reserve manual deletion for durable pages of
+  retired projects.
 
 ## Verification
 
-1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr.
-2. nix-agent `check('dry-build')` + `diff()` — rootless verification (skill
-   `nix-verify`); apply with `switch` when Zachary asks (confirm switches he
-   hasn't asked for); `./rebuild.sh` stays the human entrypoint.
+1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr. Use `--json` for non-string attrs — `--raw` on an int fails with `cannot coerce an integer to a string` (observed Dec 2026 reading `settings.sessions.idle_end_after_hours`; the error still confirms the value).
+2. Rootless verification (skill `nix-rebuild`): eval smoke test + `nix build`
+   + `nvd diff`; `./rebuild.xsh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server
-   attaches at session start, so a running pi/openclaw session needs a
+   attaches at session start, so a running pi session needs a
    restart to see server-side changes.

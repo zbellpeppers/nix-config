@@ -25,9 +25,12 @@ Complements the `pi-config` skill (the map); this is the procedure.
 4. **Wire it** in `home-manager/king/pi/default.nix` — BOTH arrays:
    - `packages = [ "npm:<name>" ]` — installs the package
    - `extensions = [ "<ext-name>" ]` — enables it
+   (npm-named extensions go in the npm list in `default.nix`; in-repo
+   extensions instead live in `pi/extensions/<name>/` and are listed in
+   `pi/extensions/default.nix` — skill `pi-config`.)
    Extension name = package name minus any `@scope/` prefix
    (pattern: `npm:@juicesharp/rpiv-todo` → `"rpiv-todo"`).
-   For git sources: `packages = [ "git:github.com/<org>/<repo>" ]`.
+   For git sources: `packages = [ "git:github.com/<org>/<repo}" ]`.
    Third path — CLI-driven file installs: some CLIs generate a
    self-contained extension file (one ESM `.js`, no pi manifest key).
    Generate it adhoc with the agent dir redirected
@@ -38,17 +41,14 @@ Complements the `pi-config` skill (the map); this is the procedure.
    vendor's own live-file installer writing straight into
    `~/.pi/agent/extensions/`: that dir is pi-owned and survives
    rebuilds, so it drifts from the repo.
-5. **Validate** — nix-agent `check('dry-build')` (inert).
-6. **Activate** — nix-agent `dry-activate` to verify, `switch` to apply
-   (confirm first when Zachary hasn't asked for the switch); `./rebuild.sh`
-   stays the human entrypoint. Then
+5. **Validate** — eval smoke test (inert).
+6. **Activate (human)** — `./rebuild.xsh`, then
    `systemctl --user restart pi-web`. Extensions load at process start;
    a running session needs `/reload` (CLI) or a restart (pi-web).
 7. **Verify live** — clean pi startup (extension load failures print
    warnings); run the extension's own status command if it has one
    (e.g. the extension's `/name status` command).
-8. `git add -N` new files; committing/pushing is authorized through the
-   normal commit flow (skill `generate-git-commit`).
+8. `git add -N` new files; never commit/push (human-only).
 
 ## Removal (full procedure)
 
@@ -65,7 +65,7 @@ Removing takes three surfaces, not one:
    removes the npm module; also `rm -rf ~/.pi/agent/extensions/<name>/`
    if the extension dropped a live directory there.
 3. **Stale-by-design**: `~/.pi/agent/settings.json` is a store symlink
-   and keeps listing the extension until the next `./rebuild.sh` —
+   and keeps listing the extension until the next `./rebuild.xsh` —
    worst case a load warning in the current/next session. Harmless.
 
 Verify after removal: `command -v <bin>` returns nothing, and run one

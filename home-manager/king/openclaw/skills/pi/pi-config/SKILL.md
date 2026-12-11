@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'Unknown agent: default', subagent roster, 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'watch a subagent', 'subagent live detail', 'see the subagent thinking', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -15,22 +15,24 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 
 | Repo path | What it owns |
 |---|---|
-| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`), and the hand-rendered `mcp.json` |
+| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`); imports `pi/mcp.nix` |
+| `pi/mcp.nix` | Hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (`builtins.toJSON { mcpServers = ... }`) |
+| `pi/ai-memory/` | ai-memory pi integration module (imported by `default.nix`): builds + patches the bridge extension at build time; declares the auth-token out-of-store symlink `~/.local/share/ai-memory/auth-token` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
-| `pi/soul.md` | Persona file for pi-soul — the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
-| `pi/self-review/index.ts` | Local in-repo extension (self-review nudge) |
-| `pi/git-commit-nudge/index.ts` | Local in-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
+| `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
+| `pi/extensions/self-review/index.ts` | In-repo extension (self-review nudge) |
+| `pi/extensions/git-commit-nudge/index.ts` | In-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
 
 Live side (`~/.pi/agent/`):
 
 | Path | Managed by |
 |---|---|
-| `settings.json`, `mcp.json`, `soul.md` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
+| `settings.json`, `mcp.json` | **home-manager store symlinks — READ-ONLY.** Edit the repo copy, never these. |
 | `skills/*` (i.e. `~/.pi/agent/skills/`) | **Store symlinks — READ-ONLY.** Owned by `pi/skills/` (sole owner of those home.file keys). |
 | `sessions/` | pi (live, append-only transcripts) |
 | `npm/` | pi package installs (the `packages = [...]` npm entries land here; nix-loaded extensions like pi-subagents leave stale remnants) |
-| `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here) |
+| `extensions/` | pi-owned live extension dir — survives rebuilds, drifts from the repo (skill `install-pi-extension` warns against writing here). npm extensions may keep **user-owned config** here as plain files (verified: pi-rtk-optimizer → `extensions/pi-rtk-optimizer/config.json`; found via `CONFIG_PATH` in its source) — unlike `settings.json`/`mcp.json` these are NOT store symlinks, so in-place edits are safe and survive rebuilds; it's runtime state, not nix-managed. To find any extension's config location, grep its installed source for `CONFIG_PATH`/config-store |
 | `memories/`, `missions/`, `pi-plan-mode/`, `pi-subagents/`, `pi-web-run/` | extension runtime data (live) |
 | `auth.json`, `models.json`, `models-store.json`, `self-review-watermarks.json`, `web-push.json`, `pi-web-session-*.json`, `mcp.log` | pi runtime state (live) |
 
@@ -47,20 +49,25 @@ In the agent dir (`~/.pi/agent/`) and the project tree (cwd + ancestors):
 | `skills/**/SKILL.md` | skills (name+description indexed, body on demand) |
 | `prompts/*.md` | prompt templates exposed as `/name` slash commands |
 
-`soul.md` is **not** native — it is the pi-soul extension's file. `README.md`
+`soul.md` is **not** native — the `pi/extensions/soul/` extension injects it; there is no
+`~/.pi/agent/soul.md` link anymore. `README.md`
 is never loaded.
+
+Repo-tree `AGENTS.md` is read **live** at session start — an edit there takes
+effect in the next session with no rebuild (only extensions/skills/settings
+need `./rebuild.xsh`).
 
 ## Editing rules
 
 1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
    **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
-   fix must take effect before the human runs `./rebuild.sh`, edit
+   fix must take effect before the human runs `./rebuild.xsh`, edit
    `~/.pi/agent/mcp.json` in place (`jq '…' … > /tmp/x && mv /tmp/x …` —
    the mv replaces the store symlink with a real file). The next pi start /
    pi-web restart picks it up. Home-manager overwrites the live file from
    source at the next rebuild, so the nix source stays authoritative —
-   always make the identical edit in `pi/default.nix` too.
+   always make the identical edit in `pi/mcp.nix` too.
 2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
@@ -71,11 +78,9 @@ is never loaded.
    `enabled`) passes the build and only surfaces as a runtime warning;
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
-4. **Local (in-repo) extension**: add its file path to `extensions = [...]`,
-   e.g. `"${./self-review/index.ts}"`. Live path: TS edits take effect on the
-   next pi start, no rebuild needed.
+4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: TS edits take effect on the next pi start, no rebuild needed.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
-   `pi/default.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
+   `pi/mcp.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).
    Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
    `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
@@ -96,9 +101,8 @@ is never loaded.
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
    (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
-7. **`./rebuild.sh` is the human entrypoint** — agents verify with nix-agent
-   `dry-activate` and may `switch` when Zachary asks (confirm switches he
-   hasn't asked for; NOPASSWD rules pinned to this flake, skill `nix-verify`).
+7. **`./rebuild.xsh` is the human entrypoint** — agents verify rootless (skill
+   `nix-rebuild`).
    Git stage/commit/push IS authorized via the commit flow (skill
    `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
    out of commits.
@@ -122,9 +126,113 @@ is never loaded.
   type` syntax) — don't use it. Test behavior with a throwaway node
   harness that imports the extension file directly (node ≥24 strips
   types) and feeds it a mocked ExtensionAPI + synthetic branch events;
-  plus `pi -e <path> --list-models` (below) and the eval smoke test.
+  plus `pi -e <path> --list-models` (below) and the eval smoke test. The nix
+  build does **not** type-check in-repo extensions (no tsconfig anywhere under
+  `pi/`) — a demo run is the real load test; for static checking use
+  `nix shell nixpkgs#typescript --command tsc --noEmit --skipLibCheck --module
+  esnext --moduleResolution bundler --target es2022 --strict --types node <file>`.
+  A print-mode probe (`pi -p '…' -e <debug.ts>`) **also loads every
+  extension configured in settings.json** — side-effectful ones fire against
+  the probe session itself (observed: a probe run loaded the deployed
+  unconditional reaper and prematurely finalized the still-live probe
+  session); isolate with a scratch `PI_CODING_AGENT_DIR` when side effects
+  matter. Path note: `pi` is a home-manager user package — absolute path
+  `/etc/profiles/per-user/zachary/bin/pi`; `/run/current-system/sw/bin/`
+  carries system packages only (`ai-memory` is there, `pi` is not).
+- **Probing an unverified extension-API seam before building on it**: scratch
+  agent dir with `PI_CODING_AGENT_DIR=<dir>/agent`, symlink `auth.json` from
+  `~/.pi/agent/`, copy `models.json`/`models-store.json` (chmod u+w before
+  jq-editing), then drive it: `pi --extension <probe.ts> -p '<exact task
+  sequence>'`. Verified live for the deferred-MCP activation probe below.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
+- **`session_start` event payload**: `event.reason` is
+  `"startup"|"reload"|"new"|"resume"|"fork"`; `event.previousSessionFile`
+  is present for new/resume/fork; current session via
+  `ctx.sessionManager.getSessionId()/getSessionFile()` (docs/extensions.md).
+  Gate cleanup logic on `reason` so reloads don't double-fire.
+- **Siblings travel with directory interpolation**: wire the extension as
+  `"${./dir}/index.ts"` (interpolate the *directory*, not the file) so the
+  store copy carries sibling data files (e.g. `soul.md`) beside `index.ts`;
+  resolve them at runtime with `dirname(fileURLToPath(import.meta.url))` —
+  verified under pi's jiti loader (`import.meta.url` and `__dirname` both
+  resolve to the extension's real source path; quick probe: an extension
+  that writes both to a /tmp file, loaded with `pi -e <file>`).
+- **Prompt injection via `before_agent_start`: mutate
+  `event.systemPromptOptions.sections.<name>`** — pi diffs sections and
+  patches only the changed ones (cache-friendly). Returning `systemPrompt`
+  or setting `forceSystemPrompt` replaces the whole prompt for the run (a
+  provider cache miss); prefer `sections` unless you truly need a forced
+  prompt.
+- **ai-memory bridge tool exposure = first-turn token cost.** The generated
+  `ai-memory-pi.ts` is a thin MCP proxy: it registers whatever the server's
+  `tools/list` returns — ~29 tools ≈ 12–15k tokens before the user's first
+  word. To keep only a few direct, pass `AI_MEMORY_PI_DIRECT_TOOLS='[...]'
+  (JSON array) as a build-time env to the `install-hooks` runCommand
+  (current: `directTools` in `pi/ai-memory/default.nix`); the generator bakes
+  `exposure: "direct"/"deferred"` into the bridge, which then self-enables
+  `tool_search`. Verify by regenerating in a scratch HOME and grepping the
+  emitted bridge for `exposure`. Tool descriptions come from the server's
+  `tools/list` at runtime; reviewed condensed overrides for the direct tools
+  live in `pi/ai-memory/ai-memory-descriptions.json` and are injected into the bridge
+  at build time by `pi/ai-memory/ai-memory-patch-bridge.py` (asserts on both anchor
+  lines — an ai-memory bump that moves them fails the build loudly). Edit
+  the JSON to re-condense; rebuild to apply. New-session stale-session
+  cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
+  finalized on `session_start` only after 10 min transcript silence — quiet-gate
+  so opening a new tab can't close a live pi-web tab's session; older ones
+  past 1h silence). It must
+  authenticate itself: pi-web's process env carries no
+  `AI_MEMORY_AUTH_TOKEN`, so an extension shelling out to the `ai-memory`
+  CLI without exporting the root token eats a **silent 401** that looks
+  exactly like "the extension never fired" — the reaper reads the root
+  token from `/run/agenix/ai_memory_env` and passes `--all-owners` + the
+  exact `--session-id` (owner-filter interaction: skill `ai-memory`).
+  Debugging a deployed-but-not-firing extension: diff the repo eval
+  (`.#nixosConfigurations.king.config.home-manager.users.zachary.`
+  `programs.pi-coding-agent.settings.extensions`) against the deployed
+  `settings.json`, inspect the host process env (`tr '\0' '\n' <
+  /proc/<pid>/environ`), then reproduce the child CLI call by hand.
+  **Silent no-ops leave no server-side trace — log silence ≠ didn't fire**:
+  every ai-memory CLI invocation writes a microsecond-stamped
+  `ai-memory starting …` line to
+  `~/.local/share/ai-memory/logs/ai-memory.log.<YYYY-MM-DD>`, so an
+  extension's fan-out `execFile` shows up as a burst of N spawns within a
+  few ms; attribute a burst by matching the count against expected targets
+  (observed: 13 = 12 stale >1h + entries[0]). To debug a
+  `session_start`-gated extension, replicate its decision logic in a debug
+  extension that logs each decision point (reason, session file, entry
+  count, token presence — never the token value) to /tmp and run it in
+  print mode (side-effect caveat below).
+- **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until
+  `tool_search` matches them; the built-in search is **BM25-only** (no
+  embedding/reranker knob) and declares **only the matched tools** on the
+  next model call, sticky for the session. Semantic matching is done with a
+  custom loader extension (extensions.md "Dynamic Tool Loading"): register a
+  small always-active loader tool that embeds the query against the local
+  embedder and declares the winners. **Verified live (Dec 2026)** — deferred
+  MCP tools are registered and visible via `pi.getAllTools()` (just undeclared
+  to the model), and `pi.setActiveTools(["mcp__server__tool"])` activates them:
+  the model calls the tool next turn, activation is recorded in the session
+  (sticky, same as `tool_search`). Loader quirks: (1) names are sanitized —
+  hyphens → underscores (`mcp-nixos` → `mcp__mcp_nixos__nix`); read exact names
+  from `getAllTools()`, never construct them; (2) MCP servers register
+  asynchronously — wait/retry loop (≤10 s) before first ranking; (3)
+  `getAllTools()` includes deliberately-disabled built-ins (`edit`, `grep`,
+  `codemode`) — rank `mcp__*` candidates only or you silently re-activate
+  them. In-repo implementations: `semantic-tool-search` (query tool) and
+  `auto-recall` (per-message injector on the `before_agent_start` hook — fires
+  on every user run with `event.prompt`, can inject a session message and call
+  `setActiveTools` inline; user-requested insufficiency gate: injects nothing
+  when the synthesis answer says the snippets "do not contain enough
+  information" — match negation/contraction variants (`doesn't contain`) and
+  test the regex against real phrasings collected from transcripts). Prompt-level nudges ("use semantic_tool_search
+  when…", even via AGENTS.md) don't reliably force the path: pi lists every
+  deferred/codemode server in the system prompt (docs/mcp.md), so a smart model
+  answers meta-questions ("do you have a tool for X?") from the catalog at zero
+  cost — force routing with a per-message injector, and test with task-phrased
+  queries ("look up what my live config says about earlyoom"), not
+  tool-presence questions.
 - **home.file `.source` on a runCommand `$out` links the *directory*.** A
   `runCommand` that `cp`s the file into `$out` yields a directory output;
   home-manager then symlinks that whole directory to the target path.
@@ -137,10 +245,9 @@ is never loaded.
 
 ## Activation & verification
 
-1. Inert validation of the Nix side: nix-agent `check('dry-build')` (or the
-   eval smoke test).
+1. Inert validation of the Nix side: the eval smoke test.
 2. Skill / settings / mcp.json changes reach the live dir only after the
-   human runs `./rebuild.sh`.
+   human runs `./rebuild.xsh`.
 3. In an active pi session: `/reload` picks up extension and skill changes.
    A *running* session keeps the skill list and extension code it loaded at
    startup — new skills appear only in sessions started, **or resumed**, after
@@ -180,6 +287,10 @@ is never loaded.
 
 ## pi-background-tasks (durable bg jobs)
 
+- **`isAgent` is a required boolean on `bg_run`** — omit it and the call
+  is rejected (`bg_run requires isAgent boolean`); `false` for
+  scripts/builds/tests/servers/ordinary commands, `true` only for LLM/agent
+  tasks.
 - **Survival matrix**: a `surviveReload:true` job (`bg_run` with
   `isAgent:false`, or `/bg --survive-reload`) keeps its exact PID/output
   across a real **same-process `/reload`** only. Default jobs (no flag)
@@ -204,11 +315,39 @@ is never loaded.
 ## Tool quirks
 
 - **`rg -r` consumes the NEXT argument as its replacement string**: `rg -rn 'pat'` parses as `--replace n` and silently rewrites every match to `n` in the output (e.g. `run_dream_pass` renders as `ln`) — corrupted greps mislead schema/source reading. The corruption gets **misattributed to the source**: `rg -rln 'batched'` rendered `max-num-batched-tokens` as `max-num-ln-tokens` and a session concluded "the mirror garbles strings" (Dec 2026) — check your rg flags before blaming a mirror/checkout. For line numbers use `rg -n`, for filenames `rg -l`; `-r` is only for deliberate `--replace <text>`.
-- **Quote patterns; bracket hyphenated jq keys**: a double-quoted `rg`/grep pattern passes through bash — backticks inside it (markdown lines like INDEX.md entries are full of them) execute as command substitution and fail the whole command (`—: command not found`); single-quote patterns. jq attrpaths with hyphens need bracket notation — `.nodes.nix-openclaw` parses as `.nodes.nix - openclaw` (error `openclaw/0 is not defined`); use `.nodes["nix-openclaw"]` (flake.lock input names are hyphenated everywhere).
+- **Quote patterns; bracket hyphenated jq keys**: a double-quoted `rg`/grep pattern passes through bash — backticks inside it (markdown lines like INDEX.md entries are full of them) execute as command substitution and fail the whole command (`—: command not found`); single-quote patterns. jq attrpaths with hyphens need bracket notation — `.nodes.nix-index-database` parses as `.nodes.nix - index - database` (error `index/0 is not defined`); use `.nodes["nix-index-database"]` (flake.lock input names are hyphenated everywhere).
 - **Very large `write` tool calls can be truncated by the output token limit** —
   the harness rejects them ("arguments may be truncated; re-issue with complete
   arguments"). Write big generated files as several smaller fragments and
   concatenate/assemble with a script, instead of one huge `write`.
+- **`edit` exact-match retries on long blocks**: re-read the region fresh
+  first — an earlier read in a long session may not match what's on disk now
+  (observed: a flake.nix read earlier in-session contained lines no longer
+  present). A multi-edit call is **atomic**: one block that fails rejects the
+  whole call — the error names only the failing index, and the matching
+  sibling blocks are NOT applied (verify file state before re-running).
+  Mismatches can also occur on blocks whose exact bytes `grep`/`cat -A`
+  confirm are on disk — opaque; don't debug it, treat it as the
+  scripted-replacement trigger at once. If bytes still mismatch (long
+  comment blocks, non-ASCII encoding drift), switch to line-based scripted
+  replacement (`sed -i '<start>,<end>d'` / python), then verify with
+  `nix-instantiate --parse` — an off-by-one range silently leaves a dangling
+  line.
+- **Check store paths by their exact names, never a guessed shape**:
+  file-interpolated extension entries are single store *files* named
+  `<hash>-index.ts` (verbatim in `settings.json`); testing the directory
+  form `/nix/store/<hash>` reports false MISSING and can send you chasing a
+  phantom "paths were GC'd" (observed Dec 2026 — six extensions
+  misjudged gone, all present). Verify each entry exactly as spelled in
+  `~/.pi/agent/settings.json` or the eval'd attr.
+- **The harness redactor mangles tool args that look like secret
+  extraction**: `TOK=$(cat …/auth-token)` and a sed pattern against
+  `AI_MEMORY_AUTH_TOKEN=` both reached the executed/written command as
+  `***` / `[pattern ok]`, producing baffling `syntax error near
+  unexpected token ')'`. Extract secrets in scripts with
+  `grep '^VAR=' <file> | cut -d= -f2-`, and `grep -n`/`head` a written
+  secret-handling script before running it — a syntax error right after
+  `export VAR=` is redaction, not quoting.
 - **Per-model `maxTokens` defaults to 16384** (`models` entries in
   `pi/default.nix` need it explicitly; `contextWindow` alone doesn't raise it).
   A subagent/delegate whose reply exceeds it dies with max-output truncation —
@@ -216,6 +355,22 @@ is never loaded.
   truncation victim; raise `maxTokens` on the model (the qwen entry sets
   262144 since the fleet carries two full sessions) and/or instruct the agent
   to keep messages short.
+- **The session JSONL records the real per-turn API `usage`** (`input`,
+  `output`, `cacheRead`, `cacheWrite`, `reasoning`, `totalTokens` per
+  assistant message) — grep/parse it to measure context size instead of
+  estimating from char counts (`grep -o '"usage":{[^}]*' <session>.jsonl`).
+  cacheRead arrives in cache-block units (multiples of 16384 observed), so
+  sum input+cacheRead for the effective context of a turn. Verified Dec 2026
+  against the user's "just under 30k" first-turn figure.
+- **Session forensics**: child/subagent transcripts nest under the parent's
+  tree — a parent transcript `sessions/<proj>/<stamp>_<parent-id>.jsonl`
+  has a same-named *directory* holding `<runId>/run-0/*.jsonl` children;
+  a parent's hand-run CLI calls (e.g. a self-finalize test) are visible
+  only in the parent's own transcript. Transcript timestamps are
+  zero-padded ISO UTC — compare/sort them as strings or convert in a
+  batch; per-line `date -d` via awk getline produced uniformly bogus
+  ~57000 s gaps on a continuous transcript — sanity-check any gap
+  computation against a known-continuous file before trusting it.
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
   markers can kill a pi turn silently (assistant text stops mid-task, no error).
@@ -294,7 +449,7 @@ layout: pi-subagents `docs/observability.md` (in the nix package).
   target product only after the first pass came back degraded). Ambiguous single terms pull noise
   (e.g. "cosmic" → Hubble / Cosmic Cube / parallel-computing PDFs) — add
   qualifying words to the query.
-- **`web_url_read` on JS-rendered docs sites (e.g. docs.openclaw.ai) returns
+- **`web_url_read` on JS-rendered docs sites returns
   only the site nav** — no article body, no error. Fetch the project's raw
   markdown from its GitHub repo instead
   (`raw.githubusercontent.com/<org>/<repo>/main/docs/...`).

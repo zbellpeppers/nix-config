@@ -6,9 +6,9 @@ description: "Create, modify, or debug reverse-proxy vhosts in the OPNsense os-n
 # OPNsense os-nginx vhosts via the MVC API
 
 Programmatic vhost management for the os-nginx plugin (192.168.5.1), as
-worked out during the npmplus → nginx migration. The opnsense MCP server
-(declared in `openclaw/mcp.nix` as of 2026-12-09)
-has **no nginx tools anyway** — drive the REST API directly.
+worked out during the npmplus → nginx migration. The MCP server
+(`opnsense-mcp`, 81 tools) has **no nginx tools** — drive the REST API
+directly.
 
 ## When to Use
 
@@ -16,10 +16,8 @@ has **no nginx tools anyway** — drive the REST API directly.
 - Batch-migrating proxy definitions (state-file pattern below)
 - Debugging `{"errorMessage":"Endpoint not found"}` or `{"result":"failed"}`
   on nginx API calls
-Do NOT use for: firewall rules, DNS/Unbound, ACME — those are covered by
-the opnsense MCP server, which lives in pi's fleet, not this openclaw
-gateway; from here, drive them via the router REST API
-(`/api/<app>/…`, same auth/payload rules) instead.
+Do NOT use for: firewall rules, DNS/Unbound, ACME — the MCP server covers
+those (`tool_search` for `opn_*`).
 
 ## API facts (verified on OPNsense 26.7, os-nginx 1.36)
 
@@ -157,12 +155,10 @@ new vhosts then never match and requests fall through to the default server.
 
 ## Pitfalls
 
-- Unexplained `{"result":"failed"}`: rule out auth/permissions with the
-  known-good ACME canary (`/api/acmeclient/certificates/search` → 200) first;
-  there is no known-good non-nginx WRITE canary from here (the `opn_add_alias`
-  MCP tool exists but is write-blocked — `OPNSENSE_ALLOW_WRITES=false`), so
-  localize the failure to the nginx controller
-  before you read PHP.
+- Unexplained `{"result":"failed"}`: run a canary write with a known-good
+  MCP tool (add + delete a firewall alias via `opn_add_alias`) — one call
+  rules out auth/permissions and localizes the failure to the nginx
+  controller before you read PHP.
 - 404 `Endpoint not found` on `/api/nginx/…`: camelCase action names, the
   generic `/api/services/nginx/…` path, or a `set<item>` call with the uuid
   missing from the URL — none of those routes exist.
