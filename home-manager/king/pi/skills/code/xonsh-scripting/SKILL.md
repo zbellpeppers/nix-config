@@ -15,13 +15,13 @@ Verified against **xonsh 0.25.0** on king (live runs + the `docs/` shipped upstr
 
 ## Environment
 
-- Binary: `xonsh` (system `programs.xonsh`, overridden with the xontribs from `modules/xonsh-xontribs.nix`). Shebang: `#!/usr/bin/env xonsh`.
+- Binary: `xonsh` (system `programs.xonsh` + the `xonshWithXontribs` override used by the prewarmed screen/tmux/zellij wrappers and foot). Shebang: `#!/usr/bin/env xonsh`.
 - Invocation: `xonsh script.xsh args...`, `xonsh -c 'code'`, `xonsh -n` (parse/compile only, no execute — the syntax check), `--no-rc`, `--rc RC...`, `-D VAR=*** `-st {best,ptk,rl,dumb}` (shell type), `--timings`, `--no-script-cache`, `--cache-everything`, `--save-origin-env`/`--load-origin-env`, `-l` (login), `-i` (force interactive).
 - **Tooling subcommands** (shed has none of these): `xonsh check FILE...` (syntax errors without running, `-q`), `xonsh lint FILE...` (env-var typos, bad values, deprecated vars, unused imports; `--ignore XSH001,XSH101`), `xonsh format FILE...` (formatter; `--check`/`--diff` exit 1 if changes needed). Use these in place of a linter.
 - rc files: xonsh sources `~/.config/xonsh/rc.xsh` (home-manager, `home-manager/common/configs/xonsh/default.nix` links `rc.xsh` + `aliases.xsh` via `xdg.configFile`) plus system dirs (`$XONSH_SYS_CONFIG_DIR`). **Both `xonsh script.xsh` and `xonsh -c` load the rc by default** — pass `--no-rc` for a hermetic run. An rc that errors (e.g. a failing `xontrib load`) is **non-fatal**: xonsh prints the error and keeps sourcing the rest of the rc, then runs your code.
 - Script cache: `$XONSH_CACHE_SCRIPTS` is **True** by default — scripts compile to bytecode under `$XONSH_CACHE_DIR` (`~/.cache/xonsh`). `$XONSH_CACHE_EVERYTHING` is False. `--no-script-cache` disables.
 - **Env isolation (critical):** xonsh keeps its own env (`XSH.env`, read/written as `$FOO`) **separate from `os.environ`** by default (`$UPDATE_OS_ENVIRON = False`). `$FOO = "x"` is visible to subprocesses (`echo $FOO` works) and to `$FOO`, but **not** to `os.environ`. Writing `os.environ["FOO"]="x"` is **not** visible as `$FOO`. Set `$UPDATE_OS_ENVIRON = True` to mirror xonsh-env writes into `os.environ`. There is **no `export` builtin** (see pitfalls).
-- king xontribs are declared in one place — `modules/xonsh-xontribs.nix` — consumed by `programs.xonsh` (`hosts/king/programs/default.nix`). Edit that one file to change the installed xontrib set; rebuild to apply.
+- king xontribs are declared in one place — `modules/xonsh-xontribs.nix` — consumed by `programs.xonsh` (`hosts/king/programs/default.nix`) and by the `xonshWithXontribs` override (`hosts/king/packages/default.nix`, `home-manager/common/configs/foot/default.nix`). Edit that one file to change the installed xontrib set; rebuild to apply.
 
 ## Anatomy of a script
 
@@ -295,5 +295,5 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
 ## Reference
 
 - Upstream docs (authoritative for syntax/semantics): https://xon.sh — `docs/subprocess.rst`, `docs/error_handling.rst`, `docs/tutorial.rst`, `docs/macros.rst` (also reachable via context7 `/xonsh/xonsh`).
-- king wiring: `modules/xonsh-xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config).
+- king wiring: `modules/xonsh-xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh-prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
 - Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — all repo `*.sh` scripts have been ported to xonsh; the archived skill covers shed syntax only if legacy material resurfaces.
