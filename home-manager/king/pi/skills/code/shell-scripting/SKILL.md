@@ -7,7 +7,7 @@ description: "Use when writing shed shell scripts — king's POSIX shell for all
 
 ## When to Use
 
-- Writing a shell script on king. **shed is king's unified shell** — the login shell for both users and the interpreter for all repo scripts; xonsh is fully removed.
+- Writing a shell script on king. **shed is king's unified shell** — the interpreter for all repo scripts; interactive xonsh exists as a personal shell but repo scripts stay shed.
 - Porting a bash/POSIX script to shed, or debugging one that misbehaves under shed.
 - Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 

@@ -2,7 +2,13 @@
   pkgs,
   modules,
   ...
-}:
+}: let
+  # Prewarmed wrappers must pin the same xonsh `programs.xonsh` installs
+  # (WITH the xontribs), not a bare pkgs.xonsh off PATH.
+  xonshWithXontribs =
+    pkgs.xonsh.override
+    { extraPackages = import ../../../modules/xonsh-xontribs.nix { inherit pkgs; }; };
+in
 {
   environment.systemPackages = with pkgs; [
     # Helix keybinding trainer (self-maintained; not in nixpkgs)
@@ -41,6 +47,8 @@
     jq
     mdbook
     restic
+    # Reserved-session xonsh launchers (screen/tmux/zellij wrappers)
+    (pkgs.callPackage modules.xonsh-prewarmed { xonsh = xonshWithXontribs; })
 
     # Programming
     harper
