@@ -4,7 +4,11 @@
   ...
 }:
 {
-  imports = [ ./skills ./mcp.nix ./ai-memory ];
+  imports = [
+    ./skills
+    ./mcp.nix
+    ./ai-memory
+  ];
 
   # self-maintained package — tracks upstream without waiting on nixpkgs
   programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
@@ -67,15 +71,11 @@
         autoTriggerStrategy = "background";
       };
 
-      # Pi's own auto-compaction stays ON as a backstop: _checkCompaction
-      # gates BOTH the threshold trigger and overflow recovery on `enabled`,
-      # so off = a provider overflow error has no automatic recovery. Pi
-      # fires at ~88% (reserveTokens = 12% of radiance's 262144 window);
-      # smart-compact's 80% idle gate gets first chance, Pi's threshold is
-      # the late net for long tool runs that reach no idle boundary.
+      # Pi's own auto-compaction stays ON as a backstop to pi-smart-compact
+      # Fires when 'reserveTokens' tokens remain within usable context window
       compaction = {
         enabled = true;
-        reserveTokens = 31456;
+        reserveTokens = 24576;
       };
 
       # Tools
@@ -95,16 +95,14 @@
         "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
       ];
-      extensions =
-        (import ./extensions { inherit pkgs modules; })
-        ++ [
-          "rpiv-ask-user-question"
-          "pi-background-tasks"
-          "pi-smart-compact"
-          "pi-break"
-          "pi-rtk-optimizer"
-          "pi-attachments"
-        ];
+      extensions = (import ./extensions { inherit pkgs modules; }) ++ [
+        "rpiv-ask-user-question"
+        "pi-background-tasks"
+        "pi-smart-compact"
+        "pi-break"
+        "pi-rtk-optimizer"
+        "pi-attachments"
+      ];
     };
   };
 
