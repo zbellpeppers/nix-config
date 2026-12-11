@@ -42,8 +42,8 @@ chain (writing-plans handoff, visual companion server) removed.
    before offering options — options steer, their own words carry intent.
    Once you know why, sketch each named choice concretely with what it
    trades off and which you'd pick. When seeing beats reading, sketch in
-   text, or use `ask_user_question` with `preview` for side-by-side
-   options (mockups, layouts, config variants). Do recon when looking
+   text, or use the `ask_user` tool with per-option `preview` for
+   side-by-side options (mockups, layouts, config variants). Do recon when looking
    further would help; say what you looked for and found.
 4. **Lay out the approaches.** Once you understand what they want, put
    the ways of building it in a message of its own: real alternatives,
@@ -65,11 +65,11 @@ chain (writing-plans handoff, visual companion server) removed.
 8. **Builder check** (projects only). Re-read the doc as a fresh
    builder with no context: could they plan from it without coming back?
    Settle what a sensible builder could settle, marking those as your
-   calls. (Optionally dispatch a pi-subagent to do this read.) Bring only
+   calls. (Optionally delegate the read to a subagent via `sessions_spawn`.) Bring only
    the questions that are genuinely theirs, most important first, in one
    message.
-9. **Get approval. Then build normally** — plan mode, todo list, or
-   direct implementation per repo conventions. There is no mandatory
+9. **Get approval. Then build normally** — direct implementation per
+   repo conventions. There is no mandatory
    planning-skill handoff after approval.
 
 ## The Hard Gate

@@ -77,7 +77,7 @@ by the harness (skill `nix-config`, secret masking). Lessons:
   correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
   think open/close markers in assistant output (or even discussing them inline)
   gets them stripped or treated as generation terminators — agent turns (pi
-  runs on this fleet) die silently mid-task ("I think you stopped
+  and openclaw both run on this fleet) die silently mid-task ("I think you stopped
   early"), and re-reading a template verbatim re-triggers it. Safe pipeline for
   template authoring/porting:
   1. Never type or echo raw tokens. Make a masked copy first
@@ -120,7 +120,7 @@ by the harness (skill `nix-config`, secret masking). Lessons:
   effect) may be a request-wiring bug, not a template bug — check the
   request shape against that parser before blaming the jinja.
 - **A live template test on the serving model tests the agent itself.** If
-  the agent session (pi) generates on the model whose
+  the agent session (openclaw/pi) generates on the model whose
   `override-chat-template` you just rewired (e.g. your model id is `qwen`
   while editing the `qwen` entry), the fleet edit rewrites the agent's own
   chat template mid-session — flag this
@@ -133,7 +133,7 @@ by the harness (skill `nix-config`, secret masking). Lessons:
 
 ## Memory & VRAM capacity tuning
 
-Source-verified against the radiance repo clone in `/tmp/pi-scratch/radiance`.
+Source-verified against the radiance repo clone in `/tmp/agents/radiance`.
 
 - **The startup log's `kv:` line is the capacity signal** — it prints the KV
   cache as a % of worst case (`max-num-seqs` × `max-model-len` tokens). The

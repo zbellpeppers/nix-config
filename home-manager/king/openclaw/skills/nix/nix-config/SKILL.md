@@ -171,7 +171,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
 
 1. `git mv modules/<name> archive/<name>` — history preserved as a rename
    (system modules live under `archive/system/`, e.g. dropshade). Move the
-   module's pi skill too (e.g. to `archive/<name>/pi-skill/`), and any
+   module's agent-skill dirs too (nest them under `archive/<name>/`), and any
    desktop-envs/DE config slice with it — nest it under the archive dir and
    unwire the DE's `home.nix` (dropshade's COSMIC config went to
    `archive/system/dropshade/cosmic-config/`).
@@ -190,9 +190,10 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    on a *directory* also stages generated artifacts git would otherwise
    ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
    paths before committing.
-4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
-   next `./rebuild.xsh` (the skills module `readDir`s the tree) — it disappears
-   on its own; don't hand-fix the live dir.
+4. An archived skill leaves agent catalogs at the next rebuild — pi's
+   `~/.pi/agent/skills/<name>` symlink dangles until then (the skills module
+   `readDir`s the tree); openclaw's store bundle rebuilds at activation. The
+   stale copies disappear on their own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM
    deleted the stale `~/.config/<name>` store symlinks (dropshade verified
    Dec 2026 — no manual cleanup needed).
@@ -203,7 +204,7 @@ Escalation when the user later asks for a full purge of an archived module
 — secrets, comments, home-dir user data (proven Dec 2026):
 
 1. Back up first even for an explicit "all of it": `tar czf
-   /tmp/pi-scratch/<name>-purge-backup.tar.gz` of the home-dir data
+   /tmp/agents/<name>-purge-backup.tar.gz` of the home-dir data
    (`~/.<name>`, `~/.config/<Name>`, `~/.local/state/<name>`). /tmp is
    scratch space (disk-cleanup wipes it) — insurance, not storage.
 2. Stop leftovers before deleting: a dead app can leave its systemd user
@@ -239,11 +240,11 @@ closure — eval smoke test after.
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
 - Human entrypoint: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
-- Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
-  files, commit with a descriptive one-line message (no body), and push — exclude
-  machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
-  lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). See skills
-  `generate-git-commit`. On a GPG-pinentry/signing hang: kill+report, never
+- Commits: the commit flow (AGENTS.md) authorizes the agent to stage the
+  relevant files, commit with a descriptive one-line message (no body), and
+  push — exclude machine-generated churn (agent bg-job logs; the COSMIC
+  settings snapshot now lives outside the repo at
+  `~/Desktop/All/Cosmic-Settings/`). On a GPG-pinentry/signing hang: kill+report, never
   `--no-gpg-sign` (diagnosis: ai-memory page `procedures/git-signing-hang.md`).
 
 ## Conventions

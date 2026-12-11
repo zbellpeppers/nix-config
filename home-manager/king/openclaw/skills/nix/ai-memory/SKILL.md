@@ -17,7 +17,12 @@ time by running the flake input's `install-hooks --agent pi --apply`
 there is no committed copy to re-vendor. The generated pi
 `.source` must point at the **file inside `$out`**, not the runCommand
 output directory — a directory symlink at the extensions path is silently
-ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
+ignored by pi's loader (no `memory_*` tools register). openclaw reaches the
+same server differently: `home-manager/king/openclaw/mcp.nix` runs
+`ai-memory mcp-bridge --no-session-id` as a stdio MCP server (tools surface
+as `mcp:ai-memory:ai-memory__*` via tool search), bearer resolved from
+`~/.local/share/ai-memory/auth-token` (out-of-store symlink to the agenix
+`aim_` key).
 
 ## Config surface
 
@@ -72,10 +77,11 @@ not radiance vLLM.
   safetensors-native server (vLLM `--task embed`, HF TEI, Infinity) —
   GGUF is only a llama.cpp/ollama thing.
 - **Benchmarking a candidate before swapping**: download the GGUF to
-  `/tmp/pi-scratch` (real disk on this box, not tmpfs), run a scratch
+  `/tmp/agents` (real disk on this box, not tmpfs), run a scratch
   `llama-server` on a spare port (9932), probe `/v1/embeddings` with a
-  short + page-sized input, then `bg_kill` the scratch server between
-  candidates so benchmarks aren't contended. Measured baselines (7950X,
+  short + page-sized input, then kill the scratch server's exec session
+  between candidates (openclaw: `process kill`) so benchmarks aren't
+  contended. Measured baselines (7950X,
   CPU-only, Dec 2026): 0.6B Q8_0 ~520 tok/s / 2560-dim 4B ~139 / 8B Q8_0
   ~85 tok/s.
 - **Readiness-wait pitfall**: llama-server answers `503
@@ -117,7 +123,7 @@ not radiance vLLM.
   `journalctl -u ai-memory -f -o cat | grep -i dream` and look for
   `dream pass tick completed` — `merged=0, superseded=0` is also a success
   signal (pass ran, nothing cold enough to merge).
-- Any memory tool call from any agent session (pi) bumps the
+- Any memory tool call from any agent session (pi, openclaw) bumps the
   shared activity clock and skips/cancels the tick.
 - To check whether the dream config is live at all, grep the **running**
   rendered config (store path from `systemctl cat ai-memory`) for the key —
@@ -181,7 +187,8 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `mkOutOfStoreSymlink` lives under HM's lib (`config.lib`), not nixpkgs `lib`
   — the module function needs `config` in its args.
 - **Lockout risk**: enabling a root bearer without giving the pi extension
-  the same token makes every pi request 401. Ship both in one change; the
+  and the openclaw bridge (same token file) the same token makes every
+  request 401. Ship both in one change; the
   gap window is seconds and self-healing (pi re-resolves per request; hook
   captures spool offline). home-manager here is a **NixOS module** (single
   `./rebuild.xsh` activates system + HM together — no separate step).
@@ -229,6 +236,7 @@ consolidation runs, `ended_at` stamped). Run it from the repo dir so
 
 ```sh
 ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
+ai-memory finalize-session --agent openclaw --all-owners   # openclaw sessions
 ```
 
 - **`--agent` defaults to `codex`** (backward compat) — omitting it prints
@@ -355,5 +363,5 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server
-   attaches at session start, so a running pi session needs a
+   attaches at session start, so a running session needs a
    restart to see server-side changes.

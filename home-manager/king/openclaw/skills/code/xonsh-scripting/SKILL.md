@@ -148,7 +148,7 @@ del aliases['banana']
 
 ## Pitfalls (verified on 0.25.0)
 
-1. **`xontrib load <hyphen-name>` fails** — "enabled but not installed". Use the underscore module name (`fish_completer`, `jedi`, `vox`, `direnv`). king's `rc.xsh` currently has `xontrib load fish-completer`, which errors on **every** shell/script start (non-fatal, but noisy) because the running env has `jedi`, not `fish_completer`. Switching to `xontrib load jedi` clears it.
+1. **`xontrib load <hyphen-name>` fails** — "enabled but not installed". Use the underscore module name (`fish_completer`, `jedi`, `vox`, `direnv`). king's `rc.xsh` loads `jedi` (Dec 2026, switched off `fish-completer`); the failure mode only reappears if someone re-adds a hyphenated `xontrib load`.
 2. **Raises on failure by default** — `$XONSH_SUBPROC_RAISE_ERROR=True` aborts the script on a failing command (opposite of shed's silent continue). Set it False for shed-like behavior, or wrap in `try`/`except subprocess.CalledProcessError`, or use `@error_ignore`/`!(...)`.
 3. **No heredocs** — `<<EOF ... EOF` is a `SyntaxError`. Build multi-line input with `@(python_string)` interpolation or `printf`, or feed stdin from a file.
 4. **No ANSI-C `$'...'` quoting** — `$'a\nb'` is literal. Use `printf` (interprets `\n` in the format) or `@()`-interpolate a Python string containing `chr(10)`/`\n`.
@@ -194,8 +194,8 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
    (`perl -pi -e 's/(?<!agent-)\brebuild\.sh\b/rebuild.xsh/g'`, or the same
    pattern with `rg --pcre2`) and re-grep the old name afterwards.
 5. `git rm` the old script; `chmod +x` + `git update-index --chmod=+x` the
-   new one. Stage per skill `generate-git-commit` — one bogus pathspec makes
-   `git add` stage nothing at all; verify the staged list.
+   new one. Stage via the repo commit flow (AGENTS.md) — one bogus pathspec
+   makes `git add` stage nothing at all; verify the staged list.
 
 ## Probing the interactive shell (completions, prompts, rc effects)
 

@@ -13,7 +13,7 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
 
 - Module: `home-manager/king/openclaw/default.nix` imports
   `inputs.nix-openclaw.homeManagerModules.openclaw` → `programs.openclaw.*`.
-- Flake input `nix-openclaw` = `github:openclaw/nix-openclaw/v2026.12.3`
+- Flake input `nix-openclaw` = `github:openclaw/nix-openclaw/v2026.12.8`
   (official org repo; pinned to a release tag — bump the tag in the URL and
   refresh with `nix flake lock --update-input nix-openclaw`). NOT nixpkgs'
   binary-only `openclaw` package (no module,
@@ -28,7 +28,9 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
   must be `vllm`: the qwen chat-template thinking ladder is wired into the
   bundled vllm provider extension; a custom id gets binary thinking at best.
 - Workspace bootstrap: `home-manager/king/openclaw/workspace/` (AGENTS,
-  TOOLS, IDENTITY, USER); SOUL.md is pi's `king/pi/soul.md` verbatim.
+  TOOLS, IDENTITY, USER); SOUL.md is pi's soul file
+  (`home-manager/king/pi/extensions/soul/soul.md`) copied verbatim — keep
+  the two in sync when either changes.
 - Skills: `home-manager/king/openclaw/skills/` is copied into one store
   bundle and loaded via `skills.load.extraDirs` — the LOWEST precedence tier
   (workspace > project `.agents/skills` > `~/.agents/skills` > managed >
@@ -52,12 +54,12 @@ placement, **local mode — no channels; WebUI via OPNsense vhost `openclaw.bpf.
   with `fd -H 'openclaw-gateway' /nix/store`).
 - Verify without activating: eval the rendered unit —
   `nix eval --raw .#nixosConfigurations.king.config.home-manager.users.zachary.systemd.user.services.openclaw-gateway.Service.ExecStart`
-  (or `.Service` as `--json`). Inert validation: nix-agent `dry-activate`;
+  (or `.Service` as `--json`). Inert validation: `agent-rebuild.xsh dry-activate` (skill `nix-rebuild`);
   apply with `switch` (confirm first when Zachary hasn't asked for the
-  switch — soul.md); `./rebuild.sh` stays the human entrypoint. After
+  switch — soul.md); `./rebuild.xsh` stays the human entrypoint. After
   activation check `systemctl --user status openclaw-gateway`.
 - First build of the gateway package (pnpm/rolldown) takes minutes — run it
-  through the nix-agent `build` tool or a background exec, not inline.
+  through `agent-rebuild.xsh build` or a background exec, not inline.
 - Security: nixpkgs flags openclaw `knownVulnerabilities` (an LLM parses
   untrusted input with full user access; it runs as zachary) — keep the
   workspace scoped.

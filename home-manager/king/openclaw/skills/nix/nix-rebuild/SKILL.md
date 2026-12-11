@@ -30,7 +30,7 @@ The sudo wrapper (`hosts/king/ai/agent-rebuild.nix`) hardcodes
 there is nothing to inject. The script `flock`s `/tmp/agent-rebuild.lock`:
 if another rebuild is running, it fails fast with
 `AGENT-REBUILD: another rebuild is already running` — wait for it (it
-wakes you if you started it via bg_run) rather than retrying in a loop.
+wakes you if you started it as a background exec) rather than retrying in a loop.
 
 ## The flow
 
@@ -71,8 +71,8 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   (/nix/var/nix/db is world-readable); `nvd diff -s` narrows to direct
   deps.
 - System-side builds/evals cover the system side only; home-manager
-  outputs (e.g. `~/.pi/agent/mcp.json`, skill symlinks) render only at
-  activation. Don't hunt the store for a home-side artifact after a
+  outputs (e.g. `~/.openclaw/openclaw.json`, the skills bundle) render only
+  at activation. Don't hunt the store for a home-side artifact after a
   rootless build; the clean build plus the repo diff is the check.
 
 ## Privilege + sudo quirks
@@ -140,11 +140,12 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
 - `--log-format bar-with-logs` streams build output live, so silent
   buildPhases don't look like a hang.
 
-## Long runs → bg_run
+## Long runs → background exec
 
-Builds and applies take minutes. Run them through `bg_run`
-(`agent-rebuild.xsh test`) — the completion notification wakes the session;
-never block inline, never poll. Parse the terminal line: `AGENT-REBUILD:
+Builds and applies take minutes. Run them as a background exec
+(`agent-rebuild.xsh test`; openclaw: `exec` with `background`, pi: `bg_run`)
+— the completion wake resumes the session; never block inline, never poll.
+Parse the terminal line: `AGENT-REBUILD:
 <sub> ok` / `AGENT-REBUILD: <sub> FAILED` / `another rebuild is already
 running`.
 

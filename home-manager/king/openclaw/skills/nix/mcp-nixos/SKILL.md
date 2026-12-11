@@ -11,10 +11,11 @@ search.nixos.org, `gh api`, and scraping the online option manual.
 
 ## Tools
 
-Two real tools:
+Two real tools, both deferred in openclaw — call via `dispatch_action`
+(ids `mcp:mcp-nixos:mcp-nixos__nix` / `mcp:mcp-nixos:mcp-nixos__nix_versions`):
 
-- `mcp__mcp_nixos__nix` — everything (params: `action`, `query`, `source`, `type`, `channel`, `limit`, `version`, `system`) — direct
-- `mcp__mcp_nixos__nix_versions` — package version history from NixHub.io (`package`, `version?`, `limit?`) — codemode-exposed (call it from a codemode script, not as a direct tool)
+- `nix` — everything (params: `action`, `query`, `source`, `type`, `channel`, `limit`, `version`, `system`)
+- `nix_versions` — package version history from NixHub.io (`package`, `version?`, `limit?`)
 
 Defaults: `channel=unstable`, `source=nixos`, `type=packages`, `limit=20`
 (1–100; 1–2000 for flake-inputs/store read). Omit optional params rather
@@ -56,8 +57,8 @@ are normalized automatically. nix.dev `info` query may be a bare docname
 - **channels** → per channel: indexed doc count, branch, branch HEAD (upstream
   tip, best-effort, cached ≤10 min — the *index* may be a few commits behind;
   label which you're comparing against).
-- **flake-inputs** → dotted input name + store path for the **current project**
-  (42 inputs for ~/nix-config); `source` can point at a different flake dir.
+- **flake-inputs** → dotted input name + store path for the **current
+  project**; `source` can point at a different flake dir.
 - **store / flake-inputs ls** → entries with sizes; **read** → full file text.
 - **cache** → per system: store path, CACHED/MISSING, download/unpacked size,
   compression (zstd).
@@ -75,7 +76,7 @@ are normalized automatically. nix.dev `info` query may be a bare docname
 - **`browse` ignores `limit`** — a broad prefix (`programs`) lists ~100 of
   3,396; narrow prefixes return everything (`programs.git` → all 22).
 - **nix.dev `info` returns full page markdown** — can be 50 KB+
-  (tutorials/nix-language was 51 KB → spillover file; page it with read_file).
+  (tutorials/nix-language was 51 KB → spillover file; page it with `read`).
 - nix.dev `search` is loose/semantic — be precise or results rank weakly.
 - `search type=programs` can repeat a row per program (git-with-svn listed 3×).
 - Ambiguous pnames: `info` matches the exact attribute path first, then pname;

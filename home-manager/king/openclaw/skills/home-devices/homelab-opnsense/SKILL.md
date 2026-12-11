@@ -62,11 +62,12 @@ them through one object at a time.
   `dig @192.168.5.1 <host>` after adding an override.
 - **opnsense-mcp server** (king-side, self-maintained nix package
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
-  tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
+  tools, wired in `home-manager/king/openclaw/mcp.nix` via a python-scope
+  `callPackage` of
   `modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
   `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only
-  (`OPNSENSE_ALLOW_WRITES=false` in `pi/mcp.nix` — it was flipped to
-  `true` for the nginx vhost migration, reverted 2026-12-07). It covers
+  (`OPNSENSE_ALLOW_WRITES=false` in `home-manager/king/openclaw/mcp.nix` — it
+  was flipped to `true` for the nginx vhost migration, reverted 2026-12-07). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
   the nginx app must be driven via the MVC REST API directly.
 - **API auth on this 26.7 build is HTTP Basic** (key as username, secret as
@@ -153,7 +154,7 @@ writes when they ask (Dec 2026 Squid session: "back up the config then
 make the changes yourself"). Procedure when authorized:
 
 0. **Back up first**: `scp opnsense:/conf/config.xml
-   /tmp/pi-scratch/config-backup-$(date +%Y%m%d-%H%M%S).xml`.
+   /tmp/agents/config-backup-$(date +%Y%m%d-%H%M%S).xml`.
 1. **Secret format**: `/run/agenix/opnsense_api` is env-style lines
    `OPNSENSE_API_KEY=<80ch>` / `OPNSENSE_API_SECRET=<80ch>` — NOT
    `user:secret`. Extract with
@@ -209,7 +210,8 @@ profile `ISP` → `192.168.5.1:3128`, wildcard conditions like
 `*penfed.org` (ZeroOmega's matcher is looser than the original
 SwitchyOmega's anchored regex — no trailing `*` needed; verify with the
 toolbar icon, a non-matching rule silently falls back to Direct).
-Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
+Pre-change config backup was taken before the Squid change (scratch path,
+since swept by the daily cleanup).
 
 ## Pitfalls
 
@@ -256,12 +258,12 @@ Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
   itself now (GUI lives on :8443 https); re-verify every backend port against live
   state before generating vhosts from it.
 - **The opnsense MCP server is nix-managed now** (`modules/opnsense-mcp-server`,
-  wired in pi's `mcp.json`) — it can no longer vanish the way the old uv-tool
+  wired in `home-manager/king/openclaw/mcp.nix`) — it can no longer vanish the way the old uv-tool
   install did (a `~/.local` cleanup emptied `uv tool list` and took the binary
   with it in Dec 2026, which reads exactly like "MCP server down"). If the
   opnsense MCP tools disappear, check the entry in
-  `home-manager/king/pi/mcp.nix` and whether `./rebuild.xsh` has run since —
-  not `uv tool list`.
+  `home-manager/king/openclaw/mcp.nix` and whether a rebuild has been
+  activated since — not `uv tool list`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers
   `{"errorMessage":"Endpoint not found"}` — a 404-like body, not a 401.

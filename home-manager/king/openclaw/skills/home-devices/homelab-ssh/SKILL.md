@@ -47,8 +47,8 @@ order is **read-only, no changes**.
    `python -c` with f-strings → `SyntaxError: '{' was never closed`).
    Write the script locally (or to `/tmp/x` on the remote), then run
    `ssh host 'bash /tmp/x'`.
-4. **New host, `Host key verification failed`** (ssh runs with
-   `BatchMode=yes`, so it can't prompt): do **not** blindly set
+4. **New host, `Host key verification failed`** (agent sessions have no
+   TTY, so ssh can't prompt): do **not** blindly set
    `StrictHostKeyChecking=no`. `ssh-keyscan` the host, compare against the
    existing `known_hosts` entry (missing = fine to add; *changed* = tell the
    user — possible router swap/restore), then append.

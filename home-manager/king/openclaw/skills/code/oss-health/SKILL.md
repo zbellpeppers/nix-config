@@ -14,8 +14,8 @@ Evaluating project maintenance status and locating real upstream/docs.
 - You must draft/port code in a language you don't use — live-test it
   if nixpkgs has it, docs-verified draft if not (see below).
 
-Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
-(use skill `pi-config`).
+Not for: nixpkgs availability (use skill `mcp-nixos`), openclaw gateway
+config (use skill `openclaw-config`).
 
 ## Procedure — maintenance recon
 
@@ -70,7 +70,8 @@ Not for: nixpkgs availability (use skill `mcp-nixos`), pi-the-harness docs
 ## Procedure — drafting in a language you don't use
 
 1. **Check installability first**:
-   `mcp__mcp_nixos__nix {"action":"info","query":"<pkg>"}`. A NOT_FOUND
+   `mcp:mcp-nixos:mcp-nixos__nix {"action":"info","query":"<pkg>"}` (call via
+   `dispatch_action`). A NOT_FOUND
    on the bare name is not proof of absence — try `<name>-bin` variants
    (skill `mcp-nixos`) — and check the local machine first
    (`command -v <exe>`, `ls /run/current-system/sw/bin/`): the user may
