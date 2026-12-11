@@ -69,6 +69,13 @@
       # defaults live here. Threshold default: minContextPercent 80.
       smartCompact = {
         autoTriggerStrategy = "background";
+        # Keep a background-prepared summary reusable while the branch
+        # prefix still matches (default: expires after the 5-min
+        # pendingTtlMs and prep restarts — wasted GPU).
+        pendingFingerprintTtlMs = 1800000;
+        # ai-memory is the one memory store on this box; hide
+        # smart-compact's local memory graph + its tool group.
+        contextGraphEnabled = false;
       };
 
       # Off due to the usage of Voluntary Compaction
