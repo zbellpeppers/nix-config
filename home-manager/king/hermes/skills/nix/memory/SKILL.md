@@ -9,7 +9,7 @@ Built-in hermes memory is **disabled** (`memory.memory_enabled: false`,
 `user_profile_enabled: false`). All persistent memory is ai-memory. Load
 this skill before performing a task; it is the entry point for all memory
 work. Deep operations: the generated `ai-memory-*` routing skills (see
-bottom) cover one cluster each; server wiring history: `ai-memory-integration`.
+bottom) cover one cluster each.
 
 ## Architecture (king)
 
@@ -247,7 +247,7 @@ replays are idempotent.
 ## Generated `ai-memory-*` skills
 
 `ai-memory-retrieval`, `-durable-pages`, `-handoff`, `-messaging`,
-`-learning-maintenance`, `-integration`, `-routing-install` are upstream-
+`-learning-maintenance`, `-routing-install` are upstream-
 managed build artifacts (regenerated on every ai-memory bump — never
 hand-edit, never store local knowledge in them). Load the matching one for
 deep operation; this skill stays the machine-specific operating guide.
