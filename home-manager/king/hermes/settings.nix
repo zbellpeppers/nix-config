@@ -14,10 +14,20 @@
       default = "qwen";
       key_env = "RADIANCE_API_KEY";
     };
-    # Keep auxiliary/compression LLM calls on radiance too
+    # Keep auxiliary/compression LLM calls on radiance too. (summary_model was
+    # a dead key — not in the schema; the summarizer knob is auxiliary.compression.*.)
+    # Timeouts raised for the local reasoning model; prepare_ahead pre-writes the
+    # summary near the trigger so compaction doesn't stall the turn. No
+    # proactive_prune_tokens: it rewrites sent history and breaks radiance's
+    # prefix cache (user decision, Dec 2026).
     compression = {
-      summary_model = "qwen";
       threshold = 0.85;
+      prepare_ahead = true;
+    };
+    auxiliary.compression = {
+      model = "qwen";
+      timeout = 300;
+      no_progress_timeout = 120;
     };
     webapp.enabled = false; # desktop app replaces the browser webapp
     updates.check = false; # declarative box: no self-update checks
