@@ -86,7 +86,7 @@
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
         "npm:pi-attachments"
-        "npm:pi-blackhole"
+        "npm:@sting8k/pi-vcc"
       ];
       extensions = (import ./extensions { }) ++ [
         "rpiv-ask-user-question"
@@ -97,7 +97,7 @@
         # 2026-12-12: live command rewriting + head-only truncation bricks).
         "${./tokenjuice/tokenjuice.js}"
         "pi-attachments"
-        "pi-blackhole"
+        "pi-vcc"
       ];
     };
   };
