@@ -117,6 +117,19 @@
           # 53 tools — deferred is mandatory here, auto-recall activates on relevance
           exposure = "deferred";
         };
+        "trilium" = {
+          # triliumnotes.org built-in MCP server (v0.103+, Options → AI/LLM),
+          # served by the Trilium desktop app on its default port 37840.
+          type = "http";
+          url = "http://127.0.0.1:37840/mcp";
+          headers = {
+            # raw ETAPI token in the secret; !command must be the whole value
+            Authorization = "!echo Bearer $(cat /run/agenix/trilium_api_key)";
+          };
+          description = "Trilium notes via the built-in MCP server: search/read/create notes (needs Trilium running)";
+          # episodic notes tool — auto-recall activates on relevance
+          exposure = "deferred";
+        };
       };
     }
   );

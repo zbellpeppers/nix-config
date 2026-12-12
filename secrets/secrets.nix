@@ -9,6 +9,10 @@ in
     zachary
     king
   ];
+  "trilium_api_key.age".publicKeys = [
+    zachary
+    king
+  ];
   "opnsense_api.age".publicKeys = [
     zachary
     king

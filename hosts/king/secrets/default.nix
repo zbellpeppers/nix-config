@@ -80,6 +80,13 @@
         owner = "zachary";
         mode = "0400";
       };
+      # trilium ETAPI token (raw value); pi resolves it into the
+      # Authorization header for Trilium's built-in MCP server.
+      trilium_api_key = {
+        file = ../../../secrets/trilium_api_key.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
