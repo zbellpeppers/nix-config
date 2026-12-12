@@ -103,6 +103,13 @@
       decay = {
         compact_cold_episodic = true;
         dedup_cold_clusters = true;
+        # Expire raw hook captures 30 days after the fact — but only for
+        # sessions whose summary page is still live (the sweep's prune pass
+        # runs last; captures whose page was evicted first are kept as the
+        # only copy). Applied by the daily forget sweep
+        # (forget_sweep_interval_secs, default 86400). Restic snapshots of
+        # /var/lib/ai-memory are the longer-tail safety net.
+        observation_retention_days = 30;
       };
 
       # Sleep-time "dream" pass: rewrites/merges cold page clusters while the

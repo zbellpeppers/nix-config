@@ -367,10 +367,19 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   retired projects. Caveat (verified Dec 2026, v3.7.4): decay never reaches
   the RAW OBSERVATIONS of stub sessions whose page was deleted —
   forget-sweep's observation-prune pass deletes observations only for
-  sessions with a still-live summary page, and is off by default
-  (`decay.observation_retention_days = 0`). Deleting stub pages orphans
+  sessions with a still-live summary page, and is off by upstream default
+  (`decay.observation_retention_days = 0`; king sets 30 since 2026-12-12,
+  applied by the daily scheduled sweep, `forget_sweep_interval_secs`
+  default 86400). Deleting stub pages orphans
   their observations from every decay path; the only removal route is
-  `purge-session` (root bearer). Per-session counts are cheap to measure:
+  `purge-session` (root bearer). The sweep itself never orphans: its
+  prune pass runs LAST, and captures whose page was evicted in the same
+  run are kept as the only surviving copy (sweep.rs design note) — the
+  orphan trap is specific to manual page deletion. Also (verified in
+  router.rs): the M3 heuristic session page is ALWAYS written at
+  SessionEnd — no skip flag exists; `consolidate_on_session_end`
+  (king: on) upgrades it to an LLM summary afterwards, so future stubs
+  are transient by pipeline design. Per-session counts are cheap to measure:
   `memory_read_session_observations` with `limit:1` →
   `.session.observation_count`; a `-32602 not found` means the session row
   lives in a different project scope (e.g. a hermes cwd-fallback junk
