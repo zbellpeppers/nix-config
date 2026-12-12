@@ -35,6 +35,7 @@
     ansible
     fzf
     zoxide
+    atuin
     wireguard-tools
     wl-clipboard-rs
     wl-clip-persist
