@@ -98,6 +98,25 @@
           };
           description = "GitHub repository, issue, PR, and code operations";
         };
+        "arxiv" = {
+          # self-maintained nix package (not in nixpkgs): modules/arxiv-mcp-server
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server { });
+          description = "arXiv literature work: search, paper downloads, original-LaTeX section reads, BibTeX export, topic watches";
+          # episodic study tool — 0 tokens until activated
+          exposure = "deferred";
+        };
+        "anki" = {
+          # self-maintained nix package (not in nixpkgs): modules/anki-mcp-server
+          command = lib.getExe (pkgs.callPackage modules.anki-mcp-server { });
+          args = [ "--stdio" ];
+          env = {
+            # Anki must be running with the Anki-Connect add-on (AnkiWeb code 2055492159)
+            ANKI_CONNECT_URL = "http://localhost:8765";
+          };
+          description = "Anki flashcards via AnkiConnect: due-card reviews, deck stats, note/card creation (53 tools; needs Anki running)";
+          # 53 tools — deferred is mandatory here, auto-recall activates on relevance
+          exposure = "deferred";
+        };
       };
     }
   );

@@ -76,6 +76,8 @@ section notes.
 ## modules — self-maintained packages/NixOS modules (registry: `modules/default.nix`)
 
 - `default.nix` — central registry: key → subdirectory, exposed as `modules` via specialArgs. Docs/patterns/gotchas: `README.md` in this directory.
+- `anki-mcp-server/default.nix` — Anki MCP server (Node/TS, ankimcp upstream v0.28.0, codeload tarball + npmDepsHash, nest build); stdio bridge to AnkiConnect :8765; not in nixpkgs; wired in pi's MCP fleet.
+- `arxiv-mcp-server/default.nix` — arXiv literature MCP server (Python, blazickjp upstream v0.8.2, PyPI sdist; pinned to `mcp_1` — nixpkgs `mcp` is 2.x, server requires <2.0); not in nixpkgs; wired in pi's MCP fleet.
 - `conf-to-nix/` — python tool converting conf files to nix (acquire/main/setup + package).
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).

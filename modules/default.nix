@@ -2,6 +2,8 @@
 # Each key -> the subdirectory's default.nix, exposed as `modules` via
 # specialArgs; reference it as modules.<name>. See `modules/README.md`.
 {
+  anki-mcp-server = import ./anki-mcp-server;
+  arxiv-mcp-server = import ./arxiv-mcp-server;
   conf-to-nix = import ./conf-to-nix;
   helix-trainer = import ./helix-trainer;
   opnsense-mcp-server = import ./opnsense-mcp-server;
