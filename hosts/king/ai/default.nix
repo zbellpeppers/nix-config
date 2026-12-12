@@ -30,7 +30,7 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
-    (pkgs.callPackage modules.rtk { }) # self-maintained: tracks upstream (1.3.0) ahead of nixpkgs
+    rtk # nixpkgs tracks upstream; no self-maintained module needed
 
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports

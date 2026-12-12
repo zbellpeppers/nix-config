@@ -18,7 +18,7 @@ section notes.
 ## hosts/king — system configuration
 
 - `default.nix` — host composition root: imports every subdirectory, hostname, user `zachary` (uid 1000, bash shell).
-- `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, ptrace sysctl for games.
+- `ai/default.nix` — AI stack: MCP servers (mcp-nixos, searxng, github, context7, …), huggingface-cli, rtk (nixpkgs), ptrace sysctl for games.
 - `ai/agent-rebuild.nix` — privileged rebuild wrapper: `agent-rebuild-priv` writeShellScript (flake path hardcoded, subcommand allow-list dry-activate/test/rollback) exposed via systemPackages + NOPASSWD sudoers rules pinned to its store path with exact arguments (sudo canonicalizes the sw/bin symlink before matching); rules live only after activation.
 - `ai/agent_packages.nix` — agent-requested CLI tools (git, yq, ripgrep, zip, …); add only after mcp-nixos availability check.
 - `ai/ai-memory.nix` — ai-memory long-term memory server (`services.ai-memory`, flake input tracks upstream `main`): hardened systemd unit, dedicated `ai-memory` user (home = data dir, ProtectHome-safe), LAN bind 0.0.0.0 behind root-bearer auth (agenix `ai_memory_env`; firewall scopes 49374 to 192.168.5.0/24) + login-gated web UI, radiance qwen LLM consolidation (incl. dream pass) + llama.cpp qwen3-embedding sidecar; pi reaches it via the generated hooks + routing skills (`install-hooks --agent pi` built in `king/pi/ai-memory/default.nix`, bumps regenerate, no re-vendoring; authenticates with user-scoped aim_ key `ai_memory_pi_key` out-of-store-symlinked to `~/.local/share/ai-memory/auth-token` — root bearer stays sealed in `ai_memory_env`, no user-readable copy), repo scope pinned by root `.ai-memory.toml`.
@@ -86,7 +86,6 @@ section notes.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
-- `rtk/default.nix` — rtk (Rust token-efficient CLI), tracked ahead of nixpkgs; in `hosts/king/ai/default.nix` systemPackages. Consumed by pi via the `pi-rtk-optimizer` extension (`home-manager/king/pi/default.nix`).
 - `update.py` — shared update helper for module packages.
 - `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
 - `xonsh-xontribs.nix` — single source of truth for xonsh Python env (vox/jedi/direnv + xontrib-engine-autosuggest); consumed by `programs.xonsh` in `hosts/king/programs/default.nix`.

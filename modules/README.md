@@ -110,8 +110,7 @@ while wrapping a `wrapFirefox`-based browser:
    arg parsing, so `--help` is not a usable smoke test (always exits 1
    without a TTY); `script`/pty harnesses also fail. **Prefer surgical
    `checkFlags` skips over full `doCheck = false`** when only specific
-   tests are hostile (rtk 1.3.0: two `exec_equivalence_test` tests
-   skipped, rest still run). Classic tell: test helper stubs with a
+   tests are hostile. Classic tell: test helper stubs with a
    `#!/usr/bin/env bash` shebang never execute in the Nix sandbox (no
    `/usr/bin/env`) — traces come back empty and equivalence assertions
    panic, or "empty on both sides" tests pass vacuously. Verify against

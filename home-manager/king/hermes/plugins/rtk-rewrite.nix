@@ -1,15 +1,14 @@
 # rtk-rewrite: thin Python shim (pre_tool_call adapter rewriting terminal
 # commands through `rtk rewrite`) — all rewrite logic is in the rtk binary.
-# Pinned to the v1.3.0 tag modules/rtk builds; same tree, so the fetch hash
-# matches that module's src.
-{ modules, pkgs, ... }:
+# rtk itself comes from nixpkgs; the shim is fetched from the same v1.3.0 tag.
+{ pkgs, ... }:
 {
   services.hermes-agent = {
     # The binary the plugin shells out to must ride along: the gateway's
     # curated PATH omits nix profiles (skill hermes-config — the triad:
     # derivation + allow-list entry + binary).
     extraPackages = [
-      (pkgs.callPackage modules.rtk { })
+      pkgs.rtk
     ];
 
     extraPlugins = [
