@@ -275,8 +275,8 @@ closure — eval smoke test after.
 - Commits: the commit nudge (self-review extension's gate 2) authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
-  lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). See skills
-  `generate-git-commit`. On a GPG-pinentry/signing hang: kill+report, never
+  lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). On a
+  GPG-pinentry/signing hang: kill+report, never
   `--no-gpg-sign` (diagnosis: ai-memory page `procedures/git-signing-hang.md`).
 
 ## Conventions

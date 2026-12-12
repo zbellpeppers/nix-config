@@ -52,9 +52,10 @@ import os from "node:os";
 // assistant messages — tool-call-only messages are skipped, a turn can
 // end on a tool call) AND the session's cwd has uncommitted changes,
 // inject one continuation asking the agent to stage the relevant files,
-// commit with a fitting one-line message, and push. The
-// generate-git-commit skill covers message style. Activation
-// (./rebuild.sh) stays human-only.
+// commit with a fitting one-line message, and push. Message-style rules
+// are inlined in the nudge text (the generate-git-commit skill was removed
+// 2026-12-12; its content folded in). Activation (./rebuild.sh) stays
+// human-only.
 //
 // Anti-spam: the session branch is the durable state. We embed a hash of
 // the porcelain output in each nudge and skip when (a) this changeset was
@@ -484,10 +485,13 @@ F. Budget and report: keep the capture tight. "Nothing to save" is real but
 
       const nudge = `Commit nudge [nudge:${hash}]
 The task appears complete and this repo has uncommitted changes. Stage the
-files that belong to this change (git add; exclude machine-generated churn:
-.pi/ bg-job logs), craft a
-ONE-LINE commit message that fits the diff (see the generate-git-commit
-skill for style), then git commit -m '<message>' and git push.
+files that belong to this change (git add <paths>; new files fully added,
+not just git add -N; exclude machine-generated churn: .pi/ bg-job logs),
+check the staged list belongs to this change, then craft a ONE-LINE
+message: imperative mood, descriptive, ≤ ~72 chars, no body, no
+"update files"-style filler; scope prefix (pi:, nix-config:) only when the
+diff shows it. Multiple distinct intents → separate commits, run them one
+at a time. Then git commit -m '<message>' and git push.
 If git commit or git push hangs (GPG signing/auth blocked on a passphrase
 with no reachable pinentry), kill the hung gpg/git processes and report it —
 the user signs manually. Never retry with --no-gpg-sign.`;

@@ -102,8 +102,8 @@ need `./rebuild.sh`).
    the server's; raising the server alone doesn't help pi.
 7. **`./rebuild.sh` is the human entrypoint** — agents verify and apply via
    the nix-agent MCP server (skill `nix-agent`).
-   Git stage/commit/push IS authorized via the commit flow (skill
-   `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
+   Git stage/commit/push IS authorized via the commit nudge (self-review
+   extension's gate 2); machine-generated churn (`.pi/` bg-job logs) stays
    out of commits.
 
 ## Authoring local (in-repo) extensions
@@ -339,8 +339,8 @@ need `./rebuild.sh`).
   that always "fails" by design; use `/reload`.
 - Jobs write durable output under `<cwd>/.pi/tasks/<session>-<...>/`
   (`.output` + `.json`); read with `bg_logs <taskId>`. These are runtime
-  logs, not config — never commit them (generate-git-commit excludes
-  them too).
+  logs, not config — never commit them (the commit nudge's churn filter
+  excludes them too).
 - `bg_run` jobs default to terminal notification + automatic follow-up
   wake; user-launched `/bg` tasks are notification-only (no model wake).
 - `PI_BG_FEATURES=process,attested` is set in the pi-web unit environment
