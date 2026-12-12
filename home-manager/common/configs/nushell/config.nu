@@ -13,9 +13,13 @@ $env.config.history.max_size = 50000
 $env.config.auto_cd_implicit = true
 
 # fish-style autosuggestions (≈ engine_autosuggest): gray ghost text after the
-# cursor. Hinter closure: most recent history command extending the buffer,
-# else nushell's own completions (commandline complete). → / End accepts the
-# whole hint, Ctrl+→ one word. Hints only when the cursor is at end-of-line.
+# cursor. Sources, in order: most recent history command extending the buffer;
+# nushell's own completions (commandline complete, matched against the whole
+# line OR the current token); cwd entries (dirs first) — nushell's cd
+# completer only fires on path-like tokens (./D, ~/D), never bare "D".
+# → / End accepts the whole hint, Ctrl+→ one word. Hints only when the cursor
+# is at end-of-line. %ls bypasses the `ls` alias below (eza prints text, not
+# the record table the fallback filters on).
 $env.config.show_hints = true
 $env.config.hinter.closure = {|ctx|
   let line = $ctx.line
@@ -27,11 +31,30 @@ $env.config.hinter.closure = {|ctx|
     if $hist != null {
       $hist | str substring ($line | str length)..
     } else {
-      let comp = ($line | commandline complete | where {|c| $c starts-with $line } | sort | first)
-      if $comp != null {
-        $comp | str substring ($line | str length)..
-      } else {
+      let token = ($line | split row --regex '\s+' | last)
+      if ($token | is-empty) {
         null
+      } else {
+        let comp = ($line | commandline complete | where {|c| ($c starts-with $line) or ($c starts-with $token) } | sort | first)
+        if $comp != null {
+          if ($comp | str starts-with $line) {
+            $comp | str substring ($line | str length)..
+          } else {
+            $comp | str substring ($token | str length)..
+          }
+        } else {
+          let dirs = (%ls | where {|e| ($e.type == "dir") and ($e.name | str starts-with $token) } | get name | sort)
+          if ($dirs | length) > 0 {
+            $"($dirs | first)/" | str substring ($token | str length)..
+          } else {
+            let files = (%ls | where {|e| ($e.type == "file") and ($e.name | str starts-with $token) } | get name | sort)
+            if ($files | length) > 0 {
+              $files | first | str substring ($token | str length)..
+            } else {
+              null
+            }
+          }
+        }
       }
     }
   }
