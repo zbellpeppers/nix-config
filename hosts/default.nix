@@ -78,7 +78,7 @@ let
     king = {
       hostname = "king";
       username = "zachary";
-      desktop = "cosmic";
+      desktop = "plasma";
 
       extraModules = [
         inputs.nur.modules.nixos.default
