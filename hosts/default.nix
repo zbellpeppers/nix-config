@@ -78,7 +78,7 @@ let
     king = {
       hostname = "king";
       username = "zachary";
-      desktop = "plasma";
+      desktop = "cosmic";
 
       overlays = [
         inputs.shed.overlays.default # pkgs.shed
