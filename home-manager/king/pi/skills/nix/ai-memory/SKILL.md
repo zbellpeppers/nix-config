@@ -364,7 +364,17 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   (compact cold stubs to abstract+keep-tokens) and
   `decay.dedup_cold_clusters` (collapse near-duplicate cold clusters) are
   both enabled on king. Reserve manual deletion for durable pages of
-  retired projects.
+  retired projects. Caveat (verified Dec 2026, v3.7.4): decay never reaches
+  the RAW OBSERVATIONS of stub sessions whose page was deleted —
+  forget-sweep's observation-prune pass deletes observations only for
+  sessions with a still-live summary page, and is off by default
+  (`decay.observation_retention_days = 0`). Deleting stub pages orphans
+  their observations from every decay path; the only removal route is
+  `purge-session` (root bearer). Per-session counts are cheap to measure:
+  `memory_read_session_observations` with `limit:1` →
+  `.session.observation_count`; a `-32602 not found` means the session row
+  lives in a different project scope (e.g. a hermes cwd-fallback junk
+  project), not that the data is lost.
 
 ## Verification
 
