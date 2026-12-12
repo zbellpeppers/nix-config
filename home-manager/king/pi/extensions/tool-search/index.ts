@@ -12,7 +12,7 @@
 // comes up empty for a tool that was in context all along.
 //
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
-// PI_TS_TOP_K, PI_TS_ACTIVE_ECHO_MIN.
+// PI_TS_MAX, PI_TS_ACTIVE_ECHO_MIN.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -22,10 +22,15 @@ const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
 const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
 // Total matches shown across BOTH categories (activated + already-declared).
-// Relative: BASE_TOP_K + 1 per unique whitespace token in the query (a
-// longer query is a broader ask), clamped to [1, 10]. An explicit `limit`
-// param overrides the computed total.
-const BASE_TOP_K = Number(process.env.PI_TS_TOP_K ?? "2");
+// Relative: +1 per significant query word (stopwords filtered), clamped to
+// [1, TS_MAX]. So "web_search" -> 1 precise hit, a broad multi-word ask ->
+// up to the cap. An explicit `limit` param overrides the computed total.
+const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
+const STOPWORDS = new Set([
+  "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on",
+  "at", "is", "are", "be", "my", "our", "it", "that", "this", "from",
+  "as", "by", "how", "do", "does", "can", "i", "you", "we",
+]);
 // radiance refuses embedding batches above its admission limit (observed 48:
 // "batch of 158 exceeds this server's admission limit (at most 48); split it"
 // -> HTTP 400). Chunk client-side.
@@ -142,7 +147,7 @@ export default function (pi: ExtensionAPI) {
         description: "Plain-language description of the capability needed",
       }),
       limit: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined). Omit to auto-scale: 2 + one per unique query word" }),
+        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined). Omit to auto-scale: one per significant query word, capped at 6" }),
       ),
     }),
     exposure: "model-only",
@@ -153,12 +158,15 @@ export default function (pi: ExtensionAPI) {
     reachesTools: () => "all",
     async execute(_toolCallId: string, params: any) {
       const uniqueWords = new Set(
-        String(params.query ?? "").toLowerCase().split(/\s+/).filter(Boolean),
+        String(params.query ?? "")
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((w) => w && !STOPWORDS.has(w)),
       );
       const limit =
         params.limit != null
           ? Math.min(Math.max(Number(params.limit), 1), 10)
-          : Math.min(Math.max(BASE_TOP_K + uniqueWords.size, 1), 10);
+          : Math.min(Math.max(uniqueWords.size, 1), TS_MAX);
       const activeNow = new Set(pi.getActiveTools());
 
       // MCP servers register asynchronously; give them a moment before
