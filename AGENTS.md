@@ -8,7 +8,7 @@
 Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-agent` for verification + rebuild + sudo rules.
-- Shell: **xonsh** is king's unified interactive/terminal shell (HM config `home-manager/common/configs/xonsh/`; prewarmed wrappers `modules/xonsh/prewarmed/`; entrypoints `rebuild.xsh`/`plasma-update.xsh`; scripting skill `xonsh-scripting`; foot → xonsh-prewarmed → zellij, `default_shell "xonsh"`). Login shells are `pkgs.bash`. shed was removed 2026-12-12. Don't introduce fish.
+- Shell: **nushell** is king's interactive/terminal shell (HM config `home-manager/common/configs/nushell/`; foot → zellij → nu; human entrypoint `rebuild.nu`). Login shells are `pkgs.bash`. xonsh archived 2026-12-12 (`archive/xonsh/`: HM config, modules incl. prewarmed + engine-autosuggest, scripting skill, `rebuild.xsh`/`plasma-update.xsh`); shed removed 2026-12-12. Don't introduce fish.
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 - **INDEX.md is the map**: adding/moving/renaming/deleting ANY FILES within this config → update the one-line-per-file entries in the same change, before committing.
 
@@ -16,7 +16,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - For nixpkgs/NixOS/Home-Manager packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`**
 - Verification and operations on this config: **nix-agent MCP** (check/build/diff/switch/generations/eval_config/locate_option) — skill `nix-agent`; its flow keeps the ~10–15 s eval-smoke as step 1. Never `nix flake check` on this box (queues huge build closures). Machine-specific quirks: ai-memory page `notes/king-nix-rebuild-quirks`.
-- `switch` is agent-callable via nix-agent privilegedAutomation; `./rebuild.xsh` stays the human entrypoint.
+- `switch` is agent-callable via nix-agent privilegedAutomation; `./rebuild.nu` stays the human entrypoint.
 
 # Working agreements
 

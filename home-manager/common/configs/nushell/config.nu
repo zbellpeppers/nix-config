@@ -1,4 +1,6 @@
-# config.nu — nushell port of xonsh rc.xsh + aliases.xsh.
+# config.nu — king's interactive shell config (nushell; the active shell
+# since 2026-12-12). Ported from xonsh rc.xsh + aliases.xsh, now archived at
+# archive/xonsh/hm-config/:
 #
 # Mapped from xonsh:
 #   $XONSH_HISTORY_SIZE (50000,'commands') -> history.max_size
@@ -168,17 +170,16 @@ alias ldock = lazydocker
 alias dockcup = docker compose up -d
 alias dockcrestart = docker compose restart
 
-# eza (shadows the builtin ls, same as the xonsh config)
+# eza (shadows the builtin ls)
 alias ls = eza -al --color=always --group-directories-first --icons=always
 alias la = eza -a --color=always --group-directories-first --icons=always
 alias ll = eza -l --color=always --group-directories-first --icons=always
 alias lt = eza -aT --color=always --group-directories-first --icons=always
 
-# nixos rebuild (targets rebuild.xsh; rebuild.nu exists as a swap candidate)
-alias nrt = /home/zachary/nix-config/rebuild.xsh test
-alias nrs = /home/zachary/nix-config/rebuild.xsh switch
-alias nrb = /home/zachary/nix-config/rebuild.xsh boot
-alias nrbd = /home/zachary/nix-config/rebuild.xsh dry-build
-alias nrba = /home/zachary/nix-config/rebuild.xsh dry-activate
-alias nrbr = /home/zachary/nix-config/rebuild.xsh dry-run
-alias upplasma = /home/zachary/nix-config/plasma-update.xsh
+# nixos rebuild (human entrypoint; agents verify/apply via nix-agent MCP)
+alias nrt = /home/zachary/nix-config/rebuild.nu test
+alias nrs = /home/zachary/nix-config/rebuild.nu switch
+alias nrb = /home/zachary/nix-config/rebuild.nu boot
+alias nrbd = /home/zachary/nix-config/rebuild.nu dry-build
+alias nrba = /home/zachary/nix-config/rebuild.nu dry-activate
+alias nrbr = /home/zachary/nix-config/rebuild.nu dry-run

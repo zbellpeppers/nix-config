@@ -34,12 +34,6 @@
       nix-direnv.enable = true;
     };
 
-    xonsh = {
-      enable = true;
-      # See modules/xonsh/xontribs.nix to adjust installed xontribs
-      extraPackages = import ../../../modules/xonsh/xontribs.nix { inherit pkgs; };
-    };
-
     # nix-index/nix-locate binaries; the database itself comes from the
     # nix-index-database flake input (hosts/default.nix), which overrides
     # programs.nix-index.package with a prebuilt weekly DB wrapper.
