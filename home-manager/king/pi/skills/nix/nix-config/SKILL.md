@@ -338,7 +338,7 @@ closure — eval smoke test after.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **nushell** is king's interactive/terminal shell (HM config `home-manager/common/configs/nushell/`; foot → zellij → nu; human entrypoint `rebuild.nu`). Login shells are `pkgs.bash`. xonsh archived 2026-12-12 (`archive/xonsh/`: HM config, modules incl. prewarmed + engine-autosuggest, scripting skill, `rebuild.xsh`/`plasma-update.xsh`); shed removed 2026-12-12. Don't introduce fish.
+- Shell: **nushell is king's unified shell** — interactive/terminal (foot → zellij → nu; HM config `home-manager/common/configs/nushell/`) and scripting (`rebuild.nu`, repo + one-off scripts are `.nu`; writing them: skill `shell-scripting`). Login shells are `pkgs.bash`. xonsh archived 2026-12-12 (`archive/xonsh/`: HM config, modules incl. prewarmed + engine-autosuggest, scripting skill, `rebuild.xsh`/`plasma-update.xsh`); shed removed 2026-12-12. Don't introduce fish.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather

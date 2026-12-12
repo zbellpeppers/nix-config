@@ -42,7 +42,7 @@ Complements the `pi-config` skill (the map); this is the procedure.
    `~/.pi/agent/extensions/`: that dir is pi-owned and survives
    rebuilds, so it drifts from the repo.
 5. **Validate** — eval smoke test (inert).
-6. **Activate (human)** — `./rebuild.xsh`, then
+6. **Activate (human)** — `./rebuild.nu`, then
    `systemctl --user restart pi-web`. Extensions load at process start;
    a running session needs `/reload` (CLI) or a restart (pi-web).
 7. **Verify live** — clean pi startup (extension load failures print
@@ -73,7 +73,7 @@ Removing takes three surfaces, not one:
    the store symlink — its "No matching package found" line means the
    settings-side found nothing, and the npm module is still removed.
 3. **Stale-by-design**: `~/.pi/agent/settings.json` is a store symlink
-   and keeps listing the extension until the next `./rebuild.xsh` —
+   and keeps listing the extension until the next `./rebuild.nu` —
    worst case a load warning in the current/next session. Harmless.
 
 Verify after removal: `command -v <bin>` returns nothing, and run one
