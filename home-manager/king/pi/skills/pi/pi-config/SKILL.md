@@ -288,7 +288,9 @@ need `./rebuild.nu`).
   (the loader band; raise `PI_AR_ACTIVATE_MIN` to isolate the loader).
   Verify from the session jsonl (tool calls keyed `"name":"<tool>"`): grep
   `tool_search` / `mcp__<server>__*` plus the `[activated]` / `[call
-  tool_search to activate]` markers.
+  tool_search to activate]` markers. Full tool-catalog reference (where each
+  tool family is defined, per-family add/remove knobs, description
+  overrides): skill `pi-tools`.
 - **Exposure tiering — a server whose tools are the mandatory workflow loop
   must NOT sit fully deferred** (user correction, 2026-12-12, nix-agent): a
   fully-deferred server forces `tool_search` activation on every use, which

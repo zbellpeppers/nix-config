@@ -1,0 +1,104 @@
+---
+name: pi-tools
+description: "Use when managing pi's tool catalog: where tool definitions live, exposure modes (direct/deferred/codemode/hidden), adding or removing a tool from the model's context, tiering an MCP server, removing a built-in tool, or overriding a tool's description (ai-memory bridge). Trigger signals: 'defer this tool', 'too many tools', 'tool bloat', 'exposure', 'toolExposure', 'directTools', 'PI_BG_FEATURES', 'remove builtin tool', 'tool description override', 'patch the bridge', 'tool_search not finding it', 'which tools are direct', 'token cost of my tools', 'bg_run_pi_attested', 'context bloated with tools'."
+---
+
+# pi-tools
+
+Tool-catalog management on king: where each tool family is defined, how it
+reaches the model, and the knobs that add, remove, or demote it. File layout
+and the rebuild flow live in skill `pi-config`; this skill owns tool
+definitions.
+
+## Where tools live
+
+| Family | Source of truth | Live path / mechanism |
+|---|---|---|
+| Built-in core (read/bash/edit/write/bg_*/tool_search/codemode…) | pi-coding-agent bundle (store) | declared by pi; remove via `-builtin:<name>` in `settings.extensions` |
+| MCP servers (nix-agent, mcp-nixos, context7, searxng, opnsense, github) | `home-manager/king/pi/mcp.nix` | renders `~/.pi/agent/mcp.json` (store symlink) |
+| Extension tools (bg_*, fusion_*, pi-vcc, tokenjuice…) | npm pkgs under `~/.pi/agent/npm/node_modules/` + in-repo `pi/extensions/`; enabled in `settings.extensions` (`pi/default.nix`) | loaded by pi at startup |
+| ai-memory `memory_*` (~29 tools) | generated bridge: `pi/ai-memory/default.nix` runCommand (`install-hooks`) → `~/.pi/agent/extensions/ai-memory-pi.ts` | store symlink; regenerated on every ai-memory bump |
+
+## Exposure modes
+
+- `direct` — declared every request; token cost every turn. Reserve for the
+  mandatory workflow loop.
+- `deferred` — 0 tokens until the built-in `tool_search` (BM25 loader) loads
+  it; pi auto-activates `tool_search` for any server with deferred tools.
+- `codemode` — reachable only from codemode scripts
+  (`tools.mcp__server__tool`); never declared.
+- `hidden` — unreachable unless `toolExposure` exposes selected tools.
+- `toolExposure` — per-tool override on a server; exact names or `*`
+  patterns; exact wins, first pattern match wins.
+- Extension tools carry whatever exposure their `registerTool` declares;
+  pi-background-tasks exposes NO knob — its tools are gated by whole feature
+  lanes in `PI_BG_FEATURES` instead.
+
+Current tiering (2026-12-12): nix-agent `eval_config`/`diff`/`switch`
+direct; github `search_issues`/`issue_read` direct; searxng direct with
+suggestions/instance_info/reverse_image_search demoted to codemode;
+mcp-nixos, context7, opnsense fully deferred.
+
+## Adding / removing tools from context
+
+1. **MCP server or single tool**: edit `exposure` / `toolExposure` in
+   `pi/mcp.nix`, rebuild. `/mcp` in a session changes exposure for that
+   session only — never persists there.
+2. **ai-memory tools**: the `directTools` list in `pi/ai-memory/default.nix`
+   (build-time `AI_MEMORY_PI_DIRECT_TOOLS`). Names removed from the list
+   register as `deferred` — still reachable via tool_search, zero baseline
+   tokens. (2026-12-12: handoff begin/list/accept moved to deferred.)
+3. **pi-background-tasks tools**: `PI_BG_FEATURES` in
+   `home-manager/king/pi-web/default.nix` (pi-web unit env). `process` is
+   mandatory; `delegate`/`fusion`/`attested`/`attribution` are optional
+   lanes. Removing a lane deletes its tools from registration entirely —
+   there is no deferred/codemode middle ground for them. (2026-12-12:
+   `attested` removed; `bg_run_pi_attested` never used.)
+4. **Built-in tools**: `-builtin:<name>` in `settings.extensions`. Don't
+   remove `tool_search` unless the replacement is named `tool_search` AND
+   declares `reachesTools` — pi's native deferred activation targets that
+   exact name (the `semantic-tool-search` replacement was removed
+   2026-12-12 for exactly this).
+5. **auto-recall** (per-message injector) silently activates inactive
+   `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.45) with no loader call;
+   below that it injects `[call tool_search to activate]`.
+
+## Overriding tool descriptions (ai-memory)
+
+The bridge registers whatever the server's `tools/list` returns, with
+upstream descriptions. Reviewed condensed overrides live in
+`pi/ai-memory/ai-memory-descriptions.json` (8 keys as of 2026-12-12 — the
+direct-era tools; deferred tools keep their overrides too, used when
+tool_search loads them). `ai-memory-patch-bridge.py` injects them at build
+time and asserts two anchor lines in the generated bridge
+(`description: tool.description,` and `const DIRECT_TOOLS = new Set(`); an
+ai-memory bump that moves an anchor fails the build loudly. Rewrite the
+JSON to re-condense; rebuild to apply.
+
+## Verification
+
+- Bridge contents: build the extension derivation, extract its output with
+  the `nix derivation show` jq recipe (ai-memory page
+  `notes/king-nix-rebuild-quirks`), then grep: `DIRECT_TOOLS = new Set(...)`
+  membership + `AIMEM_DESC_OVERRIDES` keys.
+- Real token cost: session JSONL `usage` blocks
+  (`grep -o '"usage":{[^}]*' <session>.jsonl`; sum input+cacheRead) —
+  measure before/after tiering, never estimate.
+- `pi.getAllTools()` quirks: names are sanitized (hyphens → underscores),
+  MCP servers register asynchronously (≤10 s retry), deliberately-disabled
+  built-ins still appear.
+- After rebuild: new sessions pick up the change (MCP servers attach at
+  session start); `/mcp` shows effective exposure per tool.
+
+## Pitfalls
+
+- A server whose tools are the mandatory workflow loop must NOT sit fully
+  deferred — it forces tool_search friction on every use (user correction,
+  2026-12-12). Pin the loop's tools `direct`; demote only genuinely
+  marginal tools.
+- `mcp.nix` entry `env` REPLACES the inherited env per key — PATH must be
+  the full value (see the nix-agent entry comment).
+- Never edit live `~/.pi/agent/mcp.json` except the emergency hot-patch
+  (skill `pi-config` rule 1) and mirror the edit into `pi/mcp.nix`.
+- `AI_MEMORY_PI_DIRECT_TOOLS` is build-time: editing it without a rebuild
+  changes nothing live.
