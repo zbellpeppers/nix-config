@@ -115,10 +115,14 @@ output).
   for command-rewriting risk (the optimizer also truncated head-only,
   dropping tail errors). If stacking
   layers is ever intentional, keep one as the default and toggle the other.
-- **Extensions that replace a built-in** (pi-voluntary-compaction replaces
-  the built-in auto-compact): disable the built-in in `pi/default.nix`
-  `settings` (VC: `compaction = { enabled = false; }`) or two compaction
-  flows compete — startup warning: "replaces built-in auto-compact; disable
-  auto-compact to avoid competing compaction flows".
+- **Compaction extensions come in two shapes.** Flow *replacers*
+  (pi-voluntary-compaction, removed 2026-12-13) run beside Pi's compaction:
+  disable the built-in in `pi/default.nix` `settings`
+  (`compaction = { enabled = false; }`) or the two flows compete — startup
+  warning: "replaces built-in auto-compact; disable auto-compact to avoid
+  competing compaction flows". Flow *interceptors* (pi-vcc, current) hook
+  `session_before_compact` and replace the summarizer: the built-in must
+  stay ON — with `enabled = false` the threshold trigger never fires and
+  auto-compaction silently dies (only manual `/compact` works).
 - Removing an extension: see the Removal section above — repo entries
   alone leave the live npm module and extension dir behind.

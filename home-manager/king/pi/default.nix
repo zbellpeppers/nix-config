@@ -59,15 +59,17 @@
         "radiance/qwen" = "high";
       };
 
-      # Compaction is managed by pi-voluntary-compaction (VC) — the agent
-      # drives checkpoint jumps instead of a third-party summarizer. Pi's
-      # native compaction must stay OFF or the two flows compete (VC warns
-      # "replaces built-in auto-compact"). VC defaults are tuned for
-      # Qwen-family models (king = radiance/qwen); tune live via /vc.
-      # (smart-compact removed 2026-12-12: auto-recall's per-message tool
+      # Compaction is managed by pi-vcc (npm:@sting8k/pi-vcc): algorithmic
+      # extraction, no LLM calls, transcript preserved (vcc_recall searches
+      # the raw session file). It hooks session_before_compact and takes
+      # over /compact + automatic compaction — Pi's native trigger must
+      # stay ON (pi-vcc replaces the summarizer, not the trigger).
+      # (pi-voluntary-compaction removed 2026-12-13: its checkpoint-jump
+      # payloads could go stale vs. the live request and confuse the agent;
+      # smart-compact removed 2026-12-12: auto-recall's per-message tool
       # churn invalidated its background-prepared summaries before reuse.)
       compaction = {
-        enabled = false;
+        enabled = true;
         reserveTokens = 24576;
       };
 
@@ -84,7 +86,7 @@
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
         "npm:pi-attachments"
-        "npm:pi-voluntary-compaction"
+        "npm:@sting8k/pi-vcc"
       ];
       extensions = (import ./extensions { }) ++ [
         # built-in BM25 tool_search disabled; semantic_tool_search is the
@@ -98,7 +100,7 @@
         # 2026-12-12: live command rewriting + head-only truncation bricks).
         "${./tokenjuice/tokenjuice.js}"
         "pi-attachments"
-        "pi-voluntary-compaction"
+        "pi-vcc"
       ];
     };
   };
