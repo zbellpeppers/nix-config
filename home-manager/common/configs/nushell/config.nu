@@ -1,15 +1,5 @@
 # config.nu — king's interactive shell config (nushell; the active shell
-# since 2026-12-12). Ported from xonsh rc.xsh + aliases.xsh, now archived at
-# archive/xonsh/hm-config/:
-#
-# Mapped from xonsh:
-#   $XONSH_HISTORY_SIZE (50000,'commands') -> history.max_size
-#   $AUTO_CD = True                        -> auto_cd_implicit
-#   starship / zoxide init                 -> wired in default.nix + starship module
-#
-# No nushell equivalent (intentionally omitted): $XONSH_AUTOPAIR,
-#   $XONSH_HISTORY_MATCH_ANYWHERE, HISTCONTROL=ignoredups (no dedup option).
-#   $COMPLETIONS_CONFIRM is already nushell's default (tab inserts, never runs).
+# since 2026-12-12).
 
 $env.config.history.max_size = 25000
 $env.config.auto_cd_implicit = true
@@ -115,7 +105,7 @@ def checkport [port: string] {
     }
 }
 
-# `;` sequencing + nushell raise-on-failure gives the xonsh `&&` stop-on-failure.
+# `;` sequencing + raise-on-failure gives stop-on-failure semantics.
 def remountnfs [] {
     sudo umount /mnt/nfs
     sudo mount -av

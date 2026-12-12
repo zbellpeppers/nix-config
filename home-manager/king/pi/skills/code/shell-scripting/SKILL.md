@@ -1,6 +1,6 @@
 ---
 name: shell-scripting
-description: "Write, review, port, or debug nushell (.nu) scripts on king — nushell is king's unified shell for interactive use AND scripting. Use when authoring a nu script, porting bash/xonsh/POSIX scripts to nu, or hitting nu parse/runtime errors. Trigger signals: 'nu script', 'nushell script', '.nu file', 'port to nushell', 'write a nu script', 'nu raises', 'external command failed', 'unknown_flag', 'unrecognized escape sequence', 'not_a_constant', 'missing_positional', 'nu script cannot find my alias', string interpolation parens, '-- separator nu', 'why did my nu script fail'."
+description: "Write, review, port, or debug nushell (.nu) scripts on king — nushell is king's unified shell for interactive use AND scripting. Use when authoring a nu script, porting bash/POSIX scripts to nu, or hitting nu parse/runtime errors. Trigger signals: 'nu script', 'nushell script', '.nu file', 'port to nushell', 'write a nu script', 'nu raises', 'external command failed', 'unknown_flag', 'unrecognized escape sequence', 'not_a_constant', 'missing_positional', 'nu script cannot find my alias', string interpolation parens, '-- separator nu', 'why did my nu script fail'."
 ---
 
 # shell-scripting — nushell scripts on king
@@ -8,7 +8,7 @@ description: "Write, review, port, or debug nushell (.nu) scripts on king — nu
 ## When to Use
 
 - Writing, reviewing, porting, or debugging `.nu` scripts: repo tooling
-  (`rebuild.nu`-style), one-off automation, bash/xonsh ports.
+  (`rebuild.nu`-style), one-off automation, bash ports.
 - "How do I do X in nushell" questions in a script context.
 - NOT covered: interactive config
   (`home-manager/common/configs/nushell/config.nu` — ai-memory
@@ -34,7 +34,7 @@ description: "Write, review, port, or debug nushell (.nu) scripts on king — nu
 
 ## Core patterns (verified 0.117.0)
 
-Failure semantics — the mental shift from bash/xonsh:
+Failure semantics — the mental shift from bash:
 
 - A non-zero external exit **raises and aborts** the script (rc propagates).
   `;`-sequenced statements give `&&` stop-on-failure semantics — no `&&`
@@ -42,7 +42,7 @@ Failure semantics — the mental shift from bash/xonsh:
 - `try { ... } catch { |e| ... }` — `$e.msg`, `$e.exit_code`; execution
   continues after the catch. `exit 1` inside the catch exits the script.
   **No `finally`** — duplicate cleanup into both branches.
-- `do -i { ... }` swallows failures (≈ xonsh `@error_ignore`).
+- `do -i { ... }` swallows failures.
 - `cmd | complete` → `{exit_code, stdout, stderr}` without raising — use
   where you'd check rc by hand.
 

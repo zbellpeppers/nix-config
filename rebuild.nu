@@ -107,6 +107,6 @@ def main [cmd: string = "switch", ...flags: string] {
         }
     }
 
-    # xonsh's TemporaryDirectory auto-removal has no nu equivalent; clean up
+    # nu has no temp-dir auto-removal; clean up explicitly
     do -i { ^rm -rf $temp_build }
 }

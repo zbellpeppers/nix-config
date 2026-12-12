@@ -1,4 +1,4 @@
-# nushell env — ported from xonsh rc.xsh (archived at archive/xonsh/hm-config/).
+# nushell env — environment setup for king's interactive shell.
 # HM session vars are sourced before this file (loadSessionVariables), so PATH
 # already carries the system + HM entries.
 $env.EDITOR = "hx"

@@ -46,8 +46,7 @@ Personal flake monorepo at `~/nix-config`.
   as function args fails with `callPackageWith: Function called without
   required argument "buildPythonPackage"`. Declare
   `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
-  setuptools;` (example: `archive/xonsh/modules/engine-autosuggest/default.nix`,
-  modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
+  setuptools;`.
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
   **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
   (`refs/tags/vX.Y.Z`) and the peeled commit (`refs/tags/vX.Y.Z^{}`);
@@ -65,7 +64,7 @@ Personal flake monorepo at `~/nix-config`.
   `builtins.readFile` directly on `f.outputs.<attr>` fails (outputs aren't
   file paths); for GitHub-hosted inputs, reading the raw file (searxng
   `web_url_read` on raw.githubusercontent.com) works too.
-- **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: shed's `rusqlite` bundled sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
+- **Nix ignores a dependency's own flake.lock.** A third-party input that builds inside its own repo may fail here against current nixpkgs (example: a dep's bundled `rusqlite` sqlite → `rust-lld: unable to find -lsqlite3` under today's toolchain). Fix: read the dep's pinned rev (`jq -r '.nodes.nixpkgs.locked.rev' /path/to/dep/flake.lock`), prove it builds standalone (`nix build --override-input nixpkgs github:nixos/nixpkgs/<rev> github:<owner>/<dep>`), then pin explicitly in flake.nix: `inputs.<dep>.inputs.nixpkgs.url = "github:nixos/nixpkgs/<rev>"`. Don't try to fix the dep's build against new nixpkgs first.
 - **Branch-ref inputs resolve against the eval-cache, not live GitHub** (this box: nix 2.35, `eval-cache = true`). `nix flake lock --update-input <name>` re-locks a subtree against the cached branch→rev mapping — observed (Dec 2026): after pruning the subtree from the lock and re-resolving fresh, `nixos-unstable` still returned the October rev while GitHub reported Dec 6. Consequence: an unpinned dep subtree whose cached revs are last-known-good builds byte-identically here (toplevel drvPath matches the pinned variant — the pins look redundant), but a fresh clone or cache expiry resolves to *today's* upstream, where the build can break. To test what fresh resolution really gives, compare against `git ls-remote <url>`; prune+re-add only proves the cache serves. State that residual risk whenever recommending unpinned inputs.
 
 ## Reviving archived/removed config
@@ -111,7 +110,7 @@ restore the old URL verbatim — if it was a bare branch ref, pin it to a
 release tag whose **peeled commit equals the old lock's rev**: recover the
 rev with `git show <removal-commit>^:flake.lock | jq -r
 '.nodes.<input>.locked.rev'`, then find the tag via `git ls-remote <url>
-'refs/tags/<tag>^{}'` (shed v0.49.3 → `38330649`, Dec 2026 — the tag pin
+'refs/tags/<tag>^{}'` (observed Dec 2026: a release-tag pin
 reproduced the exact prior tree, narHash included). Same-window pattern
 for ported scripts: restore the pre-port ancestor with `git show
 <port-commit>^:<script>`, but first prove the ported file saw no changes
@@ -272,14 +271,6 @@ closure — eval smoke test after.
 - Agent verify + apply via the nix-agent MCP server (skill `nix-agent`);
   the eval smoke runs there as `eval_config`, not raw `nix eval`.
   Human entrypoint stays `./rebuild.nu`.
-  - `plasma-update.xsh` (archived 2026-12-12 at `archive/xonsh/scripts/`) regenerates
-  `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
-  via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
-  the dump yields an empty skeleton and a big phantom diff. Pre-existing
-  environmental fact, not a script bug; only meaningful if `desktop = "plasma"`
-  is re-selected. When a ported/regeneration script produces suspicious output,
-  run the upstream tool directly first to tell port bugs from environment
-  causes before debugging the script.
 - Human entrypoint: `./rebuild.nu` (`nrs` = switch, `nrt` = test, `nrb` = boot).
 - Commits: the commit nudge (self-review extension's gate 2) authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
@@ -338,7 +329,7 @@ closure — eval smoke test after.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **nushell is king's unified shell** — interactive/terminal (foot → zellij → nu; HM config `home-manager/common/configs/nushell/`) and scripting (`rebuild.nu`, repo + one-off scripts are `.nu`; writing them: skill `shell-scripting`). Login shells are `pkgs.bash`. xonsh archived 2026-12-12 (`archive/xonsh/`: HM config, modules incl. prewarmed + engine-autosuggest, scripting skill, `rebuild.xsh`/`plasma-update.xsh`); shed removed 2026-12-12. Don't introduce fish.
+- Shell: **nushell is king's unified shell** — interactive/terminal (foot → zellij → nu; HM config `home-manager/common/configs/nushell/`) and scripting (`rebuild.nu`, repo + one-off scripts are `.nu`; writing them: skill `shell-scripting`). Login shells are `pkgs.bash`. Don't introduce fish.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
