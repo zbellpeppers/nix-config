@@ -47,7 +47,10 @@ mcp-nixos, context7, opnsense fully deferred.
 2. **ai-memory tools**: the `directTools` list in `pi/ai-memory/default.nix`
    (build-time `AI_MEMORY_PI_DIRECT_TOOLS`). Names removed from the list
    register as `deferred` — still reachable via tool_search, zero baseline
-   tokens. (2026-12-12: handoff begin/list/accept moved to deferred.)
+   tokens. (2026-12-12: handoff begin/list/accept moved to deferred;
+   `memory_read_session_observations` deferred the same day — the
+   self-review nudge mandates it as the review's first call, the
+   deterministic activation path deferral usually lacks.)
 3. **pi-background-tasks tools**: `PI_BG_FEATURES` in
    `home-manager/king/pi-web/default.nix` (pi-web unit env). `process` is
    mandatory; `delegate`/`fusion`/`attested`/`attribution` are optional
@@ -61,7 +64,10 @@ mcp-nixos, context7, opnsense fully deferred.
    2026-12-12 for exactly this).
 5. **auto-recall** (per-message injector) silently activates inactive
    `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.45) with no loader call;
-   below that it injects `[call tool_search to activate]`.
+   below that it injects `[call tool_search to activate]`. Its band targets
+   MCP tools — extension-registered tools (`memory_*`, `bg_*`) fall outside
+   it, so `tool_search` is their only loader; any prompt that mandates a
+   deferred extension tool must spell out the tool_search step.
 
 ## Overriding tool descriptions (ai-memory)
 

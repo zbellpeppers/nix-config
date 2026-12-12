@@ -366,11 +366,20 @@ This is a CAPTURE pass, not an audit. Stop and reflect on the window since
 the last nudge: did you do anything from scratch — a procedure that took
 trial and error, a correction the user gave, a tool/environment quirk, a
 recurring pitfall — that is NOT already captured in memory or the skills?
-If so, save it so the work is not duplicated later. The window is already
-in your context; you do NOT need to re-read the transcript file.
+If so, save it so the work is not duplicated later.
+
+MANDATORY FIRST ACTION — ground the window in raw observations: they are
+the server-side record and survive compaction, unlike your context. Call
+memory_read_session_observations with session_id="current", order="desc",
+limit=30 — if the tool is not already declared, load it first with
+tool_search. Page back with offset until the observations cover the window
+since the last nudge; start with kinds=["user-prompt","stop"] for the
+narrative, and drop the kinds filter for tool-level detail on any stretch
+you need. The transcript file is the fallback, not the first stop.
 
 STEP 1 — REFLECT (bounded: at most 2 memory_query calls for the dedup check;
-no file edits yet). Skim your own context for what this window produced:
+no file edits yet). Skim the observations you just read, plus your own
+context, for what this window produced:
 corrections, friction, discoveries, and any files added/moved/renamed/
 deleted anywhere in the config. For anything durable you spot, run memory_query
 to check it is not already captured.

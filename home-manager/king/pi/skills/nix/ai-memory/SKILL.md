@@ -133,8 +133,9 @@ not radiance vLLM.
 memory/auto-recall as thin metadata stubs — retrieval ranks fine but the
 corpus never contained the answers. Diagnose before touching retrieval:
 
-1. `memory_read_session_observations` with `kinds:["stop"]` on a session
-   that asked it: empty `body` = the assistant's answer was never captured
+1. `memory_read_session_observations` (deferred since 2026-12-12 — load via
+   `tool_search` if not declared) with `kinds:["stop"]` on a session that
+   asked it: empty `body` = the assistant's answer was never captured
    (the bridge records `user-prompt` and truncated `post-tool-use` bodies
    either way).
 2. Session page ending `_Synthesised by ai-memory (M3, no-LLM heuristic)._`
