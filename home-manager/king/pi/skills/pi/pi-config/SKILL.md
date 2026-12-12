@@ -271,6 +271,24 @@ need `./rebuild.sh`).
   section; with codemode active that section lists every indirect namespace,
   so `mcp_servers` renders empty and is dropped — the stale wording never
   reaches the model.)
+- **Exposure tiering — a server whose tools are the mandatory workflow loop
+  must NOT sit fully deferred** (user correction, 2026-12-12, nix-agent): a
+  fully-deferred server forces `semantic_tool_search` activation — and in
+  practice codemode script-wrapping — on every use, which is the friction the
+  tiering exists to remove. Pin the high-frequency core tools `"direct"` via
+  `toolExposure` (the github precedent in `pi/mcp.nix`; searxng's codemode
+  demotions are for genuinely marginal tools only — never demote a core-loop
+  tool to codemode as the fix). Current state: nix-agent `eval_config`/`diff`/
+  `switch` direct (the mandatory eval→diff→switch loop); `check`/`build`/
+  `generations`/`locate_option` deferred (episodic; auto-recall activates them
+  on relevance). Measure the per-turn token cost before tiering: probe the
+  server's own `tools/list` over stdio (recipe in "Activation & verification"
+  item 7 — newline-delimited initialize → notifications/initialized →
+  tools/list, `protocolVersion` "2025-03-26" verified; a 2024-11-05 handshake
+  produced no response) and sum description lengths (direct cost ≈ total
+  bytes / ~4 tokens). FastMCP-based servers (nix-agent runs FastMCP 3.x)
+  pollute **stdout** with a banner + INFO log lines — filter with `rg '^\{'`
+  before JSON-parsing the stream.
 - **home.file `.source` on a runCommand `$out` links the *directory*.** A
   `runCommand` that `cp`s the file into `$out` yields a directory output;
   home-manager then symlinks that whole directory to the target path.
