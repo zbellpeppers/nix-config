@@ -136,7 +136,20 @@ need `./rebuild.nu`).
   types — but the scratch copy must keep the `.ts` extension; an `.mjs`
   copy is parsed as plain JS and dies on `import type`) and feeds it a
   mocked ExtensionAPI + synthetic branch events;
-  plus `pi -e <path> --list-models` (below) and the eval smoke test. The nix
+  plus `pi -e <path> --list-models` (below) and the eval smoke test.
+  Harness gotchas (verified 2026-12-12, tool-search tuning): ESM resolves
+  imports relative to the *importing file*, so a harness in /tmp importing
+  the repo extension fails on the extension's own deps (`typebox`) — copy
+  the extension into the scratch dir and symlink its npm deps from pi's
+  bundled tree (`/nix/store/…-pi-coding-agent-*/lib/node_modules/pi-monorepo/node_modules/`)
+  into `<scratch>/node_modules/`. A live `pi -p -e <repo file>` smoke test
+  **fails for extensions replacing an already-configured same-name tool**:
+  the deployed store copy loads alongside and pi rejects the duplicate
+  (`Tool "tool_search" conflicts with <repo path>`) — rebuild first, then
+  probe headlessly. And `pi -p --no-extensions -e <file>` does NOT surface
+  a `model-only`/`defaultActive:false` extension tool to the model (no MCP
+  catalog → nothing promotes it) — the mock harness + post-rebuild `pi -p`
+  run is the verification path for such tools. The nix
   build does **not** type-check in-repo extensions (no tsconfig anywhere under
   `pi/`) — a demo run is the real load test; for static checking use
   `nix shell nixpkgs#typescript --command tsc --noEmit --skipLibCheck --module
