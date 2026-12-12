@@ -38,6 +38,14 @@ MCP capability and restore host registration; do not bypass the hook. To
 verify a restored connection, evaluate `networking.hostName` for an explicit
 known target. Report that evaluation separately from catalog discovery.
 
+Before falling back to shell, try the codemode namespace: the server is
+exposure `deferred` (with `diff`/`eval_config`/`switch` pinned direct —
+see the pi-config skill), and when the catalog is missing tools or
+semantic activation returns only a partial set, `mcp__nix_agent` in
+codemode exposes the full seven (verified 2026-12-12: check/diff/switch/
+generations all ran through it while catalog registration was partial).
+Inspect it with `await api("mcp__nix_agent")`.
+
 ## Use MCP tools when available for covered operations
 
 Shelling out for operations below re-pays the context cost this server
