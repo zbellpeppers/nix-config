@@ -11,7 +11,7 @@
 #   $XONSH_HISTORY_MATCH_ANYWHERE, HISTCONTROL=ignoredups (no dedup option).
 #   $COMPLETIONS_CONFIRM is already nushell's default (tab inserts, never runs).
 
-$env.config.history.max_size = 50000
+$env.config.history.max_size = 25000
 $env.config.auto_cd_implicit = true
 
 # fish-style autosuggestions (≈ engine_autosuggest): gray ghost text after the
@@ -108,22 +108,6 @@ def remountnfs [] {
     sudo mount -av
 }
 
-def dockcdown [] {
-    docker compose stop
-    docker compose down
-}
-
-def dockupdate [] {
-    docker compose stop
-    docker compose pull
-    docker compose up -d
-}
-
-def upflake [] {
-    cd ~/nix-config
-    nix flake update
-}
-
 # --- aliases (built-in `alias`, single-command; absolute paths for scripts) ---
 
 # General
@@ -169,11 +153,17 @@ alias mountall = sudo mount -av
 alias ldock = lazydocker
 alias dockcup = docker compose up -d
 alias dockcrestart = docker compose restart
+def dockcdown [] {
+    docker compose stop
+    docker compose down
+}
+def dockupdate [] {
+    docker compose stop
+    docker compose pull
+    docker compose up -d
+}
 
 # eza (shadows the builtin ls)
-alias ls = eza -al --color=always --group-directories-first --icons=always
-alias la = eza -a --color=always --group-directories-first --icons=always
-alias ll = eza -l --color=always --group-directories-first --icons=always
 alias lt = eza -aT --color=always --group-directories-first --icons=always
 
 # nixos rebuild (human entrypoint; agents verify/apply via nix-agent MCP)
@@ -183,3 +173,7 @@ alias nrb = /home/zachary/nix-config/rebuild.nu boot
 alias nrbd = /home/zachary/nix-config/rebuild.nu dry-build
 alias nrba = /home/zachary/nix-config/rebuild.nu dry-activate
 alias nrbr = /home/zachary/nix-config/rebuild.nu dry-run
+def upflake [] {
+    cd ~/nix-config
+    nix flake update
+}
