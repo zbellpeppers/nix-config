@@ -273,9 +273,9 @@ need `./rebuild.xsh`).
   queries ("look up what my live config says about earlyoom"), not
   tool-presence questions. **Validating the routing**: aim at a *fully
   deferred* server (`mcp-nixos`) — servers whose main tools are `direct`
-  never exercise discovery (`searxng`'s `web_search`/`web_url_read`/
-  `reverse_image_search` are direct; only `search_suggestions`/`instance_info`
-  are codemode). The decisive observable is the `<auto-recall>` block:
+  never exercise discovery (`searxng`'s `web_search`/`web_url_read`
+  are direct; only `search_suggestions`/`instance_info`/
+  `reverse_image_search` are codemode). The decisive observable is the `<auto-recall>` block:
   auto-recall scores each turn against inactive `mcp__*` tools and at ≥
   `ACTIVATE_MIN` (0.45, `PI_AR_ACTIVATE_MIN`) silently `setActiveTools()` —
   the agent calls the tool directly with **no loader call** — below which it
