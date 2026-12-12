@@ -25,7 +25,16 @@ Personal flake monorepo at `~/nix-config`.
 
 ## Eval smoke test & follows
 
-- Fast eval smoke test for minor edits (~9 s, pure eval): `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath` — catches syntax, imports, option-name/type errors without building (NOT build-time failures). **Never plain `nix flake check` on this box**: its build phase queues unrelated closures (observed: 67 GiB fetch plan for a trivial check). Details: skill `nix-agent` + ai-memory page `notes/king-nix-rebuild-quirks`.
+- Fast eval smoke test for minor edits (~9 s, pure eval) — agents run it
+  through nix-agent MCP (skill `nix-agent`):
+  `eval_config("system.build.toplevel.drvPath")`. Catches syntax, imports,
+  option-name/type errors without building (NOT build-time failures). The raw
+  shell form `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`
+  is the human/rootless fallback only — do not shell out to `nix eval` when
+  the nix-agent tool covers it. **Never plain `nix flake check` on this box**:
+  its build phase queues unrelated closures (observed: 67 GiB fetch plan for a
+  trivial check). Details: skill `nix-agent` + ai-memory page
+  `notes/king-nix-rebuild-quirks`.
 - After every `flake.nix` edit, syntax-check with `nix-instantiate --parse flake.nix` before evaluating. Pitfall learned the hard way: `//` on its own line after a closing `}` parses as the attrset merge operator, not a comment — keep explanatory comments inside the record.
 - In flake `outputs`, `nixpkgs` is the flake **input**, not an instantiated pkgs — use `nixpkgs.legacyPackages.<system>` for `runCommand`/`mkDerivation`. Also: `runCommandNoCC` no longer exists in current nixpkgs (use `runCommand`).
 - **This flake has no `packages` output.** Self-maintained packages under `modules/` are wired via `pkgs.callPackage` inside home-manager, not exposed as flake attrs — `nix build .#packages.x86_64-linux.<name>` fails. Build one standalone against the flake's own pinned nixpkgs:
@@ -261,7 +270,7 @@ closure — eval smoke test after.
 ## Rebuilds
 
 - Agent verify + apply via the nix-agent MCP server (skill `nix-agent`);
-  the eval smoke test remains the fast rootless gate.
+  the eval smoke runs there as `eval_config`, not raw `nix eval`.
   Human entrypoint stays `./rebuild.sh`.
   - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
@@ -354,9 +363,11 @@ closure — eval smoke test after.
 
 ## Validation
 
-Validate config changes before calling them done: eval smoke test +
-`nix build` + `nvd diff` (skill `nix-agent`); `./rebuild.sh` stays the
-human entrypoint.
+Validate config changes before calling them done through nix-agent MCP
+(skill `nix-agent`) — quick gate: `eval_config` smoke; full ladder:
+`check("lint")` → `check("dry-build")` → `diff()` → `switch()`. Raw shell
+(`nix eval`/`nix build`/`nvd diff`) is the human/rootless fallback.
+`./rebuild.sh` stays the human entrypoint.
 
 Home-manager pi extensions (`home-manager/king/pi/extensions/*/index.ts`) are
 wired as raw store paths — pi type-strips them at session start, so no build

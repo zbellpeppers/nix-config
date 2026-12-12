@@ -80,11 +80,18 @@ Rules:
    (oss-health, Dec 2026): the frontmatter `description` was missing its
    closing `"` — the string never closes, the loader skips the skill, and
    nothing loud surfaces (no journal warning; description was well under
-   the 1024-char limit, so length isn't the tell). If a skill is linked
-   into `~/.pi/agent/skills/` but absent from the live skill list: eyeball
-   the frontmatter for unterminated strings first, then test the actual
-   discovery loader against the directory. Always close every quoted
-   frontmatter value.
+   the 1024-char limit, so length isn't the tell). Second real case
+   (nix-agent, Dec 2026): the description was left entirely UNQUOTED and
+   contained `Trigger signals: '...'` — a `: ` inside a plain YAML scalar
+   reads as a nested mapping ("Nested mappings are not allowed in compact
+   mappings"), the same silent skip. If a skill is linked into
+   `~/.pi/agent/skills/` but absent from the live skill list: don't trust
+   hand-rolled frontmatter regexes — run the REAL discovery loader
+   (`loadSkillsFromDir` in the installed pi-coding-agent's
+   `dist/core/skills.js`; locate the store path with
+   `fd -H 'pi-coding-agent' /nix/store`) against the skills dir and read
+   its diagnostics. Always close (or fully quote) every frontmatter
+   description containing `: `.
 
 ## After creating/editing
 
