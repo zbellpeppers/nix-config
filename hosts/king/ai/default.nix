@@ -7,7 +7,6 @@
 {
   imports = [
     ./agent_packages.nix
-    ./agent-rebuild.nix
     ./ai-memory.nix
     ./radiance
   ];

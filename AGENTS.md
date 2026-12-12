@@ -16,7 +16,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - For nixpkgs/NixOS/Home-Manager packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`**
 - Verification and operations on this config: **nix-agent MCP** (check/build/diff/switch/generations/eval_config/locate_option) — skill `nix-rebuild`; its flow keeps the ~10–15 s eval-smoke as step 1. Never `nix flake check` on this box (queues huge build closures).
-- `switch` is agent-callable via nix-agent privilegedAutomation; `./rebuild.sh` stays the human entrypoint. `agent-rebuild.sh` is superseded, pending removal.
+- `switch` is agent-callable via nix-agent privilegedAutomation; `./rebuild.sh` stays the human entrypoint.
 
 # Working agreements
 

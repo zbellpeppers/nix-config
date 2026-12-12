@@ -1,6 +1,6 @@
 ---
 name: nix-rebuild
-description: "Use when rebuilding, activating, or rolling back this NixOS config from an agent session — applying changes, previewing activation, diffing generations, recovering from a bad apply — or when verifying nix-config changes rootless and answering sudo/activation questions. Runs through the nix-agent MCP server. Trigger signals: 'rebuild', 'apply the config', 'activate', 'nix-agent', 'nixos-rebuild', 'dry-activate', 'nvd diff', 'rollback', 'generations', 'degraded', 'build job', 'what would change', 'verify the change', 'does it build', 'statix', 'deadnix', 'sudo fails', 'NOPASSWD', 'passwordless', 'how do I apply this', 'agent-rebuild'."
+description: "Use when rebuilding, activating, or rolling back this NixOS config from an agent session — applying changes, previewing activation, diffing generations, recovering from a bad apply — or when verifying nix-config changes rootless and answering sudo/activation questions. Runs through the nix-agent MCP server. Trigger signals: 'rebuild', 'apply the config', 'activate', 'nix-agent', 'nixos-rebuild', 'dry-activate', 'nvd diff', 'rollback', 'generations', 'degraded', 'build job', 'what would change', 'verify the change', 'does it build', 'statix', 'deadnix', 'sudo fails', 'NOPASSWD', 'passwordless', 'how do I apply this'."
 ---
 
 # nix-rebuild
@@ -11,7 +11,7 @@ Rebuild and verify this config through the **nix-agent MCP server**
 `mcp__nix_agent__*`). Policy (user decision 2026-12-12): agents verify
 AND apply through nix-agent — `switch`/rollback are agent-callable via
 its `privilegedAutomation`; `./rebuild.sh` remains the human entrypoint.
-`agent-rebuild.sh` is **superseded, pending removal** — see "Legacy".
+(The old `agent-rebuild.sh` + wrapper were removed 2026-12-12.)
 
 Use it after editing the flake (hosts/king, home-manager/king, modules/,
 overlays/) — before calling a change done — and whenever a
@@ -31,7 +31,7 @@ before proposing it.
   checkouts (`target_locked`).
 - If `mcp__nix_agent__*` tools are not registered, the server was down at
   pi session start (tools register once, at session start) or wiring is
-  incomplete — restart pi, or fall back to "Legacy" below.
+  incomplete — restart pi, or use the shell fallbacks below.
 
 ## The flow
 
@@ -88,9 +88,10 @@ etc.) without switching — same command the old script ran.
   `nixosConfigurations.king.config.` prefixes; retries missing attrs
   under `home-manager.users.<user>.…` (`hm_rewritten: true`). Values
   above ~2 KB degrade to names/length/head slice with `truncated: true`
-  + a hint. **Batching (list of attrs) is unproven on this box** —
-  `eval.py` is unchanged since v0.15.0 where batched attrs broke; use
-  one attr per call until retested.
+  + a hint. **Batching (list of attrs) works** — retested 2026-12-12
+  under pi (3/3 attrs resolved, `succeeded_count`/`failed_count`
+  reported); the v0.15.0-era breakage was environmental (server PATH).
+  One attr per call is still fine when a single value is all you need.
 - **`locate_option(attr)`** — which files set an option: `declarations`
   (where it's born) + `definitions` (`{file, value}` per setting file,
   values scrubbed: derivations → store path, depth-capped). `not_an_option`
@@ -112,8 +113,11 @@ etc.) without switching — same command the old script ran.
   an auth failure ("a password is required" = rules not live/argv mismatch).
 - **`build` spawns bare `nix`** — if it returns instantly with
   "nix: command not found", the server environment lacks nix on PATH
-  (observed under hermes, Dec 2026; unconfirmed under pi). Fallback:
-  shell `nix build --no-link .#nixosConfigurations.king.config.system.build.toplevel`
+  (observed under hermes, Dec 2026). Under pi this is fixed by the MCP
+  entry's env pin (`PATH=/run/wrappers/bin:/run/current-system/sw/bin`,
+  `home-manager/king/pi/mcp.nix`) — verified 2026-12-12: build ran clean.
+  If the symptom ever returns, fix the server env, don't retry; shell
+  fallback: `nix build --no-link .#nixosConfigurations.king.config.system.build.toplevel`
   (verify the TRUE exit code — a `| tail` pipeline masks it).
 - **fastmcp deps**: the flake's own package is self-contained (pins its own
   nixpkgs) — verified 2026-12-12: builds clean, server completes an MCP
@@ -125,20 +129,55 @@ etc.) without switching — same command the old script ran.
   second agent switching concurrently races the profile swap — check
   `pgrep -f nixos-rebuild` if something looks wedged.
 
-## Legacy: agent-rebuild.sh (superseded 2026-12-12, pending removal)
+## Privilege + sudo quirks
 
-Still in the tree until removed: `agent-rebuild.sh`
-(build / dry-activate / test / rollback, flock-serialized, sudo paths via
-the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`). Use it only
-as a fallback when the nix-agent MCP tools are unavailable. Features
-nix-agent does NOT cover, lost when it goes:
+Privileges come from **`programs.nix-agent`'s own rendered sudoers rules**
+(`hosts/king/ai/default.nix`: `enable = true`, `flake =
+/home/zachary/nix-config`, `privilegedAutomation` for `zachary`). The
+module renders NOPASSWD rules pinned to resolved store paths — verified
+live in `/run/current-system/etc/sudoers` 2026-12-12: `nixos-rebuild
+switch --flake /home/zachary/nix-config*`, `nixos-rebuild dry-activate
+--flake …`, `--rollback`, plus the generation-swap helpers (`nix-env -p
+/nix/var/nix/profiles/system --switch-generation *`,
+`switch-to-configuration switch`). No hand-written wrapper or ruleset —
+the old `agent-rebuild.nix`/`agent-rebuild-priv` pair was removed
+2026-12-12.
 
-- **`test`** — live apply with NO boot entry (reboot is the undo button).
-  nix-agent's path is `switch` + manual `generations(rollback)`.
-- **`flock` mutual exclusion** between human and agent invocations.
-
-Do not extend the script; nix-agent is the workflow. Its removal is the
-user's call (script + wrapper + INDEX.md entries go together).
+- **sudo = the setuid wrapper `/run/wrappers/bin/sudo`** (mode 4511). The
+  immutable store cannot permit setuid, so the store `sudo`
+  (`/run/current-system/sw/bin/sudo`) errors "sudo must be owned by uid 0
+  and have the setuid bit set". nix-agent runs bare `sudo -n`, so its MCP
+  entry pins `PATH=/run/wrappers/bin:/run/current-system/sw/bin` — that
+  pin is what keeps privileged ops off the broken store sudo. If a
+  privileged op dies with "sudo must be owned by uid 0", the server
+  resolved the wrong sudo: fix the entry's env, don't retry. From a bare
+  agent shell (no /run/wrappers/bin on PATH), always call the wrapper by
+  full path. The `nixbld` group has nothing to do with sudo/activation —
+  it backs the nix daemon's build users.
+- **NOPASSWD rules need activation.** The rules render at activation —
+  they exist on the running system only after a successful apply. Before
+  the rules are live, sudo-path ops fail with "a password is required";
+  that's the chicken-and-egg, not a bug.
+- **sudo matches the command path LITERALLY — no symlink
+  canonicalization.** sudoers matching compares the path as invoked
+  against the pinned rule; it does NOT resolve
+  `/run/current-system/sw/bin/...` symlinks to the store path. nix-agent
+  pins this by resolving to store paths itself — a hand-written rule must
+  pin the exact `${drv}/bin/…` form; a dir-path rule never matches.
+- **`sudo -n -l <cmd>` returning rc=0 only means SOME rule matched**
+  (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches everything) — it does not
+  prove NOPASSWD applies.
+- **To read the LIVE rendered rules, use `/run/current-system/etc/sudoers`**
+  — `/etc/sudoers` is a plain 0440 root file unreadable from an agent
+  session; the running toplevel's copy is a world-readable store symlink:
+  `rg -v '^#|^$' /run/current-system/etc/sudoers` shows exactly what sudo
+  matches against.
+- In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even
+  authorized sudo cannot escalate.
+- **Root evaluates the flake as root** — system `git`
+  (`/run/current-system/sw/bin/git`, declared in `agent_packages.nix`)
+  must stay installed or sudo'd `nixos-rebuild` fails to read the repo.
+- Any other sudo or system-wide change: confirm with the user first.
 
 ## The human entrypoint
 
@@ -173,42 +212,6 @@ INSPECT artifacts rather than just get a verdict:
   outputs (e.g. `~/.pi/agent/mcp.json`, skill symlinks) render only at
   activation. Don't hunt the store for a home-side artifact after a
   rootless build; the clean build plus the repo diff is the check.
-
-## Privilege + sudo quirks
-
-- **sudo = the setuid wrapper `/run/wrappers/bin/sudo`** (mode 4511). The
-  immutable store cannot permit setuid, so the store `sudo`
-  (`/run/current-system/sw/bin/sudo`) errors "sudo must be owned by uid 0
-  and have the setuid bit set" — never call bare `sudo` from an agent
-  session (sessions are non-login; the harness PATH lacks
-  /run/wrappers/bin, so plain `sudo` can resolve to the broken store
-  binary). Always call the wrapper by full path. The `nixbld` group has
-  nothing to do with sudo/activation — it backs the nix daemon's build
-  users.
-- **NOPASSWD rules need activation.** Privileged-automation rules render
-  at activation — they exist on the running system only after a
-  successful apply. Before the rules are live, sudo-path ops fail with "a
-  password is required"; that's the chicken-and-egg, not a bug.
-- **sudo matches the command path LITERALLY — no symlink
-  canonicalization.** sudoers matching compares the path as invoked
-  against the pinned rule; it does NOT resolve
-  `/run/current-system/sw/bin/...` symlinks to the store path. nix-agent
-  pins this by resolving to store paths itself — but a hand-written rule
-  must pin the exact `${drv}/bin/…` form; a dir-path rule never matches.
-- **`sudo -n -l <cmd>` returning rc=0 only means SOME rule matched**
-  (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches everything) — it does not
-  prove NOPASSWD applies.
-- **To read the LIVE rendered rules, use `/run/current-system/etc/sudoers`**
-  — `/etc/sudoers` is a plain 0440 root file unreadable from an agent
-  session; the running toplevel's copy is a world-readable store symlink:
-  `rg -v '^#|^$' /run/current-system/etc/sudoers` shows exactly what sudo
-  matches against.
-- In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even
-  authorized sudo cannot escalate.
-- **Root evaluates the flake as root** — system `git`
-  (`/run/current-system/sw/bin/git`, declared in `agent_packages.nix`)
-  must stay installed or sudo'd `nixos-rebuild` fails to read the repo.
-- Any other sudo or system-wide change: confirm with the user first.
 
 ## Pitfalls
 
