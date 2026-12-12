@@ -1,5 +1,5 @@
 #!/usr/bin/env nu
-# rebuild.nu — NixOS rebuild wrapper (nushell port of rebuild.xsh)
+# rebuild.nu — NixOS rebuild wrapper (nushell)
 #
 # usage: rebuild.nu [boot|switch|test] [-- extra-nixos-rebuild-flags...]
 #   nu parses --flags as its own, so extra flags go after `--`

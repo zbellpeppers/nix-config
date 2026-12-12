@@ -65,7 +65,7 @@ $env.config.hinter.closure = {|ctx|
   }
 }
 
-# --- custom commands (extract / checkport + the &&-aliases from aliases.xsh) ---
+# --- custom commands (extract / checkport + the &&-aliases) ---
 
 def extract [filename?: string] {
     if $filename == null {
