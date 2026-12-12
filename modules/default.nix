@@ -3,7 +3,6 @@
 # specialArgs; reference it as modules.<name>. See `modules/README.md`.
 {
   conf-to-nix = import ./conf-to-nix;
-  drm-colortemp = import ./drm-colortemp;
   helix-trainer = import ./helix-trainer;
   opnsense-mcp-server = import ./opnsense-mcp-server;
   pi-coding-agent = import ./pi-coding-agent;

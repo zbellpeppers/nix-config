@@ -96,7 +96,7 @@ let
         }
         inputs.globalprotect-openconnect.nixosModules.default
         # COSMIC night light — warms the screen through cosmic-comp's own DRM
-        # master handle (works on tty1 where drm-colortemp's SETGAMMA gets
+        # master handle (works on tty1 where a SETGAMMA-based daemon gets
         # EACCES). Enabled in desktop-envs/cosmic/host.nix.
         inputs.cosmic-ext-nightlight.nixosModules.default
         # TODO: relocate into hosts/king/ — registry lists modules only

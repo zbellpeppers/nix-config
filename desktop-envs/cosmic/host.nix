@@ -6,23 +6,18 @@ let
   settingsBackupDir = "/home/zachary/Desktop/All/Cosmic-Settings";
 in
 {
-  imports = [ modules."drm-colortemp" ];
-
   services = {
     displayManager.cosmic-greeter.enable = true;
     desktopManager.cosmic.enable = true;
     # system76-scheduler removed — CachyOS kernel ships its own scheduler
     # tuning. scx_bpfland unusable: zen4 build lacks /sys/kernel/sched_ext
     # (services.scx-loader on a kernel that exposes it).
-
-    # pin fixed warm color temp on all displays
-    drm-colortemp.enable = true;
   };
 
   # night light for the COSMIC session: warms the screen by writing gamma
   # through cosmic-comp's own DRM master handle, so it works on tty1 where
-  # drm-colortemp's SETGAMMA gets EACCES (compositor holds master). Warmth
-  # slider reaches 1900K, so 2000K is in range (~98% of the track, warm end).
+  # a SETGAMMA-based daemon would get EACCES (compositor holds master).
+  # Warmth slider reaches 1900K, so 2000K is in range (~98% of the track, warm end).
   programs.cosmic-ext-nightlight.enable = true;
 
   environment.systemPackages = with pkgs; [

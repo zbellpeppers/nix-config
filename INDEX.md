@@ -79,12 +79,10 @@ section notes.
 
 - `default.nix` — central registry: key → subdirectory, exposed as `modules` via specialArgs. Docs/patterns/gotchas: `README.md` in this directory.
 - `conf-to-nix/` — python tool converting conf files to nix (acquire/main/setup + package).
-- `drm-colortemp/` — fixed DRM color temperature for COSMIC (wlr-gamma workaround); `default.nix` = module, `drm-colortemp.nix` = package.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
-- `update.py` — shared update helper for module packages.
 - `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
 - `xonsh-xontribs.nix` — single source of truth for xonsh Python env (vox/jedi/direnv + xontrib-engine-autosuggest); consumed by `programs.xonsh` in `hosts/king/programs/default.nix`.
 - `xontrib-engine-autosuggest/` — self-maintained xontrib: fish-style gray autosuggestions (history first, xonsh completion-engine fallback); loaded from `rc.xsh`, installed via `xonsh-xontribs.nix`.
@@ -96,11 +94,11 @@ section notes.
 ## desktop-envs — per-DE fragments (selected by `desktop` arg)
 
 - `cosmic/home.nix` — COSMIC home packages (wallpapers).
-- `cosmic/host.nix` — COSMIC host side: drm-colortemp import; activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
+- `cosmic/host.nix` — COSMIC host side: activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling], drm-colortemp [2026-12-12: COSMIC color-temp daemon, machine moved to Plasma]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.
