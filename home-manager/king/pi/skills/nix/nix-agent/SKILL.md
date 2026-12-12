@@ -166,6 +166,10 @@ Config introspection:
   Pass attrs relative to the host config (`services.x`); a leading
   `config.` or `nixosConfigurations.<host>.config.` is stripped, and an
   embedded host is used when `flake_uri` names none.
+  Attr paths containing quoted keys (e.g. `files.".pi/agent/mcp.json".source`
+  for home.file entries with dotted names) fail flake-ref resolution — smoke
+  with a plain attr and verify rendered output via the deployed file (store
+  symlink under `~/.pi/agent/`).
   All attrs ok → `ok`; mixed → `partial`; every attr failed → `failed`.
   Batches carry `succeeded_count` and `failed_count`; partial and failed
   batches include the first available `first_error`. Values above ~2 KB
