@@ -31,6 +31,16 @@
             PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
           };
           exposure = "deferred";
+          # Tiered like github's entry: the mandatory eval→diff→switch loop
+          # stays direct (no discovery/codemode friction on every change);
+          # the episodic tools (check ladder, standalone build, rollback,
+          # locate_option) stay deferred — auto-recall activates them on
+          # relevance.
+          toolExposure = {
+            eval_config = "direct";
+            diff = "direct";
+            switch = "direct";
+          };
         };
         "mcp-nixos" = {
           command = lib.getExe pkgs.mcp-nixos;
