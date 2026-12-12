@@ -81,8 +81,7 @@ section notes.
 - `conf-to-nix/` — python tool converting conf files to nix (acquire/main/setup + package).
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
-- `pi-coding-agent/default.nix` — pi coding-agent CLI (npm @earendil-works/pi-coding-agent); self-maintained to track upstream ahead of nixpkgs; provider catalog restored from the matching pi-ai tarball.
-- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
+- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.2; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
 
 ## overlays
 
@@ -97,5 +96,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling], drm-colortemp [2026-12-12: COSMIC color-temp daemon, machine moved to Plasma], xonsh stack [2026-12-12: shell policy reverted to shed — HM config, prewarmed wrappers, xontribs, scripting skill]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling], pi-coding-agent package module [2026-12-12: terminal CLI tracks nixpkgs 1.8.0; pi-web bundles its own 1.10.0], drm-colortemp [2026-12-12: COSMIC color-temp daemon, machine moved to Plasma], xonsh stack [2026-12-12: shell policy reverted to shed — HM config, prewarmed wrappers, xontribs, scripting skill]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.

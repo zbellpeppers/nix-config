@@ -30,16 +30,18 @@ The registry is retired-with-the-tool: archived modules live under
 
 ## Self-maintaining a package ahead of nixpkgs (no overlay)
 
-Pattern proven with `pi-coding-agent`:
+Pattern proven with `pi-coding-agent` (archived 2026-12-12 — terminal CLI
+now tracks nixpkgs; the pattern itself still applies to any mkPackageOption):
 
 1. Copy nixpkgs' `package.nix` into `modules/<name>/default.nix`
    (`buildNpmPackage` etc.) and register it in `modules/default.nix`.
 2. Don't overlay it — point the program's package option at the
    derivation instead: options like `programs.pi-coding-agent.package`
-   are `mkPackageOption`, so `programs.pi-coding-agent.package =
-   pkgs.callPackage modules.pi-coding-agent { };` in the config replaces
-   the nixpkgs package with zero overlay machinery. (Verify the option
-   exists by grepping the module source in the nixpkgs store path.)
+   are `mkPackageOption`, so
+   `programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };`
+   in the config replaces the nixpkgs package with zero overlay machinery.
+   (Verify the option exists by grepping the module source in the nixpkgs
+   store path.)
 3. Build standalone to fill/verify hashes:
    `nix build --impure --no-link --print-build-logs --expr 'let flake =
    builtins.getFlake (toString ./.); pkgs =

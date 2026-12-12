@@ -1,6 +1,5 @@
 {
   pkgs,
-  modules,
   ...
 }:
 {
@@ -10,9 +9,9 @@
     ./ai-memory
   ];
 
-  # self-maintained package — tracks upstream without waiting on nixpkgs
-  programs.pi-coding-agent.package = pkgs.callPackage modules.pi-coding-agent { };
-
+  # nixpkgs package (mkPackageOption default); self-maintained module archived
+  # 2026-12-12 — pi-web bundles its own pi-coding-agent, terminal CLI tracks
+  # nixpkgs instead.
   programs.pi-coding-agent = {
     enable = true;
 

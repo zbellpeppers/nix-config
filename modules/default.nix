@@ -5,5 +5,4 @@
   conf-to-nix = import ./conf-to-nix;
   helix-trainer = import ./helix-trainer;
   opnsense-mcp-server = import ./opnsense-mcp-server;
-  pi-coding-agent = import ./pi-coding-agent;
 }
