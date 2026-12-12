@@ -81,7 +81,7 @@ section notes.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.2; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
-- `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
+- `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`. The zellij wrapper is rewritten locally: upstream's `zellij -s NAME run` reserve step can't create sessions on zellij 0.46 — now attach-or-create of the persistent `xonsh_sess_reserve` session.
 - `xonsh-xontribs.nix` — single source of truth for xonsh Python env (vox/jedi/direnv + xontrib-engine-autosuggest); consumed by `programs.xonsh` in `hosts/king/programs/default.nix`.
 - `xontrib-engine-autosuggest/` — self-maintained xontrib: fish-style gray autosuggestions (history first, xonsh completion-engine fallback); loaded from `rc.xsh`, installed via `xonsh-xontribs.nix`.
 
