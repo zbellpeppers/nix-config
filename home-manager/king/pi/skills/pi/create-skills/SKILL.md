@@ -52,6 +52,13 @@ Checks that prove the work is done.
 Rules:
 
 1. `name` matches the directory name; lowercase, hyphens, ≤64 chars.
+   **Vendoring third-party skills: check the frontmatter `name` against the
+   directory name** — upstream dirs can arrive mislabeled (real case,
+   Dec 2026: `nix-agent-lint/` carried a skill with `name: nix-agent-init`;
+   the loader registers by frontmatter, so the directory's name was a
+   phantom — rename the dir to match the frontmatter). Mismatches don't
+   break loading (routing keys on frontmatter, not paths); they confuse the
+   catalog, collision checks, and INDEX.
    **Check the name for collisions first**: `ls ~/.pi/agent/npm/node_modules/*/skills/` —
    npm extensions ship their own skills, and on a name collision pi keeps the
    first discovered one and *silently skips* the other (startup warning only).
