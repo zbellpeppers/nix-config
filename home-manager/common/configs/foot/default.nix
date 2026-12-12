@@ -4,7 +4,7 @@
   # Identical callPackage args as hosts/king/packages → same store path.
   xonshWithXontribs =
     pkgs.xonsh.override
-    { extraPackages = import ../../../../modules/xonsh-xontribs.nix { inherit pkgs; }; };
+    { extraPackages = import ../../../../modules/xonsh/xontribs.nix { inherit pkgs; }; };
   xonshPrewarmed = pkgs.callPackage modules.xonsh-prewarmed { xonsh = xonshWithXontribs; };
 in {
   programs.foot = {

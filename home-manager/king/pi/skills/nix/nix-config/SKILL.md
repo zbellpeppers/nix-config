@@ -46,7 +46,7 @@ Personal flake monorepo at `~/nix-config`.
   as function args fails with `callPackageWith: Function called without
   required argument "buildPythonPackage"`. Declare
   `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
-  setuptools;` (example: `modules/xontrib-engine-autosuggest/default.nix`,
+  setuptools;` (example: `modules/xonsh/engine-autosuggest/default.nix`,
   modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
   **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash

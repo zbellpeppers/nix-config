@@ -7,7 +7,7 @@
   # (WITH the xontribs), not a bare pkgs.xonsh off PATH.
   xonshWithXontribs =
     pkgs.xonsh.override
-    { extraPackages = import ../../../modules/xonsh-xontribs.nix { inherit pkgs; }; };
+    { extraPackages = import ../../../modules/xonsh/xontribs.nix { inherit pkgs; }; };
 in
 {
   environment.systemPackages = with pkgs; [

@@ -21,7 +21,7 @@ Verified against **xonsh 0.25.0** on king (live runs + the `docs/` shipped upstr
 - rc files: xonsh sources `~/.config/xonsh/rc.xsh` (home-manager, `home-manager/common/configs/xonsh/default.nix` links `rc.xsh` + `aliases.xsh` via `xdg.configFile`) plus system dirs (`$XONSH_SYS_CONFIG_DIR`). **Both `xonsh script.xsh` and `xonsh -c` load the rc by default** — pass `--no-rc` for a hermetic run. An rc that errors (e.g. a failing `xontrib load`) is **non-fatal**: xonsh prints the error and keeps sourcing the rest of the rc, then runs your code.
 - Script cache: `$XONSH_CACHE_SCRIPTS` is **True** by default — scripts compile to bytecode under `$XONSH_CACHE_DIR` (`~/.cache/xonsh`). `$XONSH_CACHE_EVERYTHING` is False. `--no-script-cache` disables.
 - **Env isolation (critical):** xonsh keeps its own env (`XSH.env`, read/written as `$FOO`) **separate from `os.environ`** by default (`$UPDATE_OS_ENVIRON = False`). `$FOO = "x"` is visible to subprocesses (`echo $FOO` works) and to `$FOO`, but **not** to `os.environ`. Writing `os.environ["FOO"]="x"` is **not** visible as `$FOO`. Set `$UPDATE_OS_ENVIRON = True` to mirror xonsh-env writes into `os.environ`. There is **no `export` builtin** (see pitfalls).
-- king xontribs are declared in one place — `modules/xonsh-xontribs.nix` — consumed by `programs.xonsh` (`hosts/king/programs/default.nix`) and by the `xonshWithXontribs` override (`hosts/king/packages/default.nix`, `home-manager/common/configs/foot/default.nix`). Edit that one file to change the installed xontrib set; rebuild to apply.
+- king xontribs are declared in one place — `modules/xonsh/xontribs.nix` — consumed by `programs.xonsh` (`hosts/king/programs/default.nix`) and by the `xonshWithXontribs` override (`hosts/king/packages/default.nix`, `home-manager/common/configs/foot/default.nix`). Edit that one file to change the installed xontrib set; rebuild to apply.
 
 ## Anatomy of a script
 
@@ -142,8 +142,8 @@ del aliases['banana']
 ## Xontribs
 
 - `xontrib load NAME` / `xontrib unload NAME` / `xontrib list` (list shows loaded vs not-loaded). **`NAME` is the module name with underscores, not the PyPI hyphenated name** — `xontrib load jedi`, `xontrib load fish_completer`, not `fish-completer` (pitfall 1).
-- king's set lives in `modules/xonsh-xontribs.nix`: **vox** (Python venv manager), **jedi** (Jedi-based Python completer), **direnv**. The `coreutils` xontrib (Python `echo`/`cat`/`pwd`/…) and `autovox`/`voxapi` also ship.
-- **jedi** (the completion xontrib king is switching to from fish-completer): packaged as `xonsh.xontribs.xontrib-jedi` (0.2.0); add it to `xonsh-xontribs.nix`, then `xontrib load jedi` in `rc.xsh`. Tunables already referenced in king's rc: `$XONTRIB_JEDI_FUZZY`, `$XONTRIB_JEDI_CASE_SENSITIVE`.
+- king's set lives in `modules/xonsh/xontribs.nix`: **vox** (Python venv manager), **jedi** (Jedi-based Python completer), **direnv**. The `coreutils` xontrib (Python `echo`/`cat`/`pwd`/…) and `autovox`/`voxapi` also ship.
+- **jedi** (the completion xontrib king is switching to from fish-completer): packaged as `xonsh.xontribs.xontrib-jedi` (0.2.0); add it to `xonsh/xontribs.nix`, then `xontrib load jedi` in `rc.xsh`. Tunables already referenced in king's rc: `$XONTRIB_JEDI_FUZZY`, `$XONTRIB_JEDI_CASE_SENSITIVE`.
 - `xontrib list` enumerates what's installed **in the running env only** — a xontrib present in nixpkgs but not in the active `extraPackages` set will show as missing and `xontrib load` will fail.
 
 ## Pitfalls (verified on 0.25.0)
@@ -208,7 +208,7 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
     only controls whether Tab accepts the suggestion — it does not toggle the
     gray hint. The suggestion *source* is hardcoded to history — no env var
     switches it to path/engine suggestions; king extends it with the
-    self-maintained `xontrib-engine-autosuggest` (`modules/xontrib-engine-autosuggest/`,
+    self-maintained `xontrib-engine-autosuggest` (`modules/xonsh/engine-autosuggest/`,
     loaded in `rc.xsh`): history first, xonsh completion-engine fallback.
   - **Tab completion**: the completer/xontrib path (jedi, fish_completer…).
 - **Pipe mode never runs the completer** (`printf 'cd D\t' | xonsh -i` proves
@@ -290,10 +290,10 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
   diffs before applying (pitfall 18).
 - Hermetic smoke test: `xonsh --no-rc -c '<code>'` (bypasses rc); `xonsh -n script.xsh` to parse without executing.
 - Inspect the live shell: `xontrib list` (loaded xontribs), `xonsh --timings` (startup — silent in `-c` mode; use "Benchmarking xonsh startup" above), `xonfig` (config summary).
-- After changing `modules/xonsh-xontribs.nix` or the HM `rc.xsh`/`aliases.xsh`: rebuild (skill `nix-rebuild`), then start a fresh xonsh and confirm `xontrib list` shows the intended set with no "not installed" errors.
+- After changing `modules/xonsh/xontribs.nix` or the HM `rc.xsh`/`aliases.xsh`: rebuild (skill `nix-rebuild`), then start a fresh xonsh and confirm `xontrib list` shows the intended set with no "not installed" errors.
 
 ## Reference
 
 - Upstream docs (authoritative for syntax/semantics): https://xon.sh — `docs/subprocess.rst`, `docs/error_handling.rst`, `docs/tutorial.rst`, `docs/macros.rst` (also reachable via context7 `/xonsh/xonsh`).
-- king wiring: `modules/xonsh-xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh-prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
+- king wiring: `modules/xonsh/xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh/prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
 - Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — all repo `*.sh` scripts have been ported to xonsh; the archived skill covers shed syntax only if legacy material resurfaces.

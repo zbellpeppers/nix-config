@@ -1,6 +1,6 @@
 # Self-maintained xontrib: fish-style gray autosuggestions (history first,
 # xonsh completion-engine fallback). Loaded via rc.xsh; installed through
-# modules/xonsh-xontribs.nix into the interactive xonsh env.
+# modules/xonsh/xontribs.nix into the interactive xonsh env.
 {
   lib,
   python3Packages,

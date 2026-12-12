@@ -39,8 +39,8 @@
 
     xonsh = {
       enable = true;
-      # See modules/xonsh-xontribs.nix to adjust installed xontribs
-      extraPackages = import ../../../modules/xonsh-xontribs.nix { inherit pkgs; };
+      # See modules/xonsh/xontribs.nix to adjust installed xontribs
+      extraPackages = import ../../../modules/xonsh/xontribs.nix { inherit pkgs; };
     };
 
     # nix-index/nix-locate binaries; the database itself comes from the
