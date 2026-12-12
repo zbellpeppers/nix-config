@@ -338,8 +338,27 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   is `ai-memory purge-session --session-id <uuid>` (previews counts without
   `--confirm`; dry run is rolled back), which is **root-bearer-only** in
   multi-user mode — an `aim_` API key gets 401 on `/admin/purge-session`.
-  Recovery: `memory_restore_page` (admin-only); take a git checkpoint
-  before any bulk sweep.
+  Recovery: `memory_restore_page` (admin-only). No pre-sweep snapshot
+  needed: `memory_delete_page` checkpoints the wiki git tree itself on
+  every call (response carries `pre_checkpoint`/`checkpoint` hashes) and
+  removes the page's superseded versions too (observed Dec 2026: 59-page
+  stub sweep took pages_all 108→31 alongside pages_latest 84→25).
+- **When the `memory_*` tools are not registered, drive the server over
+  raw MCP** — the pi bridge discovers tools once at session start; if the
+  server was down then (fresh install/restore window), they never register
+  and semantic search finds nothing. Workaround (verified Dec 2026):
+  POST JSON-RPC to `http://127.0.0.1:<port>/mcp?flavor=moonshot` with
+  `Authorization: Bearer $(cat ~/.local/share/ai-memory/auth-token)` —
+  `tools/list`/`tools/call` work without an initialize handshake. Port
+  from `systemctl cat ai-memory`. The `aim_` token covers every MCP tool
+  including `memory_delete_page`; all `/admin/*` HTTP endpoints stay
+  root-only (403). `/reload` re-registers the bridge tools.
+- **Bulk M3 stub sweep, classification**: stub snippets start with
+  "N prompts…" or backticked tool counts (`` `non-file`: … ``);
+  consolidated pages carry prose. Read keeper bodies in full before
+  sweeping and confirm the M3 footer
+  (`_Synthesised by ai-memory (M3, no-LLM heuristic)._`) on delete
+  targets; verify after with `memory_status` counts + `memory_recent`.
 - **Prefer decay maintenance over hand-purging stubs**: session stubs are
   episodic-tier with natural decay/eviction; `decay.compact_cold_episodic`
   (compact cold stubs to abstract+keep-tokens) and
