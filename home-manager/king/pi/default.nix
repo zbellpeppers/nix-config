@@ -89,9 +89,6 @@
         "npm:@sting8k/pi-vcc"
       ];
       extensions = (import ./extensions { }) ++ [
-        # built-in BM25 tool_search disabled; semantic_tool_search is the
-        # sole deferred-tool loader (see king/pi/extensions/semantic-tool-search)
-        "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
         # in-repo: vendored tokenjuice pi extension (v0.11.3 `tokenjuice

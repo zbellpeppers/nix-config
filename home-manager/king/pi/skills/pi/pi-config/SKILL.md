@@ -200,15 +200,16 @@ need `./rebuild.xsh`).
   (JSON array) as a build-time env to the `install-hooks` runCommand
   (current: `directTools` in `pi/ai-memory/default.nix`); the generator bakes
   `exposure: "direct"/"deferred"` into the bridge, whose `tool_search`
-  references (prompt guideline + self-enable `setActiveTools`) are retargeted
-  to `semantic_tool_search` by the build-time patcher — the built-in
-  `tool_search` is disabled (`-builtin:tool-search` in `pi/default.nix`).
+  references (prompt guideline + self-enable `setActiveTools`) work as
+  generated against the built-in `tool_search` loader (re-enabled
+  2026-12-12 — the patcher no longer retargets them; see Deferred-tool
+  mechanics).
   Verify by regenerating in a scratch HOME and grepping the
   emitted bridge for `exposure`. Tool descriptions come from the server's
   `tools/list` at runtime; reviewed condensed overrides for the direct tools
   live in `pi/ai-memory/ai-memory-descriptions.json` and are injected into the bridge
-  at build time by `pi/ai-memory/ai-memory-patch-bridge.py` (asserts on all
-  four anchor lines — an ai-memory bump that moves one fails the build
+  at build time by `pi/ai-memory/ai-memory-patch-bridge.py` (asserts on both
+  anchor lines — an ai-memory bump that moves one fails the build
   loudly). Edit
   the JSON to re-condense; rebuild to apply. New-session stale-session
   cleanup is the in-repo `ai-memory-reaper` extension (newest prior session
@@ -238,63 +239,60 @@ need `./rebuild.xsh`).
   count, token presence — never the token value) to /tmp and run it in
   print mode (side-effect caveat below).
 - **Deferred-tool mechanics**: deferred/codemode tools cost 0 tokens until a
-  loader declares them. The built-in BM25 `tool_search` is **disabled**
-  (`"-builtin:tool-search"` in `settings.extensions`, `pi/default.nix`):
-  built-in extensions load by default and `-builtin:<name>` removes one
-  (docs/settings.md); the MCP extension only auto-activates a tool named
-  `tool_search` that declares `reachesTools`, so with the extension gone it
-  is never activated and never reaches the model. Discovery is the in-repo
-  `semantic-tool-search` extension (extensions.md "Dynamic Tool Loading"):
-  register a small always-active loader tool that embeds the query against
-  the local embedder and declares the winners. **Verified live (Dec 2026)** —
-  deferred MCP tools are registered and visible via `pi.getAllTools()` (just
-  undeclared to the model), and `pi.setActiveTools(["mcp__server__tool"])`
-  activates them: the model calls the tool next turn, activation is recorded
-  in the session (sticky). Loader quirks: (1) names are sanitized —
-  hyphens → underscores (`mcp-nixos` → `mcp__mcp_nixos__nix`); read exact
-  names from `getAllTools()`, never construct them; (2) MCP servers register
-  asynchronously — wait/retry loop (≤10 s) before first ranking; (3)
+  loader declares them. The built-in BM25 `tool_search` **is** the loader —
+  built-in extensions load by default, and `-builtin:<name>` in
+  `settings.extensions` removes one (docs/settings.md). Pi activates
+  `tool_search` automatically for any server with `deferred` exposure
+  (docs/mcp.md); an extension registering a *replacement* tool is only
+  auto-activated for MCP servers when it declares `reachesTools`
+  (docs/mcp.md). That is why the in-repo `semantic-tool-search` extension
+  (tool name `semantic_tool_search`, no `reachesTools`) was **removed
+  2026-12-12**: pi's native deferred activation targets a tool named
+  `tool_search`, so the replacement never auto-activated — tool discovery
+  leaned entirely on auto-recall + the model calling the loader by hand.
+  Don't disable the built-in loader unless the replacement is named
+  `tool_search` and declares `reachesTools`. `auto-recall` (per-message
+  injector on the `before_agent_start` hook — fires on every user run with
+  `event.prompt`, can inject a session message and call `setActiveTools`
+  inline; memory side = `memory_query` retrieval only (no `answer:true` —
+  the server's synthesis prompt is hardcoded to ANSWER the query, injecting
+  a reply to the user instead of a memory briefing, and `[query_answer]`
+  exposes no prompt knob) + our own radiance chat call with a summarize-only
+  prompt; model replies `INSUFFICIENT` → inject nothing; a failed summary
+  call falls back to the durable-first snippet list) remains the
+  per-message preflight + silent-activation layer. **Verified live (Dec
+  2026)** — deferred MCP tools are registered and visible via
+  `pi.getAllTools()` (just undeclared to the model), and
+  `pi.setActiveTools(["mcp__server__tool"])` activates them: the model calls
+  the tool next turn, activation is recorded in the session (sticky).
+  getAllTools quirks: (1) names are sanitized — hyphens → underscores
+  (`mcp-nixos` → `mcp__mcp_nixos__nix`); read exact names from
+  `getAllTools()`, never construct them; (2) MCP servers register
+  asynchronously — wait/retry loop (≤10 s) before first use; (3)
   `getAllTools()` includes deliberately-disabled built-ins (`edit`, `grep`,
-  `codemode`) — the loader blocklists the built-in names (`NEVER_RANK`);
-  everything else inactive is rankable, so ai-memory bridge deferred tools
-  are reachable too. In-repo implementations: `semantic-tool-search` (query tool) and
-  `auto-recall` (per-message injector on the `before_agent_start` hook — fires
-  on every user run with `event.prompt`, can inject a session message and call
-  `setActiveTools` inline; memory side = `memory_query` retrieval only (no
-  `answer:true` — the server's synthesis prompt is hardcoded to ANSWER the
-  query, injecting a reply to the user instead of a memory briefing, and
-  `[query_answer]` exposes no prompt knob) + our own radiance chat call with a
-  summarize-only prompt; model replies `INSUFFICIENT` → inject nothing; a
-  failed summary call falls back to the durable-first snippet list). Prompt-level nudges ("use semantic_tool_search
-  when…", even via AGENTS.md) don't reliably force the path: pi lists every
-  deferred/codemode server in the system prompt (docs/mcp.md), so a smart model
-  answers meta-questions ("do you have a tool for X?") from the catalog at zero
-  cost — force routing with a per-message injector, and test with task-phrased
+  `codemode`). Prompt-level nudges ("use tool_search when…", even via
+  AGENTS.md) don't reliably force a search: pi lists every deferred/codemode
+  server in the system prompt (docs/mcp.md), so a smart model answers
+  meta-questions ("do you have a tool for X?") from the catalog at zero cost
+  — force routing with the per-message injector, and test with task-phrased
   queries ("look up what my live config says about earlyoom"), not
-  tool-presence questions. **Validating the routing**: aim at a *fully
+  tool-presence questions. **Validating discovery**: aim at a *fully
   deferred* server (`mcp-nixos`) — servers whose main tools are `direct`
-  never exercise discovery (`searxng`'s `web_search`/`web_url_read`
-  are direct; only `search_suggestions`/`instance_info`/
-  `reverse_image_search` are codemode). The decisive observable is the `<auto-recall>` block:
-  auto-recall scores each turn against inactive `mcp__*` tools and at ≥
-  `ACTIVATE_MIN` (0.45, `PI_AR_ACTIVATE_MIN`) silently `setActiveTools()` —
-  the agent calls the tool directly with **no loader call** — below which it
-  injects `[call semantic_tool_search to activate]` (the loader band). Same
-  embedder as the loader, so the band is score-dependent (raise
-  `PI_AR_ACTIVATE_MIN` to isolate the loader). Verify from the session jsonl
-  (tool calls keyed `"name":"<tool>"`): grep `semantic_tool_search` /
+  never exercise it (`searxng`'s `web_search`/`web_url_read` are direct;
+  only `search_suggestions`/`instance_info`/`reverse_image_search` are
+  codemode). Observables: pi activates `tool_search` itself for deferred
+  servers (docs/mcp.md), and auto-recall scores each turn against inactive
+  `mcp__*` tools — at ≥ `ACTIVATE_MIN` (0.45, `PI_AR_ACTIVATE_MIN`) it
+  silently `setActiveTools()` (the agent calls the tool directly with **no
+  loader call**), below which it injects `[call tool_search to activate]`
+  (the loader band; raise `PI_AR_ACTIVATE_MIN` to isolate the loader).
+  Verify from the session jsonl (tool calls keyed `"name":"<tool>"`): grep
   `tool_search` / `mcp__<server>__*` plus the `[activated]` / `[call
-  semantic_tool_search to activate]` markers — `tool_search` must be zero.
-  (pi's `mcp_servers` prompt section would carry stale "load with
-  `tool_search`" wording, but it only lists servers absent from the codemode
-  section; with codemode active that section lists every indirect namespace,
-  so `mcp_servers` renders empty and is dropped — the stale wording never
-  reaches the model.)
+  tool_search to activate]` markers.
 - **Exposure tiering — a server whose tools are the mandatory workflow loop
   must NOT sit fully deferred** (user correction, 2026-12-12, nix-agent): a
-  fully-deferred server forces `semantic_tool_search` activation — and in
-  practice codemode script-wrapping — on every use, which is the friction the
-  tiering exists to remove. Pin the high-frequency core tools `"direct"` via
+  fully-deferred server forces `tool_search` activation on every use, which
+  is the friction the tiering exists to remove. Pin the high-frequency core tools `"direct"` via
   `toolExposure` (the github precedent in `pi/mcp.nix`; searxng's codemode
   demotions are for genuinely marginal tools only — never demote a core-loop
   tool to codemode as the fix). Current state: nix-agent `eval_config`/`diff`/
@@ -359,6 +357,14 @@ need `./rebuild.xsh`).
    absent from the session, suspect the wiring: `readlink`
    `~/.pi/agent/extensions/*` — a directory target means pi's loader
    silently skipped the extension.
+8. **MCP tool-registration timing for probes**: `session_start` fires before
+   the first prompt, and direct-tool servers are only waited for/declared at
+   the first prompt (docs/mcp.md) — a `getAllTools()` dump hooked at
+   session_start shows zero MCP tools even in a healthy config (observed
+   2026-12-12). Hook `before_agent_start` instead, with a ≤10 s retry loop
+   for async server registration; the healthy baseline is: built-in
+   `tool_search` active, direct-pinned tools active, deferred tools visible
+   but inactive.
 
 ## pi-background-tasks (durable bg jobs)
 

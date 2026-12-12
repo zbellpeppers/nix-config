@@ -10,8 +10,8 @@
 //      matches inject nothing; INSUFFICIENT injects nothing; a failed
 //      summary call falls back to durable-first snippets (sessions/
 //      pages demoted).
-//   2. Semantic tool ranking (qwen3-embed rerank + lexical bonus, same
-//      scoring as semantic-tool-search) over inactive tools; matches above
+//   2. Semantic tool ranking (qwen3-embed rerank + lexical bonus) over
+//      inactive tools; matches above
 //      the activation threshold are activated via pi.setActiveTools(),
 //      weaker ones are injected as name-only hints.
 // Both parts are independent and timeout-bounded: a slow or dead
@@ -381,7 +381,7 @@ export default function (pi: ExtensionAPI) {
       lines.push(
         "relevant tools:",
         ...activate.map((t) => `- ${t.name} (${t.score.toFixed(2)}) [activated]`),
-        ...hint.map((t) => `- ${t.name} (${t.score.toFixed(2)}) [call semantic_tool_search to activate]`),
+        ...hint.map((t) => `- ${t.name} (${t.score.toFixed(2)}) [call tool_search to activate]`),
       );
     }
     if (lines.length === 0) return;

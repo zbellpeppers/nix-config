@@ -72,9 +72,9 @@ by the harness (skill `nix-config`, secret masking). Lessons:
   client reports a generic "unreachable"/auth-style error, the true rejection
   reason is in `docker logs radiance` on the `refused` lines — check there
   before suspecting auth or reachability. (Dec 2026: pi's semantic-tool-search
-  + auto-recall extensions batched all ~158 tool descriptions in one request
-  and died with 400; fixed by chunking at 48 — `PI_STS_EMBED_BATCH` /
-  `PI_AR_EMBED_BATCH`.)
+  (removed 2026-12-12) + auto-recall extensions batched all ~158 tool
+  descriptions in one request and died with 400; fixed by chunking at 48 —
+  auto-recall's `PI_AR_EMBED_BATCH` remains.)
 - **Thinking defaults to on** (`enable_thinking` defaults true in these
   templates): reasoning can eat the entire `max_tokens` budget →
   `finish_reason: "length"` with `tool_calls: null` — that's a budget
