@@ -426,8 +426,8 @@
       },
       "original": {
         "owner": "nixos",
+        "ref": "nixos-unstable",
         "repo": "nixpkgs",
-        "rev": "d233902339c02a9c334e7e593de68855ad26c4cb",
         "type": "github"
       }
     },
@@ -691,7 +691,6 @@
       },
       "original": {
         "owner": "km-clay",
-        "ref": "v0.49.3",
         "repo": "shed",
         "type": "github"
       }

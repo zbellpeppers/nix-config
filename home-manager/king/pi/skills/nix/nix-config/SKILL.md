@@ -97,6 +97,17 @@ This repo's pattern for retiring config is **move to `archive/`, not
    path (`rg -n 'archive/<name>'`) — comments/docs still point at
    `archive/` until fixed.
 
+**Reviving a REMOVED flake input** (not just an archived module): don't
+restore the old URL verbatim — if it was a bare branch ref, pin it to a
+release tag whose **peeled commit equals the old lock's rev**: recover the
+rev with `git show <removal-commit>^:flake.lock | jq -r
+'.nodes.<input>.locked.rev'`, then find the tag via `git ls-remote <url>
+'refs/tags/<tag>^{}'` (shed v0.49.3 → `38330649`, Dec 2026 — the tag pin
+reproduced the exact prior tree, narHash included). Same-window pattern
+for ported scripts: restore the pre-port ancestor with `git show
+<port-commit>^:<script>`, but first prove the ported file saw no changes
+(`git log <port-commit>..HEAD -- <ported-file>` empty = no drift to lose).
+
 **Drift pre-check (build-time generators)**: if the config generates files
 at build time from a flake-input CLI (e.g. ai-memory `install-hooks --agent
 <name>`), verify before rewiring that (a) the locked input's store path is

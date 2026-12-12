@@ -70,11 +70,8 @@
 
     # ---- shells ----------------------------------------------------------
     # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
-    # autocmds. Pinned to the latest stable release tag.
-    shed = {
-      url = "github:km-clay/shed/v0.49.3";
-      inputs.nixpkgs.url = "github:nixos/nixpkgs/d233902339c02a9c334e7e593de68855ad26c4cb";
-    };
+    # autocmds.
+    shed.url = "github:km-clay/shed";
   };
 
   outputs =
