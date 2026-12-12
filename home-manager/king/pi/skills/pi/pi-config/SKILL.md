@@ -54,14 +54,14 @@ is never loaded.
 
 Repo-tree `AGENTS.md` is read **live** at session start — an edit there takes
 effect in the next session with no rebuild (only extensions/skills/settings
-need `./rebuild.xsh`).
+need `./rebuild.nu`).
 
 ## Editing rules
 
 1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
    **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
-   fix must take effect before the human runs `./rebuild.xsh`, edit
+   fix must take effect before the human runs `./rebuild.nu`, edit
    `~/.pi/agent/mcp.json` in place (`jq '…' … > /tmp/x && mv /tmp/x …` —
    the mv replaces the store symlink with a real file). The next pi start /
    pi-web restart picks it up. Home-manager overwrites the live file from
@@ -77,7 +77,7 @@ need `./rebuild.xsh`).
    `enabled`) passes the build and only surfaces as a runtime warning;
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
-4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: the extension file is copied into the store at build time (`settings.json` references the store derivation), so repo edits need `./rebuild.xsh` before the next pi start picks them up.
+4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: the extension file is copied into the store at build time (`settings.json` references the store derivation), so repo edits need `./rebuild.nu` before the next pi start picks them up.
 5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
    `pi/mcp.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
    for secrets (pi resolves `!...` apiKey-style values via shell).
@@ -100,7 +100,7 @@ need `./rebuild.xsh`).
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
    (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
-7. **`./rebuild.xsh` is the human entrypoint** — agents verify and apply via
+7. **`./rebuild.nu` is the human entrypoint** — agents verify and apply via
    the nix-agent MCP server (skill `nix-agent`).
    Git stage/commit/push IS authorized via the commit nudge (self-review
    extension's gate 2); machine-generated churn (`.pi/` bg-job logs) stays
@@ -320,7 +320,7 @@ need `./rebuild.xsh`).
 
 1. Inert validation of the Nix side: the eval smoke test.
 2. Skill / settings / mcp.json changes reach the live dir only after the
-   human runs `./rebuild.xsh`.
+   human runs `./rebuild.nu`.
 3. In an active pi session: `/reload` picks up extension and skill changes.
    A *running* session keeps the skill list and extension code it loaded at
    startup — new skills appear only in sessions started, **or resumed**, after

@@ -95,7 +95,7 @@ order is **read-only, no changes**.
 
 - xonsh remote shell: the #1 cause of "weird" ssh one-liner failures on the
   xonsh boxes; always `bash -c` (except opnsense — no bash, see above).
-- Quoting over ssh: every extra nesting level (local xonsh → ssh → remote
+- Quoting over ssh: every extra nesting level (local nu → ssh → remote
   shell) is a new quoting context; when in doubt, use a script file.
 - **Port probing from king: never `bash /dev/tcp/host/port`** — it hangs
   forever on firewalled/dropped ports (the whole loop stalls, user has to

@@ -64,7 +64,7 @@ import os from "node:os";
 // inject one continuation asking the agent to stage the relevant files,
 // commit with a fitting one-line message, and push. Message-style rules
 // are inlined in the nudge text (the generate-git-commit skill was removed
-// 2026-12-12; its content folded in). Activation (./rebuild.xsh) stays
+// 2026-12-12; its content folded in). Activation (./rebuild.nu) stays
 // human-only.
 //
 // Anti-spam: the session branch is the durable state. We embed a hash of
@@ -400,7 +400,7 @@ message:
      sentence — "Self-review did not result in any necessary changes." No
      recap of what you reviewed, no rationale, no prose after it. If you DID
      change or write something: each file changed/created with a one-line
-     rationale, every ai-memory page written, and the ./rebuild.xsh reminder.
+     rationale, every ai-memory page written, and the ./rebuild.nu reminder.
 Write nothing after the review result.
 
 CAPTURE RULES — you are doing this yourself (no subagent):
@@ -450,7 +450,7 @@ D. Memory writes — use the ai-memory MCP tools you hold directly (no CLI
 E. Git rules in ~/nix-config: run git add -N for anything new; you MAY git
    commit and push ONLY the files this capture pass changed (skill patches,
    INDEX.md fixes — nothing else; leave unrelated dirty files unstaged).
-   NEVER run ./rebuild.xsh, never sudo.
+   NEVER run ./rebuild.nu, never sudo.
 
 F. Budget: keep the capture tight. "Nothing to save" is real but should NOT
    be the default. Your final message is governed by STEP 3.`;

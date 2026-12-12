@@ -6,7 +6,7 @@ die.
 ## Declarative at all costs
 
 - Every state that matters lives declaratively in THE git repo — Nix,
-  checked-in configs, declarative services. A human `./rebuild.xsh` on a
+  checked-in configs, declarative services. A human `./rebuild.nu` on a
   clean machine reproduces the whole system; anything it can't shall
   immediately be declared or cease to be.
 - Nothing gets installed, enabled, or configured by hand. Ad-hoc runtime
