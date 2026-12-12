@@ -20,7 +20,8 @@ import os from "node:os";
 // file. The pi-subagents dependency — single-consumer here — was removed
 // with it, along with the git-drift detection that watched the reviewer's
 // lifecycle bus (an inline review has no separate run to snapshot; the
-// parent's edits ride the normal, user-visible commit flow).
+// capture pass commits and pushes its OWN limited edits — skill patches,
+// INDEX.md fixes — but never rebuilds and never uses sudo).
 //
 // Cadence: no once-per-session cap. A review can only fire
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one
@@ -252,7 +253,8 @@ STEP 2 — ROUTE on what the reflection found:
   ("self-review: nothing new") and stop. Do not elaborate.
 • Structural file drift but no durable lesson → fix INDEX.md yourself, inline:
   compare git status/diff against the entries and adjust the one-line-per-file
-  lines to match. No commit, then reply "self-review: nothing new".
+  lines to match. Commit the fix per rule E, then reply "self-review: nothing
+  new".
 • Something durable AND not already captured → capture it YOURSELF, inline.
   Do not spawn anything. Route each lesson to EXACTLY ONE place (never both):
     - "How to do this class of task" → a skill.
@@ -303,8 +305,10 @@ D. Memory writes — use the ai-memory MCP tools you hold directly (no CLI
    page-writing rules (kinds, tiers, pinned decisions). Deletions are rare —
    only if you hold a delete tool; otherwise list the candidate in your report.
 
-E. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
-   commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
+E. Git rules in ~/nix-config: run git add -N for anything new; you MAY git
+   commit and push ONLY the files this capture pass changed (skill patches,
+   INDEX.md fixes — nothing else; leave unrelated dirty files unstaged).
+   NEVER run ./rebuild.sh, never sudo.
 
 F. Budget and report: keep the capture tight. "Nothing to save" is real but
    should NOT be the default. Final report: each file changed/created with a
