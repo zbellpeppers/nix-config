@@ -23,8 +23,8 @@ $env.config.highlight_resolved_externals = true
 # line OR the current token); cwd entries (dirs first) — nushell's cd
 # completer only fires on path-like tokens (./D, ~/D), never bare "D".
 # → / End accepts the whole hint, Ctrl+→ one word. Hints only when the cursor
-# is at end-of-line. %ls bypasses the `ls` alias below (eza prints text, not
-# the record table the fallback filters on).
+# is at end-of-line. %ls bypasses the `ls` alias below so the fallback always
+# gets the builtin record table.
 $env.config.show_hints = true
 $env.config.hinter.closure = {|ctx|
   let line = $ctx.line
@@ -166,8 +166,9 @@ def dockupdate [] {
     docker compose up -d
 }
 
-# eza (shadows the builtin ls)
+# eza (tree view only — plain `ls` stays the builtin)
 alias lt = eza -aT --color=always --group-directories-first --icons=always
+alias ls = ls -al
 
 # nixos rebuild (human entrypoint; agents verify/apply via nix-agent MCP)
 alias nrt = /home/zachary/nix-config/rebuild.nu test
