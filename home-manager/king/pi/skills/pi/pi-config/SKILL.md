@@ -386,9 +386,11 @@ need `./rebuild.nu`).
   excludes them too).
 - `bg_run` jobs default to terminal notification + automatic follow-up
   wake; user-launched `/bg` tasks are notification-only (no model wake).
-- `PI_BG_FEATURES=process,attested` is set in the pi-web unit environment
+- `PI_BG_FEATURES=process` is set in the pi-web unit environment
   (`home-manager/king/pi-web/default.nix`). `process` is mandatory; other
-  lanes are `delegate,fusion,attribution` — `delegate`/`fusion` are pi-core's
+  lanes are `delegate,fusion,attested,attribution` — `attested` dropped
+  2026-12-12 (never used; `bg_run_pi_attested` then registers as absent,
+  ~450 tok), `delegate`/`fusion` are pi-core's
   native subagent lanes, kept trimmed to avoid duplicating the removed
   pi-subagents extension (2026-12-11).
 - Authoritative detail: the extension's own README at
