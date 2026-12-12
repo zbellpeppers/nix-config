@@ -40,9 +40,10 @@ for (const dep of ["typebox"]) {
   if (!existsSync(link)) symlinkSync(join(piModules, dep), link);
 }
 
-// Floors off, weak-tag noise off: see the full top-10 per query.
+// Floors off, weak gate off (0.0 boundary can never fire), weak-tag noise
+// off: see the full top-10 per query.
 process.env.PI_TS_ACTIVATE_MIN = "0.0";
-process.env.PI_TS_WEAK_MIN = "2.0";
+process.env.PI_TS_WEAK_MIN = "0.0";
 
 const mod = await import(`${scratch}/index.ts?t=${Date.now()}`);
 const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
@@ -97,6 +98,11 @@ for (const [query, kind] of QUERIES) {
       kind: m[3].includes("already declared") ? "declared" : "activated",
     }));
   rows.push({ query, kind, results: parsed });
+  if (parsed.length === 0) {
+    console.log(`[${kind}] "${query}" -> NO PARSEABLE ROWS, raw response:`);
+    console.log(r.content[0].text);
+    continue;
+  }
   const top = parsed[0];
   console.log(`[${kind}] "${query}" -> top: ${top ? top.score.toFixed(3) + " " + top.name : "NONE"} (n=${parsed.length})`);
 }
