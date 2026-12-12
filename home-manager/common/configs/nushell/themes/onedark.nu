@@ -4,6 +4,9 @@
 # is stripped so sourcing never repaints the terminal. Apply nu colors only via
 # `$env.config.color_config = (onedark)` (wired in ../config.nu);
 # `update terminal` is kept for a future foot palette switch.
+# Local change 2: upstream sets shape_external == shape_external_resolved
+# (#56b6c2), making highlight_resolved_externals invisible; shape_external
+# (unresolved = typo'd command) is red bold so errors stand out.
 # Retrieve the theme settings
 export def main [] {
     return {
@@ -58,7 +61,7 @@ export def main [] {
         shape_custom: '#98c379'
         shape_datetime: { fg: '#56b6c2' attr: 'b' }
         shape_directory: '#56b6c2'
-        shape_external: '#56b6c2'
+        shape_external: { fg: '#e06c75' attr: 'b' }
         shape_external_resolved: '#56b6c2'
         shape_externalarg: { fg: '#98c379' attr: 'b' }
         shape_filepath: '#56b6c2'

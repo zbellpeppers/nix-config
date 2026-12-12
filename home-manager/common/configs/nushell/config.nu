@@ -23,10 +23,9 @@ $env.config.color_config = (onedark)
 
 # Live external-command resolution while typing: a head word that doesn't
 # resolve to a command (typo, e.g. `nrrs`) renders in red before Enter;
-# existing commands keep the theme's cyan.
+# existing commands keep the theme's cyan. The red lives in the theme itself
+# (shape_external); this flag is what makes reedline apply it.
 $env.config.highlight_resolved_externals = true
-$env.config.color_config = ($env.config.color_config
-  | upsert shape_external { fg: '#e06c75' attr: 'b' })
 
 # fish-style autosuggestions (≈ engine_autosuggest): gray ghost text after the
 # cursor. Sources, in order: most recent history command extending the buffer;
