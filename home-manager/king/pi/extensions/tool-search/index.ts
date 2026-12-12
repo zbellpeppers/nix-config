@@ -12,8 +12,13 @@
 // comes up empty for a tool that was in context all along.
 //
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
-// PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_WEAK_MIN, PI_TS_CACHE_FILE,
-// PI_TS_EMBED_KEY_FILE.
+// PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_WEAK_MIN, PI_TS_OVERRIDE_MIN,
+// PI_TS_CACHE_FILE, PI_TS_EMBED_KEY_FILE.
+// Score bands: >= WEAK_MIN (0.8) show normally; [ACTIVATE_MIN, WEAK_MIN)
+// (0.75-0.8) return a weak-results gate message without activating anything;
+// < ACTIVATE_MIN -> no-relevant-tools message. override_results drops the
+// floor to OVERRIDE_MIN (0.7) so the agent can opt in to seeing the weak
+// band (tagged [weak]); below OVERRIDE_MIN nothing ever shows.
 // Embedding vectors persist on disk (keyed by model+description) so a fresh
 // session's first search costs 1 request (the query), not a full catalog
 // re-embed — that re-embed was the main radiance 429 (admission-queue) load.
@@ -32,14 +37,14 @@ const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
 // [1, TS_MAX]. So "web_search" -> 1 precise hit, a broad multi-word ask ->
 // up to the cap. An explicit `limit` param overrides the computed total.
 const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
-// Relevance floor: a match below this cosine neither activates nor echoes —
-// a weak top-N is noise. If nothing clears it the agent is told to refine.
-// (Same band as auto-recall's PI_AR_ACTIVATE_MIN.)
-const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.5");
-// Results below this cosine get a [weak] tag; when the BEST match is below
-// it the whole result set is likely noise and the agent is told to flag it
-// to the user (who is tuning the extension).
-const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.7");
+// Normal-show floor: matches below it neither activate nor echo. The band
+// [ACTIVATE_MIN, WEAK_MIN) is gated behind the weak-results message; below
+// ACTIVATE_MIN the search reports no relevant tools at all.
+const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.75");
+// At/above this the best match shows results normally.
+const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.8");
+// override_results floor: the absolute "never show" line.
+const OVERRIDE_MIN = Number(process.env.PI_TS_OVERRIDE_MIN ?? "0.7");
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on",
   "at", "is", "are", "be", "my", "our", "it", "that", "this", "from",
@@ -183,7 +188,7 @@ export default function (pi: ExtensionAPI) {
     name: "tool_search",
     label: "tool_search",
     description:
-      "Search the tool catalog by meaning and load matches for the next model call. Covers tools not declared yet (deferred/codemode MCP tools, deferred bridge tools) AND tools already declared (direct MCP tools, built-ins): not-yet-declared matches are activated; already-declared matches come back tagged \"(already declared — call directly)\". For MCP tool discovery, use this. If a search seems to miss a tool you expected, check its \"already declared\" section — it is callable without any loading step.",
+      "Search the tool catalog by meaning and load matches for the next model call. Covers tools not declared yet (deferred/codemode MCP tools, deferred bridge tools) AND tools already declared (direct MCP tools, built-ins): not-yet-declared matches are activated; already-declared matches come back tagged \"(already declared — call directly)\". If the response says weak results were found, retry with override_results=true to see them. For MCP tool discovery, use this. If a search seems to miss a tool you expected, check its \"already declared\" section — it is callable without any loading step.",
     promptGuidelines: [
       "Use tool_search when looking for a tool by meaning; it activates not-yet-declared matches and reports already-declared ones so you never double-load or miss a direct tool.",
     ],
@@ -193,6 +198,12 @@ export default function (pi: ExtensionAPI) {
       }),
       limit: Type.Optional(
         Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined). Omit to auto-scale: one per significant query word, capped at 6" }),
+      ),
+      override_results: Type.Optional(
+        Type.Boolean({
+          description:
+            "Show weak-band results too (floor drops to 0.7, matches tagged [weak]). Use after a 'Weak results were found' response when you judge the weak matches worth seeing.",
+        }),
       ),
     }),
     exposure: "model-only",
@@ -275,13 +286,16 @@ export default function (pi: ExtensionAPI) {
           }))
           .sort((a, b) => b.score - a.score);
 
-        // One combined, score-ranked stream above the relevance floor, capped
-        // at the computed total; activation-eligible matches get activated,
-        // declared ones echoed.
+        // One combined, score-ranked stream. The visible floor depends on
+        // override_results; activation-eligible matches get activated,
+        // declared ones echoed — but only when the best match clears the
+        // weak band (or the caller opted in via override_results).
+        const override = params.override_results === true;
+        const floor = override ? OVERRIDE_MIN : ACTIVATE_MIN;
         const chosen = scored
           .filter(
             (s) =>
-              s.score >= ACTIVATE_MIN &&
+              s.score >= floor &&
               (activeNow.has(s.name) ||
                 ACTIVATABLE.has(String(s.tool.exposure))),
           )
@@ -296,6 +310,21 @@ export default function (pi: ExtensionAPI) {
               },
             ],
             details: { activated: [], declared: [] },
+          };
+        }
+
+        // Weak-band gate: best match in [floor, WEAK_MIN) and no override —
+        // report the gate instead of the tools, and activate nothing
+        // (activation is the costly half; the override retry pays it).
+        if (!override && chosen[0].score < WEAK_MIN) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: `Weak results were found (best ${chosen[0].score.toFixed(3)}) but unlikely to be useful. Refine your search terms or run the query again with override_results to see weak results.`,
+              },
+            ],
+            details: { activated: [], declared: [], weak_gate: true },
           };
         }
 
@@ -325,9 +354,9 @@ export default function (pi: ExtensionAPI) {
             ),
           );
         }
-        if (chosen[0].score < WEAK_MIN) {
+        if (override) {
           lines.push(
-            `Note: the best match scored ${chosen[0].score.toFixed(3)} (below ${WEAK_MIN.toFixed(2)}) — these tools are unlikely to be useful for this query. Please flag this to the user, who is tuning the tool_search extension.`,
+            `Note: override_results — scores in or near the weak band (< ${WEAK_MIN.toFixed(2)}); use judgment before relying on these.`,
           );
         }
         return {
