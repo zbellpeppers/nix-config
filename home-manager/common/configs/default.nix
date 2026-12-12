@@ -2,6 +2,7 @@
   imports = [
     ./foot
     ./helix
+    ./nushell
     ./starship
     ./xonsh
     ./yazi

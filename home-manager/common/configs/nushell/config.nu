@@ -1,0 +1,137 @@
+# config.nu — nushell port of xonsh rc.xsh + aliases.xsh.
+#
+# Mapped from xonsh:
+#   $XONSH_HISTORY_SIZE (50000,'commands') -> history.max_size
+#   $AUTO_CD = True                        -> auto_cd_implicit
+#   starship / zoxide init                 -> wired in default.nix + starship module
+#
+# No nushell equivalent (intentionally omitted): engine_autosuggest +
+#   $AUTO_SUGGEST_IN_COMPLETIONS (no inline gray autosuggest), $XONSH_AUTOPAIR,
+#   $XONSH_HISTORY_MATCH_ANYWHERE, HISTCONTROL=ignoredups (no dedup option).
+#   $COMPLETIONS_CONFIRM is already nushell's default (tab inserts, never runs).
+
+$env.config.history.max_size = 50000
+$env.config.auto_cd_implicit = true
+
+# --- custom commands (extract / checkport + the &&-aliases from aliases.xsh) ---
+
+def extract [filename?: string] {
+    if $filename == null {
+        print "Please enter the name of a file"
+        return
+    }
+    if not ($filename | path exists) {
+        print "Error: File does not exist"
+        return
+    }
+    let name = ($filename | str lowercase)
+    if ($name | str ends-with ".tar.bz2") or ($name | str ends-with ".tbz2") {
+        tar xjf $filename
+    } else if ($name | str ends-with ".tar.gz") or ($name | str ends-with ".tgz") {
+        tar xzf $filename
+    } else if ($name | str ends-with ".rar") {
+        unrar x $filename
+    } else if ($name | str ends-with ".gz") {
+        gunzip $filename
+    } else if ($name | str ends-with ".tar") {
+        tar xf $filename
+    } else if ($name | str ends-with ".zip") {
+        unzip $filename
+    } else if ($name | str ends-with ".7z") {
+        7z x $filename
+    } else {
+        print "This file was not able to be extracted"
+    }
+}
+
+def checkport [port: string] {
+    let taken = (^ss -tuln | lines | any {|line| $line | str contains $":($port)" })
+    if $taken {
+        print $"Port ($port) is TAKEN"
+    } else {
+        print $"Port ($port) is free to use!"
+    }
+}
+
+# `;` sequencing + nushell raise-on-failure gives the xonsh `&&` stop-on-failure.
+def remountnfs [] {
+    sudo umount /mnt/nfs
+    sudo mount -av
+}
+
+def dockcdown [] {
+    docker compose stop
+    docker compose down
+}
+
+def dockupdate [] {
+    docker compose stop
+    docker compose pull
+    docker compose up -d
+}
+
+def upflake [] {
+    cd ~/nix-config
+    nix flake update
+}
+
+# --- aliases (built-in `alias`, single-command; absolute paths for scripts) ---
+
+# General
+alias wget = wget -c
+alias grep = grep --color=auto
+alias fgrep = fgrep --color=auto
+alias egrep = egrep --color=auto
+alias hw = lshw -short
+alias ports = ss -tulanp
+alias reboot = systemctl reboot
+alias shutdown = systemctl shutdown
+alias poweroff = systemctl poweroff
+alias halt = systemctl halt
+
+# systemd (system)
+alias scstat = sudo systemctl status
+alias scstart = sudo systemctl start
+alias scstop = sudo systemctl stop
+alias screstart = sudo systemctl restart
+alias scenable = sudo systemctl enable
+alias scdisable = sudo systemctl disable
+alias screload = sudo systemctl reload
+alias scdreload = sudo systemctl daemon-reload
+
+# systemd (user)
+alias uscstat = systemctl --user status
+alias uscstart = systemctl --user start
+alias uscstop = systemctl --user stop
+alias uscrestart = systemctl --user restart
+alias uscenable = systemctl --user enable
+alias uscdisable = systemctl --user disable
+alias uscreload = systemctl --user reload
+alias uscdreload = systemctl --user daemon-reload
+
+# config editing (this nushell section)
+alias config = zeditor /home/zachary/nix-config/home-manager/common/configs/nushell/config.nu
+alias confal = zeditor /home/zachary/nix-config/home-manager/common/configs/nushell/env.nu
+
+# mounting
+alias mountall = sudo mount -av
+
+# docker
+alias ldock = lazydocker
+alias dockcup = docker compose up -d
+alias dockcrestart = docker compose restart
+
+# eza (shadows the builtin ls, same as the xonsh config)
+alias ls = eza -al --color=always --group-directories-first --icons=always
+alias la = eza -a --color=always --group-directories-first --icons=always
+alias ll = eza -l --color=always --group-directories-first --icons=always
+alias lt = eza -aT --color=always --group-directories-first --icons=always
+
+# nixos rebuild (targets rebuild.xsh; rebuild.nu exists as a swap candidate)
+alias nrt = /home/zachary/nix-config/rebuild.xsh test
+alias nrs = /home/zachary/nix-config/rebuild.xsh switch
+alias nrb = /home/zachary/nix-config/rebuild.xsh boot
+alias nrbd = /home/zachary/nix-config/rebuild.xsh dry-build
+alias nrba = /home/zachary/nix-config/rebuild.xsh dry-activate
+alias nrbr = /home/zachary/nix-config/rebuild.xsh dry-run
+alias upplasma = /home/zachary/nix-config/plasma-update.xsh
