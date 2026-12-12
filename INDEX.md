@@ -46,7 +46,7 @@ section notes.
 - `common/configs/default.nix` — imports the per-tool config modules below.
 - `common/configs/foot/default.nix` — foot terminal (runs xonsh-prewarmed → zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
-- `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` to `~/.config/nushell/`; starship prompt + zoxide wired; `enable = true`). Ported from the xonsh config 2026-12-12 as a shell-evaluation candidate — not the active shell (xonsh still is).
+- `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` to `~/.config/nushell/`; starship prompt + zoxide + fish-style `hinter.closure` autosuggestions wired; `enable = true`). Ported from the xonsh config 2026-12-12 as a shell-evaluation candidate — not the active shell (xonsh still is).
 - `common/configs/starship/default.nix` — starship prompt.
 - `common/configs/xonsh/` — interactive xonsh config (`default.nix` deploys `rc.xsh` + `aliases.xsh` to `~/.config/xonsh/`; revived 2026-12-12). Login shells are bash; xonsh is the interactive/terminal shell via foot+zellij.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).

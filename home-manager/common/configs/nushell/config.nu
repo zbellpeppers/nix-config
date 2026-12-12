@@ -5,13 +5,37 @@
 #   $AUTO_CD = True                        -> auto_cd_implicit
 #   starship / zoxide init                 -> wired in default.nix + starship module
 #
-# No nushell equivalent (intentionally omitted): engine_autosuggest +
-#   $AUTO_SUGGEST_IN_COMPLETIONS (no inline gray autosuggest), $XONSH_AUTOPAIR,
+# No nushell equivalent (intentionally omitted): $XONSH_AUTOPAIR,
 #   $XONSH_HISTORY_MATCH_ANYWHERE, HISTCONTROL=ignoredups (no dedup option).
 #   $COMPLETIONS_CONFIRM is already nushell's default (tab inserts, never runs).
 
 $env.config.history.max_size = 50000
 $env.config.auto_cd_implicit = true
+
+# fish-style autosuggestions (≈ engine_autosuggest): gray ghost text after the
+# cursor. Hinter closure: most recent history command extending the buffer,
+# else nushell's own completions (commandline complete). → / End accepts the
+# whole hint, Ctrl+→ one word. Hints only when the cursor is at end-of-line.
+$env.config.show_hints = true
+$env.config.hinter.closure = {|ctx|
+  let line = $ctx.line
+  let pos = $ctx.pos
+  if ($line | is-empty) or ($pos != ($line | str length)) {
+    null
+  } else {
+    let hist = (history | last 1000 | get command | reverse | where {|c| $c starts-with $line } | first)
+    if $hist != null {
+      $hist | str substring ($line | str length)..
+    } else {
+      let comp = ($line | commandline complete | where {|c| $c starts-with $line } | sort | first)
+      if $comp != null {
+        $comp | str substring ($line | str length)..
+      } else {
+        null
+      }
+    }
+  }
+}
 
 # --- custom commands (extract / checkport + the &&-aliases from aliases.xsh) ---
 
