@@ -57,7 +57,7 @@
       uscdreload = "systemctl --user daemon-reload";
 
       # shed (this file)
-      config = "hx /home/zachary/nix-config/home-manager/king/shed/default.nix";
+      config = "hx /home/zachary/nix-config/home-manager/common/configs/shed/default.nix";
       reload = "source ~/.config/shed/shedrc";
 
       # Mounting
@@ -78,14 +78,14 @@
       lt = "eza -aT --color=always --group-directories-first --icons=always";
 
       ## NixOS
-      nrt = "/home/zachary/nix-config/rebuild.xsh test";
-      nrs = "/home/zachary/nix-config/rebuild.xsh switch";
-      nrb = "/home/zachary/nix-config/rebuild.xsh boot";
-      nrbd = "/home/zachary/nix-config/rebuild.xsh dry-build";
-      nrba = "/home/zachary/nix-config/rebuild.xsh dry-activate";
-      nrbr = "/home/zachary/nix-config/rebuild.xsh dry-run";
+      nrt = "/home/zachary/nix-config/rebuild.sh test";
+      nrs = "/home/zachary/nix-config/rebuild.sh switch";
+      nrb = "/home/zachary/nix-config/rebuild.sh boot";
+      nrbd = "/home/zachary/nix-config/rebuild.sh dry-build";
+      nrba = "/home/zachary/nix-config/rebuild.sh dry-activate";
+      nrbr = "/home/zachary/nix-config/rebuild.sh dry-run";
       upflake = "cd /home/zachary/nix-config && nix flake update";
-      upplasma = "/home/zachary/nix-config/plasma-update.xsh";
+      upplasma = "/home/zachary/nix-config/plasma-update.sh";
     };
 
     ## Functions

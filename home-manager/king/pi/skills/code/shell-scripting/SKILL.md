@@ -1,13 +1,13 @@
 ---
-name: shed-old-shell-scripting
-description: "ARCHIVED shed reference — use when reading or porting existing shed shell scripts — king's POSIX shell for all repo scripting (shed is the unified shell). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
+name: shell-scripting
+description: "Use when writing shed shell scripts — king's POSIX shell for all repo scripting (shed is the unified shell). Trigger signals: '.sh' script, 'shed', 'try/catch', 'defer', '>@var' capture, 'shed help', SQR quoted streams, 'quote'/'unquote'/'read -q', 'thru', 'SHED_REMATCH'."
 ---
 
 # shed Shell Scripting
 
 ## When to Use
 
-- Writing a shell script on king. **shed is king's unified shell** — the interpreter for all repo scripts; interactive xonsh exists as a personal shell but repo scripts stay shed.
+- Writing a shell script on king. **shed is king's unified shell** — the interpreter for all repo scripts and interactive sessions.
 - Porting a bash/POSIX script to shed, or debugging one that misbehaves under shed.
 - Reaching for shed's beyond-POSIX features: `try`/`catch`, `defer`, variable redirection (`>@var`), allocated file descriptors (`{fd}`), command literals (`^(...)`), quoted streams (`quote`/`read -q`), builtins like `thru`/`raise`/`flog`.
 

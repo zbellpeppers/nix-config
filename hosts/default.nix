@@ -80,7 +80,12 @@ let
       username = "zachary";
       desktop = "plasma";
 
+      overlays = [
+        inputs.shed.overlays.default # pkgs.shed
+      ];
+
       extraModules = [
+        inputs.shed.nixosModules.shed
         inputs.nur.modules.nixos.default
         inputs.home-manager.nixosModules.home-manager
         inputs.nix-flatpak.nixosModules.nix-flatpak
