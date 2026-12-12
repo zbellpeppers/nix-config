@@ -267,6 +267,18 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
   `open_session_count` counts every actor's open sessions, while a plain
   per-agent query shows only your own (and never more than 1 without
   `all=true`). Sum `all=true&all_owners=true` per agent to reconcile.
+- **No endpoint enumerates CLOSED sessions** (`/api/v1/sessions`,
+  `/admin/sessions` → 404; `open-sessions` covers open only). For a
+  server-wide ground-truth census — e.g. "did any agent-X sessions survive
+  the purge?" — use the root bearer: `POST /admin/backup` returns a gzip
+  tarball of `wiki/` + `db/memory.sqlite` (verified Dec 2026). Copy the
+  sqlite out and open it read-only (`file:…?mode=ro`) — the live DB is
+  `ai-memory`-user-owned, unreadable from your own shell. `sessions` carries
+  `agent_kind`, `cwd`, `summary_page_id` (null = pageless/orphan row);
+  `purged_sessions` is the purge ledger. Restricted projects (e.g.
+  `sarah-hermes`) need the root bearer even for reads — an `aim_` key fails
+  with an explicit "not authorized … access problem, not empty memory".
+  Delete the snapshot afterwards — it carries every project's pages.
 - An agent accumulating many never-ending sessions (e.g. openclaw) usually
   means its hooks aren't installed or its gateway died without FIN — worth a
   separate look if the number keeps growing.
@@ -349,7 +361,9 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   and semantic search finds nothing. Workaround (verified Dec 2026):
   POST JSON-RPC to `http://127.0.0.1:<port>/mcp?flavor=moonshot` with
   `Authorization: Bearer $(cat ~/.local/share/ai-memory/auth-token)` —
-  `tools/list`/`tools/call` work without an initialize handshake. Port
+  `tools/list`/`tools/call` work without an initialize handshake. Send
+  `Accept: application/json, text/event-stream` too — a narrower Accept gets
+  406 "Not Acceptable" (verified Dec 2026). Port
   from `systemctl cat ai-memory`. The `aim_` token covers every MCP tool
   including `memory_delete_page`; all `/admin/*` HTTP endpoints stay
   root-only (403). `/reload` re-registers the bridge tools.
