@@ -2,7 +2,7 @@
 # palette; https://github.com/nushell/nu_scripts, fetched 2026-12-12).
 # Local change: the auto-activate tail (`export module activate` + `use activate`)
 # is stripped so sourcing never repaints the terminal. Apply nu colors only via
-# `$env.config.color_config = (onedark)` (wired in ../default.nix extraConfig);
+# `$env.config.color_config = (onedark)` (wired in ../config.nu);
 # `update terminal` is kept for a future foot palette switch.
 # Retrieve the theme settings
 export def main [] {
