@@ -160,6 +160,19 @@ need `./rebuild.xsh`).
   `extensions` any entry the extension would auto-write on first start
   (pi-mcp-adapter adds `-builtin:mcp` otherwise — it leaves an existing
   entry alone), keeping the nix-managed file authoritative.
+- **Verifying bash-tool hooks (rewrite/compaction extensions)**: the session
+  jsonl records the command the model *issued* — an extension's `tool_call`
+  hook that mutates `event.input.command` runs *after* that record, so the
+  transcript shows the native command even when a rewritten form executed.
+  Detect rewriting from the **result format**, not the recorded command
+  (compare tool_result text against the native tool's known output — e.g.
+  rtk `git status` → `* main…origin/main / clean — nothing to commit` vs
+  native `On branch main…`). And **probe bash-hook extensions single-process**:
+  running N `pi -p` variants in parallel starved rtk's version-check
+  (1s/5s timeouts) → the `guardWhenRtkMissing` runtime guard skipped all
+  command handling → `mode:"rewrite"` looked inert until a clean solo run
+  showed it firing. Parallel A/B probes can mask load-sensitive guards;
+  confirm any "the extension didn't fire" verdict with an isolated run.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
 - **`session_start` event payload**: `event.reason` is
