@@ -154,6 +154,12 @@ need `./rebuild.xsh`).
   `~/.pi/agent/`, copy `models.json`/`models-store.json` (chmod u+w before
   jq-editing), then drive it: `pi --extension <probe.ts> -p '<exact task
   sequence>'`. Verified live for the deferred-MCP activation probe below.
+  For npm extensions under test: `PI_CODING_AGENT_DIR=<dir> pi install
+  npm:<pkg>` installs into the scratch dir only (verified); md5 the live
+  `settings.json` before/after as an integrity guard; pre-declare in
+  `extensions` any entry the extension would auto-write on first start
+  (pi-mcp-adapter adds `-builtin:mcp` otherwise — it leaves an existing
+  entry alone), keeping the nix-managed file authoritative.
 - Wrap the handler in try/catch and return silently — a broken gate must
   never disturb the session.
 - **`session_start` event payload**: `event.reason` is
