@@ -2,12 +2,13 @@
   pkgs,
   modules,
   ...
-}: let
+}:
+let
   # Prewarmed wrappers must pin the same xonsh `programs.xonsh` installs
   # (WITH the xontribs), not a bare pkgs.xonsh off PATH.
-  xonshWithXontribs =
-    pkgs.xonsh.override
-    { extraPackages = import ../../../modules/xonsh/xontribs.nix { inherit pkgs; }; };
+  xonshWithXontribs = pkgs.xonsh.override {
+    extraPackages = import ../../../modules/xonsh/xontribs.nix { inherit pkgs; };
+  };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -17,6 +18,7 @@ in
     nixfmt-rs
     nixd
     nvd
+    nushell
 
     # CLI Tools
     wget
@@ -58,5 +60,6 @@ in
     bash-language-server
     shellcheck
     python3
+    nu-lint
   ];
 }

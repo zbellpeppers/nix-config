@@ -22,6 +22,7 @@
       "sql"
       "powershell"
       "r"
+      "nu"
     ];
 
     userSettings = {
