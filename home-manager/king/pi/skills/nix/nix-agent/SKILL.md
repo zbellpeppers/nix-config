@@ -1,6 +1,6 @@
 ---
 name: nix-agent
-description: Operate on this machine's NixOS or Home Manager configuration with the nix-agent MCP tools (build, diff, switch, generations, eval_config, locate_option, check). Use when changing packages, options, or modules; diagnosing a failed build or switch; rolling back a generation; or asking what the live config currently resolves to. Requires the nix-agent MCP server (usually alongside mcp-nixos).
+description: Operate on this machine's NixOS or Home Manager configuration with the nix-agent MCP tools (build, diff, switch, generations, eval_config, locate_option, check). Use when changing packages, options, or modules; rebuilding, activating, or rolling back; diagnosing a failed build or switch; diffing generations; verifying a config change; or asking what the live config currently resolves to. Also answers sudo/activation questions (NOPASSWD rules, broken store sudo). Trigger signals: 'rebuild', 'apply the config', 'activate', 'nix-agent', 'nixos-rebuild', 'dry-activate', 'nvd diff', 'rollback', 'generations', 'degraded', 'build job', 'what would change', 'verify the change', 'does it build', 'statix', 'deadnix', 'sudo fails', 'NOPASSWD', 'passwordless', 'how do I apply this'. Requires the nix-agent MCP server (usually alongside mcp-nixos).
 ---
 
 # Nix Agent

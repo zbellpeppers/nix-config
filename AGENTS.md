@@ -7,7 +7,7 @@
 
 Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
-- **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-rebuild` for verification + rebuild + sudo rules.
+- **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-agent` for verification + rebuild + sudo rules.
 - Shell: **unified under shed** (v0.49.3 flake input + overlay; HM config `home-manager/common/configs/shed/`; entrypoint scripts `rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Archived 2026-12-12: the xonsh stack under `archive/xonsh*`. Don't introduce fish.
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 - **INDEX.md is the map**: adding/moving/renaming/deleting ANY FILES within this config → update the one-line-per-file entries in the same change, before committing.
@@ -15,7 +15,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 # Nix data
 
 - For nixpkgs/NixOS/Home-Manager packages, options, flakes, binary cache, `/nix/store`: **skill `mcp-nixos`**
-- Verification and operations on this config: **nix-agent MCP** (check/build/diff/switch/generations/eval_config/locate_option) — skill `nix-rebuild`; its flow keeps the ~10–15 s eval-smoke as step 1. Never `nix flake check` on this box (queues huge build closures).
+- Verification and operations on this config: **nix-agent MCP** (check/build/diff/switch/generations/eval_config/locate_option) — skill `nix-agent`; its flow keeps the ~10–15 s eval-smoke as step 1. Never `nix flake check` on this box (queues huge build closures). Machine-specific quirks: ai-memory page `notes/king-nix-rebuild-quirks`.
 - `switch` is agent-callable via nix-agent privilegedAutomation; `./rebuild.sh` stays the human entrypoint.
 
 # Working agreements

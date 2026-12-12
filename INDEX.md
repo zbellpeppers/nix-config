@@ -9,7 +9,7 @@ section notes.
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
-- `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify/apply via nix-agent (skill `nix-rebuild`); boot/test stay human.
+- `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `plasma-update.sh` — plasma-manager input update helper.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env). The openclaw gateway token file is retained for a possible revival though no longer declared.
@@ -57,7 +57,7 @@ section notes.
 - `king/pi/extensions/default.nix` — the nix-wired extension list (in-repo dirs), imported by `default.nix` into `settings.extensions`; npm-named extensions stay in `default.nix`.
 - `king/pi/mcp.nix` — hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (imported by `default.nix`); per-server `exposure`/`toolExposure`, agenix secrets via `!…` shell resolution.
 - `king/pi/skills/default.nix` — owns `~/.pi/agent/skills/*` symlinks from the pi skill tree (read-only store: edit repo copies).
-- `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`. Skill `nix-verify` merged into `nix-rebuild` 2026-12-10 (verification + rebuild + sudo are one workflow).
+- `king/pi/skills/<category>/<name>/SKILL.md` — pi skill catalog (categories: code, home-devices, nix, pi; plus flat `radiance-fleet/`). The `modules` skill category was retired 2026-12-09 — its registry docs now live in `modules/README.md`. Skill `nix-verify` merged into `nix-rebuild` 2026-12-10; `nix-rebuild` itself removed 2026-12-12 — the vendored upstream `nix-agent` skill covers the tools, machine-specific quirks live in ai-memory page `notes/king-nix-rebuild-quirks`.
 - `king/pi/extensions/self-review/index.ts` — self-review nudge extension: parent captures inline (no subagent) — reflect on the window, dedup against ai-memory, route each lesson to exactly one place (repo skill or ai-memory page); long-session turn bypass; watermark state persisted across restarts.
 - `king/pi/extensions/soul/` — soul extension: `index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt; replaces npm:pi-soul.
 - `king/pi/extensions/git-commit-nudge/index.ts` — commit-message nudge extension (authorizes staging relevant files in pi sessions); churn filter + `pathOf` exported, covered by `churn.test.ts` (`node --test home-manager/king/pi/extensions/git-commit-nudge/churn.test.ts`).

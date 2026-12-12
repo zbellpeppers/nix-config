@@ -102,7 +102,7 @@ need `./rebuild.sh`).
    (262144 as of 2026-12) — pi compacts early against a window smaller than
    the server's; raising the server alone doesn't help pi.
 7. **`./rebuild.sh` is the human entrypoint** — agents verify and apply via
-   the nix-agent MCP server (skill `nix-rebuild`).
+   the nix-agent MCP server (skill `nix-agent`).
    Git stage/commit/push IS authorized via the commit flow (skill
    `generate-git-commit`); machine-generated churn (`.pi/` bg-job logs) stays
    out of commits.
