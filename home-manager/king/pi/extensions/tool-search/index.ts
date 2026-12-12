@@ -21,6 +21,7 @@ import { readFileSync, existsSync } from "node:fs";
 const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
 const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
+// Total matches shown across BOTH categories (activated + already-declared).
 const TOP_K = Number(process.env.PI_TS_TOP_K ?? "5");
 // radiance refuses embedding batches above its admission limit (observed 48:
 // "batch of 158 exceeds this server's admission limit (at most 48); split it"
@@ -29,7 +30,6 @@ const EMBED_BATCH = Number(process.env.PI_TS_EMBED_BATCH ?? "48");
 // Echo already-declared matches at or above this cosine (lexical bonus
 // included); echoes are tagged, so a weak match is harmless.
 const ACTIVE_ECHO_MIN = Number(process.env.PI_TS_ACTIVE_ECHO_MIN ?? "0.2");
-const ACTIVE_ECHO_MAX = 5;
 // radiance vLLM is key-gated; pi itself reads the same agenix file (models.json)
 const KEY_FILE =
   process.env.PI_TS_EMBED_KEY_FILE ?? "/run/agenix/radiance_api_key";
@@ -139,7 +139,7 @@ export default function (pi: ExtensionAPI) {
         description: "Plain-language description of the capability needed",
       }),
       limit: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 10, description: "Matches to activate" }),
+        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined)" }),
       ),
     }),
     exposure: "model-only",
@@ -210,15 +210,24 @@ export default function (pi: ExtensionAPI) {
           }))
           .sort((a, b) => b.score - a.score);
 
-        const toActivate = scored
-          .filter((s) => !activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure)))
+        // One combined, score-ranked stream capped at TOP_K total; within
+        // it, activation-eligible matches get activated, declared ones echoed.
+        const chosen = scored
+          .filter(
+            (s) =>
+              (activeNow.has(s.name) && s.score >= ACTIVE_ECHO_MIN) ||
+              (!activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure))),
+          )
           .slice(0, limit);
+        const toActivate = chosen.filter(
+          (s) => !activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure)),
+        );
         pi.setActiveTools([...pi.getActiveTools(), ...toActivate.map((s) => s.name)]);
         const activeAfter = new Set(pi.getActiveTools());
 
-        const declared = scored
-          .filter((s) => activeNow.has(s.name) && s.score >= ACTIVE_ECHO_MIN)
-          .slice(0, ACTIVE_ECHO_MAX);
+        const declared = chosen.filter(
+          (s) => activeNow.has(s.name) && s.score >= ACTIVE_ECHO_MIN,
+        );
 
         const lines = [
           toActivate.length > 0
@@ -254,7 +263,7 @@ export default function (pi: ExtensionAPI) {
           }))
           .filter((s) => s.score > 0)
           .sort((a, b) => b.score - a.score)
-          .slice(0, limit * 2);
+          .slice(0, limit);
         return {
           content: [
             {
