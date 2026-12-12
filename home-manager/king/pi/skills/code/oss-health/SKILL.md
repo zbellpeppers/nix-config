@@ -198,10 +198,12 @@ hard before asserting):
   `|`, `>` are not interpreted (fails "unable to execute …: No such file
   or directory"). For anything but a single simple command, wrap:
   `nix shell nixpkgs#fish -c bash -c '…'`.
-- `gh` CLI **is authenticated on king** (zbellpeppers via keyring, verified
-  2026-12-09): `gh api repos/<o>/<r>` / `gh repo view` work for the metadata
-  calls above; raw `curl` needs no auth but hits unauthenticated rate limits
-  on heavy querying.
+- `gh` CLI keyring auth (zbellpeppers) works in **interactive** king sessions
+  but **not in agent/pi bash contexts** — the keyring is unreachable there and
+  every `gh api` call fails with "gh auth login" (observed 2026-12-12). In
+  agent sessions use `curl -sL https://api.github.com/...` for the metadata
+  calls above — fine for light queries (60/hour unauthenticated); `gh` stays
+  the interactive convenience.
 
 ## Verification
 
