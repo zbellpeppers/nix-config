@@ -309,6 +309,23 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
   point `--config` at the real file.
 - Before repointing across a big drift, schema-check our keys against the new
   rev's `config.rs` (procedure below) — don't discover a renamed key at boot.
+- **Pre-screen the rev range before building** (free, no eval): GitHub's
+  compare API between locked rev and new tag
+  (`/repos/akitaonrails/ai-memory/compare/<old>...<new>`) gives commit
+  messages + changed-file list. `config.rs` untouched ⇒ our rendered
+  config is schema-safe; hooks/`install-hooks`/`render_shared` diffs tell
+  whether pi-bridge drift is expected.
+- **Pi-bridge drift diff** (verified on v3.7.5, bridge byte-identical):
+  evaling the merged HM attr
+  `home-manager.users.zachary.home.file.".pi/agent/extensions/ai-memory-pi.ts".source`
+  returns a *string with store-path context* — `.drvPath`/`.source`
+  access throws "expected a set but found a string with context". Recover
+  the drv via `builtins.getContext` (the error text also prints the
+  planned output path), then realize and diff:
+  `nix eval --raw --impure --expr '... builtins.head (builtins.split " " (builtins.getContext <attr>))'`
+  → `nix-store --realise <drv>` →
+  `diff ~/.pi/agent/extensions/ai-memory-pi.ts <new-output>/ai-memory-pi.ts`.
+  Identical ⇒ no pi-side action; a diff ⇒ review before switching.
 
 ## Reading upstream source (at the locked rev)
 

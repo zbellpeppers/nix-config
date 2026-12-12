@@ -44,7 +44,14 @@ see the pi-config skill), and when the catalog is missing tools or
 semantic activation returns only a partial set, `mcp__nix_agent` in
 codemode exposes the full seven (verified 2026-12-12: check/diff/switch/
 generations all ran through it while catalog registration was partial).
-Inspect it with `await api("mcp__nix_agent")`.
+Inspect it with `await api("mcp__nix_agent")`. `tool_search` absence is
+not absence either: its BM25 ranking failed to surface tools that were
+in the catalog even on exact-name queries (observed 2026-12-12:
+`diff`/`switch`/`eval_config` invisible to several searches, while
+codemode `searchTools` listed all seven and direct
+tools.mcp__nix_agent__diff(...) / __switch(...) calls ran fine). Before
+planning a shell fallback on a search miss, confirm with one codemode
+`searchTools('<server>')` call.
 
 ## Use MCP tools when available for covered operations
 
