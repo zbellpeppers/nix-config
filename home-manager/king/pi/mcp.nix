@@ -52,20 +52,6 @@
           description = "Fetch up-to-date documentation for libraries and frameworks";
           exposure = "deferred";
         };
-        "codebase-memory" = {
-          command = lib.getExe pkgs.codebase-memory-mcp;
-          description = "Persistent memory and code graph analysis for codebases";
-          exposure = "codemode";
-        };
-        "docker" = {
-          # not in nixpkgs — npx fetches at spawn; absolute path
-          command = "${pkgs.nodejs}/bin/npx";
-          args = [
-            "-y"
-            "@hypnosis/docker-mcp-server"
-          ];
-          description = "Docker container, image, and log management via the user-mode socket";
-        };
         "searxng" = {
           command = lib.getExe pkgs.mcp-searxng;
           env = {
