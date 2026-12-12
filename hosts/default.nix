@@ -85,6 +85,7 @@ let
       ];
 
       extraModules = [
+        inputs.nix-agent.nixosModules.default
         inputs.shed.nixosModules.shed
         inputs.nur.modules.nixos.default
         inputs.home-manager.nixosModules.home-manager

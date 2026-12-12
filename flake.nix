@@ -41,6 +41,8 @@
 
     ragenix.url = "github:yaxitech/ragenix";
 
+    nix-agent.url = "github:JEFF7712/nix-agent";
+
     # ai-memory: long-term memory server for the box's agents (pi hooks +
     # routing skills).
     ai-memory.url = "github:akitaonrails/ai-memory";

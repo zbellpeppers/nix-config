@@ -1,10 +1,37 @@
 # pi MCP config: hand-maintained ~/.pi/agent/mcp.json; lib.getExe keeps
 # paths fresh. Imported by pi/default.nix.
-{ lib, pkgs, modules, ... }:
+{
+  lib,
+  pkgs,
+  modules,
+  inputs,
+  ...
+}:
 {
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
     builtins.toJSON {
       mcpServers = {
+        "nix-agent" = {
+          # Raw flake package (deterministic store path, per this file's
+          # convention) — NOT the module-wrapped systemPackages binary, so
+          # the pin the wrapper would bake in must be explicit here. The
+          # module's flake option still drives the sudoers narrowing; keep
+          # NIX_AGENT_FLAKE in sync with it.
+          command = lib.getExe' inputs.nix-agent.packages.${pkgs.system}.default "nix-agent";
+          args = [ ];
+          description = "NixOS rebuild operations: check/build/diff/switch/generations/eval_config/locate_option";
+          env = {
+            NIX_AGENT_FLAKE = "/home/zachary/nix-config";
+            NIX_AGENT_USAGE_LOG = "1";
+            # The server spawns bare nix/sudo/nixos-rebuild/systemctl. pi's
+            # transport merges entry env OVER the inherited env per key, so
+            # PATH here REPLACES it — full value required. /run/wrappers/bin
+            # first: nix-agent invokes sudo by name and the store sudo in
+            # sw/bin has no setuid (broken on the immutable store).
+            PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
+          };
+          exposure = "deferred";
+        };
         "mcp-nixos" = {
           command = lib.getExe pkgs.mcp-nixos;
           description = "Query NixOS system configuration, services, and options";

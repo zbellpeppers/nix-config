@@ -12,6 +12,14 @@
     ./radiance
   ];
 
+  # Nix-Agent config
+  programs.nix-agent = {
+    enable = true;
+    flake = /home/zachary/nix-config;
+    privilegedAutomation.enable = true;
+    privilegedAutomation.user = "zachary";
+  };
+
   # Necessary for game access permissions
   boot.kernel.sysctl = {
     "kernel.yama.ptrace_scope" = 0;

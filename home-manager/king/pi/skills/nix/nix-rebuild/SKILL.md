@@ -115,9 +115,11 @@ etc.) without switching — same command the old script ran.
   (observed under hermes, Dec 2026; unconfirmed under pi). Fallback:
   shell `nix build --no-link .#nixosConfigurations.king.config.system.build.toplevel`
   (verify the TRUE exit code — a `| tail` pipeline masks it).
-- **fastmcp-slim**: nixpkgs `fastmcp` is broken against mcp 2.x and broke
-  nix-agent's dep; the working setup self-maintains `fastmcp-slim` from a
-  pinned source. If the server won't start at all, check that first.
+- **fastmcp deps**: the flake's own package is self-contained (pins its own
+  nixpkgs) — verified 2026-12-12: builds clean, server completes an MCP
+  `initialize` handshake. nixpkgs' `fastmcp` is broken against mcp 2.x, but
+  that only matters if you repackage nix-agent against nixpkgs (the old
+  hermes-era self-maintained integration needed a `fastmcp-slim` shim).
 - **No mutex**: nix-agent has no rebuild lock (its `target_locked` is a
   pin guard, not a concurrency control). A human `./rebuild.sh` or a
   second agent switching concurrently races the profile swap — check
