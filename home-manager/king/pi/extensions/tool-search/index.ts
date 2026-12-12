@@ -12,11 +12,16 @@
 // comes up empty for a tool that was in context all along.
 //
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
-// PI_TS_MAX, PI_TS_ACTIVE_ECHO_MIN.
+// PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_CACHE_FILE, PI_TS_EMBED_KEY_FILE.
+// Embedding vectors persist on disk (keyed by model+description) so a fresh
+// session's first search costs 1 request (the query), not a full catalog
+// re-embed — that re-embed was the main radiance 429 (admission-queue) load.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, renameSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { dirname } from "node:path";
 
 const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
@@ -26,6 +31,10 @@ const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
 // [1, TS_MAX]. So "web_search" -> 1 precise hit, a broad multi-word ask ->
 // up to the cap. An explicit `limit` param overrides the computed total.
 const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
+// Relevance floor: a match below this cosine neither activates nor echoes —
+// a weak top-N is noise. If nothing clears it the agent is told to refine.
+// (Same band as auto-recall's PI_AR_ACTIVATE_MIN.)
+const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.45");
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on",
   "at", "is", "are", "be", "my", "our", "it", "that", "this", "from",
@@ -35,12 +44,12 @@ const STOPWORDS = new Set([
 // "batch of 158 exceeds this server's admission limit (at most 48); split it"
 // -> HTTP 400). Chunk client-side.
 const EMBED_BATCH = Number(process.env.PI_TS_EMBED_BATCH ?? "48");
-// Echo already-declared matches at or above this cosine (lexical bonus
-// included); echoes are tagged, so a weak match is harmless.
-const ACTIVE_ECHO_MIN = Number(process.env.PI_TS_ACTIVE_ECHO_MIN ?? "0.2");
 // radiance vLLM is key-gated; pi itself reads the same agenix file (models.json)
 const KEY_FILE =
   process.env.PI_TS_EMBED_KEY_FILE ?? "/run/agenix/radiance_api_key";
+const CACHE_FILE =
+  process.env.PI_TS_CACHE_FILE ??
+  `${process.env.HOME ?? "/home/zachary"}/.cache/pi/tool-search/embeddings.json`;
 
 function apiKey(): string | undefined {
   try {
@@ -67,8 +76,39 @@ const NEVER_RANK = new Set([
 // model-only tools must never be activated by a search.
 const ACTIVATABLE = new Set(["deferred", "codemode"]);
 
-// "description text" -> vector, per session; descriptions are static per server version
+// "description text" -> vector, in memory + on disk; descriptions are
+// static per server version, and the cache key carries the embed model so a
+// model swap invalidates without a manual purge.
 const embedCache = new Map<string, number[]>();
+let diskCacheLoaded = false;
+
+const cacheKey = (text: string) =>
+  createHash("sha256").update(`${EMBED_MODEL}\n${text}`).digest("hex");
+
+function loadDiskCache(): void {
+  if (diskCacheLoaded) return;
+  diskCacheLoaded = true;
+  try {
+    const raw = JSON.parse(readFileSync(CACHE_FILE, "utf8"));
+    for (const [k, v] of Object.entries(raw))
+      if (Array.isArray(v)) embedCache.set(k, v as number[]);
+  } catch {
+    // absent/corrupt cache: cold start, no harm
+  }
+}
+
+function saveDiskCache(): void {
+  try {
+    mkdirSync(dirname(CACHE_FILE), { recursive: true });
+    const obj: Record<string, number[]> = {};
+    for (const [k, v] of embedCache) obj[k] = v;
+    const tmp = `${CACHE_FILE}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(obj));
+    renameSync(tmp, CACHE_FILE);
+  } catch {
+    // a lost cache write only costs the next session some embed requests
+  }
+}
 
 async function embedChunk(chunk: string[]): Promise<number[][]> {
   for (let attempt = 0; ; attempt++) {
@@ -87,9 +127,9 @@ async function embedChunk(chunk: string[]): Promise<number[][]> {
         .sort((a: any, b: any) => a.index - b.index)
         .map((d: any) => d.embedding as number[]);
     }
-    // Admission queue full: retry per the server's "retry after 1s" hint.
-    if (res.status === 429 && attempt < 2) {
-      await sleep(1100);
+    // Admission queue full: exponential backoff per the server's hint.
+    if (res.status === 429 && attempt < 4) {
+      await sleep(1000 * 2 ** attempt);
       continue;
     }
     throw new Error(`embedder HTTP ${res.status}`);
@@ -157,6 +197,7 @@ export default function (pi: ExtensionAPI) {
     // wait for servers our call may need.
     reachesTools: () => "all",
     async execute(_toolCallId: string, params: any) {
+      loadDiskCache();
       const uniqueWords = new Set(
         String(params.query ?? "")
           .toLowerCase()
@@ -208,43 +249,58 @@ export default function (pi: ExtensionAPI) {
         const [queryVec] = await embed([`${QUERY_PREFIX}${params.query}`]);
         const missing = texts
           .map((text, i) => ({ text, i }))
-          .filter(({ text }) => !embedCache.has(text));
+          .filter(({ text }) => !embedCache.has(cacheKey(text)));
         if (missing.length > 0) {
           const vecs = await embed(missing.map((m) => m.text));
           // Never cache a missing/invalid vector — an undefined entry
           // would poison scoring for that description until restart.
           missing.forEach((m, j) => {
-            if (Array.isArray(vecs[j])) embedCache.set(m.text, vecs[j]);
+            if (Array.isArray(vecs[j]))
+              embedCache.set(cacheKey(m.text), vecs[j]);
           });
+          saveDiskCache();
         }
         const scored = candidates
           .map((t: any, i: number) => ({
             tool: t,
             name: String(t.name),
             score:
-              cosine(queryVec, embedCache.get(texts[i])!) +
+              cosine(queryVec, embedCache.get(cacheKey(texts[i]))!) +
               LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
           }))
           .sort((a, b) => b.score - a.score);
 
-        // One combined, score-ranked stream capped at TOP_K total; within
-        // it, activation-eligible matches get activated, declared ones echoed.
+        // One combined, score-ranked stream above the relevance floor, capped
+        // at the computed total; activation-eligible matches get activated,
+        // declared ones echoed.
         const chosen = scored
           .filter(
             (s) =>
-              (activeNow.has(s.name) && s.score >= ACTIVE_ECHO_MIN) ||
-              (!activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure))),
+              s.score >= ACTIVATE_MIN &&
+              (activeNow.has(s.name) ||
+                ACTIVATABLE.has(String(s.tool.exposure))),
           )
           .slice(0, limit);
+
+        if (chosen.length === 0) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: "No relevant tools were located. Refine your search phrasing or request additional tools be added by the user.",
+              },
+            ],
+            details: { activated: [], declared: [] },
+          };
+        }
+
         const toActivate = chosen.filter(
           (s) => !activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure)),
         );
         pi.setActiveTools([...pi.getActiveTools(), ...toActivate.map((s) => s.name)]);
         const activeAfter = new Set(pi.getActiveTools());
 
-        const declared = chosen.filter(
-          (s) => activeNow.has(s.name) && s.score >= ACTIVE_ECHO_MIN,
-        );
+        const declared = chosen.filter((s) => activeNow.has(s.name));
 
         const lines = [
           toActivate.length > 0
