@@ -7,7 +7,7 @@ description: "Use when asked for a git commit message, when the git-commit nudge
 
 Produce ONE concise, descriptive commit line for the current changes in
 `~/nix-config`, then stage the relevant files, commit with that message,
-and push. Activation (`./rebuild.xsh`) stays human-only — never run it.
+and push. Activation (`./rebuild.sh`) stays human-only — never run it.
 
 ## Procedure
 
@@ -57,8 +57,8 @@ and push. Activation (`./rebuild.xsh`) stays human-only — never run it.
 - If the only dirty files are machine-generated churn, say the tree has no
   commit-worthy change rather than inventing one.
 - **`git add` is all-or-nothing per invocation**: one pathspec that matches
-  nothing (e.g. a stray bare `aliases.xsh` when the real file is
-  `home-manager/common/configs/xonsh/aliases.xsh`) fails the entire add —
+  nothing (e.g. a stray bare `shedrc` when the real file is
+  `home-manager/common/configs/shed/default.nix`) fails the entire add —
   nothing gets staged — and `2>/dev/null` can hide the fatal error, so the
   commit silently ships only part of the intended change (observed Dec 2026:
   a script-port commit landed without its six reference edits; the nudge

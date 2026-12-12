@@ -304,12 +304,12 @@ D. Memory writes — use the ai-memory MCP tools you hold directly (no CLI
    only if you hold a delete tool; otherwise list the candidate in your report.
 
 E. Git rules in ~/nix-config: run git add -N for anything new; NEVER git
-   commit, NEVER push, NEVER run ./rebuild.xsh, never sudo.
+   commit, NEVER push, NEVER run ./rebuild.sh, never sudo.
 
 F. Budget and report: keep the capture tight. "Nothing to save" is real but
    should NOT be the default. Final report: each file changed/created with a
    one-line rationale, every ai-memory page written, and a reminder that
-   ./rebuild.xsh is required to activate changes.`;
+   ./rebuild.sh is required to activate changes.`;
 
       entries.push({
         type: "custom_message",

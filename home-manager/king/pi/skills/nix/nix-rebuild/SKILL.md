@@ -5,15 +5,15 @@ description: "Use when rebuilding, activating, or rolling back this NixOS config
 
 # nix-rebuild
 
-Rebuild this config through `~/nix-config/agent-rebuild.xsh` — the agent
+Rebuild this config through `~/nix-config/agent-rebuild.sh` — the agent
 entrypoint. It enforces the policy (flake pinned, subcommand allow-list,
 nvd diff after every change) so you never assemble a raw `nixos-rebuild`
-invocation yourself. `switch`/`boot` stay human-only via `./rebuild.xsh`.
+invocation yourself. `switch`/`boot` stay human-only via `./rebuild.sh`.
 
 Use it after editing the flake (hosts/king, home-manager/king, modules/,
 overlays/) — before calling a change done — and whenever a
 sudo/activation question comes up. Policy: agents verify rootless and
-apply via `agent-rebuild.xsh`; activation of `switch`/`boot` is the
+apply via `agent-rebuild.sh`; activation of `switch`/`boot` is the
 human's. Confirm any other system-wide change before proposing it.
 
 ## Subcommands
@@ -45,14 +45,14 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
    and `--no-build` still fails misleadingly — this fork's
    derivationStrict validates embedded store paths; the flake
    deliberately has no `checks` output for this reason.
-2. **`agent-rebuild.xsh build`** — package-level changeset via nvd. A large
+2. **`agent-rebuild.sh build`** — package-level changeset via nvd. A large
    removed list or shrinking closure: investigate before applying.
-3. **`agent-rebuild.xsh dry-activate`** — activation preview (which units
+3. **`agent-rebuild.sh dry-activate`** — activation preview (which units
    restart, etc). Apply freely only after the nvd diff in step 2 showed
    no catastrophic package changes.
-4. **`agent-rebuild.xsh test`** — the apply. On this host `test` is a real
+4. **`agent-rebuild.sh test`** — the apply. On this host `test` is a real
    switch (no VM); the script diffs old→new generation for you.
-5. **Bad apply?** `agent-rebuild.xsh rollback` puts the previous generation
+5. **Bad apply?** `agent-rebuild.sh rollback` puts the previous generation
    back.
 
 ## Verifying a change (rootless detail)
@@ -88,7 +88,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   users.
 - **NOPASSWD rules need activation.** The sudoers rules render from
   `hosts/king/ai/agent-rebuild.nix` at activation — they exist on the
-  running system only after a `./rebuild.xsh` (or an earlier successful
+  running system only after a `./rebuild.sh` (or an earlier successful
   `test`). Before the rules are live, sudo-path subcommands fail with "a
   password is required"; that's the chicken-and-egg, not a bug.
 - **Rules pin the wrapper's store path AND exact arguments.** Any other
@@ -103,7 +103,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   the pinned rule; it does NOT resolve `/run/current-system/sw/bin/...`
   symlinks to the store path. Calling via the symlink path while the rule
   pins the store path = no match = password prompt, even though `sudo -l`
-  shows the rule "live" (hit + fixed Dec 2026: `agent-rebuild.xsh` now
+  shows the rule "live" (hit + fixed Dec 2026: `agent-rebuild.sh` now
   `readlink -f`s the wrapper before sudo; the direct store-path invocation
   was verified to pass sudo). `sudo -n -l <cmd>` returning rc=0 only means
   SOME rule matched (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches
@@ -130,7 +130,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
 
 ## The human entrypoint
 
-`./rebuild.xsh <boot|switch|test>` (xonsh; runs as the user, sudo prompts):
+`./rebuild.sh <boot|switch|test>` (shed; runs as the user, sudo prompts):
 
 - `boot`/`switch`: on success `git add . && git commit` (message
   prompted) + push; then `nvd diff` old generation → new. On failure:
@@ -143,7 +143,7 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
 ## Long runs → bg_run
 
 Builds and applies take minutes. Run them through `bg_run`
-(`agent-rebuild.xsh test`) — the completion notification wakes the session;
+(`agent-rebuild.sh test`) — the completion notification wakes the session;
 never block inline, never poll. Parse the terminal line: `AGENT-REBUILD:
 <sub> ok` / `AGENT-REBUILD: <sub> FAILED` / `another rebuild is already
 running`.
@@ -153,8 +153,8 @@ running`.
 - **`dry-activate` produces no diff** — it activates nothing. The
   package-level diff comes from `build`; don't wait for nvd output after
   `dry-activate`.
-- **Concurrent rebuilds** (human `./rebuild.xsh` + agent, or two agents):
-  the lock covers agent-vs-agent; `./rebuild.xsh` doesn't take this lock,
+- **Concurrent rebuilds** (human `./rebuild.sh` + agent, or two agents):
+  the lock covers agent-vs-agent; `./rebuild.sh` doesn't take this lock,
   so a human rebuild racing an agent one is still possible — check
   `pgrep -f nixos-rebuild` if something looks wedged.
 

@@ -8,7 +8,7 @@ import { execFile } from "node:child_process";
 // uncommitted changes, inject one continuation asking the agent to stage the
 // relevant files, commit with a fitting one-line message, and push. The
 // generate-git-commit skill covers message style. Activation
-// (./rebuild.xsh) stays human-only.
+// (./rebuild.sh) stays human-only.
 //
 // Anti-spam: the session branch is the durable state. We embed a hash of
 // the porcelain output in each nudge and skip when (a) this changeset was

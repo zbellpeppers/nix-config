@@ -68,7 +68,7 @@ Rules:
 4. One skill per procedure. Prefer patching an existing skill over creating
    a near-duplicate; near-duplicates split routing and both lose.
 5. Write for this machine: absolute paths, real command names
-   (`nix build`, `./rebuild.xsh`, `pi -e …`), not placeholders.
+   (`nix build`, `./rebuild.sh`, `pi -e …`), not placeholders.
 6. **A YAML parse slip silently deletes the skill.** Real case
    (oss-health, Dec 2026): the frontmatter `description` was missing its
    closing `"` — the string never closes, the loader skips the skill, and
@@ -84,7 +84,7 @@ Rules:
 1. `git add -N <new files>` in `~/nix-config` (never commit).
 2. Inert validation: the eval smoke test
    `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`.
-3. Human runs `./rebuild.xsh` to activate; then `/reload` in an active pi
+3. Human runs `./rebuild.sh` to activate; then `/reload` in an active pi
    session (skill changes only reach the live dir after the rebuild).
 4. Verify: skill appears in the startup skill list; force-load with
    `/skill:<name>` to test the body.

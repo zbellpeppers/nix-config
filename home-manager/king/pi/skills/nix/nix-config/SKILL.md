@@ -21,7 +21,7 @@ Personal flake monorepo at `~/nix-config`.
 - `home-manager/king/` — user (home-manager) config
 - `modules/` + `overlays/` — shared modules/overlays; self-maintained packages live in `modules/`
 - `secrets/` — ragenix (agenix-compatible) encrypted secrets
-- `rebuild.xsh` — human activation entrypoint
+- `rebuild.sh` — human activation entrypoint
 
 ## Eval smoke test & follows
 
@@ -37,7 +37,7 @@ Personal flake monorepo at `~/nix-config`.
   as function args fails with `callPackageWith: Function called without
   required argument "buildPythonPackage"`. Declare
   `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
-  setuptools;` (repo pattern: `modules/xontrib-engine-autosuggest/default.nix`,
+  setuptools;` (archived example: `archive/xontrib-engine-autosuggest/default.nix`,
   modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
   **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
@@ -199,8 +199,8 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
 2. Unwire every reference — find them with
    `rg -n '<name>' --glob '!archive/**'`: the `modules/default.nix` registry
    entry, `callPackage` lines in the host file (e.g.
-   `hosts/king/gaming/default.nix`), the `modules/update.py` MODULES dict +
-   docstring, README/INDEX lines, and examples in other skills.
+   `hosts/king/gaming/default.nix`), README/INDEX lines, and examples in
+   other skills.
 3. Eval smoke test, then commit. **`archive/` is gitignored** — `git add`
    on ANY path under it exits 1 ("paths are ignored") *even for a tracked,
    modified file*, yet still stages that file's change (git 2.56, observed
@@ -212,7 +212,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
    paths before committing.
 4. An archived skill's `~/.pi/agent/skills/<name>` symlink dangles until the
-   next `./rebuild.xsh` (the skills module `readDir`s the tree) — it disappears
+   next `./rebuild.sh` (the skills module `readDir`s the tree) — it disappears
    on its own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM
    deleted the stale `~/.config/<name>` store symlinks (dropshade verified
@@ -245,13 +245,13 @@ closure — eval smoke test after.
    (a firewall comment naming the retired agent survives as "her agent
    harnesses").
 5. Eval smoke test + commit. Repo removal lands on the live system only
-   at the next `./rebuild.xsh`.
+   at the next `./rebuild.sh`.
 
 ## Rebuilds
 
 - Agent verification (all rootless): eval smoke test + `nix build` +
-  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.xsh`.
-  - `plasma-update.xsh` (xonsh; alias `upplasma`) regenerates
+  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.sh`.
+  - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
   the dump yields an empty skeleton and a big phantom diff. Pre-existing
@@ -259,7 +259,7 @@ closure — eval smoke test after.
   is re-selected. When a ported/regeneration script produces suspicious output,
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
-- Human entrypoint: `./rebuild.xsh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+- Human entrypoint: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
 - Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
@@ -317,7 +317,7 @@ closure — eval smoke test after.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **unified under xonsh** (shed fully removed 2026-12: flake input, overlay, system/HM modules, and both users' login shells — now `pkgs.bash`). Archived reference: skill `shed-old-shell-scripting`; retired HM config under `archive/shed/`. Don't introduce fish. Interactive xonsh: `programs.xonsh` in `hosts/king/programs/default.nix` + `home-manager/common/configs/xonsh/` + `modules/xonsh-prewarmed/` wrappers.
+- Shell: **unified under shed** (v0.49.3 flake input + overlay + NixOS/HM modules; both users' login shells `pkgs.shed`; HM config `home-manager/common/configs/shed/`; entrypoints `rebuild.sh`/`agent-rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Don't introduce fish. Archived 2026-12-12: the xonsh stack (HM config, prewarmed wrappers, xontribs, scripting skill) under `archive/xonsh*`.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
@@ -343,7 +343,7 @@ closure — eval smoke test after.
 ## Validation
 
 Validate config changes before calling them done: eval smoke test +
-`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.xsh` stays the
+`nix build` + `nvd diff` (skill `nix-rebuild`); `./rebuild.sh` stays the
 human entrypoint.
 
 Home-manager pi extensions (`home-manager/king/pi/extensions/*/index.ts`) are
@@ -362,6 +362,6 @@ For repo-wide restructuring (flake inputs, host layout):
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
 5. Verify rootless with the eval smoke test + `nix build`; report the
-   changeset to the user (apply via `./rebuild.xsh`).
+   changeset to the user (apply via `./rebuild.sh`).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).
