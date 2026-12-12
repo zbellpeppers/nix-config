@@ -26,8 +26,8 @@
     isNormalUser = true;
     description = "Zachary Bell Peppers";
     uid = 1000;
-    # linger keeps the user manager (user services — hermes gateway/backend,
-    # detached daemons like the pi-web server) alive after logout.
+    # linger keeps the user manager (user services — detached daemons
+    # like the pi-web server) alive after logout.
     linger = true;
     shell = pkgs.bash;
     extraGroups = [

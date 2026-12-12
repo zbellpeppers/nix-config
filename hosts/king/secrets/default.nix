@@ -73,6 +73,8 @@
       };
       # hermes gateway environmentFiles: AI_MEMORY_TOKEN bearer for the
       # ai-memory MCP connection (env format, read by the user service).
+      # Hermes is archived (2026-12-12); declaration kept so a revival
+      # finds its secret already deployed.
       hermes_env = {
         file = ../../../secrets/hermes_env.age;
         owner = "zachary";

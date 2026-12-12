@@ -45,12 +45,6 @@
     # routing skills).
     ai-memory.url = "github:akitaonrails/ai-memory";
 
-    # hermes-agent: NousResearch personal agent. HM module = user service + CLI.
-    # Pinned to the latest stable release tag (docs: main can break the nix
-    # packages at any time). No nixpkgs.follows: their uv2nix python pin is
-    # tied to their pinned nixpkgs.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.2";
-
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
