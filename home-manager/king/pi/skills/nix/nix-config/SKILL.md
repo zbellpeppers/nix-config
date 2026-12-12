@@ -323,12 +323,17 @@ closure — eval smoke test after.
   builtin, not a path). Authoritative fallback: `man systemd.service` and reading the
   module source at the pinned nixpkgs path (see "Inspecting a pinned flake input's source").
 - **restic backup**: `hosts/king/services/restic.nix` (imported by `services/default.nix`)
-  backs up `/var/lib/ai-memory` + `~/Desktop/All` daily to the TrueNAS NFS mount
+  backs up `services.restic.backups.king.paths` (ai-memory StateDirectory,
+  `~/Desktop/All`, `~/College`) daily to the TrueNAS NFS mount
   `/mnt/nfs`; unit is `restic-backups-king` (module names the service
   **plural** `restic-backups-<host>`), timer 03:30 + Persistent + RandomizedDelay.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
-  tier**.
+  tier**. Verify the deployed path list without root: the unit's ExecStart uses
+  `--files-from=/run/restic-backups-king/includes`, which the pre-start script cats
+  from a world-readable `staticPaths` store file — `systemctl cat` the unit, follow
+  the store path, cat it (verified Dec 2026). When adding a backup path, create the
+  directory first — the timer run only sees what exists at 03:30.
 - Shell: **nushell is king's unified shell** — interactive/terminal (foot → zellij → nu; HM config `home-manager/common/configs/nushell/`) and scripting (`rebuild.nu`, repo + one-off scripts are `.nu`; writing them: skill `shell-scripting`). Login shells are `pkgs.bash`. Don't introduce fish.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
