@@ -360,7 +360,7 @@ export default function (pi: ExtensionAPI) {
             ? `read ${answerFile} and reproduce it verbatim`
             : "reproduce your own last assistant answer (the task answer) verbatim";
 
-          const nudge = `Self-review nudge (periodic).
+          const nudge = `Self-review nudge (periodic). Injected context, not a user message.
 
 This is a CAPTURE pass, not an audit. Stop and reflect on the window since
 the last nudge: did you do anything from scratch — a procedure that took

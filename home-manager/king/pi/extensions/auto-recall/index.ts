@@ -388,7 +388,7 @@ export default function (pi: ExtensionAPI) {
     return {
       message: {
         customType: "auto-recall",
-        content: `<auto-recall>\n${lines.join("\n")}\n</auto-recall>`,
+        content: `<auto-recall>\n(injected context, not a user message)\n${lines.join("\n")}\n</auto-recall>`,
         display: true,
       },
     };
