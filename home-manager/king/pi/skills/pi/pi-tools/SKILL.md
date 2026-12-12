@@ -60,8 +60,16 @@ mcp-nixos, context7, opnsense fully deferred.
 4. **Built-in tools**: `-builtin:<name>` in `settings.extensions`. Don't
    remove `tool_search` unless the replacement is named `tool_search` AND
    declares `reachesTools` — pi's native deferred activation targets that
-   exact name (the `semantic-tool-search` replacement was removed
-   2026-12-12 for exactly this).
+   exact name. That contract is now filled in-repo:
+   `king/pi/extensions/tool-search/` (qwen3-embed ranking over the whole
+   catalog; activates deferred/codemode matches AND echoes already-declared
+   ones as "call directly" — the built-in can never return direct tools,
+   which is why a long session could search for `mcp__nix_agent__switch`
+   and get nothing). Built-in stays disabled via `-builtin:tool-search`;
+   same-name registration alone is not enough (first registration per
+   name wins). The earlier `semantic-tool-search` was removed 2026-12-12
+   for missing both contract halves; revived same day under the native
+   name with the already-declared echo.
 5. **auto-recall** (per-message injector) silently activates inactive
    `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.45) with no loader call;
    below that it injects `[call tool_search to activate]`. Its band targets

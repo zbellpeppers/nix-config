@@ -10,6 +10,10 @@
   # in-repo: settle-time gates (self-review capture nudge + git-commit nudge,
   # folded 2026-12-12; capture turns excluded from the commit gate)
   "${./self-review}/index.ts"
+  # in-repo: embedder-backed tool_search replacement (built-in BM25 disabled
+  # via -builtin:tool-search in pi/default.nix); also echoes already-declared
+  # tools so a search never misses a direct tool
+  "${./tool-search}/index.ts"
   # in-repo: mem0-style turn preflight (memory + tool recall per message)
   "${./auto-recall}/index.ts"
   # in-repo: closes stale ai-memory pi sessions on new-session start

@@ -89,6 +89,10 @@
         "npm:@sting8k/pi-vcc"
       ];
       extensions = (import ./extensions { }) ++ [
+        # built-in BM25 tool_search disabled; the in-repo embedder-backed
+        # tool-search extension registers the same name (with reachesTools)
+        # and is the sole deferred-tool loader + already-declared echo
+        "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
         # in-repo: vendored tokenjuice pi extension (v0.11.3 `tokenjuice
