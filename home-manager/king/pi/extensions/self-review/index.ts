@@ -45,8 +45,10 @@ import os from "node:os";
 // of being inlined into the nudge — short instructions are followed more
 // precisely, and the answer survives verbatim. The nudge's STEP 3 makes the
 // capture's final message ONE combined report (task answer verbatim + review
-// summary) so the review never swallows it; the stamp path unlinks the file
-// once the capture settles.
+// summary) so the review never swallows it; an empty review reports as one
+// line ("Self-review did not result in any necessary changes"), never a
+// recap of what was reviewed; the stamp path unlinks the file once the
+// capture settles.
 //
 // Gate 1 state is kept per session file (a pi-web process serves many
 // sessions) and PERSISTED to a small JSON file, so a pi/pi-web restart
@@ -374,12 +376,15 @@ deleted anywhere in the config. For anything durable you spot, run memory_query
 to check it is not already captured.
 
 STEP 2 — ROUTE on what the reflection found:
-• Nothing durable, or everything already captured → the review summary is
-  one line: "self-review: nothing new". Do not elaborate.
+• Nothing durable, or everything already captured → make NO edits and NO
+  memory writes. Your review report is then EXACTLY one sentence:
+  "Self-review did not result in any necessary changes." Do NOT list what
+  you reviewed, do NOT explain why nothing qualified, do NOT add a rationale
+  or any other review prose.
 • Structural file drift but no durable lesson → fix INDEX.md yourself, inline:
   compare git status/diff against the entries and adjust the one-line-per-file
-  lines to match. Commit the fix per rule E, then reply "self-review: nothing
-  new".
+  lines to match. Commit the fix per rule E. An INDEX.md fix IS a change —
+  report it in the review summary (file + one-line rationale), nothing else.
 • Something durable AND not already captured → capture it YOURSELF, inline.
   Do not spawn anything. Route each lesson to EXACTLY ONE place (never both):
     - "How to do this class of task" → a skill.
@@ -391,10 +396,12 @@ as the answer to their task; the review must not swallow it. Reply with ONE
 message:
   1. the task answer: ${answerSource};
   2. a line of ---;
-  3. the review summary: each file changed/created with a one-line rationale,
-     every ai-memory page written, and the ./rebuild.sh reminder — or, if
-     nothing was captured, just "self-review: nothing new".
-Write nothing after the review summary.
+  3. the review result. If you changed or wrote NOTHING: exactly one
+     sentence — "Self-review did not result in any necessary changes." No
+     recap of what you reviewed, no rationale, no prose after it. If you DID
+     change or write something: each file changed/created with a one-line
+     rationale, every ai-memory page written, and the ./rebuild.sh reminder.
+Write nothing after the review result.
 
 CAPTURE RULES — you are doing this yourself (no subagent):
 
