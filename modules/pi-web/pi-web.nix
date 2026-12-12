@@ -16,11 +16,11 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
-  version = "0.22.1";
+  version = "0.22.2";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@agegr/pi-web/-/pi-web-${finalAttrs.version}.tgz";
-    sha256 = "sha256-MW+J1lSPAwbJf/uXOefVuRzXBFwLu3NluCwHdZWv5tk=";
+    sha256 = "sha256-WMNg74jWDeDA0sGZG5q9CM40bWSf6LOtansY5ym9DrE=";
   };
 
   # tarball ships prebuilt .next/; next build would need devDeps for no gain
@@ -67,7 +67,7 @@ buildNpmPackage (finalAttrs: {
     '
   '';
 
-  npmDepsHash = "sha256-04lw/GE/MJBiS+Lx8nT7UtPn5fUFfWTtK13tYwJTrtw=";
+  npmDepsHash = "sha256-bCIcKlxv1wLpHV9hVst37f8tFcwlX9t2VtqfBuWbQNg=";
 
   meta = {
     description = "Web UI for the pi coding agent";
