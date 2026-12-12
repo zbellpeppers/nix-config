@@ -22,7 +22,10 @@ const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
 const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
 // Total matches shown across BOTH categories (activated + already-declared).
-const TOP_K = Number(process.env.PI_TS_TOP_K ?? "5");
+// Relative: BASE_TOP_K + 1 per unique whitespace token in the query (a
+// longer query is a broader ask), clamped to [1, 10]. An explicit `limit`
+// param overrides the computed total.
+const BASE_TOP_K = Number(process.env.PI_TS_TOP_K ?? "2");
 // radiance refuses embedding batches above its admission limit (observed 48:
 // "batch of 158 exceeds this server's admission limit (at most 48); split it"
 // -> HTTP 400). Chunk client-side.
@@ -139,7 +142,7 @@ export default function (pi: ExtensionAPI) {
         description: "Plain-language description of the capability needed",
       }),
       limit: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined)" }),
+        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined). Omit to auto-scale: 2 + one per unique query word" }),
       ),
     }),
     exposure: "model-only",
@@ -149,7 +152,13 @@ export default function (pi: ExtensionAPI) {
     // wait for servers our call may need.
     reachesTools: () => "all",
     async execute(_toolCallId: string, params: any) {
-      const limit = Math.min(Number(params.limit ?? TOP_K), 10);
+      const uniqueWords = new Set(
+        String(params.query ?? "").toLowerCase().split(/\s+/).filter(Boolean),
+      );
+      const limit =
+        params.limit != null
+          ? Math.min(Math.max(Number(params.limit), 1), 10)
+          : Math.min(Math.max(BASE_TOP_K + uniqueWords.size, 1), 10);
       const activeNow = new Set(pi.getActiveTools());
 
       // MCP servers register asynchronously; give them a moment before
