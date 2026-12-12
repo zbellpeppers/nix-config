@@ -7,10 +7,9 @@
   # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
   # dir is interpolated so soul.md lands beside index.ts in the store
   "${./soul}/index.ts"
-  # in-repo: self-review nudge
+  # in-repo: settle-time gates (self-review capture nudge + git-commit nudge,
+  # folded 2026-12-12; capture turns excluded from the commit gate)
   "${./self-review}/index.ts"
-  # in-repo: commit nudge
-  "${./git-commit-nudge}/index.ts"
   # in-repo: ephemeral scratch janitor (/disk-cleanup)
   "${./disk-cleanup}/index.ts"
   # in-repo: embedding-backed loader for deferred/codemode tools

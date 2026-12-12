@@ -20,8 +20,7 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 | `pi/ai-memory/` | ai-memory pi integration module (imported by `default.nix`): builds + patches the bridge extension at build time; declares the auth-token out-of-store symlink `~/.local/share/ai-memory/auth-token` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
-| `pi/extensions/self-review/index.ts` | In-repo extension (self-review nudge) |
-| `pi/extensions/git-commit-nudge/index.ts` | In-repo extension (commit-message nudge; its injected text documents machine-generated files like `.pi/` to ignore) |
+| `pi/extensions/self-review/index.ts` | In-repo extension (settle-time gates: self-review capture nudge + commit-message nudge, folded 2026-12-12; the commit nudge's injected text documents machine-generated files like `.pi/` to ignore) |
 | `pi-web/default.nix` | pi-web systemd user service only (no agent config) |
 
 Live side (`~/.pi/agent/`):

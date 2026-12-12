@@ -272,7 +272,7 @@ closure — eval smoke test after.
   run the upstream tool directly first to tell port bugs from environment
   causes before debugging the script.
 - Human entrypoint: `./rebuild.sh` (`nrs` = switch, `nrt` = test, `nrb` = boot).
-- Commits: the git-commit-nudge flow authorizes the agent to stage the relevant
+- Commits: the commit nudge (self-review extension's gate 2) authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (`.pi/` bg-job logs; the COSMIC settings snapshot now
   lives outside the repo at `~/Desktop/All/Cosmic-Settings/`). See skills
