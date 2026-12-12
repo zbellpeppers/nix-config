@@ -12,7 +12,8 @@
 // comes up empty for a tool that was in context all along.
 //
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
-// PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_CACHE_FILE, PI_TS_EMBED_KEY_FILE.
+// PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_WEAK_MIN, PI_TS_CACHE_FILE,
+// PI_TS_EMBED_KEY_FILE.
 // Embedding vectors persist on disk (keyed by model+description) so a fresh
 // session's first search costs 1 request (the query), not a full catalog
 // re-embed — that re-embed was the main radiance 429 (admission-queue) load.
@@ -34,7 +35,11 @@ const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
 // Relevance floor: a match below this cosine neither activates nor echoes —
 // a weak top-N is noise. If nothing clears it the agent is told to refine.
 // (Same band as auto-recall's PI_AR_ACTIVATE_MIN.)
-const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.45");
+const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.5");
+// Results below this cosine get a [weak] tag; when the BEST match is below
+// it the whole result set is likely noise and the agent is told to flag it
+// to the user (who is tuning the extension).
+const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.7");
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on",
   "at", "is", "are", "be", "my", "our", "it", "that", "this", "from",
@@ -308,13 +313,21 @@ export default function (pi: ExtensionAPI) {
             : `Activated none of ${candidates.length} candidates:`,
           ...toActivate.map(
             (s) =>
-              `  ${s.score.toFixed(3)} ${s.name}${activeAfter.has(s.name) ? " [activated]" : " [NOT activated]"}`,
+              `  ${s.score.toFixed(3)} ${s.name}${activeAfter.has(s.name) ? " [activated]" : " [NOT activated]"}${s.score < WEAK_MIN ? " [weak]" : ""}`,
           ),
         ];
         if (declared.length > 0) {
           lines.push(
             "Already declared — call directly, no loading step:",
-            ...declared.map((s) => `  ${s.score.toFixed(3)} ${s.name} (already declared)`),
+            ...declared.map(
+              (s) =>
+                `  ${s.score.toFixed(3)} ${s.name} (already declared)${s.score < WEAK_MIN ? " [weak]" : ""}`,
+            ),
+          );
+        }
+        if (chosen[0].score < WEAK_MIN) {
+          lines.push(
+            `Note: the best match scored ${chosen[0].score.toFixed(3)} (below ${WEAK_MIN.toFixed(2)}) — these tools are unlikely to be useful for this query. Please flag this to the user, who is tuning the tool_search extension.`,
           );
         }
         return {
