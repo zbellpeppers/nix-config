@@ -81,6 +81,18 @@ time and asserts two anchor lines in the generated bridge
 ai-memory bump that moves an anchor fails the build loudly. Rewrite the
 JSON to re-condense; rebuild to apply.
 
+**MCP tools — the bridge trick does not port.** MCP descriptions arrive at
+runtime from each server's `tools/list`: no generated artifact to patch, no
+per-tool description knob (`mcp.json` carries a server-level `description`
+only; the extension same-name-override path covers the 8 built-ins only;
+`tool_call` mutates call inputs, not definitions). The working path is to
+patch the server's source package in nix — `postPatch`/overlay for nixpkgs
+pkgs, flake `patches` for inputs — replicating the anchor-assert pattern so
+a bump fails the build instead of silently reverting. Reserve it for tools
+kept `direct`; deferred ones already cost zero until loaded, and prompt
+caching concentrates the definition cost on cache-miss turns. (pi 1.8.0
+docs + dist, verified 2026-12-12.)
+
 ## Verification
 
 - Bridge contents: build the extension derivation, extract its output with
