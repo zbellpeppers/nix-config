@@ -25,7 +25,7 @@ Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 - **Sudo:** the store `sudo` is broken (immutable store, no setuid) — use the setuid wrapper `/run/wrappers/bin/sudo` by full path. NOPASSWD: `shutdown` (queen). Any other system-wide change: confirm first.
 - **Commits:** the commit flow authorizes staging the relevant files, committing, and pushing. New files: `git add -N` (flake imports need them tracked); deletions: `git rm`.
 - **Comments stay minimal** — only what's essential to understand or operate the code.
-- **Long-running commands**: pi → `bg_run` (pi-background-tasks; `/bg`). The completion wake resumes the session — don't poll.
+- **Long-running commands**: pi → `bg_run` (pi-background-tasks; `/bg`). The completion wake resumes the session — don't poll. Unified stance: **yield to what can wake you; poll only what cannot.** MCP job handles with no push channel (e.g. nix-agent `build(job_id)`) are polled instead — polling is their only progress signal.
 - **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See ai-memory skill.
 - **Scratch:** all throwaway scripts, probes, and temporary outputs go under `/tmp/agents/` — never project trees, never bare `/tmp`. systemd-tmpfiles deletes anything untouched for over 1d (daily sweep at 08:20); actively used scratch survives.
 
