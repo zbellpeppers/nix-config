@@ -1,6 +1,6 @@
 ---
 name: xonsh-scripting
-description: "Use when writing or debugging xonsh scripts and config on king — xonsh is the shell being migrated to as king's unified shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a shed/bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively', 'fish-like suggestions', 'autosuggest not showing', 'complete_line', 'xonsh startup slow', 'make xonsh faster', 'xonsh startup benchmark'."
+description: "Use when writing or debugging xonsh scripts and config on king — xonsh is king's unified interactive/terminal + scripting shell. Trigger signals: '.xsh' script, 'xonsh', 'xontrib', 'CommandPipeline', '@error_ignore', '@error_raise', 'CalledProcessError', '$()' / '!()' capture, subprocess mode, '@()' interpolation, 'xonsh check/lint/format', 'XONSH_SUBPROC_RAISE_ERROR', jedi/vox/direnv xontrib, 'xonsh rc.xsh', porting a bash script to xonsh, 'xontrib load' fails', 'auto-suggest', 'gray completion hints', 'completions stopped working', 'test xonsh interactively', 'fish-like suggestions', 'autosuggest not showing', 'complete_line', 'xonsh startup slow', 'make xonsh faster', 'xonsh startup benchmark'."
 ---
 
 # xonsh Scripting
@@ -57,9 +57,9 @@ print("lines:", count)
 
 `@$(cmd)` / `@$[cmd]` inject the captured text into an enclosing subprocess command.
 
-## Error handling — the headline shed→xonsh difference
+## Error handling — the headline raise-by-default difference
 
-**xonsh raises on failure by default; shed continues silently.** `$XONSH_SUBPROC_RAISE_ERROR` is **True**, so a standalone failing command (bare, `$(...)`, `$[...]`, `![...]`) raises `subprocess.CalledProcessError` and aborts the script. This is the single most important thing to internalize when coming from shed (where errexit is off).
+**xonsh raises on failure by default; POSIX shells continue silently.** `$XONSH_SUBPROC_RAISE_ERROR` is **True**, so a standalone failing command (bare, `$(...)`, `$[...]`, `![...]`) raises `subprocess.CalledProcessError` and aborts the script. This is the single most important thing to internalize when coming from POSIX shells (where errexit is off).
 
 ```xonsh
 import subprocess
@@ -70,7 +70,7 @@ try:
 except subprocess.CalledProcessError as e:
     print(f"mount failed rc={e.returncode} cmd={e.cmd}", file=sys.stderr)
 
-# 2. opt out globally -> shed-like "keep going on failure"
+# 2. opt out globally -> POSIX-like "keep going on failure"
 $XONSH_SUBPROC_RAISE_ERROR = False
 $(false)            # no longer raises; script continues
 $XONSH_SUBPROC_RAISE_ERROR = True
@@ -149,11 +149,11 @@ del aliases['banana']
 ## Pitfalls (verified on 0.25.0)
 
 1. **`xontrib load <hyphen-name>` fails** — "enabled but not installed". Use the underscore module name (`fish_completer`, `jedi`, `vox`, `direnv`). king's `rc.xsh` currently has `xontrib load fish-completer`, which errors on **every** shell/script start (non-fatal, but noisy) because the running env has `jedi`, not `fish_completer`. Switching to `xontrib load jedi` clears it.
-2. **Raises on failure by default** — `$XONSH_SUBPROC_RAISE_ERROR=True` aborts the script on a failing command (opposite of shed's silent continue). Set it False for shed-like behavior, or wrap in `try`/`except subprocess.CalledProcessError`, or use `@error_ignore`/`!(...)`.
+2. **Raises on failure by default** — `$XONSH_SUBPROC_RAISE_ERROR=True` aborts the script on a failing command (opposite of POSIX shells' silent continue). Set it False for POSIX-like behavior, or wrap in `try`/`except subprocess.CalledProcessError`, or use `@error_ignore`/`!(...)`.
 3. **No heredocs** — `<<EOF ... EOF` is a `SyntaxError`. Build multi-line input with `@(python_string)` interpolation or `printf`, or feed stdin from a file.
 4. **No ANSI-C `$'...'` quoting** — `$'a\nb'` is literal. Use `printf` (interprets `\n` in the format) or `@()`-interpolate a Python string containing `chr(10)`/`\n`.
 5. **`\n` in quotes is literal** — `echo 'a\nb'` prints `a\nb`. Only `printf`'s *format* interprets escapes; `@()` injects real control chars.
-6. **`$(cmd)` trailing-newline handling is inconsistent** — single-line output has its trailing NL stripped (`$(echo hi)` → `'hi'`), multi-line keeps it (`$(printf "a\nb\n")` → `'a\nb\n'`). It is **not byte-exact** (shed's `>@var` is). `.strip()`/`.rstrip()` deliberately, or use `!(cmd).output`, when the exact bytes matter. No NUL-safety guarantee like shed's capture.
+6. **`$(cmd)` trailing-newline handling is inconsistent** — single-line output has its trailing NL stripped (`$(echo hi)` → `'hi'`), multi-line keeps it (`$(printf "a\nb\n")` → `'a\nb\n'`). It is **not byte-exact**. `.strip()`/`.rstrip()` deliberately, or use `!(cmd).output`, when the exact bytes matter.
 7. **`$(false)` raises; `!(false)` does not** — `!(...)` is the only subprocess form exempt from raise-on-fail. Don't reach for `$(...)` when you intend to inspect the exit code yourself.
 8. **CommandPipeline reads empty until complete** — `!(cmd).output`/`.lines`/`.stdout` can be `''`/`[]` if accessed before the process finishes. Touch `.rtn`/`.returncode`/`.out` or call `.end()` first. `.stdout`/`.stderr` are one-shot `BytesIO` (second `.read()` → `ValueError: I/O operation on closed file`).
 9. **`!()` detaches the terminal** — non-blocking and for non-interactive tools only; `!(ls | fzf)` / `!(... input())` get suspended by the OS. Use `$(...)`/`$[...]`/`![...]` for interactive commands.
@@ -296,4 +296,4 @@ Procedure verified on the Dec 2026 shed→xonsh cutover (`rebuild.sh`,
 
 - Upstream docs (authoritative for syntax/semantics): https://xon.sh — `docs/subprocess.rst`, `docs/error_handling.rst`, `docs/tutorial.rst`, `docs/macros.rst` (also reachable via context7 `/xonsh/xonsh`).
 - king wiring: `modules/xonsh/xontribs.nix` (xontrib set), `hosts/king/programs/default.nix` (`programs.xonsh`), `home-manager/common/configs/xonsh/{rc.xsh,aliases.xsh}` (interactive config), `modules/xonsh/prewarmed/` + `hosts/king/packages/default.nix` (fast-launch wrappers, `xonshWithXontribs`).
-- Sibling skill: `shed-old-shell-scripting` (archived shed reference, `archive/shed-old-shell-scripting/SKILL.md`) — all repo `*.sh` scripts have been ported to xonsh; the archived skill covers shed syntax only if legacy material resurfaces.
+- Sibling history: shed was king's previous unified shell; removed from the config 2026-12-12 (flake input, HM config, `rebuild.sh`/`plasma-update.sh`, and its `shell-scripting` skill all gone). shed syntax references in older docs/memory are historical only.

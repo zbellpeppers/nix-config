@@ -9,10 +9,8 @@ section notes.
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
-- `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
-- `rebuild.xsh` — xonsh rebuild wrapper (revived 2026-12-12): switch/test/boot with commit flow + nvd diff; coexists with `rebuild.sh`.
-- `plasma-update.sh` — plasma-manager input update helper.
-- `plasma-update.xsh` — plasma-manager input update helper (xonsh; revived 2026-12-12).
+- `rebuild.xsh` — human activation entrypoint (xonsh): switch/test/boot + commit flow + nvd diff. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
+- `plasma-update.xsh` — plasma-manager input update helper (xonsh; `upplasma` alias).
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env). The openclaw gateway token file is retained for a possible revival though no longer declared.
 
@@ -35,7 +33,7 @@ section notes.
 - `nix/default.nix` — nix settings: flakes, gc, substituters, experimental features.
 - `packages/default.nix` — general system packages (incl. self-maintained helix-trainer).
 - `printer/default.nix` — CUPS + Canon laser driver, avahi browsing.
-- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, xonsh, nix-index, ydotool, appimage.
+- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, xonsh, nix-index, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
 - `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix`.
@@ -48,7 +46,6 @@ section notes.
 - `common/configs/foot/default.nix` — foot terminal (runs xonsh-prewarmed → zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
 - `common/configs/starship/default.nix` — starship prompt.
-- `common/configs/shed/` — shed shell config (renders `~/.config/shed/shedrc`: env, shopts, aliases, functions, starship prompt, zoxide autocmd).
 - `common/configs/xonsh/` — interactive xonsh config (`default.nix` deploys `rc.xsh` + `aliases.xsh` to `~/.config/xonsh/`; revived 2026-12-12). Login shells are bash; xonsh is the interactive/terminal shell via foot+zellij.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).

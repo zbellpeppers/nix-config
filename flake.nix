@@ -70,10 +70,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # ---- shells ----------------------------------------------------------
-    # shed: POSIX shell with modal (vim/emacs) line editor, SQLite history,
-    # autocmds.
-    shed.url = "github:km-clay/shed";
   };
 
   outputs =
