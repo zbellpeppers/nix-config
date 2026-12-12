@@ -42,9 +42,12 @@
                 max = null;
               };
               contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
-              # Default 16384 truncated long reviews; the fleet now
-              # carries two full sessions, so a large output cap is safe.
-              maxTokens = 327680;
+              # Output cap (not window): 65536 covers long reviews. Must
+              # stay below contextWindow — smart-compact's apply-time
+              # revalidation reserves max(8192, maxTokens) headroom; with
+              # maxTokens = contextWindow every prepared summary failed
+              # as stale (2026-12-12).
+              maxTokens = 65536;
             }
           ];
         };
@@ -65,12 +68,16 @@
       # built in — do not also install pi-precompact: competing
       # speculative summaries would double GPU spend).
       # settings.json is a store symlink: TUI edits don't persist, so
-      # defaults live here. Threshold default: minContextPercent 80.
+      # defaults live here. Gates: prep at 75% → apply at 80% (idle
+      # boundaries); pi's native threshold (92.5% = window - reserveTokens)
+      # is the backstop. Revalidation needs maxTokens < contextWindow and
+      # discards a prepared summary once growth exceeds target*1.05.
       smartCompact = {
         autoTriggerStrategy = "background";
-        # Keep a background-prepared summary reusable while the branch
-        # prefix still matches (default: expires after the 5-min
-        # pendingTtlMs and prep restarts — wasted GPU).
+        prepareContextPercent = 75;
+        # pendingTtlMs governs background-task reuse; pendingFingerprintTtlMs
+        # only extends the foreground staged-summary slot (v10.9.0).
+        pendingTtlMs = 1800000;
         pendingFingerprintTtlMs = 1800000;
         # ai-memory is the one memory store on this box; hide
         # smart-compact's local memory graph + its tool group.
