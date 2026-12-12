@@ -44,7 +44,8 @@ section notes.
 - `common/configs/default.nix` — imports the per-tool config modules below.
 - `common/configs/foot/default.nix` — foot terminal (runs zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
-- `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` to `~/.config/nushell/`; starship prompt + zoxide + fish-style `hinter.closure` autosuggestions wired; `enable = true`). Active interactive shell since 2026-12-12 (foot → zellij → nu); ported from the now-archived xonsh config.
+- `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` to `~/.config/nushell/`; starship prompt + zoxide + fish-style `hinter.closure` autosuggestions + One Dark Pro `color_config` theme wired via extraConfig; `enable = true`). Active interactive shell since 2026-12-12 (foot → zellij → nu); ported from the now-archived xonsh config.
+- `common/configs/nushell/themes/onedark.nu` — vendored One Dark Pro highlighting theme (nu_scripts, auto-activate tail stripped: nu colors only, no terminal repaint; `update terminal` kept for a future foot switch).
 - `common/configs/starship/default.nix` — starship prompt.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).

@@ -15,6 +15,14 @@ let
   atuinInitNu = pkgs.runCommand "atuin-init-nu" { } ''
     HOME=$(mktemp -d) ${pkgs.atuin}/bin/atuin init nu > "$out"
   '';
+  # One Dark Pro highlighting (vendored nu_scripts theme; auto-activate tail
+  # stripped so it never touches terminal colors — see file header). `use`
+  # names a module after the file's basename, so a bare store copy would
+  # inherit the /nix/store hash prefix — re-emit under the stable name.
+  onedarkTheme = pkgs.runCommand "onedark-theme" { } ''
+    mkdir -p "$out"
+    cp ${./themes/onedark.nu} "$out/onedark.nu"
+  '';
 in
 {
   programs.nushell = {
@@ -24,6 +32,11 @@ in
     # zoxide hook + `z`, atuin history search; sourced after config.nu.
     # types.lines merges this with starship's enableNushellIntegration
     # extraConfig (concatenated with \n).
-    extraConfig = "source ${zoxideInitNu}\nsource ${atuinInitNu}";
+    extraConfig = ''
+      source ${zoxideInitNu}
+      source ${atuinInitNu}
+      use ${onedarkTheme}/onedark.nu
+      $env.config.color_config = (onedark)
+    '';
   };
 }
