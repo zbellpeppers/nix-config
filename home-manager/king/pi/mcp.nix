@@ -75,6 +75,7 @@
           toolExposure = {
             searxng_search_suggestions = "codemode";
             searxng_instance_info = "codemode";
+            reverse_image_search = "codemode";
           };
           description = "Metasearch the web via a self-hosted SearXNG instance";
         };
