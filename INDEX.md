@@ -10,6 +10,7 @@ section notes.
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.xsh` — human activation entrypoint (xonsh): switch/test/boot + commit flow + nvd diff. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
+- `rebuild.nu` — nushell port of `rebuild.xsh` (evaluation candidate, not yet wired to aliases): same contract — safety backup/restore, commit flow, nvd diff. Invoke as `nu rebuild.nu [boot|switch|test] [-- extra-flags]` (nu not yet on system PATH).
 - `plasma-update.xsh` — plasma-manager input update helper (xonsh; `upplasma` alias).
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env). The openclaw gateway token file is retained for a possible revival though no longer declared.
