@@ -22,9 +22,10 @@ let
     }:/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin"
     # bare-hostname allow-list entry for the pi.bpf.onl reverse proxy
     "PI_WEB_ALLOWED_HOSTS=pi.bpf.onl"
-    # durable shell jobs + attested only; native delegate/fusion lanes stay
-    # trimmed (they duplicated pi-subagents, removed 2026-12-11)
-    "PI_BG_FEATURES=process,attested"
+    # durable shell jobs only; native delegate/fusion/attested lanes stay
+    # trimmed (delegate/fusion duplicated pi-subagents, removed 2026-12-11;
+    # attested never used — 2026-12-12)
+    "PI_BG_FEATURES=process"
     # pi-markdown-preview headless browser (probes /usr/bin/chromium* only)
     "PUPPETEER_EXECUTABLE_PATH=${pkgs.vivaldi}/bin/vivaldi"
   ];
