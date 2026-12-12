@@ -10,6 +10,7 @@
     paths = [
       "/var/lib/ai-memory"
       "/home/zachary/Desktop/All"
+      "/home/zachary/College"
     ];
 
     # restic has no file:// scheme — local repos are plain paths or local:.
