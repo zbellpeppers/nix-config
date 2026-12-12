@@ -386,6 +386,16 @@ need `./rebuild.nu`).
    absent from the session, suspect the wiring: `readlink`
    `~/.pi/agent/extensions/*` — a directory target means pi's loader
    silently skipped the extension.
+   For HTTP (streamable) servers — pi mcp.json `url` entries, e.g.
+   Trilium's built-in MCP — curl POST the same `initialize` JSON-RPC to
+   the endpoint with `Content-Type: application/json` and
+   `Accept: application/json, text/event-stream` (streamable HTTP wants
+   both). Verify in two stages: unauthenticated → expect 401 (endpoint
+   up and gated); authenticated → 200. For the authed probe, inline the
+   secret via command substitution directly in the curl header — a
+   variable assignment holding it is what the harness redactor hits
+   (see tool quirks); print only the status code. Verified 2026-12-13
+   against trilium-desktop.
 8. **MCP tool-registration timing for probes**: `session_start` fires before
    the first prompt, and direct-tool servers are only waited for/declared at
    the first prompt (docs/mcp.md) — a `getAllTools()` dump hooked at
@@ -544,4 +554,11 @@ need `./rebuild.nu`).
 - **`web_url_read` on JS-rendered docs sites returns
   only the site nav** — no article body, no error. Fetch the project's raw
   markdown from its GitHub repo instead
-  (`raw.githubusercontent.com/<org>/<repo>/main/docs/...`).
+  (`raw.githubusercontent.com/<org>/<repo>/main/docs/...`). For an
+  *installed* desktop app instead of repo docs, grep its bundle directly:
+  `rg -a` reads Electron `app.asar` (JS is stored uncompressed). Find the
+  store path with `fd -H -t d '<pkg>' /nix/store`; the bundle usually
+  sits at `share/<pkg>/resources/app.asar`. Verified 2026-12-13:
+  confirmed trilium-desktop's built-in MCP rides the default web port
+  (37840) and that `/mcp` joins the token-auth group
+  `["/mcp","/api/clipper","/etapi"]` — the docs site returned only nav.
