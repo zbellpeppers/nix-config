@@ -160,6 +160,20 @@ need `./rebuild.nu`).
   `extensions` any entry the extension would auto-write on first start
   (pi-mcp-adapter adds `-builtin:mcp` otherwise — it leaves an existing
   entry alone), keeping the nix-managed file authoritative.
+- **Pre-install screening of a candidate npm extension (zero install)**:
+  `npm pack <pkg>@<ver>` in /tmp downloads the tarball and runs NO scripts —
+  extract and read the README + `package.json` (`pi.extensions` entry,
+  `dependencies`, `scripts.postinstall`, `bin`) and grep the bundle for
+  config-write paths and native deps before deciding to install at all. If
+  you then boot the candidate's server bundle directly, isolate it with a
+  fake HOME (`HOME`/`XDG_CONFIG_HOME`/`XDG_DATA_HOME`/`CLAUDE_CONFIG_DIR` →
+  scratch dir) so its state files (session DBs, config caches) can't reach
+  `~/.pi`/`~/.claude`; the stdio `tools/list` recipe (Activation &
+  verification item 7) then yields the exact tool-schema overhead (sum
+  name+description+schema chars ÷ 4 ≈ tokens). Handshake version is
+  server-dependent — item 7's 2025-03-26 was silent on a FastMCP server,
+  while pi-context-mode accepted 2024-11-05; try both if one is quiet.
+  Verified 2026-12-12 against pi-context-mode 1.0.170.
 - **Verifying bash-tool hooks (rewrite/compaction extensions)**: the session
   jsonl records the command the model *issued* — an extension's `tool_call`
   hook that mutates `event.input.command` runs *after* that record, so the
@@ -466,6 +480,11 @@ need `./rebuild.nu`).
   batch; per-line `date -d` via awk getline produced uniformly bogus
   ~57000 s gaps on a continuous transcript — sanity-check any gap
   computation against a known-continuous file before trusting it.
+  Greps of session jsonl through the bash tool can come back
+  **tokenjuice-compacted** (char elisions + `[tokenjuice compacted bash
+  output (raw artifact: tj_…)]` marker) — fine for counts, lossy for
+  evidence; when a forensic pass must quote exact lines, extract with a
+  python/json parse into a /tmp file and read that (verified Dec 2026).
 - **Chat-template/control tokens are radioactive in agent output**: reading or
   emitting files containing model special tokens (`<|...|>`) or plain-text think
   markers can kill a pi turn silently (assistant text stops mid-task, no error).
