@@ -153,7 +153,7 @@ writes when they ask (Dec 2026 Squid session: "back up the config then
 make the changes yourself"). Procedure when authorized:
 
 0. **Back up first**: `scp opnsense:/conf/config.xml
-   /tmp/pi-scratch/config-backup-$(date +%Y%m%d-%H%M%S).xml`.
+   /tmp/agents/config-backup-$(date +%Y%m%d-%H%M%S).xml`.
 1. **Secret format**: `/run/agenix/opnsense_api` is env-style lines
    `OPNSENSE_API_KEY=<80ch>` / `OPNSENSE_API_SECRET=<80ch>` — NOT
    `user:secret`. Extract with
@@ -209,7 +209,7 @@ profile `ISP` → `192.168.5.1:3128`, wildcard conditions like
 `*penfed.org` (ZeroOmega's matcher is looser than the original
 SwitchyOmega's anchored regex — no trailing `*` needed; verify with the
 toolbar icon, a non-matching rule silently falls back to Direct).
-Pre-change config backup: `/tmp/pi-scratch/config-backup-20261205-104354.xml`.
+Pre-change config backup: `/tmp/agents/config-backup-20261205-104354.xml`.
 
 ## Pitfalls
 

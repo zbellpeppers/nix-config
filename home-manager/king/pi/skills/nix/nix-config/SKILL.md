@@ -244,9 +244,9 @@ Escalation when the user later asks for a full purge of an archived module
 — secrets, comments, home-dir user data (proven Dec 2026):
 
 1. Back up first even for an explicit "all of it": `tar czf
-   /tmp/pi-scratch/<name>-purge-backup.tar.gz` of the home-dir data
+   /tmp/agents/<name>-purge-backup.tar.gz` of the home-dir data
    (`~/.<name>`, `~/.config/<Name>`, `~/.local/state/<name>`). /tmp is
-   scratch space (disk-cleanup wipes it) — insurance, not storage.
+   scratch space (systemd-tmpfiles sweeps it after 1d) — insurance, not storage.
 2. Stop leftovers before deleting: a dead app can leave its systemd user
    slice loaded with no processes (`systemctl --user list-units --all |
    rg -i <name>` → `systemctl --user stop <slice>`). `rm -rf` may refuse

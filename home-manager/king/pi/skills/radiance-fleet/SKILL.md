@@ -144,7 +144,7 @@ by the harness (skill `nix-config`, secret masking). Lessons:
 
 ## Memory & VRAM capacity tuning
 
-Source-verified against the radiance repo clone in `/tmp/pi-scratch/radiance`.
+Source-verified against the radiance repo source.
 
 - **The startup log's `kv:` line is the capacity signal** — it prints the KV
   cache as a % of worst case (`max-num-seqs` × `max-model-len` tokens). The

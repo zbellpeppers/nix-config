@@ -72,7 +72,7 @@ not radiance vLLM.
   safetensors-native server (vLLM `--task embed`, HF TEI, Infinity) —
   GGUF is only a llama.cpp/ollama thing.
 - **Benchmarking a candidate before swapping**: download the GGUF to
-  `/tmp/pi-scratch` (real disk on this box, not tmpfs), run a scratch
+  `/tmp/agents` (real disk on this box, not tmpfs), run a scratch
   `llama-server` on a spare port (9932), probe `/v1/embeddings` with a
   short + page-sized input, then `bg_kill` the scratch server between
   candidates so benchmarks aren't contended. Measured baselines (7950X,

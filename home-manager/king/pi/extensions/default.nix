@@ -10,8 +10,6 @@
   # in-repo: settle-time gates (self-review capture nudge + git-commit nudge,
   # folded 2026-12-12; capture turns excluded from the commit gate)
   "${./self-review}/index.ts"
-  # in-repo: ephemeral scratch janitor (/disk-cleanup)
-  "${./disk-cleanup}/index.ts"
   # in-repo: embedding-backed loader for deferred/codemode tools
   "${./semantic-tool-search}/index.ts"
   # in-repo: mem0-style turn preflight (memory + tool recall per message)
