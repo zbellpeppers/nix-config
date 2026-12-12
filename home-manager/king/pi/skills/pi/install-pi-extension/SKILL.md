@@ -47,7 +47,12 @@ Complements the `pi-config` skill (the map); this is the procedure.
    a running session needs `/reload` (CLI) or a restart (pi-web).
 7. **Verify live** — clean pi startup (extension load failures print
    warnings); run the extension's own status command if it has one
-   (e.g. the extension's `/name status` command).
+   (e.g. the extension's `/name status` command). To check loading
+   without restarting the user's pi-web session: after the nix switch,
+   run headless `pi -p '<trivial prompt>' --no-mcp` — it loads the
+   configured extensions and exits; load failures print warnings, so
+   exit 0 + no warning lines = clean. Costs one model call; ignore any
+   ai-memory session-start briefing in the output (noise, not errors).
 8. `git add -N` new files; never commit/push (human-only).
 
 ## Removal (full procedure)
@@ -63,7 +68,10 @@ Removing takes three surfaces, not one:
    before touching it.
 2. **Live, immediate (no rebuild needed)** — `pi uninstall npm:<name>`
    removes the npm module; also `rm -rf ~/.pi/agent/extensions/<name>/`
-   if the extension dropped a live directory there.
+   if the extension dropped a live directory there. With a nix switch
+   done first (settings.json already updated), uninstall won't clobber
+   the store symlink — its "No matching package found" line means the
+   settings-side found nothing, and the npm module is still removed.
 3. **Stale-by-design**: `~/.pi/agent/settings.json` is a store symlink
    and keeps listing the extension until the next `./rebuild.xsh` —
    worst case a load warning in the current/next session. Harmless.
