@@ -388,8 +388,9 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
 ## Verification
 
 1. `nix eval --json --impure --expr 'let f = builtins.getFlake "/home/zachary/nix-config"; in f.nixosConfigurations.king.config.services.ai-memory.settings'` — one bundled expr; `nix eval` takes only one positional attr. Use `--json` for non-string attrs — `--raw` on an int fails with `cannot coerce an integer to a string` (observed Dec 2026 reading `settings.sessions.idle_end_after_hours`; the error still confirms the value).
-2. Rootless verification (skill `nix-rebuild`): eval smoke test + `nix build`
-   + `nvd diff`; `./rebuild.sh` stays the human entrypoint.
+2. Verification (skill `nix-rebuild`): nix-agent MCP flow (check → build
+   → diff → switch); eval smoke + shell `nvd diff` remain the rootless
+   fallbacks; `./rebuild.sh` stays the human entrypoint.
 3. `cat` the new `…-ai-memory-config.toml` store path from the service's
    ExecStart to confirm the rendered keys.
 4. Live service check: `systemctl is-active ai-memory`; the MCP/HTTP server

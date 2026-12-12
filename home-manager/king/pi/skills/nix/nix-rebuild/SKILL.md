@@ -1,40 +1,41 @@
 ---
 name: nix-rebuild
-description: "Use when rebuilding, activating, or rolling back this NixOS config from an agent session — applying changes, previewing activation, diffing generations, recovering from a bad apply — or when verifying nix-config changes rootless and answering sudo/activation questions. Trigger signals: 'rebuild', 'apply the config', 'activate', 'agent-rebuild', 'nixos-rebuild', 'dry-activate', 'nvd diff', 'rollback', 'what would change', 'apply with test', 'verify the change', 'does it build', 'sudo fails', 'NOPASSWD', 'passwordless', 'how do I apply this'."
+description: "Use when rebuilding, activating, or rolling back this NixOS config from an agent session — applying changes, previewing activation, diffing generations, recovering from a bad apply — or when verifying nix-config changes rootless and answering sudo/activation questions. Runs through the nix-agent MCP server. Trigger signals: 'rebuild', 'apply the config', 'activate', 'nix-agent', 'nixos-rebuild', 'dry-activate', 'nvd diff', 'rollback', 'generations', 'degraded', 'build job', 'what would change', 'verify the change', 'does it build', 'statix', 'deadnix', 'sudo fails', 'NOPASSWD', 'passwordless', 'how do I apply this', 'agent-rebuild'."
 ---
 
 # nix-rebuild
 
-Rebuild this config through `~/nix-config/agent-rebuild.sh` — the agent
-entrypoint. It enforces the policy (flake pinned, subcommand allow-list,
-nvd diff after every change) so you never assemble a raw `nixos-rebuild`
-invocation yourself. `switch`/`boot` stay human-only via `./rebuild.sh`.
+Rebuild and verify this config through the **nix-agent MCP server**
+(JEFF7712/nix-agent): tools `check`, `build`, `diff`, `switch`,
+`generations`, `eval_config`, `locate_option` (exposed as
+`mcp__nix_agent__*`). Policy (user decision 2026-12-12): agents verify
+AND apply through nix-agent — `switch`/rollback are agent-callable via
+its `privilegedAutomation`; `./rebuild.sh` remains the human entrypoint.
+`agent-rebuild.sh` is **superseded, pending removal** — see "Legacy".
 
 Use it after editing the flake (hosts/king, home-manager/king, modules/,
 overlays/) — before calling a change done — and whenever a
-sudo/activation question comes up. Policy: agents verify rootless and
-apply via `agent-rebuild.sh`; activation of `switch`/`boot` is the
-human's. Confirm any other system-wide change before proposing it.
+sudo/activation question comes up. Confirm any other system-wide change
+before proposing it.
 
-## Subcommands
+## Expected wiring on king
 
-| Command | Privilege | What it does | Diff |
-|---|---|---|---|
-| `build` | rootless | `nixos-rebuild build` | `nvd diff /run/current-system result` |
-| `dry-activate` | sudo (NOPASSWD wrapper) | builds + prints what activation would do (units restarted, etc); moves **no** generation | none — its output *is* the preview |
-| `test` | sudo (NOPASSWD wrapper) | **live apply** — full activation, no boot entry | `nvd diff` old→new profile |
-| `rollback` | sudo (NOPASSWD wrapper) | `switch --rollback` to the previous generation | `nvd diff` of what moved |
-
-The sudo wrapper (`hosts/king/ai/agent-rebuild.nix`) hardcodes
-`--flake /home/zachary/nix-config` and pins exact arguments in sudoers —
-there is nothing to inject. The script `flock`s `/tmp/agent-rebuild.lock`:
-if another rebuild is running, it fails fast with
-`AGENT-REBUILD: another rebuild is already running` — wait for it (it
-wakes you if you started it via bg_run) rather than retrying in a loop.
+- Flake input `nix-agent` + `nix-agent.nixosModules.default` +
+  `programs.nix-agent.enable`, `flake = /home/zachary/nix-config`,
+  `privilegedAutomation` for user `zachary`.
+- **`mode` is always `"nixos"`** — home-manager is integrated as a NixOS
+  module (single system closure; there is no standalone HM flake). Never
+  pass `mode="home-manager"`.
+- Target auto-resolves (`$NIX_AGENT_FLAKE` pin → host `king`); explicit
+  `flake_uri` is optional. Privileged ops reject remote refs and other
+  checkouts (`target_locked`).
+- If `mcp__nix_agent__*` tools are not registered, the server was down at
+  pi session start (tools register once, at session start) or wiring is
+  incomplete — restart pi, or fall back to "Legacy" below.
 
 ## The flow
 
-1. **Eval smoke first** (rootless, ~10–15 s):
+1. **Eval smoke first** (shell, rootless, ~10–15 s):
    `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`
    — forces full evaluation (syntax, imports, option names/types, module
    merge); catches eval-time errors without building. It does NOT catch
@@ -45,27 +46,123 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
    and `--no-build` still fails misleadingly — this fork's
    derivationStrict validates embedded store paths; the flake
    deliberately has no `checks` output for this reason.
-2. **`agent-rebuild.sh build`** — package-level changeset via nvd. A large
-   removed list or shrinking closure: investigate before applying.
-3. **`agent-rebuild.sh dry-activate`** — activation preview (which units
-   restart, etc). Apply freely only after the nvd diff in step 2 showed
-   no catastrophic package changes.
-4. **`agent-rebuild.sh test`** — the apply. On this host `test` is a real
-   switch (no VM); the script diffs old→new generation for you.
-5. **Bad apply?** `agent-rebuild.sh rollback` puts the previous generation
-   back.
+2. **`check(level="lint")`** — statix + deadnix findings, structured.
+   A linter exiting non-zero just means findings exist: status stays
+   `ok` with a `findings` list. Fast; run it before any build.
+3. **`build`** — background job: returns `job_id` promptly; poll
+   `build(job_id=...)` for incremental log tails (`log_offset`) and the
+   final result. Success carries `store_path`; failure carries
+   `failed_derivation {drv, log_tail}`. Repeated starts for the same
+   running target return the existing job. 30-min default timeout
+   (`NIX_AGENT_COMMAND_TIMEOUT` to override). This is the long step —
+   poll, don't block the session on anything else.
+4. **`diff`** — structured changeset vs the running closure:
+   `packages: {added, removed, changed: {name, old, new}}` +
+   `closure_size`; pass the `store_path` from build to reuse it. Raw
+   nvd-style text only when the diff doesn't parse. A large removed list
+   or shrinking closure: investigate before applying.
+5. **`switch(validate=True)`** — the apply. `validate=True` gates on a
+   successful dry build **in code** before activating; use it unless you
+   just built and diffed in the same breath. Records
+   `rollback_generation`. Returns a `summary` (units changed, derivations
+   built, package changes vs the rollback generation) and a `health`
+   object (systemd units newly failed / resolved / still failing after
+   activation). **`status: "degraded"`** = new units failed → the reply
+   carries a rollback hint; act on it. Run it after `build` completed so
+   activation is fast — `switch` is synchronous (it can't be a job).
+6. **Bad apply?** `generations(action="rollback", generation=<the
+   rollback_generation>)` — any retained generation, not just the
+   previous one. `generations(action="list")` to browse (newest first,
+   `current` always preserved; pass `limit=None` for all). An id that
+   matches nothing returns `unknown_generation` and runs nothing.
 
-## Verifying a change (rootless detail)
+`check(level="dry-activate")` = activation preview (units restarted,
+etc.) without switching — same command the old script ran.
+`check(level="dry-build")` = full closure build without activation
+(what `build` does, synchronous).
+
+## Introspection tools
+
+- **`eval_config(attr)`** — merged final value of any config attribute
+  (all modules/overlays applied). Takes `config.` /
+  `nixosConfigurations.king.config.` prefixes; retries missing attrs
+  under `home-manager.users.<user>.…` (`hm_rewritten: true`). Values
+  above ~2 KB degrade to names/length/head slice with `truncated: true`
+  + a hint. **Batching (list of attrs) is unproven on this box** —
+  `eval.py` is unchanged since v0.15.0 where batched attrs broke; use
+  one attr per call until retested.
+- **`locate_option(attr)`** — which files set an option: `declarations`
+  (where it's born) + `definitions` (`{file, value}` per setting file,
+  values scrubbed: derivations → store path, depth-capped). `not_an_option`
+  status + hint for plain config values (use `eval_config`) or package/
+  option discovery (use mcp-nixos).
+
+## Known nix-agent quirks on this box
+
+- **Privileged argv form**: nix-agent runs `sudo -n` (bare, PATH-resolved)
+  with the **resolved store path** of `nixos-rebuild` — e.g.
+  `sudo -n /nix/store/…-nixos-rebuild/bin/nixos-rebuild switch --flake
+  /home/zachary/nix-config*`. A missing NOPASSWD rule fails immediately
+  with a `privilege` diagnosis (never hangs).
+- **Bare `sudo` resolves wrong here**: the store `sudo` is broken on this
+  immutable box (no setuid); only `/run/wrappers/bin/sudo` works. If the
+  MCP server's environment resolves `sudo` to the store binary,
+  privileged ops die with "sudo must be owned by uid 0" — the fix belongs
+  in the server's PATH/wrapper, not in retrying. Symptom is distinct from
+  an auth failure ("a password is required" = rules not live/argv mismatch).
+- **`build` spawns bare `nix`** — if it returns instantly with
+  "nix: command not found", the server environment lacks nix on PATH
+  (observed under hermes, Dec 2026; unconfirmed under pi). Fallback:
+  shell `nix build --no-link .#nixosConfigurations.king.config.system.build.toplevel`
+  (verify the TRUE exit code — a `| tail` pipeline masks it).
+- **fastmcp-slim**: nixpkgs `fastmcp` is broken against mcp 2.x and broke
+  nix-agent's dep; the working setup self-maintains `fastmcp-slim` from a
+  pinned source. If the server won't start at all, check that first.
+- **No mutex**: nix-agent has no rebuild lock (its `target_locked` is a
+  pin guard, not a concurrency control). A human `./rebuild.sh` or a
+  second agent switching concurrently races the profile swap — check
+  `pgrep -f nixos-rebuild` if something looks wedged.
+
+## Legacy: agent-rebuild.sh (superseded 2026-12-12, pending removal)
+
+Still in the tree until removed: `agent-rebuild.sh`
+(build / dry-activate / test / rollback, flock-serialized, sudo paths via
+the NOPASSWD wrapper in `hosts/king/ai/agent-rebuild.nix`). Use it only
+as a fallback when the nix-agent MCP tools are unavailable. Features
+nix-agent does NOT cover, lost when it goes:
+
+- **`test`** — live apply with NO boot entry (reboot is the undo button).
+  nix-agent's path is `switch` + manual `generations(rollback)`.
+- **`flock` mutual exclusion** between human and agent invocations.
+
+Do not extend the script; nix-agent is the workflow. Its removal is the
+user's call (script + wrapper + INDEX.md entries go together).
+
+## The human entrypoint
+
+`./rebuild.sh <boot|switch|test>` (shed; runs as the user, sudo prompts):
+
+- `boot`/`switch`: on success `git add . && git commit` (message
+  prompted) + push; then `nvd diff` old generation → new. On failure:
+  restores `/etc/nixos` from a pre-rebuild backup.
+- `test`: **this host has no VM — `test` does a FULL SWITCH on the live
+  system but creates NO boot entry.** Deliberate user action only.
+- `--log-format bar-with-logs` streams build output live, so silent
+  buildPhases don't look like a hang.
+
+## Rootless verification (shell fallbacks)
+
+These remain valid when the MCP tools are unavailable or you need to
+INSPECT artifacts rather than just get a verdict:
 
 - `nix build --dry-run .#nixosConfigurations.king.config.system.build.toplevel`
   — catches build-plan errors cheaply. Dry-run realizes nothing, so it
   never prints a closure diff.
 - Full `nix build .#nixosConfigurations.king.config.system.build.toplevel`
-  leaves the `~/nix-config/result` symlink (gitignored) — use it when you
-  need to INSPECT what was generated: units live under `<toplevel>/systemd/`
-  in this layout; `fd -H 'pattern' ~/nix-config/result` finds unit files,
-  etc/ entries, bins. Zero hits where a change should land = the change
-  is not in effect.
+  leaves the `~/nix-config/result` symlink (gitignored) — units live under
+  `<toplevel>/systemd/` in this layout; `fd -H 'pattern' ~/nix-config/result`
+  finds unit files, etc/ entries, bins. Zero hits where a change should
+  land = the change is not in effect.
 - `nvd diff /run/current-system result` — report the changeset
   (adds/removes/version bumps + closure size). Needs no sudo
   (/nix/var/nix/db is world-readable); `nvd diff -s` narrows to direct
@@ -86,77 +183,30 @@ wakes you if you started it via bg_run) rather than retrying in a loop.
   binary). Always call the wrapper by full path. The `nixbld` group has
   nothing to do with sudo/activation — it backs the nix daemon's build
   users.
-- **NOPASSWD rules need activation.** The sudoers rules render from
-  `hosts/king/ai/agent-rebuild.nix` at activation — they exist on the
-  running system only after a `./rebuild.sh` (or an earlier successful
-  `test`). Before the rules are live, sudo-path subcommands fail with "a
+- **NOPASSWD rules need activation.** Privileged-automation rules render
+  at activation — they exist on the running system only after a
+  successful apply. Before the rules are live, sudo-path ops fail with "a
   password is required"; that's the chicken-and-egg, not a bug.
-- **Rules pin the wrapper's store path AND exact arguments.** Any other
-  invocation (e.g. `agent-rebuild-priv bogus`, or an extra flag) matches
-  no rule and falls back to password auth — "a password is required"
-  there is correct behavior, not a broken rule. Diagnosis: setuid-bit
-  error = the wrapper wasn't used; "a password is required" = rules not
-  live yet, the arguments aren't the pinned ones, OR the command was
-  invoked via a path that doesn't literally equal the pinned one.
-- **sudo 1.9.17 matches the command path LITERALLY — no symlink
-  canonicalization.** sudoers matching compares the path as invoked against
-  the pinned rule; it does NOT resolve `/run/current-system/sw/bin/...`
-  symlinks to the store path. Calling via the symlink path while the rule
-  pins the store path = no match = password prompt, even though `sudo -l`
-  shows the rule "live" (hit + fixed Dec 2026: `agent-rebuild.sh` now
-  `readlink -f`s the wrapper before sudo; the direct store-path invocation
-  was verified to pass sudo). `sudo -n -l <cmd>` returning rc=0 only means
-  SOME rule matched (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches
-  everything) — it does not prove NOPASSWD applies.
+- **sudo matches the command path LITERALLY — no symlink
+  canonicalization.** sudoers matching compares the path as invoked
+  against the pinned rule; it does NOT resolve
+  `/run/current-system/sw/bin/...` symlinks to the store path. nix-agent
+  pins this by resolving to store paths itself — but a hand-written rule
+  must pin the exact `${drv}/bin/…` form; a dir-path rule never matches.
+- **`sudo -n -l <cmd>` returning rc=0 only means SOME rule matched**
+  (`%wheel ALL=(ALL:ALL) SETENV: ALL` matches everything) — it does not
+  prove NOPASSWD applies.
 - **To read the LIVE rendered rules, use `/run/current-system/etc/sudoers`**
-  — `/etc/sudoers` is a plain 0440 root file (`readlink -f` returns
-  itself, not a symlink) unreadable from an agent session; the running
-  toplevel's copy is a world-readable store symlink:
+  — `/etc/sudoers` is a plain 0440 root file unreadable from an agent
+  session; the running toplevel's copy is a world-readable store symlink:
   `rg -v '^#|^$' /run/current-system/etc/sudoers` shows exactly what sudo
-  matches against. `wc -c /run/current-system/etc/sudoers /etc/sudoers`
-  (equal sizes) confirms the live copy is what's deployed.
-- **Pin the executable path, not the derivation dir.**
-  `writeShellScriptBin` interpolates to the drv *directory*; the sudoers
-  command must be `${drv}/bin/agent-rebuild-priv` — a dir-path rule never
-  matches and sudo falls back to password auth (hit Dec 2026:
-  `dry-activate` asked for a password while the rule looked live in
-  `sudo -l`).
+  matches against.
 - In a hardened context (`grep NoNewPrivs /proc/self/status` = 1) even
   authorized sudo cannot escalate.
 - **Root evaluates the flake as root** — system `git`
   (`/run/current-system/sw/bin/git`, declared in `agent_packages.nix`)
   must stay installed or sudo'd `nixos-rebuild` fails to read the repo.
 - Any other sudo or system-wide change: confirm with the user first.
-
-## The human entrypoint
-
-`./rebuild.sh <boot|switch|test>` (shed; runs as the user, sudo prompts):
-
-- `boot`/`switch`: on success `git add . && git commit` (message
-  prompted) + push; then `nvd diff` old generation → new. On failure:
-  restores `/etc/nixos` from a pre-rebuild backup.
-- `test`: **this host has no VM — `test` does a FULL SWITCH on the live
-  system but creates NO boot entry.** Deliberate user action only.
-- `--log-format bar-with-logs` streams build output live, so silent
-  buildPhases don't look like a hang.
-
-## Long runs → bg_run
-
-Builds and applies take minutes. Run them through `bg_run`
-(`agent-rebuild.sh test`) — the completion notification wakes the session;
-never block inline, never poll. Parse the terminal line: `AGENT-REBUILD:
-<sub> ok` / `AGENT-REBUILD: <sub> FAILED` / `another rebuild is already
-running`.
-
-## Gotchas
-
-- **`dry-activate` produces no diff** — it activates nothing. The
-  package-level diff comes from `build`; don't wait for nvd output after
-  `dry-activate`.
-- **Concurrent rebuilds** (human `./rebuild.sh` + agent, or two agents):
-  the lock covers agent-vs-agent; `./rebuild.sh` doesn't take this lock,
-  so a human rebuild racing an agent one is still possible — check
-  `pgrep -f nixos-rebuild` if something looks wedged.
 
 ## Pitfalls
 
@@ -172,6 +222,8 @@ running`.
   time, or bundle with `nix eval --json --impure --expr 'let f =
   builtins.getFlake "/home/zachary/nix-config"; in { a =
   f.nixosConfigurations.king.config.<attr>.<leaf1>; b = ...; }'`.
+  (Same one-attr discipline applies to nix-agent `eval_config` — see
+  quirks.)
 - **Never `nix build` a bare .drv file**: `nix build /nix/store/<name>.drv`
   fails "don't know how to build these paths … there is no substituter
   that can build it". Build through a flake reference instead; afterward

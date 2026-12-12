@@ -260,8 +260,9 @@ closure — eval smoke test after.
 
 ## Rebuilds
 
-- Agent verification (all rootless): eval smoke test + `nix build` +
-  `nvd diff` — inert, no activation. Human entrypoint stays `./rebuild.sh`.
+- Agent verify + apply via the nix-agent MCP server (skill `nix-rebuild`);
+  the eval smoke test remains the fast rootless gate.
+  Human entrypoint stays `./rebuild.sh`.
   - `plasma-update.sh` (shed; alias `upplasma`) regenerates
   `home-manager/king/plasma/plasma-manager.nix` by dumping live Plasma config
   via `rc2nix`. **King runs COSMIC** — `~/.config` has no Plasma files, so
