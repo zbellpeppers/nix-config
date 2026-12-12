@@ -1,6 +1,7 @@
 // Regression test for the churn filter fix (root-level .pi/ porcelain lines
 // used to dodge the (^|/) anchor because of the "XY " status prefix).
-// Run: node --test home-manager/king/pi/extensions/self-review/
+// Run: node --test home-manager/king/pi/extensions/self-review/churn.test.ts
+// (pass the test FILE — `node --test <dir>/` fails MODULE_NOT_FOUND on node 24)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHURN, pathOf } from "./index.ts";

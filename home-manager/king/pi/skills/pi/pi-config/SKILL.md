@@ -118,6 +118,15 @@ need `./rebuild.sh`).
 - **Completion/trigger lookback scans must be bounded by the last
   triggered action**: only count assistant messages newer than the last
   nudge/action, or the reply-to-that-action re-matches the trigger.
+- **Exclude a gate's own continuation region from every other gate**:
+  turns between a nudge's marker entry and the next user message are
+  that gate's output — another gate counting them (interval counts,
+  completion scans) lets a nudge's own reply advance or trigger it.
+  Bound the region by the marker's `customType` (verified in the
+  self-review/commit fold, 2026-12-12). And when two extensions must
+  interpret each other's branch markers, prefer folding them into one
+  extension: a shared internal constant beats a cross-file contract
+  that breaks silently on rename.
 - A turn often ends on a **tool-call-only assistant message** (no text) —
   completion phrasing sits in the message before it; skip empty-text
   messages when scanning.
