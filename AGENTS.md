@@ -8,7 +8,7 @@
 Personal flake monorepo: see `INDEX.md` for structure — one line per file.
 
 - **Load skill `nix-config` before editing the repo** (layout, conventions, secrets, rebuild entrypoints); skill `nix-agent` for verification + rebuild + sudo rules.
-- Shell: **unified under shed** (v0.49.3 flake input + overlay; HM config `home-manager/common/configs/shed/`; entrypoint scripts `rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Archived 2026-12-12: the xonsh stack under `archive/xonsh*`. Don't introduce fish.
+- Shell: **unified under shed** (v0.49.3 flake input + overlay; HM config `home-manager/common/configs/shed/`; entrypoint scripts `rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Login shells are bash; the xonsh stack (HM config, prewarmed wrappers, xontribs, scripting skill, `rebuild.xsh`/`plasma-update.xsh`) was revived 2026-12-12 as the interactive/terminal shell. Don't introduce fish.
 - Secrets via ragenix at `/run/agenix/`; never print secret contents into the transcript.
 - **INDEX.md is the map**: adding/moving/renaming/deleting ANY FILES within this config → update the one-line-per-file entries in the same change, before committing.
 

@@ -10,7 +10,9 @@ section notes.
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.sh` — human activation entrypoint (switch/test/boot + commit flow). Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
+- `rebuild.xsh` — xonsh rebuild wrapper (revived 2026-12-12): switch/test/boot with commit flow + nvd diff; coexists with `rebuild.sh`.
 - `plasma-update.sh` — plasma-manager input update helper.
+- `plasma-update.xsh` — plasma-manager input update helper (xonsh; revived 2026-12-12).
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
 - `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env). The openclaw gateway token file is retained for a possible revival though no longer declared.
 
@@ -33,7 +35,7 @@ section notes.
 - `nix/default.nix` — nix settings: flakes, gc, substituters, experimental features.
 - `packages/default.nix` — general system packages (incl. self-maintained helix-trainer).
 - `printer/default.nix` — CUPS + Canon laser driver, avahi browsing.
-- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, nix-index, ydotool, appimage.
+- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, shed, xonsh, nix-index, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
 - `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix`.
@@ -43,10 +45,11 @@ section notes.
 
 - `common/default.nix` — shared HM base: imports `configs/` + `services/`, common packages.
 - `common/configs/default.nix` — imports the per-tool config modules below.
-- `common/configs/foot/default.nix` — foot terminal (runs zellij, maximized).
+- `common/configs/foot/default.nix` — foot terminal (runs xonsh-prewarmed → zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
 - `common/configs/starship/default.nix` — starship prompt.
-- `common/configs/shed/` — shed shell config (renders `~/.config/shed/shedrc`: env, shopts, aliases, functions, starship prompt, zoxide autocmd); both users' login shells.
+- `common/configs/shed/` — shed shell config (renders `~/.config/shed/shedrc`: env, shopts, aliases, functions, starship prompt, zoxide autocmd).
+- `common/configs/xonsh/` — interactive xonsh config (`default.nix` deploys `rc.xsh` + `aliases.xsh` to `~/.config/xonsh/`; revived 2026-12-12). Login shells are bash; xonsh is the interactive/terminal shell via foot+zellij.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
@@ -78,6 +81,9 @@ section notes.
 - `helix-trainer/default.nix` — Helix keybinding TUI trainer (FSRS); not in nixpkgs.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
 - `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.22.2; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
+- `xonsh-prewarmed/default.nix` — anki-code xonsh-prewarmed wrappers (screen/tmux/zellij reserved-session launchers); pinned to the xontribs xonsh in `hosts/king/packages/default.nix`.
+- `xonsh-xontribs.nix` — single source of truth for xonsh Python env (vox/jedi/direnv + xontrib-engine-autosuggest); consumed by `programs.xonsh` in `hosts/king/programs/default.nix`.
+- `xontrib-engine-autosuggest/` — self-maintained xontrib: fish-style gray autosuggestions (history first, xonsh completion-engine fallback); loaded from `rc.xsh`, installed via `xonsh-xontribs.nix`.
 
 ## overlays
 
@@ -92,5 +98,5 @@ section notes.
 
 ## Dormant trees (never import, never index their contents)
 
-- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling], pi-coding-agent package module [2026-12-12: terminal CLI tracks nixpkgs 1.8.0; pi-web bundles its own 1.10.0], drm-colortemp [2026-12-12: COSMIC color-temp daemon, machine moved to Plasma], xonsh stack [2026-12-12: shell policy reverted to shed — HM config, prewarmed wrappers, xontribs, scripting skill]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
+- `archive/` — retired configs kept for revival-from-history (openclaw gateway stack [benched 2026-12-11: too many issues, chiefly no ai-memory support], pi coding-agent stack [revived 2026-12-09], old system modules, exiled-exchange, scalpel, dropshade [2026-12-09: module + cosmic config], pi-subagents [2026-12-11: self-review went inline], hermes-agent stack [2026-12-12: self-maintenance whittling], pi-coding-agent package module [2026-12-12: terminal CLI tracks nixpkgs 1.8.0; pi-web bundles its own 1.10.0], drm-colortemp [2026-12-12: COSMIC color-temp daemon, machine moved to Plasma]). Gitignored — see skill `nix-config` ("revive my deleted config" / "retire to archive").
 - `drafts/` — flake-framework experiments (flakelight, flake-parts, snowfall-lib host shapes). Not referenced by the flake.

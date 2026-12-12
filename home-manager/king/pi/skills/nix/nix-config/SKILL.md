@@ -46,7 +46,7 @@ Personal flake monorepo at `~/nix-config`.
   as function args fails with `callPackageWith: Function called without
   required argument "buildPythonPackage"`. Declare
   `{ lib, python3Packages }` and `inherit (python3Packages) buildPythonPackage
-  setuptools;` (archived example: `archive/xontrib-engine-autosuggest/default.nix`,
+  setuptools;` (example: `modules/xontrib-engine-autosuggest/default.nix`,
   modeled on nixpkgs `pkgs/by-name/xo/xonsh/xontribs/*`).
 - `nixpkgs.follows = "nixpkgs"` on an input is only valid if that input's own flake declares a `nixpkgs` input — verify against the upstream flake.nix before adding it. After adding/removing any `follows`, refresh the lock: `nix flake lock --update-input <name>` (one call per changed input), then re-eval. **Pin inputs to upstream release tags, not raw commits** (user preference, Dec 2026); check tags with `git ls-remote --tags <url>` — the list is lexicographic, so `tail` shows `v2026.9.5` *after* `v2026.12.3`: grep the exact tag or `sort -V` before concluding one doesn't exist. An
   **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
@@ -338,7 +338,7 @@ closure — eval smoke test after.
   restic runs as **root** by default — that's why it can read root-owned StateDirectories.
   `restic forget` supports hourly/daily/weekly/monthly/yearly only — **no half-yearly
   tier**.
-- Shell: **unified under shed** (v0.49.3 flake input + overlay + NixOS/HM modules; both users' login shells `pkgs.shed`; HM config `home-manager/common/configs/shed/`; entrypoints `rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Don't introduce fish. Archived 2026-12-12: the xonsh stack (HM config, prewarmed wrappers, xontribs, scripting skill) under `archive/xonsh*`.
+- Shell: **unified under shed** (v0.49.3 flake input + overlay + NixOS/HM modules; HM config `home-manager/common/configs/shed/`; entrypoints `rebuild.sh`/`plasma-update.sh`; scripting skill `shell-scripting`). Login shells are `pkgs.bash`; the xonsh stack (HM config, prewarmed wrappers, xontribs, scripting skill, `rebuild.xsh`/`plasma-update.xsh`) was revived 2026-12-12 as the interactive/terminal shell (foot → xonsh-prewarmed → zellij, `default_shell "xonsh"`). Don't introduce fish.
 - **Docs: describe, don't count.** Hardcoded counts in README/INDEX drift as
   soon as the tree changes (observed: a README module count was already wrong
   against its own registry). When a count is stale, delete the count rather
