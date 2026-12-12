@@ -367,6 +367,28 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   from `systemctl cat ai-memory`. The `aim_` token covers every MCP tool
   including `memory_delete_page`; all `/admin/*` HTTP endpoints stay
   root-only (403). `/reload` re-registers the bridge tools.
+- **`memory_patch_page` is section-level only** (ops: `append`,
+  `add_section`, `replace_section` + `section_sha256`) — there is no inline
+  text replacement. Surgical line edits ⇒ full-page `memory_write_page`
+  rewrite: `memory_read_page` returns the whole `frontmatter` (kind/tier/
+  tags) — pass those back plus `expected_page_id`, because write "clears
+  omitted metadata" (verified Dec 2026: an 8-page rewrite sweep preserved
+  tags/tier/kind this way).
+- **Handoff maintenance + token-bearing raw calls**: `memory_handoff_cancel`
+  / `memory_handoff_list` exist server-side but are NOT bridged into pi's
+  toolset, and the `ai-memory handoffs` / `call` CLIs 401 (their credential
+  path ≠ the aim_ token) — drive both via raw-MCP `tools/call` (verified Dec
+  2026). Inline `$(cat …/auth-token)` in a bash tool command can be mangled
+  by secret redaction (`$(cat` → `***`), yielding a shell syntax error — put
+  token-bearing curl in a small `/tmp/agents` script and invoke the script.
+- **Query-hit triage**: `<mark>` tags in a `memory_query` snippet mark real
+  FTS matches; unmarked low-rank hits are vector/graph fusion noise (a
+  two-term OR sweep returned ~50 unmarked non-matches alongside the real
+  ones). For reference scrubs trust only marked hits. The wiki tree itself
+  is not greppable from the user account (server data-dir `/var/lib/ai-memory`
+  is root-owned; the CLI's `~/.local/share/ai-memory` default is a different
+  tree) — verify page contents through `memory_read_page`/`memory_query`,
+  not on-disk rg.
 - **Bulk M3 stub sweep, classification**: stub snippets start with
   "N prompts…" or backticked tool counts (`` `non-file`: … ``);
   consolidated pages carry prose. Read keeper bodies in full before
