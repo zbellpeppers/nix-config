@@ -22,6 +22,11 @@
         truncate_to_repo = true;
         truncation_symbol = "repo: ";
       };
+      # atuin's nu pre-prompt hook spawns a background job (atuin history end)
+      # on every prompt; the jobs module races it and renders ✦ constantly.
+      jobs = {
+        disabled = true;
+      };
       git_status = {
         style = "white";
         ahead = "⇡\${count}";
