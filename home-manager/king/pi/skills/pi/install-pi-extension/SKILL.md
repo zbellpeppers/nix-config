@@ -102,8 +102,10 @@ output).
   warn that any UI edits to that file are lost on the next rebuild.
 - **Two compaction/rewrite extensions at once** (any rewrite extension
   plus an output compactor) both rewrite/replace bash results — expect
-  interference. king runs one (pi-rtk-optimizer, 2026-12) by deliberate
-  choice; tokenjuice and pi-rtk-rewrite were both removed. If stacking
+  interference. king runs one (vendored tokenjuice, 2026-12-12) by
+  deliberate choice; pi-rtk-rewrite and pi-rtk-optimizer were both removed
+  for command-rewriting risk (the optimizer also truncated head-only,
+  dropping tail errors). If stacking
   layers is ever intentional, keep one as the default and toggle the other.
 - **Extensions that replace a built-in** (pi-voluntary-compaction replaces
   the built-in auto-compact): disable the built-in in `pi/default.nix`

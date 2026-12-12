@@ -39,7 +39,6 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
-    rtk # nixpkgs tracks upstream; no self-maintained module needed
 
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports

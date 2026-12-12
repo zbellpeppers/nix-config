@@ -95,7 +95,6 @@
       packages = [
         "npm:@juicesharp/rpiv-ask-user-question"
         "npm:pi-background-tasks"
-        "npm:pi-rtk-optimizer"
         "npm:pi-attachments"
         "npm:pi-smart-compact"
       ];
@@ -105,7 +104,11 @@
         "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        "pi-rtk-optimizer"
+        # in-repo: vendored tokenjuice pi extension (v0.11.3 `tokenjuice
+        # install pi` output; result-replacement bash compaction only —
+        # never rewrites commands). Replaces pi-rtk-optimizer (removed
+        # 2026-12-12: live command rewriting + head-only truncation bricks).
+        "${./tokenjuice/tokenjuice.js}"
         "pi-attachments"
         "pi-smart-compact"
       ];
