@@ -1,6 +1,6 @@
 ---
 name: kitsune-browser
-description: Browse in the user's open Firefox-based browser (Firefox, Zen, LibreWolf) through the Kitsune MCP server (browser_run_python, browser_tabs, browser_recover). Use when a task reads or acts on web pages and the kitsune tools are available.
+description: Browse in the user's open Firefox-based browser (Firefox, Zen, LibreWolf) through the Kitsune MCP server (browser_run_python, browser_tabs, browser_recover). Use when a task reads or acts on web pages, or resolves the user's bookmarks/history ("open my X"), and the kitsune tools are available.
 ---
 
 # Kitsune browser
@@ -96,6 +96,26 @@ A result's `helpers` line names Python saved for that site: run `help(helpers.<n
 it and check what it returns. Save one (`~/.kitsune/helpers/<domain>.py`) only when the user asks;
 it loads only once they turned helpers on (`KITSUNE_HELPERS=1`, which `print(helpers)` reports).
 An action that started a download lists it in `downloads` (id, file name, state).
+
+## Beyond tabs: bookmarks, history, and more
+
+`browser_run_python` exposes more than the tab API: `dir(browser)` lists the
+full surface — `bookmarks`, `history`, `cookies`, `downloads`, `clipboard`,
+`sessions`, `tags`, `logs`, `policy`, `workflow` — and `help(obj)` prints any
+object's signatures.
+
+`browser.bookmarks.search(query, limit=20)` returns `{url, title, folder}`
+dicts: resolve "open <service>" from the user's bookmarks instead of guessing
+URLs, then `browser.new_tab(url)`.
+
+Bookmarks/history reads are permission-gated: until the user enables them the
+call fails with `permission_required`. Only the user can grant it — ask them
+to toggle **about:addons → Kitsune → Options → "Allow history and bookmarks"**
+and accept the browser's prompt. If the error persists after their toggle,
+`browser.reload_extension()` makes the extension re-read its settings (the
+bridge stays connected; the extension generation increments). Never work
+around the gate (e.g. reading the profile's `places.sqlite` directly) — the
+boundary is the user's to set.
 
 ## The user's tabs
 
