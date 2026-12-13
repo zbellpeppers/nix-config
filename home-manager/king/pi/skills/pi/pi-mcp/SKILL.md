@@ -165,6 +165,10 @@ HM overwrites it at the next rebuild — mirror the edit into
   `PATH` must be the full value (`/run/wrappers/bin:/run/current-system/sw/bin`
   for nix-agent; see the entry comment).
 - Never edit live `~/.pi/agent/mcp.json` except the hot-patch above.
+- Project-override keys must match the user-level server key EXACTLY
+  (hyphens included — `mcp-nixos`, not `mcp_nixos`; server keys are not
+  sanitized the way tool names are). A mismatch is silently ignored —
+  verify by jq-ing the rendered project `mcp.json`.
 - Server probes healthy but tools absent from the session → check wiring:
   `readlink ~/.pi/agent/extensions/*` — a directory target means pi's
   loader silently skipped the extension.
