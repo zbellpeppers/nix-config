@@ -56,7 +56,7 @@
       defaultProvider = "radiance";
       defaultModel = "qwen";
       modelThinkingLevels = {
-        "radiance/qwen" = "high";
+        "radiance/qwen" = "xhigh";
       };
 
       # Compaction is managed by pi-vcc (npm:@sting8k/pi-vcc): algorithmic
