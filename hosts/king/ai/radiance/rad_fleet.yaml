@@ -66,3 +66,14 @@ models:
     max-model-len: 8192 # model card: 8K context
     # 8192->2048: embed prompts log 22-259 tok; 8192 was 30x+ oversized arena.
     max-num-batched-tokens: 2048
+
+  # Self-converted 2026-12-13 from nvidia/Nemotron-3.5-Embed-1B-BF16 (bf16,
+  # rad-convert --max-ctx 32768 --max-spec 0; plugin hard-caps ctx at 32768).
+  nemotron-35-embed-1b:
+    model: /models/nemotron-35-embed-1b.rad
+    tp: 1
+    priority: 1
+    max-num-seqs: 6
+    max-model-len: 32768 # model card context = plugin cap
+    max-num-batched-tokens: 2048 # image prompts fit via chunked prefill; same arena as gemma2-embed
+    vision-tower-placement: ram # Pixtral tower off the card; desktop compositor keeps VRAM
