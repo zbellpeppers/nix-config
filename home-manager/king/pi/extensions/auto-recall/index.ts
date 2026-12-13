@@ -34,7 +34,7 @@ const TOKEN_FILE =
   join(homedir(), ".local/share/ai-memory/auth-token");
 const EMBED_URL =
   process.env.PI_AR_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
-const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "gemma2-embed";
+const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "nemotron-35-embed-1b";
 // radiance refuses embedding batches above its admission limit (observed 48:
 // HTTP 400 "batch of N exceeds this server's admission limit (at most 48);
 // split it"). Chunk client-side.

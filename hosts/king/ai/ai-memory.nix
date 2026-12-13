@@ -132,19 +132,20 @@
         base_url = "http://127.0.0.1:8000/v1";
       };
 
-      # Hybrid-retrieval embeddings via radiance's qwen3_embed entry
-      # (Qwen3-Embedding-4B, 2560-dim native — no MRL truncation). The
-      # bearer radiance's api-key-env wants arrives as LLM_API_KEY +
+      # Hybrid-retrieval embeddings via radiance's nemotron-35-embed-1b entry
+      # (Nemotron-3.5-Embed-1B, 2048-dim native, self-converted bf16 container).
+      # The bearer radiance's api-key-env wants arrives as LLM_API_KEY +
       # EMBEDDING_API_KEY in ai_memory_env (same value as the container's
       # RADIANCE_API_KEY); openai-compat reads both from the ambient env.
-      # Query prefix is the model card's instruction format (+1-5% on
-      # queries); documents embed raw, so no document prefix.
+      # Prefixes are the model card's retrieval markers; the radiance nemotron35
+      # adapter renders them in the same flat form ("query: …" / "passage: …")
+      # it builds from a system message, so raw prepending is equivalent.
       embedding_provider = "openai-compat";
-      embedding_model = "gemma2-embed";
+      embedding_model = "nemotron-35-embed-1b";
       embedding_base_url = "http://127.0.0.1:8000/v1";
-      embedding_dim = 768;
-      embedding_query_prefix = "task: search result | query: ";
-      embedding_document_prefix = "title: none | text: ";
+      embedding_dim = 2048;
+      embedding_query_prefix = "query: ";
+      embedding_document_prefix = "passage: ";
     };
   };
 }

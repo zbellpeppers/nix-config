@@ -43,9 +43,9 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 ## Embeddings & swapping the embedding model
 
 Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
-from `hosts/king/ai/ai-memory.nix`, Dec 2026: base_url `http://127.0.0.1:8000/v1`,
-model `gemma2-embed`, dim 768, gemma task prefixes — query
-`task: search result | query: `, document `title: none | text: `) — the llama.cpp
+from `hosts/king/ai/ai-memory.nix`; repointed 2026-12-13 from
+`gemma2-embed`/768/gemma prefixes to `nemotron-35-embed-1b`, dim 2048,
+prefixes `query: `/`passage: ` — pending rebuild) — the llama.cpp
 CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark any endpoint you actually serve from (prior CPU baselines: ai-memory page `notes/embedding-model-benchmarks.md`).
 
 - **Swapping the model is a first-class operation — no DB rebuild.** Every
@@ -98,7 +98,8 @@ CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark
   means every page carries the configured triple.
 - **pi consumers hardcode the embed model name** (tool-search
   `PI_TS_EMBED_MODEL ?? …`, auto-recall `PI_AR_EMBED_MODEL ?? …`; defaults
-  repointed to `gemma2-embed` in 0b7f637b; no env override set anywhere in
+  repointed to `gemma2-embed` in 0b7f637b, then `nemotron-35-embed-1b`
+  2026-12-13; no env override set anywhere in
   the repo): renaming the fleet
   entry auto-invalidates their disk caches (cache key = sha256(model + text));
   keeping the old name while swapping the model silently reuses stale-dim

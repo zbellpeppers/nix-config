@@ -37,7 +37,7 @@ import { dirname } from "node:path";
 
 const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
-const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "gemma2-embed";
+const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "nemotron-35-embed-1b";
 // Total matches shown across BOTH categories (activated + already-declared).
 // Relative: +1 per significant query word (stopwords filtered), clamped to
 // [1, TS_MAX]. So "web_search" -> 1 precise hit, a broad multi-word ask ->
