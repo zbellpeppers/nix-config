@@ -6,5 +6,6 @@
   arxiv-mcp-server = import ./arxiv-mcp-server;
   conf-to-nix = import ./conf-to-nix;
   helix-trainer = import ./helix-trainer;
+  kitsune-mcp = import ./kitsune-mcp;
   opnsense-mcp-server = import ./opnsense-mcp-server;
 }

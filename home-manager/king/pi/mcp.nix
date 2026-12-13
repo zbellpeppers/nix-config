@@ -130,6 +130,15 @@
           # episodic notes tool — auto-recall activates on relevance
           exposure = "deferred";
         };
+        "kitsune" = {
+          # self-maintained nix package (not in nixpkgs): modules/kitsune-mcp
+          # (kitsune-browser PyPI sdist + the kitsune-browser-mcp wrapper's
+          # entry points). Spawns its bridge via sys.executable — no PATH needs.
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp { });
+          description = "Kitsune browser automation: drive the user's open Firefox-based browser (FireDragon) via the Kitsune extension — agent works in background tabs, user tabs read-only, handoffs consent-gated";
+          # episodic browser tool — 0 tokens until activated
+          exposure = "deferred";
+        };
       };
     }
   );
