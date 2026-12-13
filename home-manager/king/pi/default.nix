@@ -11,6 +11,8 @@
 
   programs.pi-coding-agent = {
     enable = true;
+    # Global system prompt appended to auto-generated
+    appendSystem = ./SYSTEM.md;
 
     models = {
       providers = {
