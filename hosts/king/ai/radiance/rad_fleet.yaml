@@ -46,6 +46,11 @@ models:
     flex: true
     kv-cache-dtype: i8
     max-num-seqs: 2
+    # 2048->4096: cold-prefill is step-bound on this; doubling tokens/step
+    # should roughly halve the ~16-22s TTFT spikes after a prefix-cache break
+    # (tool activation). Arena 1.22->~2.4 GiB, affordable on the swift model's
+    # ~7 GiB free. Mitigation only - the break itself is template-driven.
+    max-num-batched-tokens: 4096
     max-model-len: 327680
     prefix-cache-mib: 8192
     prefix-resume: nearest
@@ -60,4 +65,5 @@ models:
     priority: 1
     max-num-seqs: 6
     max-model-len: 8192 # model card: 8K context
-    max-num-batched-tokens: 8192
+    # 8192->2048: embed prompts log 22-259 tok; 8192 was 30x+ oversized arena.
+    max-num-batched-tokens: 2048
