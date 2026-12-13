@@ -30,17 +30,10 @@
             # sw/bin has no setuid (broken on the immutable store).
             PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
           };
+          # Aggressive deferral (2026-12-13 experiment): the whole loop defers
+          # so TOOLS.md + auto-recall + tool_search carry discovery. Relax
+          # per-tool via toolExposure = "direct" if the round-trip bites.
           exposure = "deferred";
-          # Tiered like github's entry: the mandatory eval→diff→switch loop
-          # stays direct (no discovery/codemode friction on every change);
-          # the episodic tools (check ladder, standalone build, rollback,
-          # locate_option) stay deferred — auto-recall activates them on
-          # relevance.
-          toolExposure = {
-            eval_config = "direct";
-            diff = "direct";
-            switch = "direct";
-          };
         };
         "mcp-nixos" = {
           command = lib.getExe pkgs.mcp-nixos;
@@ -57,7 +50,9 @@
           env = {
             SEARXNG_URL = "https://searxng.bpf.onl";
           };
-          exposure = "direct";
+          # Aggressive deferral (2026-12-13): search/web_url_read defer; the
+          # three episodic tools stay codemode.
+          exposure = "deferred";
           toolExposure = {
             searxng_search_suggestions = "codemode";
             searxng_instance_info = "codemode";
@@ -84,19 +79,13 @@
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
-          # deferred; the search→read loop pinned direct to skip discovery
-          exposure = "deferred";
-          toolExposure = {
-            search_issues = "direct";
-            issue_read = "direct";
-            search_pull_requests = "deferred";
-            search_repositories = "deferred";
-            pull_request_read = "deferred";
-          };
+          # Aggressive deferral (2026-12-13): the search→read loop defers too;
+          # TOOLS.md + tool_search carry discovery. Relax per-tool as needed.
           env = {
             GITHUB_PERSONAL_ACCESS_TOKEN = "!cat /run/agenix/github_access_token";
           };
           description = "GitHub repository, issue, PR, and code operations";
+          exposure = "deferred";
         };
         "arxiv" = {
           # self-maintained nix package (not in nixpkgs): modules/arxiv-mcp-server

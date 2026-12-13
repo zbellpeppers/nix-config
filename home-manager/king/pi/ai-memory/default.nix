@@ -18,17 +18,12 @@
 {
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
     let
-      # Only these stay direct (declared every turn); the rest register as
-      # deferred and load on demand via tool_search (~20k first-turn tokens
-      # saved; upstream ai-memory#2428). memory_read_session_observations
-      # deferred 2026-12-12: the self-review nudge mandates it as the
-      # review's first call — a deterministic activation path.
-      directTools = [
-        "memory_query"
-        "memory_read_page"
-        "memory_recent"
-        "memory_write_page"
-      ];
+      # Aggressive deferral (2026-12-13 experiment): ALL memory_* register
+      # deferred (zero baseline tokens); TOOLS.md + tool_search carry
+      # discovery. auto-recall's briefing is unaffected — it queries the
+      # server over HTTP, not the pi tool. Relax per-tool by re-adding a name
+      # here if recall/capture friction bites.
+      directTools = [ ];
       ext =
         pkgs.runCommand "ai-memory-pi-extension"
           {

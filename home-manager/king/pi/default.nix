@@ -14,6 +14,11 @@
   # nixpkgs instead.
   programs.pi-coding-agent = {
     enable = true;
+    # TOOLS.md catalog appended to every session's system prompt (native
+    # option → ~/.pi/agent/APPEND_SYSTEM.md store symlink). Pairs with the
+    # aggressive MCP/memory deferral: the catalog is the discovery map,
+    # tool_search is the loader.
+    appendSystem = ./TOOLS.md;
 
     models = {
       providers = {
