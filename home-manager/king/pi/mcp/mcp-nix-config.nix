@@ -4,9 +4,11 @@
 # same-named user-level server.
 {
   # The rebuild loop tools stay direct: no tool_search round-trips mid-loop.
+  # check is ladder step 2 (eval_config → check → diff → switch).
   "nix-agent" = {
     toolExposure = {
       eval_config = "direct";
+      check = "direct";
       diff = "direct";
       switch = "direct";
     };

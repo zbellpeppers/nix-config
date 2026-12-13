@@ -100,6 +100,10 @@ in
           command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server { });
           description = "arXiv literature work: search, paper downloads, original-LaTeX section reads, BibTeX export, topic watches";
           exposure = "deferred";
+          # index rebuild is pure maintenance — script-only surface
+          toolExposure = {
+            reindex = "codemode";
+          };
         };
         "anki" = {
           # self-maintained nix package (not in nixpkgs): modules/anki-mcp-server
@@ -110,8 +114,34 @@ in
             ANKI_CONNECT_URL = "http://localhost:8765";
           };
           description = "Anki flashcards via AnkiConnect: due-card reviews, deck stats, note/card creation (53 tools; needs Anki running)";
-          # 53 tools — deferred is mandatory here, auto-recall activates on relevance
+          # 53 tools — deferred is mandatory here, auto-recall activates on relevance.
+          # GUI-driving (11) + note-model administration (11) are script-only
+          # surfaces: codemode keeps them out of context even after activation.
           exposure = "deferred";
+          toolExposure = {
+            guiBrowse = "codemode";
+            guiSelectCard = "codemode";
+            guiSelectedNotes = "codemode";
+            guiAddCards = "codemode";
+            guiEditNote = "codemode";
+            guiDeckOverview = "codemode";
+            guiDeckBrowser = "codemode";
+            guiCurrentCard = "codemode";
+            guiShowQuestion = "codemode";
+            guiShowAnswer = "codemode";
+            guiUndo = "codemode";
+            modelNames = "codemode";
+            modelFieldNames = "codemode";
+            modelStyling = "codemode";
+            createModel = "codemode";
+            updateModelStyling = "codemode";
+            modelTemplates = "codemode";
+            updateModelTemplates = "codemode";
+            addModelField = "codemode";
+            removeModelField = "codemode";
+            renameModelField = "codemode";
+            repositionModelField = "codemode";
+          };
         };
         "trilium" = {
           # triliumnotes.org built-in MCP server (v0.103+, Options → AI/LLM),
