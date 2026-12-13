@@ -1,17 +1,17 @@
 ---
 name: radiance-fleet
-description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass', 'embedder HTTP 400', 'batch exceeds admission limit', 'embeddings 429'."
+description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass', 'embedder HTTP 400', 'batch exceeds admission limit', 'embeddings 429', 'expert_tiered', 'expert-pin-top', 'startup failed with out of memory', 'radiance logs after restart'."
 ---
 
 # Radiance fleet config (king)
 
 ## When to Use
 
-- Editing the fleet YAML (models, defaults, scheduler, parking/eviction) for the local radiance fleet — `radiance.yaml` is the live config since 2026-12-07; `rad_fleet.yaml` is the legacy multi-model file, no longer mounted.
+- Editing the fleet YAML (models, defaults, scheduler, parking/eviction) for the local radiance fleet — `rad_fleet.yaml` is the mounted live config (multi-model); `radiance.yaml` exists in the repo but is unmounted.
 - Debugging a radiance config validation error from the running service.
 - Reasoning about container conversion (`rad-convert`, recipes, drafters, `--reuse`).
 
-The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (single-model since commit 9e0097f, 2026-12-07), bind-mounted read-only into the docker container `radiance` at `/etc/radiance/radiance.yaml` (see `hosts/king/ai/default.nix`). The old `rad_fleet.yaml` is no longer mounted — `--check` against it fails with `cannot read the configuration: No such file or directory`. When a documented container path 404s, verify the mounts first: `docker inspect radiance --format '{{json .Mounts}}' | jq -r '.[] | "\(.Source) -> \(.Destination)"'`. Edits to the repo file are visible to the running container immediately; the live service only picks them up on reload.
+The live fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bind-mounted into the docker container `radiance` at `/etc/radiance/rad_fleet.yaml` (as of 2026-12-13; `radiance.yaml` is NOT mounted — the live config has flip-flopped between the two files, so never trust the skill's file name: verify the mounts first: `docker inspect radiance --format '{{json .Mounts}}' | jq -r '.[] | "\(.Source) -> \(.Destination)"'`). Edits to the repo file are visible to the running container immediately; the live service only picks them up on reload.
 
 **Radiance is purely GPU-bound on the R9700** (user correction) — token generation never touches the CPU scheduler. Don't pitch CPU-side performance work (scx/sched-ext slices, cgroup CPU weights) as speeding up inference; its CPU footprint is tiny bursty glue, and the heavy phases (safetensors→VRAM, rad-convert) are memory/IO bound — `ionice`/`IOWeight` on the load path is the lever there, not core slicing.
 
@@ -23,7 +23,7 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/radiance.yaml` (sing
    ```
    docker exec radiance radiance --config /etc/radiance/radiance.yaml --check
    ```
-   `--check` is read-only: it parses, prints the resolved models, serves nothing. Never report a config change as done until `--check` exits 0.
+   (use the mounted config path from step 1's mount check). `--check` is read-only: it parses, prints the resolved models, serves nothing. Never report a config change as done until `--check` exits 0. **`--check` does NOT compute memory budgets** — budget/placement failures (`RAD_E_NOMEM`, "fits in no tier") only surface at engine bring-up (first load / warm-up), so `--check` passing does not prove the model will load.
 4. **Apply live only when asked.** Hot reload = `POST /admin/reload` on loopback (container runs `--network=host`, port 8000) or SIGHUP to the container. It drains in-flight requests of any evicted model — a live-service change, so do it only on direct instruction.
 
 ## Container conversion (rad-convert)
@@ -184,6 +184,21 @@ Source-verified against the radiance repo source.
   running on the model being reloaded, firing it can kill the agent's own turn
   mid-reply — never fire it mid-turn on that model; hand the command to the
   user instead.
+- **`placement: expert_tiered` requires a declared home for EVERY expert unit**
+  (source-verified Dec 2026, `core/place/planner.cpp`): VRAM → pinned host pool
+  (`host-pool-mib`, per-model; **unset = 0 room for experts** — the pool's only
+  bytes are the forced embedding/tower placements) → file tier (`weights-disk-tier`,
+  an engine flag; the fleet's `memory: disk-tier:` is for PARKED MODEL COPIES, a
+  different knob). Overflow with no home = `fits in no tier` → `RAD_E_NOMEM` →
+  `E model X: not loaded: startup failed with out of memory`. The same VRAM
+  shortfall under `all_vram` is only the startup warning "leaves the experts N,
+  short of the M the pinned host pool cannot hold" — advisory, not fatal.
+  Rule of thumb: `all_vram` when the expert plane fits beside KV; `expert_tiered`
+  + `host-pool-mib` when it doesn't and cold experts may stream over PCIe; `layer_offload` for dense.
+- **`expert-pin-top` is a no-op on an all-zero activation profile**: startup log
+  `--expert-pin-top 0.2 pins 0 of N routed experts resident (share above 0)`.
+  It needs a container profile with non-zero shares (or `--expert-profile`);
+  pinning only marks already-resident experts unmovable — it never creates VRAM.
 
 ## Tool & environment one-offs on king
 
@@ -206,6 +221,12 @@ Source-verified against the radiance repo source.
   contents, then pin with a `venv --system-site-packages` over nix torch +
   `pip install <pkg>==<pinned>`.
 - **The radiance container image is minimal** — no `rg` inside (`sh: rg: not found`); use `grep`/`strings` via `docker exec`, with absolute paths (`/opt/radiance/bin/radiance`). Some exec contexts lack even `ls` on PATH.
+- **Radiance log archaeology**: `docker logs` covers only the current container
+  lifetime — a container recreate (nixos rebuild / daemon restart) erases the
+  failed boots you most want. The container's stdout goes through the systemd
+  unit `docker-radiance-start`, so journalctl keeps every boot:
+  `journalctl -t docker-radiance-start --since "..."`, filter by PID for one
+  boot. Grep gotcha: `oom` matches `headroom` — use `NOMEM|out of memory|E\[`.
 
 ## Pitfalls
 
