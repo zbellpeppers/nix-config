@@ -401,7 +401,7 @@ export default function (pi: ExtensionAPI) {
         ),
         ...hint.map(
           (t) =>
-            `- ${t.name} (${t.score.toFixed(2)}) [call tool_search to activate]`,
+            `- ${t.name} (${t.score.toFixed(2)}) [not loaded, low relevance — call tool_search to activate]`,
         ),
       );
     }
