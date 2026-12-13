@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, models, soul.md, or debugging why a pi change didn't take effect. MCP server fleet work goes to skill pi-mcp. Trigger signals: 'add a pi extension', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, models, soul.md, or debugging why a pi change didn't take effect. MCP server fleet + tool-catalog work goes to skill pi-tools. Trigger signals: 'add a pi extension', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -61,7 +61,8 @@ need `./rebuild.nu`).
 1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
    One emergency exception — the `mcp.json` hot-patch — lives in skill
-   `pi-mcp` (edit live file, then mirror into `pi/mcp/default.nix`).
+   `pi-tools` (MCP fleet → Emergency hot-patch; edit live file, then mirror
+   into `pi/mcp/default.nix`).
 2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
@@ -73,7 +74,7 @@ need `./rebuild.nu`).
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
 4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: the extension file is copied into the store at build time (`settings.json` references the store derivation), so repo edits need `./rebuild.nu` before the next pi start picks them up.
-5. **MCP servers**: skill `pi-mcp` owns the fleet — declarations
+5. **MCP servers**: skill `pi-tools` owns the fleet — declarations
    (`pi/mcp/default.nix`), secrets, packaging self-maintained servers,
    per-project `.pi/mcp.json` overrides, hot-patch, probes.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
@@ -132,7 +133,7 @@ need `./rebuild.nu`).
    store bundle for `bindExtensions` / `mode:"` and comparing against
    the previous version's bundle, and grepping the extension source for
    `mode === "tui"` / `isTuiContext`.
-7. **MCP server verification**: skill `pi-mcp` (session-start attach, stdio
+7. **MCP server verification**: skill `pi-tools` (session-start attach, stdio
    + HTTP probes, registration timing).
 
 ## pi-background-tasks (durable bg jobs)
@@ -169,4 +170,4 @@ need `./rebuild.nu`).
 
 Tool-usage quirks and per-MCP-server quirks live in ai-memory gotcha pages
 (`gotchas/pi-harness-tool-quirks.md`, `gotchas/pi-mcp-server-quirks.md`);
-the MCP-side index is in skill `pi-mcp` (Pitfalls).
+the MCP-side index is in skill `pi-tools` (Pitfalls).
