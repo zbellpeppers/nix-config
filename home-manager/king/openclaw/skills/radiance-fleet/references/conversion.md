@@ -48,8 +48,10 @@ docker run --rm \
   is empty) → always bind-mount the repo recipe dir and pass absolute `/recipes/...`.
 - Device/group/memlock/seccomp flags mirror `hosts/king/ai/default.nix`'s serving
   container; HIP needs them or the card is invisible.
-- Omit `--gpus` → quantization stays on host, zero VRAM contention with the serving
-  container. Add `--gpus 0` only after stopping `docker-radiance.service`.
+- **Never `--gpus`** — it is the NVIDIA/CDI mechanism; on this AMD box it fails at
+  docker-start with `failed to discover GPU vendor from CDI: no known GPU vendor
+  found`. GPU access is the `--device /dev/kfd --device /dev/dri` passthrough in the
+  template above (AQL backend then sees gfx1201/gfx1036).
 - `--plan-only` is the smoke test *and* the disk check (it prints expected output GiB).
 
 ## 3. Memory / disk reality
@@ -105,3 +107,25 @@ When a step requires stopping the service that serves the agent's own model
 `RUNBOOK.md` next to the working dirs: one command per step, an explicit wait/time
 estimate per step, and a marker on the step that kills the session. Steps that
 don't touch serving (venv, corpus, `--plan-only`) can run while it stays up.
+
+## 7. Plugin declare gates (verified 2.9.0, 2026-12-13)
+
+The arch plugin's `declare()` early-returns are the authority on required flags — read
+the plugin's `RAD_ARCH_PLUGIN(...)` claims and the first ~100 lines of `declare()`
+before the first run; `--plan-only` surfaces a violation in seconds.
+
+- **qwen3_embed FFN IQ8R from a bf16 checkpoint**: `--set
+  quantization_config.quant_method=w8a8_ffn_fwht128` (the kernel's `kQuantIq8r`) is
+  required. Without it the descriptor is empty → the kernel declares bf16 FFN inputs →
+  the recipe's int8 weights fail: `'blk.0.gate_up.weight' is an int8 weight and its
+  input lacks the int8 code pair … (the model declared its input before learning the
+  trunk is int8)` → RAD_E_DTYPE. rad-convert re-derives the descriptor from `--set`
+  and bakes it into the container, so serve-time declare matches too. Measured:
+  Qwen3-Embedding-4B → 5.4 GB.
+- **nemotron35_embed** (Nemotron-3.5-Embed-1B/8B): no recipe — the plugin rejects a
+  non-empty quant descriptor. `--max-spec 0` is mandatory (rejects drafting: `serves
+  BF16 at TP1, without drafting`). `--max-ctx` must be ≤ 32768: the checkpoint
+  declares 262144 training context and rad-convert defaults to that, tripping the
+  plugin cap. Config gates: model_type mistral3 + text_config.model_type ministral3 +
+  is_causal false + silu + rope beta/original_max_position_embeddings present. 1B →
+  2.90 GiB bf16 (plan-only verified).
