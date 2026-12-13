@@ -328,6 +328,7 @@ Q1 — DURABLE LESSON? Any of these NOT already in a skill or memory page:
     • both → memory holds the fact, skill holds the procedure and
       points at it
     Route to EXACTLY ONE place. Never both.
+    Memory writes: always pass workspace "default" + project "zbellpeppers-nix-config" explicitly — cwd-derived scope misresolves from a scratch dir.
 
 Q2 — STRUCTURAL DRIFT? Files added/moved/renamed/deleted that INDEX.md
   doesn't reflect?
