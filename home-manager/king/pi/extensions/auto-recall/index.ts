@@ -33,7 +33,7 @@ const TOKEN_FILE =
   join(homedir(), ".local/share/ai-memory/auth-token");
 const EMBED_URL =
   process.env.PI_AR_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
-const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "qwen3-embed";
+const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "gemma2-embed";
 // radiance refuses embedding batches above its admission limit (observed 48:
 // HTTP 400 "batch of N exceeds this server's admission limit (at most 48);
 // split it"). Chunk client-side.
@@ -67,7 +67,11 @@ function readToken(): string | undefined {
   }
 }
 
-function withTimeout<T>(p: Promise<T>, label: string, ms = TIMEOUT_MS): Promise<T | null> {
+function withTimeout<T>(
+  p: Promise<T>,
+  label: string,
+  ms = TIMEOUT_MS,
+): Promise<T | null> {
   return Promise.race([
     p,
     new Promise<null>((r) => setTimeout(() => r(null), ms)),
@@ -156,7 +160,10 @@ const SUMMARY_SYSTEM_PROMPT = [
   "  INSUFFICIENT",
 ].join("\n");
 
-async function radianceChat(system: string, user: string): Promise<string | null> {
+async function radianceChat(
+  system: string,
+  user: string,
+): Promise<string | null> {
   const res = await fetch(CHAT_URL, {
     method: "POST",
     headers: radianceHeaders(),
@@ -181,7 +188,10 @@ async function radianceChat(system: string, user: string): Promise<string | null
 
 // Summarize-only: returns the briefing, or null when the model judges the
 // snippets irrelevant to the task (INSUFFICIENT). Transport errors throw.
-async function summarizeHits(prompt: string, hits: any[]): Promise<string | null> {
+async function summarizeHits(
+  prompt: string,
+  hits: any[],
+): Promise<string | null> {
   const evidence = hits
     .map((h, i) => `${i + 1}. ${hitLine(h, SUMMARY_SNIPPET_CHARS)}`)
     .join("\n");
@@ -214,7 +224,9 @@ async function memoryContext(prompt: string): Promise<string | null> {
   try {
     const summary = await summarizeHits(prompt, hits);
     if (summary === null) return null; // INSUFFICIENT — inject nothing.
-    const sources = hits.slice(0, TOP_K).map((h) => String(h.path ?? h.id ?? "?"));
+    const sources = hits
+      .slice(0, TOP_K)
+      .map((h) => String(h.path ?? h.id ?? "?"));
     return `${summary}\n(pages: ${sources.join(", ")})`;
   } catch {
     // Summary call failed — fall through to the degraded snippet list.
@@ -222,11 +234,15 @@ async function memoryContext(prompt: string): Promise<string | null> {
 
   // Fallback (summary unavailable): durable pages first; episodic session
   // transcripts only when nothing durable hit.
-  const durable = hits.filter((h) => !String(h.path ?? "").startsWith("sessions/"));
+  const durable = hits.filter(
+    (h) => !String(h.path ?? "").startsWith("sessions/"),
+  );
   const pool = durable.length > 0 ? durable : hits;
   const lines = pool.slice(0, TOP_K).map(renderHit);
   const text = lines.join("\n");
-  return text.length > MEMORY_MAX_CHARS ? `${text.slice(0, MEMORY_MAX_CHARS)}…` : text;
+  return text.length > MEMORY_MAX_CHARS
+    ? `${text.slice(0, MEMORY_MAX_CHARS)}…`
+    : text;
 }
 
 function radianceHeaders(): Record<string, string> {
@@ -380,8 +396,13 @@ export default function (pi: ExtensionAPI) {
       }
       lines.push(
         "relevant tools:",
-        ...activate.map((t) => `- ${t.name} (${t.score.toFixed(2)}) [activated]`),
-        ...hint.map((t) => `- ${t.name} (${t.score.toFixed(2)}) [call tool_search to activate]`),
+        ...activate.map(
+          (t) => `- ${t.name} (${t.score.toFixed(2)}) [activated]`,
+        ),
+        ...hint.map(
+          (t) =>
+            `- ${t.name} (${t.score.toFixed(2)}) [call tool_search to activate]`,
+        ),
       );
     }
     if (lines.length === 0) return;

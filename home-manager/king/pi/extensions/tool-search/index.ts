@@ -25,13 +25,19 @@
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { readFileSync, existsSync, mkdirSync, writeFileSync, renameSync } from "node:fs";
+import {
+  readFileSync,
+  existsSync,
+  mkdirSync,
+  writeFileSync,
+  renameSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 
 const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
-const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "qwen3-embed";
+const EMBED_MODEL = process.env.PI_TS_EMBED_MODEL ?? "gemma2-embed";
 // Total matches shown across BOTH categories (activated + already-declared).
 // Relative: +1 per significant query word (stopwords filtered), clamped to
 // [1, TS_MAX]. So "web_search" -> 1 precise hit, a broad multi-word ask ->
@@ -46,9 +52,36 @@ const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.8");
 // override_results floor: the absolute "never show" line.
 const OVERRIDE_MIN = Number(process.env.PI_TS_OVERRIDE_MIN ?? "0.7");
 const STOPWORDS = new Set([
-  "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on",
-  "at", "is", "are", "be", "my", "our", "it", "that", "this", "from",
-  "as", "by", "how", "do", "does", "can", "i", "you", "we",
+  "the",
+  "a",
+  "an",
+  "and",
+  "or",
+  "of",
+  "to",
+  "in",
+  "for",
+  "with",
+  "on",
+  "at",
+  "is",
+  "are",
+  "be",
+  "my",
+  "our",
+  "it",
+  "that",
+  "this",
+  "from",
+  "as",
+  "by",
+  "how",
+  "do",
+  "does",
+  "can",
+  "i",
+  "you",
+  "we",
 ]);
 // radiance refuses embedding batches above its admission limit (observed 48:
 // "batch of 158 exceeds this server's admission limit (at most 48); split it"
@@ -63,7 +96,9 @@ const CACHE_FILE =
 
 function apiKey(): string | undefined {
   try {
-    return existsSync(KEY_FILE) ? readFileSync(KEY_FILE, "utf8").trim() : undefined;
+    return existsSync(KEY_FILE)
+      ? readFileSync(KEY_FILE, "utf8").trim()
+      : undefined;
   } catch {
     return undefined;
   }
@@ -79,8 +114,17 @@ const MCP_WAIT_MS = 10_000;
 // Everything else (deferred MCP tools, the ai-memory bridge's deferred
 // tools, other extensions' tools, active or not) is rankable.
 const NEVER_RANK = new Set([
-  "read", "bash", "powershell", "edit", "write", "grep", "find", "ls",
-  "codemode", "tool_search", "semantic_tool_search",
+  "read",
+  "bash",
+  "powershell",
+  "edit",
+  "write",
+  "grep",
+  "find",
+  "ls",
+  "codemode",
+  "tool_search",
+  "semantic_tool_search",
 ]);
 // Activatable exposure: the built-in loader only searches these; hidden and
 // model-only tools must never be activated by a search.
@@ -188,7 +232,7 @@ export default function (pi: ExtensionAPI) {
     name: "tool_search",
     label: "tool_search",
     description:
-      "Search the tool catalog by meaning and load matches for the next model call. Covers tools not declared yet (deferred/codemode MCP tools, deferred bridge tools) AND tools already declared (direct MCP tools, built-ins): not-yet-declared matches are activated; already-declared matches come back tagged \"(already declared — call directly)\". If the response says weak results were found, retry with override_results=true to see them. For MCP tool discovery, use this. If a search seems to miss a tool you expected, check its \"already declared\" section — it is callable without any loading step.",
+      'Search the tool catalog by meaning and load matches for the next model call. Covers tools not declared yet (deferred/codemode MCP tools, deferred bridge tools) AND tools already declared (direct MCP tools, built-ins): not-yet-declared matches are activated; already-declared matches come back tagged "(already declared — call directly)". If the response says weak results were found, retry with override_results=true to see them. For MCP tool discovery, use this. If a search seems to miss a tool you expected, check its "already declared" section — it is callable without any loading step.',
     promptGuidelines: [
       "Use tool_search when looking for a tool by meaning; it activates not-yet-declared matches and reports already-declared ones so you never double-load or miss a direct tool.",
     ],
@@ -197,7 +241,12 @@ export default function (pi: ExtensionAPI) {
         description: "Plain-language description of the capability needed",
       }),
       limit: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 10, description: "Max total matches to show (activated + already-declared combined). Omit to auto-scale: one per significant query word, capped at 6" }),
+        Type.Integer({
+          minimum: 1,
+          maximum: 10,
+          description:
+            "Max total matches to show (activated + already-declared combined). Omit to auto-scale: one per significant query word, capped at 6",
+        }),
       ),
       override_results: Type.Optional(
         Type.Boolean({
@@ -238,9 +287,7 @@ export default function (pi: ExtensionAPI) {
       const mcpRegistered = pi.getAllTools().some(isMcp);
       for (
         let waited = 0;
-        !mcpRegistered &&
-          waited < MCP_WAIT_MS &&
-          !candidates.some(isMcp);
+        !mcpRegistered && waited < MCP_WAIT_MS && !candidates.some(isMcp);
         waited += 500
       ) {
         await sleep(500);
@@ -329,9 +376,13 @@ export default function (pi: ExtensionAPI) {
         }
 
         const toActivate = chosen.filter(
-          (s) => !activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure)),
+          (s) =>
+            !activeNow.has(s.name) && ACTIVATABLE.has(String(s.tool.exposure)),
         );
-        pi.setActiveTools([...pi.getActiveTools(), ...toActivate.map((s) => s.name)]);
+        pi.setActiveTools([
+          ...pi.getActiveTools(),
+          ...toActivate.map((s) => s.name),
+        ]);
         const activeAfter = new Set(pi.getActiveTools());
 
         const declared = chosen.filter((s) => activeNow.has(s.name));

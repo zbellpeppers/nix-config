@@ -31,9 +31,9 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
   `nix-agent`) and `cat` it. It is not an editable file under
   `/var/lib/ai-memory`.
 - Global LLM keys already point at radiance vLLM: `llm_provider =
-  "openai-compat"`, `llm_model = "qwen"`, `llm_base_url =
-  "http://127.0.0.1:8000/v1"`, `llm_api_key_file =
-  "/run/agenix/radiance_api_key"`, plus `llm_compat_disable_thinking = true`.
+"openai-compat"`, `llm_model = "qwen"`, `llm_base_url =
+"http://127.0.0.1:8000/v1"`, `llm_api_key_file =
+"/run/agenix/radiance_api_key"`, plus `llm_compat_disable_thinking = true`.
 - Per-task overrides live in `[llm.<task>]` tables (`provider`, `model`,
   `base_url`, `api_key_env`, extra headers). Valid task names are
   enumerated in upstream `LlmTask::from_config_key` (consolidation, rerank,
@@ -44,7 +44,7 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 
 Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
 from `hosts/king/ai/ai-memory.nix`, Dec 2026: base_url `http://127.0.0.1:8000/v1`,
-model `qwen3-embed`, dim 2560, Qwen3 instruction query prefix) — the llama.cpp
+model `gemma2-embed`, dim 2560, Qwen3 instruction query prefix) — the llama.cpp
 CPU sidecar (port 9931, GGUFs) that served them until then is gone; the
 throughput baselines below were measured on that sidecar, so re-benchmark any
 endpoint you actually serve from.
@@ -96,7 +96,7 @@ endpoint you actually serve from.
   POST it with the root bearer.
 - **pi consumers hardcode the embed model name** (tool-search
   `PI_TS_EMBED_MODEL ?? "qwen3-embed"`, auto-recall `PI_AR_EMBED_MODEL ??
-  "qwen3-embed"`; no env override set anywhere in the repo): renaming the fleet
+"qwen3-embed"`; no env override set anywhere in the repo): renaming the fleet
   entry auto-invalidates their disk caches (cache key = sha256(model + text));
   keeping the old name while swapping the model silently reuses stale-dim
   vectors. Repoint both defaults, rebuild, restart pi sessions.
@@ -108,7 +108,7 @@ endpoint you actually serve from.
   CPU-only, Dec 2026): 0.6B Q8_0 ~520 tok/s / 2560-dim 4B ~139 / 8B Q8_0
   ~85 tok/s.
 - **Readiness-wait pitfall**: llama-server answers `503
-  {"Loading model"}` while loading — and `curl` exits 0 on any HTTP
+{"Loading model"}` while loading — and `curl` exits 0 on any HTTP
   response, so a `curl … && ready` loop accepts the 503 and the next call
   fails. Gate on the status code: `curl -s -o /dev/null -w '%{http_code}'`
   must equal 200 before probing.
@@ -140,7 +140,7 @@ endpoint you actually serve from.
   restart `ai-memory`, wait one quiet window, then revert. There is no
   one-shot command.
 - **First tick fires ~`interval_secs` (default 1 h) after service start** —
-  the scheduler loop sleeps the interval *before* its first idle check, so a
+  the scheduler loop sleeps the interval _before_ its first idle check, so a
   10-minute post-rebuild check always shows nothing; that's normal, not a
   failure. Watch with
   `journalctl -u ai-memory -f -o cat | grep -i dream` and look for
@@ -193,7 +193,7 @@ downstream — it can't invent answers that were never captured).
 Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
 
 - **The module asserts** `isLoopback || secretsFile != null` — any non-loopback
-  `bind` *requires* `ageSecret`/`sopsSecret`/`environmentFile`; eval fails
+  `bind` _requires_ `ageSecret`/`sopsSecret`/`environmentFile`; eval fails
   without it. It also asserts no secret keys inside `settings.auth`.
 - **Two ragenix secrets carry one token value, different formats**: an
   env-format file `AI_MEMORY_AUTH_TOKEN=<token>` for the service's
@@ -205,7 +205,7 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `AI_MEMORY_AUTH_TOKEN` env → `<XDG_DATA_HOME|~/.local/share>/ai-memory/auth-token`.
   Hand it the token declaratively with a home-manager out-of-store symlink:
   `home.file.".local/share/ai-memory/auth-token".source =
-  config.lib.file.mkOutOfStoreSymlink "/run/agenix/<secret>";`. A plain
+config.lib.file.mkOutOfStoreSymlink "/run/agenix/<secret>";`. A plain
   `.source` on a runtime path tries to copy it into the nix store (secret
   leak + build failure since the target doesn't exist at build time);
   `mkOutOfStoreSymlink` lives under HM's lib (`config.lib`), not nixpkgs `lib`
@@ -217,7 +217,7 @@ Procedure proven for LAN exposure (wife's agent on the LAN, Dec 2026):
   `./rebuild.nu` activates system + HM together — no separate step).
 - **Firewall**: NixOS firewall drops inbound by default — `bind = "0.0.0.0"`
   alone exposes nothing. The module's `openFirewall` opens the port to
-  *everyone*; for subnet scoping add a
+  _everyone_; for subnet scoping add a
   `networking.firewall.extraInputRules` rule (one string, `\n`-separated
   rules, pattern proven in `hosts/king/network/default.nix`).
 - **Memory isolation for a second agent/human**: scope is workspace/project
@@ -247,7 +247,7 @@ creates a handoff** (that stays the hook path's decision). Mechanics:
   conditional write keyed on the version seen at selection; the end stamp
   re-verifies open-state + observation count in a CAS) — the tick never
   steals a session a live hook owns.
-- Distinct from the dream pass (compacts cold *pages*) and from the manual
+- Distinct from the dream pass (compacts cold _pages_) and from the manual
   CLI below. Source: `crates/ai-memory-hooks/src/idle_end.rs`,
   `crates/ai-memory-cli/src/commands/serve.rs`.
 
@@ -267,19 +267,19 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
 - **Owner filter**: by default only your own + unattributed sessions are
   visible (protects teammates'/other actors' live sessions). Pass
   `--all-owners` to include sessions captured under other actor identities —
-  but that closes *every* open session of that agent in the scope, including
+  but that closes _every_ open session of that agent in the scope, including
   genuinely-live ones; prefer `--session-id <uuid>` targeting when unsure.
 - **Root-token auth + owner filter don't mix**: authenticating with the root
   token makes the caller the root actor, so the default owner filter matches
   nobody — root token without `--all-owners` prints `No open pi sessions
-  matched` even with open sessions present (observed Dec 2026: same call,
+matched` even with open sessions present (observed Dec 2026: same call,
   same scope, flipped only by the flag). The safe admin-cleanup combo is
   root token + `--all-owners` + exact `--session-id` — the pin keeps the
   flag from widening the target set. There is no per-owner selector flag.
 - `--reopen --session-id <id>` re-finalizes an already-ended session (picks
   up late observations).
 - Inspect before closing via the HTTP API (port from `systemctl cat
-  ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
+ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
   pi extension's `aim_` user token gets 403 `admin operation is root-only`
   (no token at all → 401 `auth required`); use the root token from
   `/run/agenix/ai_memory_env` (`AI_MEMORY_AUTH_TOKEN=`, don't print it). Query params are all required:
@@ -328,12 +328,12 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
 
 - Flow: `nix flake lock --update-input ai-memory` → eval smoke → build the new
   package → verify our rendered config parses under the new binary (migrations
-  + scheduler init, no unknown-key errors) → dry-activate. Schema drift fails
-  loudly at startup (unknown keys refuse boot) — that's the guard, but land
-  bumps with a rebuild test, not just a lock update.
+  - scheduler init, no unknown-key errors) → dry-activate. Schema drift fails
+    loudly at startup (unknown keys refuse boot) — that's the guard, but land
+    bumps with a rebuild test, not just a lock update.
 - **Config-compat test pitfall**: `nix eval` prints the config TOML store path
   without realizing it — running the new binary against an unrealized path
-  silently exercises *defaults*, not our config. Realize it first
+  silently exercises _defaults_, not our config. Realize it first
   (`nix build --no-link --print-out-paths <config-drv>` or via the build) and
   point `--config` at the real file.
 - Before repointing across a big drift, schema-check our keys against the new
@@ -347,7 +347,7 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
 - **Pi-bridge drift diff** (verified on v3.7.5, bridge byte-identical):
   evaling the merged HM attr
   `home-manager.users.zachary.home.file.".pi/agent/extensions/ai-memory-pi.ts".source`
-  returns a *string with store-path context* — `.drvPath`/`.source`
+  returns a _string with store-path context_ — `.drvPath`/`.source`
   access throws "expected a set but found a string with context". Recover
   the drv via `builtins.getContext` (the error text also prints the
   planned output path), then realize and diff:
@@ -386,7 +386,7 @@ Key files: `crates/ai-memory-cli/src/config.rs` (schema),
   per-session weight, keep the page unpinned; make it discoverable by
   putting the literal error strings in the body instead.
 - **Bulk page deletion from codemode: probe the result shape first.**
-  `memory_recent` may return a JSON *string* rather than an array (Dec
+  `memory_recent` may return a JSON _string_ rather than an array (Dec
   2026: a delete loop read `h.path` off an unparsed string → `undefined`
   → every `memory_delete_page` call arrived as `{}` and failed
   `path: missing`). Normalize (`typeof r === "string" ? JSON.parse(r) : r`)

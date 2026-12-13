@@ -2,10 +2,10 @@ server:
   host: 0.0.0.0
   port: 8000
   api-key-env: RADIANCE_API_KEY
-  kernels: "libr4d_qwen4moe,libr4d,libavx,ktqi,spechub" # Only with ktq model
+  # kernels: "libr4d_qwen4moe,libr4d,libavx,ktqi,spechub" # Only with ktq model
 
 memory:
-  gpu-headroom-mib: 1024
+  gpu-headroom-mib: 768
   host-mib: 49152
   disk-tier: /var/lib/radiance/tier
   queue-reserve: 8
@@ -41,27 +41,52 @@ models:
   #   prefix-resume: nearest
   #   checkpoint-slots: 32
   #   vision-tower-placement: ram
+  # qwen:
+  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2.rad
+  #   override-chat-template: /chat-templates/qwen4_main.jinja
+  #   tp: 1
+  #   priority: 10
+  #   flex: true
+  #   ngram-placement: ram
+  #   kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
+  #   max-model-len: 327680
+  #   max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
+  #   max-num-batched-tokens: 2048 # Necessary for context size
+  #   num-speculative-tokens: 3
+  #   prefix-cache-mib: 8192
+  #   prefix-resume: nearest
+  #   checkpoint-slots: 32
+  #   vision-tower-placement: ram
   qwen:
-    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2.rad
+    model: /models/swift-qwen4-iq4r-v4-mtp.rad
     override-chat-template: /chat-templates/qwen4_main.jinja
     tp: 1
     priority: 10
     flex: true
-    ngram-placement: ram
-    kv-cache-dtype: i8 # halves KV; your current qwen entry already does this
-    max-model-len: 327680
-    max-num-seqs: 2 # 8 was sized for 2 cards; start low, current entry runs 2
-    max-num-batched-tokens: 2048 # Necessary for context size
-    num-speculative-tokens: 3
-    prefix-cache-mib: 8192
-    prefix-resume: nearest
-    checkpoint-slots: 32
+    max-num-seqs: 2
+    max-model-len: 262144
+    ngram-placement: disk
+    kv-cache-dtype: i8
+    prefix-cache-mib: 4096
+    max-num-batched-tokens: 2048
+    checkpoint-interval: 4096
+    draft-window: adaptive
+    num-speculative-tokens: 2 # native MTP; depth 2 measured fastest for this recipe
+    reasoning-effort: xhigh
     vision-tower-placement: ram
 
-  qwen3-embed:
-    model: /models/Qwen3-Embedding-4B
+  # qwen3-embed:
+  #   model: /models/Qwen3-Embedding-4B
+  #   tp: 1
+  #   priority: 1
+  #   max-num-seqs: 6
+  #   max-model-len: 8192
+  #   max-num-batched-tokens: 8192
+
+  gemma2-embed:
+    model: /models/embeddinggemma2-bf16.rad
     tp: 1
     priority: 1
     max-num-seqs: 6
-    max-model-len: 8192
+    max-model-len: 8192 # model card: 8K context
     max-num-batched-tokens: 8192
