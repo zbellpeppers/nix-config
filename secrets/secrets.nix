@@ -57,6 +57,12 @@ in
     zachary
     king
   ];
+  # openclaw: gateway auth token (the HM wrapper reads it as zachary at
+  # runtime; the gateway binds 0.0.0.0:18789 LAN-wide, token is the only gate).
+  "openclaw_gateway_token.age".publicKeys = [
+    zachary
+    king
+  ];
   # hermes: env-format file for the gateway's environmentFiles — carries
   # AI_MEMORY_TOKEN, the bearer for hermes' ai-memory MCP connection.
   # Reuses the same user-scoped aim_ key as pi's extension, by design.

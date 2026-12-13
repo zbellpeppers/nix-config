@@ -71,6 +71,12 @@
         owner = "zachary";
         mode = "0400";
       };
+      # openclaw gateway auth token; the openclaw wrapper reads it as zachary.
+      openclaw_gateway_token = {
+        file = ../../../secrets/openclaw_gateway_token.age;
+        owner = "zachary";
+        mode = "0400";
+      };
       # hermes gateway environmentFiles: AI_MEMORY_TOKEN bearer for the
       # ai-memory MCP connection (env format, read by the user service).
       # Hermes is archived (2026-12-12); declaration kept so a revival

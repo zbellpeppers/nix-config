@@ -80,6 +80,10 @@ let
       username = "zachary";
       desktop = "cosmic";
 
+      overlays = [
+        inputs.nix-openclaw.overlays.default # pkgs.openclaw (gateway)
+      ];
+
       extraModules = [
         # Strictly for the fire-dragon browser
         inputs.chaotic.nixosModules.default
