@@ -5,20 +5,12 @@
 {
   imports = [
     ./skills
-    ./mcp.nix
+    ./mcp/default.nix
     ./ai-memory
   ];
 
-  # nixpkgs package (mkPackageOption default); self-maintained module archived
-  # 2026-12-12 — pi-web bundles its own pi-coding-agent, terminal CLI tracks
-  # nixpkgs instead.
   programs.pi-coding-agent = {
     enable = true;
-    # TOOLS.md catalog appended to every session's system prompt (native
-    # option → ~/.pi/agent/APPEND_SYSTEM.md store symlink). Pairs with the
-    # aggressive MCP/memory deferral: the catalog is the discovery map,
-    # tool_search is the loader.
-    appendSystem = ./TOOLS.md;
 
     models = {
       providers = {

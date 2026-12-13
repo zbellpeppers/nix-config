@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, MCP servers, models, soul.md, or debugging why a pi change didn't take effect. Trigger signals: 'add a pi extension', 'pi mcp', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'deferred MCP tools', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, models, soul.md, or debugging why a pi change didn't take effect. MCP server fleet work goes to skill pi-mcp. Trigger signals: 'add a pi extension', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -15,8 +15,8 @@ Repo-side (the source of truth — `~/nix-config/home-manager/king/pi/`):
 
 | Repo path | What it owns |
 |---|---|
-| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`); imports `pi/mcp.nix` |
-| `pi/mcp.nix` | Hand-maintained pi MCP config: renders `~/.pi/agent/mcp.json` (`builtins.toJSON { mcpServers = ... }`) |
+| `pi/default.nix` | `programs.pi-coding-agent`: models/providers, `settings` (defaultTools, `packages`, `extensions`); imports `pi/mcp/default.nix` |
+| `pi/mcp/` | pi MCP fleet: `default.nix` renders `~/.pi/agent/mcp.json` (all servers + default exposures) and each project's `.pi/mcp.json` override; `nix-config.nix`/`college.nix` hold the per-project exposure maps |
 | `pi/ai-memory/` | ai-memory pi integration module (imported by `default.nix`): builds + patches the bridge extension at build time; declares the auth-token out-of-store symlink `~/.local/share/ai-memory/auth-token` |
 | `pi/skills/` | Pi skills, two levels: `skills/<category>/<name>/SKILL.md` (categories `nix/`, `code/`, `pi/`, `home-devices/`) plus a few flat `skills/<name>/`; the `skills/` module auto-discovers every SKILL.md recursively — **no Nix edit needed to add a skill** |
 | `pi/extensions/` | All nix-wired extensions live here; `pi/extensions/default.nix` returns the path list (`settings.extensions` imports it). Includes the soul extension — `pi/extensions/soul/index.ts` injects `soul.md` (beside it in the store copy) verbatim into the system prompt — replaces npm:pi-soul, no preamble. The soul is the user's **official position** on agent behavior; when it conflicts with AGENTS.md/skills, surface the conflict for the user to adjudicate, don't pick a side |
@@ -60,13 +60,8 @@ need `./rebuild.nu`).
 
 1. **Never edit a live file under `~/.pi/agent/`** —
    store symlinks get clobbered on the next rebuild and the edit is lost.
-   **One emergency exception — `mcp.json` hot-patch**: when an MCP URL/env
-   fix must take effect before the human runs `./rebuild.nu`, edit
-   `~/.pi/agent/mcp.json` in place (`jq '…' … > /tmp/x && mv /tmp/x …` —
-   the mv replaces the store symlink with a real file). The next pi start /
-   pi-web restart picks it up. Home-manager overwrites the live file from
-   source at the next rebuild, so the nix source stays authoritative —
-   always make the identical edit in `pi/mcp.nix` too.
+   One emergency exception — the `mcp.json` hot-patch — lives in skill
+   `pi-mcp` (edit live file, then mirror into `pi/mcp/default.nix`).
 2. **New skill**: create `home-manager/king/pi/skills/<category>/<name>/SKILL.md`
    (frontmatter: `name` + `description` with trigger signals). Discovered
    automatically. Then `git add -N`.
@@ -78,23 +73,9 @@ need `./rebuild.nu`).
    verify the exact key name against the pi docs / mcp-nixos before writing
    it.
 4. **In-repo extension**: lives in `pi/extensions/<name>/`; add its file path to that dir's `default.nix` list, e.g. `"${./self-review}/index.ts"`. Live path: the extension file is copied into the store at build time (`settings.json` references the store derivation), so repo edits need `./rebuild.nu` before the next pi start picks them up.
-5. **MCP server**: edit the `builtins.toJSON { mcpServers = ... }` block in
-   `pi/mcp.nix`. Use `lib.getExe` for commands; `!cat /run/agenix/<name>`
-   for secrets (pi resolves `!...` apiKey-style values via shell).
-   Tool not in nixpkgs (e.g. PyPI): `uv tool install <pkg>`, then point
-   `command` at the **absolute** path (`/home/zachary/.local/bin/<exe>`) —
-   pi's spawn PATH does not include `~/.local/bin`. Such binaries are
-   **not nix-managed and can vanish** (`~/.local/bin` may be wiped or never
-   created); when an MCP server is "broken", `ls` its absolute `command`
-   path first — a missing binary fails every spawn silently. Confirm with
-   `uv tool list`: an empty/missing entry means a `~/.local` cleanup wiped
-   the tool (nothing in the nix config to fix). Fix: re-run
-   `uv tool install <pkg>` (restores the symlink; nothing to rebuild —
-   mcp.json is unchanged). If it recurs, package it via nix for durability. Deterministic house style (since 2026-12-13): a self-maintained `modules/<name>/` `buildPythonPackage` called via `pkgs.python3Packages.callPackage modules.<name> { }` (precedents: `modules/arxiv-mcp-server`, `modules/kitsune-mcp`) — the `~/.local` uv-tool copy is the stopgap, not the target. Packaging gotcha: nix python wrappers inject deps **in-process** (the `site.addsitedir` list in the generated `.-wrapped` script); if the server spawns its own children via `sys.executable -m <pkg>` (kitsune spawns bridge + script_worker), children inherit only `os.environ` → `ModuleNotFoundError: No module named '<pkg>'`. Fix: a `postFixup` that greps the site-packages closure out of the generated wrapper and exports it as `PYTHONPATH` from the entrypoint wrappers (worked example: `modules/kitsune-mcp/default.nix` postFixup).
-   Multi-value secret: one ragenix secret file containing both values
-   (sourceable `export VAR=...` lines), not one secret per value.
-   `!grep VAR /run/agenix/<secret> | cut -d= -f2` is format-agnostic — it
-   works with plain `VAR=value` files too; don't force a shape on the user.
+5. **MCP servers**: skill `pi-mcp` owns the fleet — declarations
+   (`pi/mcp/default.nix`), secrets, packaging self-maintained servers,
+   per-project `.pi/mcp.json` overrides, hot-patch, probes.
 6. **Models/providers**: `models.providers` in `pi/default.nix`
    (radiance = local vLLM at 127.0.0.1:8000). Keep the radiance entry's
    `contextWindow`/`maxTokens` in sync with `radiance.yaml`'s `max-model-len`
@@ -151,35 +132,8 @@ need `./rebuild.nu`).
    store bundle for `bindExtensions` / `mode:"` and comparing against
    the previous version's bundle, and grepping the extension source for
    `mode === "tui"` / `isTuiContext`.
-7. **MCP servers attach at session start** — a running session never sees a
-   newly configured server; only a fresh session (after pi-web restart) does.
-   To verify the whole chain (mcp.json → secret → binary → remote API) from
-   inside a running session, spawn the server yourself and speak stdio
-   JSON-RPC: newline-delimited `initialize` (id 1) →
-   `notifications/initialized` → `tools/list` (id 2). A banner-on-stderr +
-   immediate exit means a startup crash (missing env vars); read the full
-   stderr, not the banner. If the server probes healthy but its tools are
-   absent from the session, suspect the wiring: `readlink`
-   `~/.pi/agent/extensions/*` — a directory target means pi's loader
-   silently skipped the extension.
-   For HTTP (streamable) servers — pi mcp.json `url` entries, e.g.
-   Trilium's built-in MCP — curl POST the same `initialize` JSON-RPC to
-   the endpoint with `Content-Type: application/json` and
-   `Accept: application/json, text/event-stream` (streamable HTTP wants
-   both). Verify in two stages: unauthenticated → expect 401 (endpoint
-   up and gated); authenticated → 200. For the authed probe, inline the
-   secret via command substitution directly in the curl header — a
-   variable assignment holding it is what the harness redactor hits
-   (see tool quirks); print only the status code. Verified 2026-12-13
-   against trilium-desktop.
-8. **MCP tool-registration timing for probes**: `session_start` fires before
-   the first prompt, and direct-tool servers are only waited for/declared at
-   the first prompt (docs/mcp.md) — a `getAllTools()` dump hooked at
-   session_start shows zero MCP tools even in a healthy config (observed
-   2026-12-12). Hook `before_agent_start` instead, with a ≤10 s retry loop
-   for async server registration; the healthy baseline is: built-in
-   `tool_search` active, direct-pinned tools active, deferred tools visible
-   but inactive.
+7. **MCP server verification**: skill `pi-mcp` (session-start attach, stdio
+   + HTTP probes, registration timing).
 
 ## pi-background-tasks (durable bg jobs)
 
@@ -213,8 +167,6 @@ need `./rebuild.nu`).
 
 ## Related: harness & MCP quirks
 
-Tool-usage quirks (rg `-r`, jq hyphen keys, `edit`/`read`/`write` gotchas,
-secret redaction, session forensics) and per-MCP-server quirks (github,
-searxng, `web_url_read`) live in ai-memory gotcha pages
-`gotchas/pi-harness-tool-quirks.md` and `gotchas/pi-mcp-server-quirks.md` —
-search them by the literal error string when a tool misbehaves.
+Tool-usage quirks and per-MCP-server quirks live in ai-memory gotcha pages
+(`gotchas/pi-harness-tool-quirks.md`, `gotchas/pi-mcp-server-quirks.md`);
+the MCP-side index is in skill `pi-mcp` (Pitfalls).

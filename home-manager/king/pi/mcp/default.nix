@@ -1,5 +1,8 @@
-# pi MCP config: hand-maintained ~/.pi/agent/mcp.json; lib.getExe keeps
-# paths fresh. Imported by pi/default.nix.
+# pi MCP fleet: renders the user-level ~/.pi/agent/mcp.json (every server +
+# its default exposure) and each project's .pi/mcp.json exposure override
+# (mcp/<project>.nix). Project entries override enabled/exposure/toolExposure
+# only — command/env/etc. are inherited from the same-named user-level server.
+# Imported by pi/default.nix.
 {
   lib,
   pkgs,
@@ -7,6 +10,13 @@
   inputs,
   ...
 }:
+let
+  projectOverride =
+    name:
+    pkgs.writeText "pi-mcp-${name}.json" (builtins.toJSON {
+      mcpServers = import (./. + "/${name}.nix");
+    });
+in
 {
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
     builtins.toJSON {
@@ -30,9 +40,8 @@
             # sw/bin has no setuid (broken on the immutable store).
             PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
           };
-          # Aggressive deferral (2026-12-13 experiment): the whole loop defers
-          # so TOOLS.md + auto-recall + tool_search carry discovery. Relax
-          # per-tool via toolExposure = "direct" if the round-trip bites.
+          # Default: everything deferred. Projects pin their loop tools
+          # direct via their override file (mcp/<project>.nix).
           exposure = "deferred";
         };
         "mcp-nixos" = {
@@ -50,8 +59,7 @@
           env = {
             SEARXNG_URL = "https://searxng.bpf.onl";
           };
-          # Aggressive deferral (2026-12-13): search/web_url_read defer; the
-          # three episodic tools stay codemode.
+          # search/web_url_read defer; the three episodic tools stay codemode.
           exposure = "deferred";
           toolExposure = {
             searxng_search_suggestions = "codemode";
@@ -79,8 +87,6 @@
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
           args = [ "stdio" ];
-          # Aggressive deferral (2026-12-13): the search→read loop defers too;
-          # TOOLS.md + tool_search carry discovery. Relax per-tool as needed.
           env = {
             GITHUB_PERSONAL_ACCESS_TOKEN = "!cat /run/agenix/github_access_token";
           };
@@ -91,7 +97,6 @@
           # self-maintained nix package (not in nixpkgs): modules/arxiv-mcp-server
           command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server { });
           description = "arXiv literature work: search, paper downloads, original-LaTeX section reads, BibTeX export, topic watches";
-          # episodic study tool — 0 tokens until activated
           exposure = "deferred";
         };
         "anki" = {
@@ -116,7 +121,6 @@
             Authorization = "!echo Bearer $(cat /run/agenix/trilium_api_key)";
           };
           description = "Trilium notes via the built-in MCP server: search/read/create notes (needs Trilium running)";
-          # episodic notes tool — auto-recall activates on relevance
           exposure = "deferred";
         };
         "kitsune" = {
@@ -125,10 +129,15 @@
           # entry points). Spawns its bridge via sys.executable — no PATH needs.
           command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp { });
           description = "Kitsune browser automation: drive the user's open Firefox-based browser (FireDragon) via the Kitsune extension — agent works in background tabs, user tabs read-only, handoffs consent-gated";
-          # episodic browser tool — 0 tokens until activated
           exposure = "deferred";
         };
       };
     }
   );
+
+  # Per-project exposure overrides (.pi/ is gitignored in nix-config and
+  # College is not a git repo — HM renders both as store symlinks). Pi reads
+  # a project's .pi/mcp.json only after project trust is granted.
+  home.file."nix-config/.pi/mcp.json".source = projectOverride "nix-config";
+  home.file."College/.pi/mcp.json".source = projectOverride "college";
 }

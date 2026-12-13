@@ -49,7 +49,7 @@ them through one object at a time.
   tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
   `modules.opnsense-mcp-server`; `OPNSENSE_URL=https://192.168.5.1:8443/api`,
   `OPNSENSE_VERIFY_SSL=false` for the self-signed cert): read-only
-  (`OPNSENSE_ALLOW_WRITES=false` in `pi/mcp.nix` — it was flipped to
+  (`OPNSENSE_ALLOW_WRITES=false` in `pi/mcp/default.nix` — it was flipped to
   `true` for the nginx vhost migration, reverted 2026-12-07). It covers
   firewall, DNS, DHCP, ACME, HAProxy, … but has **no nginx app tools** —
   the nginx app must be driven via the MVC REST API directly.
@@ -230,7 +230,7 @@ Known state (egress path, Squid, ZeroOmega, firewall rule UUIDs, config-backup p
   install did (a `~/.local` cleanup emptied `uv tool list` and took the binary
   with it in Dec 2026, which reads exactly like "MCP server down"). If the
   opnsense MCP tools disappear, check the entry in
-  `home-manager/king/pi/mcp.nix` and whether `./rebuild.nu` has run since —
+  `home-manager/king/pi/mcp/default.nix` and whether `./rebuild.nu` has run since —
   not `uv tool list`.
 - **The REST API masks missing auth as 404.** Without valid API key+sig
   headers, *every* route (even `/api/diagnostic/version`) answers

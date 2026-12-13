@@ -15,7 +15,7 @@ definitions.
 | Family | Source of truth | Live path / mechanism |
 |---|---|---|
 | Built-in core (read/bash/edit/write/bg_*/tool_search/codemode…) | pi-coding-agent bundle (store) | declared by pi; remove via `-builtin:<name>` in `settings.extensions` |
-| MCP servers (nix-agent, mcp-nixos, context7, searxng, opnsense, github) | `home-manager/king/pi/mcp.nix` | renders `~/.pi/agent/mcp.json` (store symlink) |
+| MCP servers (nix-agent, mcp-nixos, context7, searxng, opnsense, github) | `home-manager/king/pi/mcp/default.nix` | renders `~/.pi/agent/mcp.json` (store symlink) + per-project `.pi/mcp.json` overrides (`mcp/nix-config.nix`, `mcp/college.nix`) |
 | Extension tools (bg_*, fusion_*, pi-vcc, tokenjuice…) | npm pkgs under `~/.pi/agent/npm/node_modules/` + in-repo `pi/extensions/`; enabled in `settings.extensions` (`pi/default.nix`) | loaded by pi at startup |
 | ai-memory `memory_*` (~29 tools) | generated bridge: `pi/ai-memory/default.nix` runCommand (`install-hooks`) → `~/.pi/agent/extensions/ai-memory-pi.ts` | store symlink; regenerated on every ai-memory bump |
 
@@ -42,7 +42,10 @@ mcp-nixos, context7, opnsense fully deferred.
 ## Adding / removing tools from context
 
 1. **MCP server or single tool**: edit `exposure` / `toolExposure` in
-   `pi/mcp.nix`, rebuild. `/mcp` in a session changes exposure for that
+   `pi/mcp/default.nix`, rebuild. Per-project exposure lives in
+   `pi/mcp/<project>.nix` (rendered to that project's `.pi/mcp.json`;
+   entries override enabled/exposure/toolExposure only — pi reads them
+   after project trust). `/mcp` in a session changes exposure for that
    session only — never persists there.
 2. **ai-memory tools**: the `directTools` list in `pi/ai-memory/default.nix`
    (build-time `AI_MEMORY_PI_DIRECT_TOOLS`). Names removed from the list
@@ -95,17 +98,8 @@ time and asserts two anchor lines in the generated bridge
 ai-memory bump that moves an anchor fails the build loudly. Rewrite the
 JSON to re-condense; rebuild to apply.
 
-**MCP tools — the bridge trick does not port.** MCP descriptions arrive at
-runtime from each server's `tools/list`: no generated artifact to patch, no
-per-tool description knob (`mcp.json` carries a server-level `description`
-only; the extension same-name-override path covers the 8 built-ins only;
-`tool_call` mutates call inputs, not definitions). The working path is to
-patch the server's source package in nix — `postPatch`/overlay for nixpkgs
-pkgs, flake `patches` for inputs — replicating the anchor-assert pattern so
-a bump fails the build instead of silently reverting. Reserve it for tools
-kept `direct`; deferred ones already cost zero until loaded, and prompt
-caching concentrates the definition cost on cache-miss turns. (pi 1.8.0
-docs + dist, verified 2026-12-12.)
+**MCP tools — the bridge trick does not port**; the working path (patch the
+server's source package in nix) is documented in skill `pi-mcp`.
 
 ## Verification
 
@@ -116,12 +110,9 @@ docs + dist, verified 2026-12-12.)
 - Real token cost: session JSONL `usage` blocks
   (`grep -o '"usage":{[^}]*' <session>.jsonl`; sum input+cacheRead) —
   measure before/after tiering, never estimate. To size a server's direct
-  cost before tiering, probe its own `tools/list` over stdio (newline-delimited
-  `initialize` → `notifications/initialized` → `tools/list`, protocolVersion
-  "2025-03-26"; a 2024-11-05 handshake produced no response) and sum
-  description lengths (≈ total bytes / 4 tokens). FastMCP-based servers (nix-agent
-  runs FastMCP 3.x) pollute **stdout** with a banner + INFO lines — filter with
-  `rg '^\{'` before JSON-parsing the stream.
+  cost before tiering, probe its own `tools/list` over stdio (protocol +
+  FastMCP-stdout filter details: skill `pi-mcp`) and sum description
+  lengths (≈ total bytes / 4 tokens).
 - `pi.getAllTools()` quirks: names are sanitized (hyphens → underscores),
   MCP servers register asynchronously (≤10 s retry), deliberately-disabled
   built-ins still appear.
@@ -134,9 +125,9 @@ docs + dist, verified 2026-12-12.)
   deferred — it forces tool_search friction on every use (user correction,
   2026-12-12). Pin the loop's tools `direct`; demote only genuinely
   marginal tools.
-- `mcp.nix` entry `env` REPLACES the inherited env per key — PATH must be
+- `mcp/default.nix` entry `env` REPLACES the inherited env per key — PATH must be
   the full value (see the nix-agent entry comment).
 - Never edit live `~/.pi/agent/mcp.json` except the emergency hot-patch
-  (skill `pi-config` rule 1) and mirror the edit into `pi/mcp.nix`.
+  (skill `pi-mcp`) and mirror the edit into `pi/mcp/default.nix`.
 - `AI_MEMORY_PI_DIRECT_TOOLS` is build-time: editing it without a rebuild
   changes nothing live.
