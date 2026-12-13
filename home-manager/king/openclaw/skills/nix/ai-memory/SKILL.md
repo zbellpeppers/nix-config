@@ -45,7 +45,8 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
 from `hosts/king/ai/ai-memory.nix`; repointed 2026-12-13 from
 `gemma2-embed`/768/gemma prefixes to `nemotron-35-embed-1b`, dim 2048,
-prefixes `query: `/`passage: ` — pending rebuild) — the llama.cpp
+prefixes `query: `/`passage: ` — activated 2026-12-13, 142/142 pages
+re-embedded, gemma2-embed fleet entry removed) — the llama.cpp
 CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark any endpoint you actually serve from (prior CPU baselines: ai-memory page `notes/embedding-model-benchmarks.md`).
 
 - **Swapping the model is a first-class operation — no DB rebuild.** Every
