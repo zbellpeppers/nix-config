@@ -26,7 +26,7 @@ changeable — read the live files (jq `~/.pi/agent/mcp.json` + project
 
 - `pi/mcp/default.nix` renders `~/.pi/agent/mcp.json` (every server +
   default exposure) and the per-project overrides.
-- Per-project: `mcp/nix-config.nix`, `mcp/college.nix` → `~/nix-config/.pi/mcp.json`,
+- Per-project: `mcp/mcp-nix-config.nix`, `mcp/mcp-college.nix` → `~/nix-config/.pi/mcp.json`,
   `~/College/.pi/mcp.json` (HM store symlinks; `.pi/` is gitignored in
   nix-config, College is not a repo). Project entries override
   `enabled`/`exposure`/`toolExposure` ONLY — command/env inherit from the

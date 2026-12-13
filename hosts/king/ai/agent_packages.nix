@@ -1,9 +1,7 @@
 # Agent-requested packages; add after confirming availability via mcp-nixos.
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
-    git # also in ~/.profile via home-manager programs.git; system copy gives
-        # /run/current-system/sw/bin/git for root-context tools (sudo'd
-        # nixos-rebuild evaluates the flake as root and needs git)
+    git # Needed in system packages
     yq # YAML/XML/TOML processing (jq-style)
     ripgrep
     zip

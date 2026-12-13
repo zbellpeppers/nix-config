@@ -3,15 +3,19 @@
 # enabled/exposure/toolExposure only; command/env are inherited from the
 # same-named user-level server.
 {
-  # The NixOS rebuild loop is this project's mandatory workflow — pin its
-  # tools direct so they never pay tool_search round-trips (pi-mcp rule:
-  # the loop must not sit fully deferred). Rest of nix-agent + all other
-  # servers keep their user-level deferred defaults.
+  # The rebuild loop tools stay direct: no tool_search round-trips mid-loop.
   "nix-agent" = {
     toolExposure = {
       eval_config = "direct";
       diff = "direct";
       switch = "direct";
+    };
+  };
+  # `nix` (packages/options/flakes/cache/store queries) direct — it's the
+  # daily data tool here; `nix_versions` (NixHub history) stays deferred.
+  "mcp-nixos" = {
+    toolExposure = {
+      nix = "direct";
     };
   };
 }

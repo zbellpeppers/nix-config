@@ -13,9 +13,11 @@
 let
   projectOverride =
     name:
-    pkgs.writeText "pi-mcp-${name}.json" (builtins.toJSON {
-      mcpServers = import (./. + "/${name}.nix");
-    });
+    pkgs.writeText "pi-mcp-${name}.json" (
+      builtins.toJSON {
+        mcpServers = import (./. + "/${name}.nix");
+      }
+    );
 in
 {
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
@@ -60,7 +62,7 @@ in
             SEARXNG_URL = "https://searxng.bpf.onl";
           };
           # search/web_url_read defer; the three episodic tools stay codemode.
-          exposure = "deferred";
+          exposure = "direct";
           toolExposure = {
             searxng_search_suggestions = "codemode";
             searxng_instance_info = "codemode";
@@ -138,6 +140,6 @@ in
   # Per-project exposure overrides (.pi/ is gitignored in nix-config and
   # College is not a git repo — HM renders both as store symlinks). Pi reads
   # a project's .pi/mcp.json only after project trust is granted.
-  home.file."nix-config/.pi/mcp.json".source = projectOverride "nix-config";
-  home.file."College/.pi/mcp.json".source = projectOverride "college";
+  home.file."nix-config/.pi/mcp.json".source = projectOverride "mcp-nix-config";
+  home.file."College/.pi/mcp.json".source = projectOverride "mcp-college";
 }
