@@ -46,9 +46,7 @@ Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
 from `hosts/king/ai/ai-memory.nix`, Dec 2026: base_url `http://127.0.0.1:8000/v1`,
 model `gemma2-embed`, dim 768, gemma task prefixes — query
 `task: search result | query: `, document `title: none | text: `) — the llama.cpp
-CPU sidecar (port 9931, GGUFs) that served them until then is gone; the
-throughput baselines below were measured on that sidecar, so re-benchmark any
-endpoint you actually serve from.
+CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark any endpoint you actually serve from (prior CPU baselines: ai-memory page `notes/embedding-model-benchmarks.md`).
 
 - **Swapping the model is a first-class operation — no DB rebuild.** Every
   embedding row in `page_embeddings` carries its `(provider, model, dim)`
@@ -75,12 +73,7 @@ endpoint you actually serve from.
   blocker it appears. For embedders with no GGUF, the expected path is a
   safetensors-native server (vLLM `--task embed`, HF TEI, Infinity) —
   GGUF is only a llama.cpp/ollama thing.
-- **Published radiance embedding containers** (Dec 2026): exactly one —
-  `StillDeadcode/embeddinggemma2-bf16` (1.4 GiB BF16 `.rad`, native **768**-dim,
-  8K context, text/image/video/audio). No Qwen3-Embedding container exists:
-  serve the HF checkpoint directly or `rad-convert` with
-  `data/recipes/qwen3-retrieval-ffn-iq8r-rtn.recipe` (FFN IQ8R, RTN, marked
-  experimental).
+- **Published radiance embedding containers + CPU throughput baselines**: ai-memory page `notes/embedding-model-benchmarks.md`. If no published container fits, serve the HF checkpoint directly or `rad-convert` with the Qwen3-Embedding recipe.
 - **MRL truncation is unreachable through openai-compat** (no `dimensions`
   param sent, hard dim check): gemma2's 768/512/256/128 ladder is unusable —
   `embedding_dim` must equal the native dim. gemma2 task prefixes (model card,
@@ -110,13 +103,7 @@ endpoint you actually serve from.
   entry auto-invalidates their disk caches (cache key = sha256(model + text));
   keeping the old name while swapping the model silently reuses stale-dim
   vectors. Repoint both defaults, rebuild, restart pi sessions.
-- **Benchmarking a candidate before swapping**: download the GGUF to
-  `/tmp/agents` (real disk on this box, not tmpfs), run a scratch
-  `llama-server` on a spare port (9932), probe `/v1/embeddings` with a
-  short + page-sized input, then `bg_kill` the scratch server between
-  candidates so benchmarks aren't contended. Measured baselines (7950X,
-  CPU-only, Dec 2026): 0.6B Q8_0 ~520 tok/s / 2560-dim 4B ~139 / 8B Q8_0
-  ~85 tok/s.
+- **Benchmarking a candidate before swapping**: download the GGUF to `/tmp/agents` (real disk on this box, not tmpfs), run a scratch `llama-server` on a spare port (9932), probe `/v1/embeddings` with a short + page-sized input, then `bg_kill` the scratch server between candidates so benchmarks aren't contended. Prior CPU baselines: ai-memory page `notes/embedding-model-benchmarks.md`.
 - **Readiness-wait pitfall**: llama-server answers `503
 {"Loading model"}` while loading — and `curl` exits 0 on any HTTP
   response, so a `curl … && ready` loop accepts the 503 and the next call

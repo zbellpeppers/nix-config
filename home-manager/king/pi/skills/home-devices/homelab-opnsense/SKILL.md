@@ -30,14 +30,7 @@ them through one object at a time.
 - ACME: `os-acme-client` is the cert authority for the domains — `*.bpf.onl`
   via DNS-01 (Porkbun), 4096-bit, auto-renew. Its block in `/conf/config.xml`
   carries the live `certRefId` and API tokens (never print token values).
-- **Current port state (Dec 2026, second move):** Web GUI + REST API now on
-  `https://192.168.5.1:8443` (TLS, self-signed cert — `curl -k` /
-  `VERIFY_SSL=false`). History: GUI started on 80/443, moved to :8080 (http)
-  to free 80/443 for the nginx app, then to :8443 (https); :8080 is now
-  closed. The dedicated mcp-api user's creds live in the `opnsense_api`
-  ragenix secret. The router's loopback doesn't bind the GUI — reach it from
-  king at `https://192.168.5.1:8443`. Confirm live state in the `<webgui>`
-  block of `/conf/config.xml` before relying on this.
+- **GUI/API port state, DNS cutover plan, and Squid/egress state**: ai-memory page `notes/opnsense-live-state.md`. Confirm the live GUI ports in the `<webgui>` block of `/conf/config.xml` before relying on any of it.
 - **GUI access must survive an nginx bounce.** Bouncing the nginx app
   (disable → enable) drops any session that rides it, and the Web GUI is
   served by lighttpd, not nginx — so the durable answer is to keep the GUI
@@ -50,16 +43,7 @@ them through one object at a time.
   passthrough is not an option: stream mode can't SNI-route, so a stream
   listener on 443 steals the port from every other vhost. Mechanism + API
   calls: skill `opnsense-nginx-vhosts`.
-- **DNS cutover plan:** `*.bpf.onl` currently resolves to 192.168.5.11 (the
-  Docker VM) via **Unbound**, with npmplus on the VM as the live reverse
-  proxy. Full migration to nginx-on-router = flip the Unbound wildcard record
-  to 192.168.5.1 AND point the WAN 80/443 port-forwards at the router itself
-  (both together; until then everything works via the old path).
-  Per-domain roll-out: Unbound **host overrides** (`domain → 192.168.5.1`),
-  small batches of 5–10 with a test gate between batches; flip the wildcard
-  only after every domain has an override. Specific local records take
-  precedence over the wildcard — verify with
-  `dig @192.168.5.1 <host>` after adding an override.
+- **DNS cutover plan (npmplus → nginx-on-router)**: ai-memory page `notes/opnsense-live-state.md` (Unbound wildcard/host-override roll-out + WAN port-forward flip).
 - **opnsense-mcp server** (king-side, self-maintained nix package
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
   tools, wired in pi's `mcp.json` via a python-scope `callPackage` of
@@ -195,21 +179,7 @@ make the changes yourself"). Procedure when authorized:
    state the divergence, hand the user the plan that doesn't depend on it,
    and move on. Do not iterate a fifth hypothesis.
 
-Known state (Dec 2026, post-Squid): king (192.168.5.30, LAN) egresses via
-Proton WireGuard — produced by saved rule seq 151 (`lan` interface, source
-`WG_VPN_Hosts`, `destination_not` RFC1918, gateway `Default_Gateway_Group`);
-the router's own egress is the ISP. **Squid is live**: `enabled=1`, port
-**3128**, bound to LAN, ACL `192.168.5.0/24` + safePorts 443/80; firewall
-rule `a1a862f7-8688-4c6c-83db-9b6c446e1d80` (LAN, TCP 3128 → this firewall,
-source 192.168.5.30, logged) applied via API. Squid's own fetches are
-router-originated, so they don't match that LAN rule and egress via the ISP
-by construction — proxied = ISP, direct = Proton (verified against
-api.ipify.org). Client side on king: **ZeroOmega** (SwitchyOmega 3, MV3)
-profile `ISP` → `192.168.5.1:3128`, wildcard conditions like
-`*penfed.org` (ZeroOmega's matcher is looser than the original
-SwitchyOmega's anchored regex — no trailing `*` needed; verify with the
-toolbar icon, a non-matching rule silently falls back to Direct).
-Pre-change config backup: `/tmp/agents/config-backup-20261205-104354.xml`.
+Known state (egress path, Squid, ZeroOmega, firewall rule UUIDs, config-backup path): ai-memory page `notes/opnsense-live-state.md`. Re-measure the egress before acting — the running pf can diverge from config.xml.
 
 ## Pitfalls
 

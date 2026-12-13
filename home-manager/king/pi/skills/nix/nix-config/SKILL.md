@@ -51,7 +51,7 @@ Personal flake monorepo at `~/nix-config`.
   **annotated** tag prints TWO `git ls-remote` lines — the tag-object hash
   (`refs/tags/vX.Y.Z`) and the peeled commit (`refs/tags/vX.Y.Z^{}`);
   nix pins a tag input to the **peeled commit** (observed: hermes-agent
-  v1.0.2 → `750c82d8`, the `^{}` rev, not tag object `1b2bfa83`) — that is
+  v1.0.2 — see `notes/nix-config-revival-incidents.md`) — that is
   correct resolution, not eval-cache staleness; verify tag pins against the
   `^{}` line.
 - **Inspecting a pinned flake input's source**: HM program options (e.g.
@@ -85,8 +85,7 @@ This repo's pattern for retiring config is **move to `archive/`, not
    the tree from the commit *before* removal:
    `git checkout <removal-commit>^ -- <paths>` (restores and stages the
    files), then rewire per step 3. Removals are often **staged across
-   several commits** (openclaw, Dec 2026: main config in `0f3ab9df`,
-   secret+skill purge in `4c4e88a4`) — map every removed path across ALL
+   several commits** (openclaw, Dec 2026 — `notes/nix-config-revival-incidents.md`) — map every removed path across ALL
    removal commits (`git show <c> --stat` each) and restore each path
    from its OWN `<removal-commit>^`, not one rev.
 2. `git mv archive/<name> <original-path>` — keeps history as a rename;
@@ -138,17 +137,18 @@ Pitfall: the retiring commit's diff shows the file as it was *then* —
 anchor edits on the **current** file content (re-read or `rg -n` first),
 surrounding lines often moved since.
 
-Pitfall: a purge can leave **orphaned fragments** — openclaw's `0f3ab9df`
-removed the :18789 firewall rule but left its comment, so the current file
-looked half-wired. Don't trust any single commit's diff or the current file
-alone for wiring state: reconstruct each piece from the commit that
-introduced it (`git show 99caa900 -- hosts/king/network/default.nix` for
-the rule) and restore comment and rule together.
+Pitfall: a purge can leave **orphaned fragments** — openclaw's removal
+(`notes/nix-config-revival-incidents.md`) cut the :18789 firewall rule but
+left its comment, so the file looked half-wired. Don't trust any single
+commit's diff or the current file alone for wiring state: reconstruct each
+piece from the commit that introduced it (`git show <introducing-commit> --
+hosts/king/network/default.nix`) and restore comment and rule together.
 
 Pitfall: things purged **after** the removal commit stay purged — a revival
 restores the subject config, not independently-removed dependencies
-(openclaw's revived MCP fleet referenced nix-agent, purged system-wide
-later in `b65d962e`; user correction: "Nix-agent should stay removed").
+(openclaw's revived MCP fleet referenced nix-agent, purged system-wide later
+— `notes/nix-config-revival-incidents.md`; user correction: "Nix-agent should
+stay removed").
 For every module/binary the revived config references, check it still
 exists in the current tree (`git log --oneline -- <dep-path>`); drop dead
 entries and delete any purged tool's files from the revived bundle (its
@@ -156,33 +156,7 @@ skill dir). Snapshot bundles carry stale operational instructions —
 scrub what points at removed tools, report the rest as known drift, and
 don't half-modernize a snapshot.
 
-Pitfall: a restored `.age` may be sealed to a **rotated host key** (host
-keys rotate; a purge-era secret predates the current one — the openclaw
-token was one rotation behind: still decryptable via the identity key,
-but repo convention rekeys on rotation). Detect by comparing recipient
-stanzas (public info) against a known-current `.age`: the armored body is
-ONE continuous base64 stream — no in-file blank line between header and
-payload — so base64-decode the whole body first; the decoded stream's
-first `->` line is the stanza header, whose real layout is
-`-> ssh-ed25519 <field3> <field4>`: field3 is CONSTANT across every file
-sealed to the same recipient set, field4 is a per-file random value —
-neither field is a public-key blob, so `ssh-keygen -lf` cannot fingerprint
-them (an older recipe — take field 2, base64-decode, `ssh-keygen -lf` —
-fails with decode errors on every file; observed Dec 2026). Detection that
-works: field3 identical across the restored file and all current `.age`
-files ⇒ same recipient set ⇒ no rotation, no rekey; differing ⇒ rotated ⇒
-rekey below. Then prove decryptability with the identity-key roundtrip
-(print byte counts only) and tie the identity key to the declared repo
-key: `ssh-keygen -lf ~/.ssh/id_ed25519.pub` fingerprint must equal the
-fingerprint of the `secrets/secrets.nix` pubkey string. Fix, plaintext
-never touching
-disk: stdin-pipe `age -d -i ~/.ssh/id_ed25519 old.age | age --armor -r
-<current recipients> -o /tmp/…/new.age` (the passphrase-free identity key
-still decrypts across the rotation; current recipients come from
-`secrets/secrets.nix`'s key set / another current `.age`). Verify with a
-roundtrip: `sha256sum` of both decryptions, print MATCH/DIFFER only.
-Always `--armor` — plain `age -o` writes binary while the repo convention
-is armored PEM. Then move into place and `git add`.
+Pitfall: a restored `.age` may be sealed to a **rotated host key** (host keys rotate; repo convention rekeys on rotation). Full detection + rekey procedure (recipient-stanza field3 comparison, identity-key roundtrip, stdin-pipe re-encrypt with plaintext never touching disk): ai-memory page `procedures/age-rekey-rotated-host-key.md`.
 
 Pitfall: the archived module may declare secrets/symlinks the **current tree
 has since taken ownership of** — reviving both declarations collides (Dec
@@ -351,7 +325,7 @@ closure — eval smoke test after.
   `hosts/king/secrets/default.nix` (`file = ../../../secrets/<name>.age` + owner/mode);
   new `.age` files need `git add -N` or flake eval fails with an "add -N" hint — and check
   `git check-ignore secrets/<name>.age` is empty first. If a bash command containing `KEY=*** /run/agenix/…)` suddenly fails with `syntax error near unexpected token ')'`, the harness masked the `VAR=$(cat …)` assignment in the command itself — restructure to use `$(cat …)` inline (e.g. directly in a curl header) instead of a variable assignment.
-- **Secret masking is nondeterministic and hits generation too** (`TOKEN=*** got rewritten to `TOKEN=*** same `)` syntax error; a moment later the identical construction in a probe survived). Don't fight it with a live secret: **offer the user a copy-pasteable snippet to run in their own shell** (users often volunteer — accepting is the clean division of labor), and wire up all token-independent config (declarations, service/firewall/symlink edits reference only secret *names*) in parallel, then validate once the `.age` files exist. Path-literal `.age` references fail eval/parse until the files exist — `nix-instantiate --parse` each edited file as an early syntax check, deferring files that reference the missing secrets.
+- **Secret masking is nondeterministic** (full quirk + workarounds: ai-memory page `gotchas/pi-harness-tool-quirks.md`) — don't fight it with a live secret: **offer the user a copy-pasteable snippet to run in their own shell** (users often volunteer — accepting is the clean division of labor), and wire up all token-independent config (declarations, service/firewall/symlink edits reference only secret *names*) in parallel, then validate once the `.age` files exist. Path-literal `.age` references fail eval/parse until the files exist — `nix-instantiate --parse` each edited file as an early syntax check, deferring files that reference the missing secrets.
 - **Don't commit config that references secret files that don't exist yet** — a commit whose agenix declaration points at a missing `.age` path is a broken build for every checkout. Hold the commit (and resist the commit nudge) until the files exist and eval passes.
 - The store `sudo` binary is broken (the immutable store can't permit setuid); always use the setuid wrapper `/run/wrappers/bin/sudo`.
 - NixOS store hashes are easiest to find by attempting a build and using the hash in the build log.

@@ -17,7 +17,7 @@ until the skill is loaded, so it does all the routing.
   skills sit flat at `skills/<name>/`). The skills module links both forms —
   pi discovers skill directories recursively.
 - Choosing the category: `nix/` for nixpkgs/NixOS/system matters,
-  `modules/` for this repo's shared modules, `code/` for coding workflows,
+  `code/` for coding workflows,
   `pi/` for the pi harness itself, `home-devices/` for homelab hardware
   (OPNsense, homelab SSH, home nginx). Genuinely cross-cutting tools stay
   flat. New categories are auto-discovered — no Nix edit needed.

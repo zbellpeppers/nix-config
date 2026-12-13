@@ -47,7 +47,11 @@ mcp-nixos, context7, opnsense fully deferred.
 2. **ai-memory tools**: the `directTools` list in `pi/ai-memory/default.nix`
    (build-time `AI_MEMORY_PI_DIRECT_TOOLS`). Names removed from the list
    register as `deferred` — still reachable via tool_search, zero baseline
-   tokens. (2026-12-12: handoff begin/list/accept moved to deferred;
+   tokens. The bridge is a thin MCP proxy that registers whatever the
+   server's `tools/list` returns: ~29 tools ≈ 12–15k tokens before the user's
+   first word, so `directTools` is the first-turn token-cost lever. Verify by
+   regenerating in a scratch HOME and grepping the emitted bridge for
+   `exposure`. (2026-12-12: handoff begin/list/accept moved to deferred;
    `memory_read_session_observations` deferred the same day — the
    self-review nudge mandates it as the review's first call, the
    deterministic activation path deferral usually lacks.)
@@ -109,7 +113,13 @@ docs + dist, verified 2026-12-12.)
   membership + `AIMEM_DESC_OVERRIDES` keys.
 - Real token cost: session JSONL `usage` blocks
   (`grep -o '"usage":{[^}]*' <session>.jsonl`; sum input+cacheRead) —
-  measure before/after tiering, never estimate.
+  measure before/after tiering, never estimate. To size a server's direct
+  cost before tiering, probe its own `tools/list` over stdio (newline-delimited
+  `initialize` → `notifications/initialized` → `tools/list`, protocolVersion
+  "2025-03-26"; a 2024-11-05 handshake produced no response) and sum
+  description lengths (≈ total bytes / 4 tokens). FastMCP-based servers (nix-agent
+  runs FastMCP 3.x) pollute **stdout** with a banner + INFO lines — filter with
+  `rg '^\{'` before JSON-parsing the stream.
 - `pi.getAllTools()` quirks: names are sanitized (hyphens → underscores),
   MCP servers register asynchronously (≤10 s retry), deliberately-disabled
   built-ins still appear.

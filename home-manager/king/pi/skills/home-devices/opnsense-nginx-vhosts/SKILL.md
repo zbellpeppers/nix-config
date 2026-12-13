@@ -36,15 +36,9 @@ those (`tool_search` for `opn_*`).
   stage into `chmod 600` `/tmp/.opn_key` / `/tmp/.opn_secret` once per session
   (many curl calls), and `shred -u` them when finished — keep them out of
   repeated command strings and never echo the values.
-- **Dead key pair → 401 everywhere**: if the key/secret was deleted or
-  rotated on the router side, every endpoint answers HTTP 401 with
-  `{"status":401,"message":"Authentication Failed"}` — including the
-  known-good `/api/acmeclient/certificates/search`. Rule out controller vs
-  credential problems by hitting that ACME canary endpoint first. A fresh
-  mtime on `/run/agenix/opnsense_api` does NOT prove the key is live — the
-  file can be re-encrypted around a dead key. Fix path: user regenerates the
-  key in the OPNsense GUI (System → Access → Users), then update
-  `secrets/opnsense_api.age` and rebuild.
+- **Dead key pair → 401 everywhere** (not 404): the ACME canary endpoint
+  (`/api/acmeclient/certificates/search`) separates credential vs controller
+  problems — full detail + recovery in skill `homelab-opnsense`.
 - Action names are **all lowercase**: `searchhttpserver`, `addhttpserver`,
   `delhttpserver/<uuid>` (POST), `setupstreamserver`, `addupstream`,
   `addlocation`, … per item: `search/get/add/del/set` + item name.
@@ -185,10 +179,9 @@ new vhosts then never match and requests fall through to the default server.
   upstream object; a TLS backend proxied as plain http breaks silently.
 - The get-endpoints' wrapped shape (`{"location": {…}}`) differs from
   search rows (flat) — don't mix them.
-- **`rg` does not exist on the router.** `ssh opnsense 'rg -l … 2>/dev/null'`
-  returns *empty output*, which reads as "no matches" and sent me hunting the
-  wrong files. Use `grep -r` on OPNsense, and never pair a tool probe with
-  `2>/dev/null` — the `sh: rg: not found` goes to stderr and disappears.
+- **`rg`/`fd` do not exist on the router** — `rg -l … 2>/dev/null` returns
+  empty output that reads as "no matches". Use `grep -r`; never pair a tool
+  probe with `2>/dev/null`. Detail: skill `homelab-ssh`.
 - Don't diagnose a 403 as per-vhost before checking whether it's global:
   curl an **existing known-good vhost** through the same listener (it should
   still be 200) and compare the failing host's body to a random-unmatched
