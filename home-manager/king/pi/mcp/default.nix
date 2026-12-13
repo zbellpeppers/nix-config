@@ -47,7 +47,10 @@ in
           exposure = "deferred";
         };
         "mcp-nixos" = {
-          command = lib.getExe pkgs.mcp-nixos;
+          # Condensed `nix` description via the self-maintained override
+          # (modules/mcp-nixos) — the upstream docstring was the fleet's
+          # largest single direct-tool cost (~920 tok → ~440).
+          command = lib.getExe (pkgs.callPackage modules.mcp-nixos { });
           description = "Query NixOS system configuration, services, and options";
           exposure = "deferred";
         };

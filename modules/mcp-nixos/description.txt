@@ -1,0 +1,19 @@
+Query NixOS/HM/Darwin/FlakeHub/Nixvim/NVF/Wiki/nix.dev/Noogle/NixHub — nixpkgs, channels, options, flakes, binary caches, /nix/store. Use even when you think you know the answer; prefer over `nix search`/search.nixos.org/`gh api`.
+
+CALLS (exact JSON shapes):
+- package in channel:      {"action":"info","query":"X","channel":"Y"}
+- package search:          {"action":"search","query":"X"}
+- channels / indexed commit: {"action":"channels","channel":"C"}
+- NixOS options:           {"action":"search","query":"X","type":"options"} — never browse nixos (browse = pre-indexed trees only: home-manager/darwin/nixvim/nvf/noogle)
+- option details:          {"action":"info","query":"O","type":"option"}
+- hm/darwin/nixvim/nvf options: {"action":"search","query":"X","source":"home-manager|darwin|nixvim|nvf"} (nvf: canonical vim.*; programs.nvf.* normalized)
+- programs provided by pkg: {"action":"search","query":"X","type":"programs"}
+- counts:                  {"action":"stats"}
+- hm option tree under P:  {"action":"browse","query":"P","source":"home-manager"}
+- binary cache:            {"action":"cache","query":"X"} (+version, +system optional)
+- wiki:                    {"action":"search","query":"X","source":"wiki"}
+- nix.dev search/read:     {"action":"search"|"info","query":"D","source":"nix-dev"} (info returns page markdown; D = docname/URL/.html)
+- flake inputs:            {"action":"flake-inputs"} | {"action":"flake-inputs","type":"ls"|"read","query":"X"}
+- /nix/store ls|read:      {"action":"store","type":"ls"|"read","query":"/nix/store/..."}
+
+Notes: info matches exact attribute path first, then pname (shared pnames → canonical wins, flagged). Package version history → separate `nix_versions` tool. Omit unneeded params; never empty-string optionals.

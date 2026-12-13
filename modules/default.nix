@@ -7,5 +7,6 @@
   conf-to-nix = import ./conf-to-nix;
   helix-trainer = import ./helix-trainer;
   kitsune-mcp = import ./kitsune-mcp;
+  mcp-nixos = import ./mcp-nixos;
   opnsense-mcp-server = import ./opnsense-mcp-server;
 }
