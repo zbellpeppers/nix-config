@@ -75,7 +75,7 @@ mcp-nixos, context7, opnsense fully deferred.
    for missing both contract halves; revived same day under the native
    name with the already-declared echo.
 5. **auto-recall** (per-message injector) silently activates inactive
-   `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.45) with no loader call;
+   `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.88) with no loader call;
    below that it injects `[call tool_search to activate]`. Its band targets
    MCP tools — extension-registered tools (`memory_*`, `bg_*`) fall outside
    it, so `tool_search` is their only loader; any prompt that mandates a

@@ -45,7 +45,7 @@ const SUMMARY_SNIPPET_CHARS = Number(
   process.env.PI_AR_SUMMARY_SNIPPET_CHARS ?? "600",
 );
 const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
-const ACTIVATE_MIN = Number(process.env.PI_AR_ACTIVATE_MIN ?? "0.45");
+const ACTIVATE_MIN = Number(process.env.PI_AR_ACTIVATE_MIN ?? "0.88");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
