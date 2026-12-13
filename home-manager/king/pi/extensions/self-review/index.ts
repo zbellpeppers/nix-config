@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import os from "node:os";
 
@@ -40,15 +40,9 @@ import os from "node:os";
 // that has done this much work has likely produced durable lessons even
 // without a correction or tool friction.
 //
-// Answer handoff: the task answer (newest assistant text in the window at
-// fire time) is saved to a scratch file (/tmp/agents/self-review/) instead
-// of being inlined into the nudge — short instructions are followed more
-// precisely, and the answer survives verbatim. The nudge's STEP 3 makes the
-// capture's final message ONE combined report (task answer verbatim + review
-// summary) so the review never swallows it; an empty review reports as one
-// line ("Self-review did not result in any necessary changes"), never a
-// recap of what was reviewed; the stamp path unlinks the file once the
-// capture settles.
+// Answer handling (version-D nudge): the task answer is NOT reproduced — it
+// already sits in the transcript above the nudge, so the capture only appends
+// a one-line report (or "no changes"); the review can't swallow the answer.
 //
 // Gate 1 state is kept per session file (a pi-web process serves many
 // sessions) and PERSISTED to a small JSON file, so a pi/pi-web restart
@@ -99,15 +93,6 @@ const WATERMARK_FILE = join(
 );
 const CORRECTION =
   /\b(remember this|don'?t (?:do|use|run)|stop doing|that'?s (?:wrong|not)|no,? (?:that|use|it)|actually,? (?:it|we|use|the)|correct(ed)? (?:me|us|the|this))\b/i;
-
-// Scratch dir for the task-answer handoff (AGENTS.md scratch root; tmpfiles
-// sweeps it daily, and the stamp path unlinks each file after the capture).
-const ANSWER_DIR = "/tmp/agents/self-review";
-
-function answerFilePath(sessionKey: string): string {
-  const h = createHash("sha256").update(sessionKey).digest("hex").slice(0, 12);
-  return join(ANSWER_DIR, `answer-${h}.md`);
-}
 
 const COMPLETION =
   /\b(done|complete[d]?|finished|wrapped up|landed|activated|shipped|all (?:tests?|checks?|builds?|verifications?) (?:pass|passed))\b/i;
@@ -212,23 +197,6 @@ function textOf(content: unknown): string {
   return "";
 }
 
-// Newest non-empty assistant text at or after fromIndex — the task answer
-// the capture pass must carry into its combined final report. Exported for
-// churn.test.ts.
-export function lastAssistantText(
-  branch: Array<{ type?: string; message?: { role?: string; content?: unknown } }>,
-  fromIndex: number,
-): string {
-  for (let i = branch.length - 1; i >= fromIndex; i--) {
-    const entry = branch[i];
-    if (entry.type !== "message" || !entry.message) continue;
-    if (entry.message.role !== "assistant") continue;
-    const text = textOf(entry.message.content);
-    if (text.trim() !== "") return text;
-  }
-  return "";
-}
-
 export default function (pi: ExtensionAPI) {
   const lastReview = loadState();
 
@@ -292,13 +260,6 @@ export default function (pi: ExtensionAPI) {
       }
       const prev = lastReview.get(key);
       if (lastReviewNudgeIdx !== -1 && (!prev || prev.entryCount < lastReviewNudgeIdx)) {
-        // Capture settled and delivered its combined report — drop the
-        // scratch answer file (best-effort).
-        try {
-          rmSync(answerFilePath(key), { force: true });
-        } catch {
-          /* best-effort */
-        }
         stamp(key, sessionFile, branch.length, assistant);
       } else {
         const inWindow = assistant - (prev?.assistantTurns ?? 0);
@@ -342,127 +303,46 @@ export default function (pi: ExtensionAPI) {
           // No in-memory arming — it would not survive pi-web's per-run
           // instances. Gate 2 waits for the settle after the capture pass.
 
-          // Save the task answer (newest assistant text in the window) as a
-          // scratch file for STEP 3's combined report.
-          const windowStart = prev?.entryCount ?? 0;
-          const taskAnswer = lastAssistantText(branch, windowStart);
-          let answerFile = "";
-          if (taskAnswer) {
-            try {
-              mkdirSync(ANSWER_DIR, { recursive: true });
-              answerFile = answerFilePath(key);
-              writeFileSync(answerFile, taskAnswer);
-            } catch {
-              answerFile = ""; // fall back to "your own last answer"
-            }
-          }
-          const answerSource = answerFile
-            ? `read ${answerFile} and reproduce it verbatim`
-            : "reproduce your own last assistant answer (the task answer) verbatim";
+          const nudge = `Extension: Self-Review Nudge — injected context, not a user message.
+Your task answer is already delivered above this nudge. Do NOT repeat it.
 
-          const nudge = `Self-review nudge (periodic). Injected context, not a user message.
+MANDATORY: memory_read_session_observations(session_id="current",
+order="desc", limit=30). Page back only if the window is clearly longer.
 
-This is a CAPTURE pass, not an audit. Stop and reflect on the window since
-the last nudge: did you do anything from scratch — a procedure that took
-trial and error, a correction the user gave, a tool/environment quirk, a
-recurring pitfall — that is NOT already captured in memory or the skills?
-If so, save it so the work is not duplicated later.
+Budget (caps, not targets): ≤5 memory_query, ≤25 tool calls. Do what the
+window actually needs — the one-line report keeps the output short no
+matter how much work you did.
 
-MANDATORY FIRST ACTION — ground the window in raw observations: they are
-the server-side record and survive compaction, unlike your context. Call
-memory_read_session_observations with session_id="current", order="desc",
-limit=30 — if the tool is not already declared, load it first with
-tool_search. Page back with offset until the observations cover the window
-since the last nudge; start with kinds=["user-prompt","stop"] for the
-narrative, and drop the kinds filter for tool-level detail on any stretch
-you need. The transcript file is the fallback, not the first stop.
+Answer ALL THREE for the window since the last nudge:
 
-STEP 1 — REFLECT (bounded: at most 2 memory_query calls for the dedup check;
-no file edits yet). Skim the observations you just read, plus your own
-context, for what this window produced:
-corrections, friction, discoveries, and any files added/moved/renamed/
-deleted anywhere in the config. For anything durable you spot, run memory_query
-to check it is not already captured.
+Q1 — DURABLE LESSON? Any of these NOT already in a skill or memory page:
+  • trial-and-error that produced a working procedure
+  • a user correction
+  • a tool quirk or limitation
+  • a recurring pitfall
+  • a newly used or assessed tool (what it does, when to reach for it)
+  → If yes, capture it. Route by what it IS, not by rank:
+    • changeable fact / state / quirk / "as of" value → MEMORY
+      (auto-recall + embeddings surface it; it needs no skill)
+    • repeatable procedure / how-to → SKILL
+    • both → memory holds the fact, skill holds the procedure and
+      points at it
+    Route to EXACTLY ONE place. Never both.
 
-STEP 2 — ROUTE on what the reflection found:
-• Nothing durable, or everything already captured → make NO edits and NO
-  memory writes. Your review report is then EXACTLY one sentence:
-  "Self-review did not result in any necessary changes." Do NOT list what
-  you reviewed, do NOT explain why nothing qualified, do NOT add a rationale
-  or any other review prose.
-• Structural file drift but no durable lesson → fix INDEX.md yourself, inline:
-  compare git status/diff against the entries and adjust the one-line-per-file
-  lines to match. Commit the fix per rule E. An INDEX.md fix IS a change —
-  report it in the review summary (file + one-line rationale), nothing else.
-• Something durable AND not already captured → capture it YOURSELF, inline.
-  Do not spawn anything. Route each lesson to EXACTLY ONE place (never both):
-    - "How to do this class of task" → a skill.
-    - Durable facts about the user, this machine, or current operational state
-      → ai-memory.
+Q2 — STRUCTURAL DRIFT? Files added/moved/renamed/deleted that INDEX.md
+  doesn't reflect?
+  → If yes: fix INDEX.md inline, commit.
 
-STEP 3 — COMBINED FINAL REPORT. Your final message is what the user reads
-as the answer to their task; the review must not swallow it. Reply with ONE
-message:
-  1. the task answer: ${answerSource};
-  2. a line of ---;
-  3. the review result. If you changed or wrote NOTHING: exactly one
-     sentence — "Self-review did not result in any necessary changes." No
-     recap of what you reviewed, no rationale, no prose after it. If you DID
-     change or write something: each file changed/created with a one-line
-     rationale, every ai-memory page written, and the ./rebuild.nu reminder.
-Write nothing after the review result.
+Q3 — SKILL HYGIENE? Any skill touched this window now over ~15 KB, or
+  duplicating a lesson that lives elsewhere?
+  → If yes: split, move bulk to references/, or dedup to a pointer.
+  (Reactive: catches skills touched this window, not drift from earlier
+  windows.)
 
-CAPTURE RULES — you are doing this yourself (no subagent):
+Already captured, or nothing durable → change nothing.
 
-A. Extract only durable, reusable lessons. Do NOT capture:
-   • Environment-dependent failures (missing binaries, "command not found",
-     unconfigured credentials) — capture the FIX, never "X does not work".
-   • Negative claims about tools or features — they harden into refusals.
-   • Transient errors that resolved before the session ended — capture the
-     retry pattern, not the failure.
-   • One-off task narratives — a specific removal/migration/decision is not
-     a class of work.
-   • Unresolved failures — do NOT write dead ends up as guidance. Say
-     "Nothing to save", or capture ONLY an independently verified alternative.
-
-B. Skill updates — preference ladder, earliest fit wins:
-   1. Patch a skill that was loaded or consulted during the window.
-   2. Patch an existing umbrella skill. Skills live at
-      ~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md
-      (some flat at skills/<name>/). ~/.pi/agent/skills/ is READ-ONLY
-      (nix-store symlinks): never write there. List existing skill dirs and
-      their descriptions first.
-   3. Never create per-session or per-incident skills/support files. A new
-      skill name MUST be class-level — not an error string, codename, or
-      "fix-X-today" artifact. If the name only makes sense for today's task,
-      it is wrong: fall back to 1 or 2.
-   Read-before-write: read a SKILL.md in full before patching it; content
-   quoted from the transcript does not count. NEVER delete a skill during a
-   review — note overlaps in your report instead.
-
-C. INDEX.md maintenance: ~/nix-config/INDEX.md is the one-line-per-entry repo
-   map. If this window added/removed/moved/renamed ANY FILES — or your step-B
-   changes alter the map — update only the affected entries, keeping the
-   one-line-per-entry format. If nothing structural changed, leave it alone.
-
-D. Memory writes — use the ai-memory MCP tools you hold directly (no CLI
-   recipe needed; the subagent recipe existed only because children lack MCP
-   tools): memory_query (dedup BEFORE writing), memory_read_page,
-   memory_write_page. memory_write_page takes path + body; the title derives
-   from the first "# H1" line in the body (pass no separate title). ALWAYS
-   pass workspace "default" and project "zbellpeppers-nix-config" explicitly —
-   implicit scope resolves to the wrong project; verify the echoed path. Read
-   ~/nix-config/home-manager/king/pi/skills/nix/ai-memory/SKILL.md first for
-   page-writing rules (kinds, tiers, pinned decisions). Deletions are rare —
-   only if you hold a delete tool; otherwise list the candidate in your report.
-
-E. Git rules in ~/nix-config: run git add -N for anything new; you MAY git
-   commit and push ONLY the files this capture pass changed (skill patches,
-   INDEX.md fixes — nothing else; leave unrelated dirty files unstaged).
-   NEVER run ./rebuild.nu, never sudo.
-
-F. Budget: keep the capture tight. "Nothing to save" is real but should NOT
-   be the default. Your final message is governed by STEP 3.`;
+FINAL REPORT: one line per change (file/page + why), or exactly
+"Self-review did not result in any necessary changes." Nothing else.`;
 
           entries.push({
             type: "custom_message",
