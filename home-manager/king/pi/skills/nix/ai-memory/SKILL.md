@@ -44,7 +44,8 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 
 Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
 from `hosts/king/ai/ai-memory.nix`, Dec 2026: base_url `http://127.0.0.1:8000/v1`,
-model `gemma2-embed`, dim 2560, Qwen3 instruction query prefix) — the llama.cpp
+model `gemma2-embed`, dim 768, gemma task prefixes — query
+`task: search result | query: `, document `title: none | text: `) — the llama.cpp
 CPU sidecar (port 9931, GGUFs) that served them until then is gone; the
 throughput baselines below were measured on that sidecar, so re-benchmark any
 endpoint you actually serve from.
@@ -92,11 +93,20 @@ endpoint you actually serve from.
   and WITHOUT `--project` fans out across every project in the workspace — the
   migration-safe form; stale rows are purged by their `(provider, model, dim)`
   triple; the exit code reflects failed pages (re-run to retry). `/admin/embed`
-  is root-only — if the CLI's credential path 401s (seen on `handoffs`/`call`),
-  POST it with the root bearer.
+  is root-only — if the CLI's credential path 401s (seen on `handoffs`/`call`
+  AND `embed`), POST it with the root bearer.
+- **Verifying a completed migration**: `serve` runs a **startup embedding
+  backfill** — the journal prints `startup embedding backfill completed
+  scopes=N embedded=N failed=N elapsed_ms=N` (plus a startup INFO naming the
+  stale stored triples when they differ from configured); a fast backfill is
+  normal, not a fake success (111 pages ≈ 1 s on GPU). Purity check: root-
+  bearer `POST /admin/embed` with `{"dry_run":true,"all_projects":true,
+  "workspace":"default","project":"","reembed":false}` → `would_embed: 0`
+  means every page carries the configured triple.
 - **pi consumers hardcode the embed model name** (tool-search
-  `PI_TS_EMBED_MODEL ?? "qwen3-embed"`, auto-recall `PI_AR_EMBED_MODEL ??
-"qwen3-embed"`; no env override set anywhere in the repo): renaming the fleet
+  `PI_TS_EMBED_MODEL ?? …`, auto-recall `PI_AR_EMBED_MODEL ?? …`; defaults
+  repointed to `gemma2-embed` in 0b7f637b; no env override set anywhere in
+  the repo): renaming the fleet
   entry auto-invalidates their disk caches (cache key = sha256(model + text));
   keeping the old name while swapping the model silently reuses stale-dim
   vectors. Repoint both defaults, rebuild, restart pi sessions.

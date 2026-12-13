@@ -354,7 +354,14 @@ need `./rebuild.nu`).
    A *running* session keeps the skill list and extension code it loaded at
    startup — new skills appear only in sessions started, **or resumed**, after
    the pi-web restart / pi start (resuming rebuilds the system prompt from
-   disk, so a resumed session does pick them up).
+   disk, so a resumed session does pick them up). The embedder-backed
+   `tool_search` replacement shows this viscerally: after an embed-model swap
+   + rebuild, a pre-swap session still calls the OLD model name and answers
+   `Embedder unreachable (embedder HTTP 404); lexical-only matches` (verified
+   2026-12-13, gemma2-embed swap). And when the user asks to run tool_search
+   requests (e.g. to measure embedder latency), call the `tool_search` tool
+   itself with keyword queries — invoking underlying tools directly does not
+   exercise the loader/embedder path (user correction, 2026-12-13).
 4. Extension load failures show as warnings at pi startup — check with
    `pi -e <path> --list-models` (clean output = loaded). **Re-run this after
    EVERY edit to an extension file** — a syntax slip (e.g. an unescaped
