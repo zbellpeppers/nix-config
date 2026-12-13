@@ -180,6 +180,16 @@ Source-verified against the radiance repo source.
 - **`prefill-room-gate: on`** admits a prompt only when it fits idle, avoiding
   mid-prefill preemption → full recompute (matters at `max-num-seqs: 2` with
   full-length context).
+- **`ngram-placement: ram` is a full pinned copy, not a move**: at load the
+  engine locks a copy of the WHOLE table (`ngram_copy_card` — "a pinned copy in
+  RAM the card reads in place, made at load"); the 38 GiB PLE table OOMed system
+  RAM with `ram` on this box. `disk`: the host gather reads the container through
+  io_uring — the container must run `seccomp=unconfined` (verified on king) or
+  reads fall back to synchronous pread ("the model starts and serves, the n-gram
+  reads are slower"); with page cache, hot rows read at RAM speed anyway
+  (reclaimable, unlike pinned). king verdict: keep `disk` (19.07 GiB table on the
+  current qwen container); `ram` only if the gather shows as host gap between
+  steps and RAM headroom exists to spare.
 - **`POST /admin/reload` drains in-flight requests.** If the agent session is
   running on the model being reloaded, firing it can kill the agent's own turn
   mid-reply — never fire it mid-turn on that model; hand the command to the

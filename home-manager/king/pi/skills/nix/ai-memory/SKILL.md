@@ -42,9 +42,12 @@ ignored by pi's loader (no `memory_*` tools register; skill `pi-config`).
 
 ## Embeddings & swapping the embedding model
 
-Embeddings are served by a separate llama.cpp CPU sidecar (defined in
-`hosts/king/ai/default.nix`, port 9931, GGUFs in `/var/lib/ai-models`),
-not radiance vLLM.
+Embeddings are served by radiance's openai-compat `/v1/embeddings` (verified
+from `hosts/king/ai/ai-memory.nix`, Dec 2026: base_url `http://127.0.0.1:8000/v1`,
+model `qwen3-embed`, dim 2560, Qwen3 instruction query prefix) — the llama.cpp
+CPU sidecar (port 9931, GGUFs) that served them until then is gone; the
+throughput baselines below were measured on that sidecar, so re-benchmark any
+endpoint you actually serve from.
 
 - **Swapping the model is a first-class operation — no DB rebuild.** Every
   embedding row in `page_embeddings` carries its `(provider, model, dim)`
@@ -71,6 +74,32 @@ not radiance vLLM.
   blocker it appears. For embedders with no GGUF, the expected path is a
   safetensors-native server (vLLM `--task embed`, HF TEI, Infinity) —
   GGUF is only a llama.cpp/ollama thing.
+- **Published radiance embedding containers** (Dec 2026): exactly one —
+  `StillDeadcode/embeddinggemma2-bf16` (1.4 GiB BF16 `.rad`, native **768**-dim,
+  8K context, text/image/video/audio). No Qwen3-Embedding container exists:
+  serve the HF checkpoint directly or `rad-convert` with
+  `data/recipes/qwen3-retrieval-ffn-iq8r-rtn.recipe` (FFN IQ8R, RTN, marked
+  experimental).
+- **MRL truncation is unreachable through openai-compat** (no `dimensions`
+  param sent, hard dim check): gemma2's 768/512/256/128 ladder is unusable —
+  `embedding_dim` must equal the native dim. gemma2 task prefixes (model card,
+  asymmetric search): query `task: search result | query: `, document
+  `title: none | text: ` — both fit `embedding_query_prefix` /
+  `embedding_document_prefix` (static strings; no per-page title formatting on
+  the doc side).
+- **`ai-memory embed` CLI mechanics** (locked source `commands/embed.rs`):
+  `--dry-run` counts without writing; `--force` maps to server `reembed=true`
+  and WITHOUT `--project` fans out across every project in the workspace — the
+  migration-safe form; stale rows are purged by their `(provider, model, dim)`
+  triple; the exit code reflects failed pages (re-run to retry). `/admin/embed`
+  is root-only — if the CLI's credential path 401s (seen on `handoffs`/`call`),
+  POST it with the root bearer.
+- **pi consumers hardcode the embed model name** (tool-search
+  `PI_TS_EMBED_MODEL ?? "qwen3-embed"`, auto-recall `PI_AR_EMBED_MODEL ??
+  "qwen3-embed"`; no env override set anywhere in the repo): renaming the fleet
+  entry auto-invalidates their disk caches (cache key = sha256(model + text));
+  keeping the old name while swapping the model silently reuses stale-dim
+  vectors. Repoint both defaults, rebuild, restart pi sessions.
 - **Benchmarking a candidate before swapping**: download the GGUF to
   `/tmp/agents` (real disk on this box, not tmpfs), run a scratch
   `llama-server` on a spare port (9932), probe `/v1/embeddings` with a
