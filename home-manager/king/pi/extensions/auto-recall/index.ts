@@ -10,17 +10,18 @@
 //      matches inject nothing; INSUFFICIENT injects nothing; a failed
 //      summary call falls back to durable-first snippets (sessions/
 //      pages demoted).
-//   2. Semantic tool ranking (qwen3-embed rerank + lexical bonus) over
-//      inactive tools; matches above
-//      the activation threshold are activated via pi.setActiveTools(),
-//      weaker ones are injected as name-only hints.
+//   2. Semantic tool ranking (embed rerank + lexical bonus) over MCP tools
+//      (declared ones included). Three bands: ≥ STRONG_MIN activates via
+//      pi.setActiveTools(); > MIDDLE_MIN lists without activating; ≤
+//      MIDDLE_MIN is weak. Declared tools are tagged already-loaded and
+//      never re-activated.
 // Both parts are independent and timeout-bounded: a slow or dead
 // embedder/server silently skips its half and never blocks the turn.
 //
 // Config via env: PI_AR_MEMORY_URL, PI_AR_TOKEN_FILE, PI_AR_EMBED_URL,
 // PI_AR_EMBED_MODEL, PI_AR_CHAT_URL, PI_AR_SUMMARY_MODEL,
 // PI_AR_SUMMARY_SNIPPET_CHARS, PI_AR_TOP_K, PI_AR_MEMORY_TIMEOUT_MS,
-// PI_AR_ACTIVATE_MIN, PI_AR_TIMEOUT_MS.
+// PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_TIMEOUT_MS.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { readFileSync, existsSync } from "node:fs";
@@ -45,7 +46,13 @@ const SUMMARY_SNIPPET_CHARS = Number(
   process.env.PI_AR_SUMMARY_SNIPPET_CHARS ?? "600",
 );
 const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
-const ACTIVATE_MIN = Number(process.env.PI_AR_ACTIVATE_MIN ?? "0.88");
+// Three-band tool ranking. auto-recall fires on its own (unlike the
+// targeted tool_search), so activation is reserved for a strong match:
+// ≥ STRONG_MIN activates; > MIDDLE_MIN lists without activating; ≤
+// MIDDLE_MIN is the weak band. Declared (already-loaded) MCP tools are
+// ranked too and tagged as such — they are never re-activated.
+const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.95");
+const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.8");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
@@ -320,17 +327,14 @@ function lexicalOverlap(queryTerms: string[], text: string): number {
 async function toolMatches(
   pi: ExtensionAPI,
   prompt: string,
-): Promise<{ name: string; score: number }[]> {
+): Promise<{ name: string; score: number; active: boolean }[]> {
   const snapshot = () => {
-    const activeNow = new Set(pi.getActiveTools());
-    // MCP tools only: inactive built-ins are deliberately off (--tools /
-    // defaultTools) and must not be auto-activated.
+    // MCP tools only (built-ins are deliberately off via --tools /
+    // defaultTools). Already-declared MCP tools are included so a relevant
+    // loaded tool can be surfaced; the caller tags them and never re-activates.
     return pi
       .getAllTools()
-      .filter(
-        (t: any) =>
-          String(t.name).startsWith("mcp__") && !activeNow.has(t.name),
-      ) as any[];
+      .filter((t: any) => String(t.name).startsWith("mcp__")) as any[];
   };
   // MCP servers register asynchronously; give them a moment before
   // ranking (bounded well under TIMEOUT_MS so the embed call still fits).
@@ -360,15 +364,30 @@ async function toolMatches(
     });
   }
   const queryTerms = terms(prompt);
+  const activeNow = new Set(pi.getActiveTools());
   return candidates
     .map((t: any, i: number) => ({
       name: String(t.name),
       score:
         cosine(queryVec, embedCache.get(texts[i])!) +
         LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
+      active: activeNow.has(String(t.name)),
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, TOP_K);
+}
+
+// Band + load-state tagline for one ranked tool.
+function toolTag(t: { score: number; active: boolean }): string {
+  if (t.score >= STRONG_MIN)
+    return t.active ? "[strong — already loaded]" : "[strong — activated]";
+  if (t.score > MIDDLE_MIN)
+    return t.active
+      ? "[mild relevance — already loaded]"
+      : "[mild relevance — verify with tool_search]";
+  return t.active
+    ? "[low relevance — already loaded]"
+    : "[not loaded, low relevance — call tool_search to activate]";
 }
 
 export default function (pi: ExtensionAPI) {
@@ -386,23 +405,17 @@ export default function (pi: ExtensionAPI) {
     const lines: string[] = [];
     if (memory) lines.push("memory (top matches):", memory);
     if (tools && tools.length > 0) {
-      const activate = tools.filter((t) => t.score >= ACTIVATE_MIN);
-      const hint = tools.filter((t) => t.score < ACTIVATE_MIN);
-      if (activate.length > 0) {
+      // Activate only strong-band matches that are not already loaded.
+      const toActivate = tools.filter((t) => t.score >= STRONG_MIN && !t.active);
+      if (toActivate.length > 0) {
         pi.setActiveTools([
           ...pi.getActiveTools(),
-          ...activate.map((t) => t.name),
+          ...toActivate.map((t) => t.name),
         ]);
       }
       lines.push(
         "relevant tools:",
-        ...activate.map(
-          (t) => `- ${t.name} (${t.score.toFixed(2)}) [activated]`,
-        ),
-        ...hint.map(
-          (t) =>
-            `- ${t.name} (${t.score.toFixed(2)}) [not loaded, low relevance — call tool_search to activate]`,
-        ),
+        ...tools.map((t) => `- ${t.name} (${t.score.toFixed(2)}) ${toolTag(t)}`),
       );
     }
     if (lines.length === 0) return;

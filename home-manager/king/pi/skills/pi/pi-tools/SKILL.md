@@ -74,9 +74,11 @@ mcp-nixos, context7, opnsense fully deferred.
    name wins). The earlier `semantic-tool-search` was removed 2026-12-12
    for missing both contract halves; revived same day under the native
    name with the already-declared echo.
-5. **auto-recall** (per-message injector) silently activates inactive
-   `mcp__*` tools scoring ≥ `PI_AR_ACTIVATE_MIN` (0.88) with no loader call;
-   below that it injects a `[not loaded, low relevance — call tool_search to activate]` hint. Its band targets
+5. **auto-recall** (per-message injector) ranks `mcp__*` tools — declared
+   ones included, tagged `[… already loaded]`, never re-activated — and acts
+   by band: ≥ `PI_AR_STRONG_MIN` (0.95) silently activates (rare by design,
+   since auto-recall fires untargeted); > `PI_AR_MIDDLE_MIN` (0.8) lists as
+   mild-relevance without activating; ≤ 0.8 is weak. Its band targets
    MCP tools — extension-registered tools (`memory_*`, `bg_*`) fall outside
    it, so `tool_search` is their only loader; any prompt that mandates a
    deferred extension tool must spell out the tool_search step.
