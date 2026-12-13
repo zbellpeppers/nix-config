@@ -28,6 +28,11 @@ probing servers. NOT: exposure-mode choice (pi-tools), the ai-memory bridge
   command/env/etc. are inherited from the same-named user-level server.
   Pi reads a project's `.pi/mcp.json` only after project trust is granted.
 - Live `~/.pi/agent/mcp.json` is a home-manager store symlink — read-only.
+- To inspect a rendered override/`mcp.json` WITHOUT building the store path
+  (`nix build` / `nix-store --realise` refuse a writeText out-path — "no
+  substituter"; `nix-store --query --deriver` fails on an invalid path too):
+  eval the source attrset directly —
+  `nix eval --impure --expr 'builtins.toJSON { mcpServers = import ./<project>.nix; }'`.
 
 ## Adding / editing a server
 
