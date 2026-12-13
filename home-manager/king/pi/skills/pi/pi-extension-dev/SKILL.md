@@ -8,7 +8,7 @@ description: "Author, wire, and verify in-repo TypeScript pi extensions (pi/exte
 Authoring and verifying in-repo (TypeScript) pi extensions — the ones under
 `home-manager/king/pi/extensions/<name>/`. For where pi's config files live
 and how to wire/rebuild them, skill `pi-config`; for tool exposure/tiering and
-description overrides, skill `pi-tools`.
+description overrides, skill `pi-mcp`.
 
 ## When to Use
 
@@ -166,6 +166,6 @@ didn't fire" verdict with an isolated run.
 ## Related
 
 - Tool exposure/tiering, deferred tools, ai-memory bridge description
-  overrides: skill `pi-tools`.
+  overrides: skill `pi-mcp`.
 - Where these extensions are wired, the rebuild flow, and the eval smoke
   test: skill `pi-config`.

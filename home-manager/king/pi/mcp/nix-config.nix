@@ -4,7 +4,7 @@
 # same-named user-level server.
 {
   # The NixOS rebuild loop is this project's mandatory workflow — pin its
-  # tools direct so they never pay tool_search round-trips (pi-tools rule:
+  # tools direct so they never pay tool_search round-trips (pi-mcp rule:
   # the loop must not sit fully deferred). Rest of nix-agent + all other
   # servers keep their user-level deferred defaults.
   "nix-agent" = {

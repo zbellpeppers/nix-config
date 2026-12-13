@@ -1,9 +1,9 @@
 ---
-name: pi-tools
-description: "Use when managing pi's tool catalog or the MCP server fleet: where tool definitions live, exposure modes (direct/deferred/codemode/hidden), adding or removing tools from context, adding/editing MCP servers (declarations, secrets, packaging), per-project .pi/mcp.json overrides, probing servers, tool-description overrides. Trigger signals: 'defer this tool', 'too many tools', 'tool bloat', 'exposure', 'toolExposure', 'directTools', 'PI_BG_FEATURES', 'remove builtin tool', 'tool description override', 'tool_search not finding it', 'which tools are direct', 'token cost of my tools', 'context bloated with tools', 'add an MCP server', 'edit mcp.json', 'MCP server broken', 'MCP server not showing', 'new MCP tool', 'project MCP override', '.pi/mcp.json', 'per-project exposure', 'ModuleNotFoundError MCP server', 'FastMCP banner on stdout', 'hot-patch mcp.json', 'MCP secret', 'wrap an MCP package in nix'."
+name: pi-mcp
+description: "Use when managing pi's MCP server fleet or tool catalog: adding/editing MCP servers (declarations, secrets, packaging), per-project .pi/mcp.json overrides, probing servers, exposure modes (direct/deferred/codemode/hidden), adding or removing tools from context, tool-description overrides. Trigger signals: 'add an MCP server', 'edit mcp.json', 'MCP server broken', 'MCP server not showing', 'new MCP tool', 'project MCP override', '.pi/mcp.json', 'per-project exposure', 'ModuleNotFoundError MCP server', 'FastMCP banner on stdout', 'hot-patch mcp.json', 'MCP secret', 'wrap an MCP package in nix', 'defer this tool', 'too many tools', 'tool bloat', 'exposure', 'toolExposure', 'directTools', 'PI_BG_FEATURES', 'remove builtin tool', 'tool description override', 'tool_search not finding it', 'which tools are direct', 'token cost of my tools', 'context bloated with tools'."
 ---
 
-# pi-tools
+# pi-mcp
 
 Tool-catalog + MCP-fleet management on king: where each tool family is
 defined, how it reaches the model, and how to add, demote, edit, or probe
