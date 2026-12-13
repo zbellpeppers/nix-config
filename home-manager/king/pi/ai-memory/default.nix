@@ -18,12 +18,17 @@
 {
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
     let
-      # Aggressive deferral (2026-12-13 experiment): ALL memory_* register
-      # deferred (zero baseline tokens); TOOLS.md + tool_search carry
-      # discovery. auto-recall's briefing is unaffected — it queries the
-      # server over HTTP, not the pi tool. Relax per-tool by re-adding a name
-      # here if recall/capture friction bites.
-      directTools = [ ];
+      # Partial direct (2026-12-13): the three high-frequency tools stay
+      # direct (zero tool_search friction — the self-review nudge calls
+      # read_session_observations every window); everything else registers
+      # deferred — TOOLS.md + tool_search carry discovery. auto-recall's
+      # briefing is unaffected — it queries the server over HTTP, not the
+      # pi tool. Adjust this list to change the split.
+      directTools = [
+        "memory_query"
+        "memory_write_page"
+        "memory_read_session_observations"
+      ];
       ext =
         pkgs.runCommand "ai-memory-pi-extension"
           {

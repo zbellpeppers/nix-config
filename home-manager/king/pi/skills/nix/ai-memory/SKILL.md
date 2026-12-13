@@ -159,8 +159,8 @@ CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark
 memory/auto-recall as thin metadata stubs — retrieval ranks fine but the
 corpus never contained the answers. Diagnose before touching retrieval:
 
-1. `memory_read_session_observations` (deferred since 2026-12-12 — load via
-   `tool_search` if not declared) with `kinds:["stop"]` on a session that
+1. `memory_read_session_observations` (direct since 2026-12-13) with
+   `kinds:["stop"]` on a session that
    asked it: empty `body` = the assistant's answer was never captured
    (the bridge records `user-prompt` and truncated `post-tool-use` bodies
    either way).

@@ -13,16 +13,14 @@ deferred tools per message. This file is the map; `tool_search` is the loader.
 - `codemode` — run JS scripts over deferred MCP namespaces
 - `vcc_recall` — recall this session's compacted history
 - `bg_run` / `bg_status` / `bg_logs` / `bg_kill` — durable background shell jobs
+- `memory_query` / `memory_write_page` / `memory_read_session_observations` — ai-memory wiki search, durable capture, session observations (direct 2026-12-13)
 - `list_mcp_resources` / `list_mcp_resource_templates` / `read_mcp_resource` — MCP resources
 
 ## Deferred — call `tool_search` to load
 
 ### memory (ai-memory wiki)
-- `memory_query` — fused search over the project memory wiki
 - `memory_read_page` — full body of one wiki page
 - `memory_recent` — recently updated wiki pages
-- `memory_write_page` — create/update a durable wiki page
-- `memory_read_session_observations` — session transcript observations
 
 ### nix-agent (NixOS rebuild ops)
 - `eval_config` / `diff` / `switch` / `check` / `build` / `generations` / `rollback` / `locate_option`
