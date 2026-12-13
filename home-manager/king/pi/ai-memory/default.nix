@@ -18,16 +18,19 @@
 {
   home.file.".pi/agent/extensions/ai-memory-pi.ts".source =
     let
-      # Partial direct (2026-12-13): the three high-frequency tools stay
-      # direct (zero tool_search friction — the self-review nudge calls
-      # read_session_observations every window); everything else registers
-      # deferred — TOOLS.md + tool_search carry discovery. auto-recall's
-      # briefing is unaffected — it queries the server over HTTP, not the
-      # pi tool. Adjust this list to change the split.
+      # Partial direct (2026-12-13): five tools direct — the high-frequency
+      # trio (self-review calls read_session_observations every window), plus
+      # read_page (the read-half of the query loop, 110 calls/30d) and recent
+      # (session-start discovery, 2.4/day). Everything else registers deferred
+      # — tool_search carries discovery (auto-recall skips extension tools).
+      # auto-recall's briefing is unaffected — it queries the server over
+      # HTTP, not the pi tool. Adjust this list to change the split.
       directTools = [
         "memory_query"
         "memory_write_page"
         "memory_read_session_observations"
+        "memory_read_page"
+        "memory_recent"
       ];
       ext =
         pkgs.runCommand "ai-memory-pi-extension"
