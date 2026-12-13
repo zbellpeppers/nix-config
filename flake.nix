@@ -28,6 +28,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Strictly for the firedragon browser
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+
     # Prebuilt weekly nix-index database for nix-locate. Local `nix-index`
     # DB builds fail on this box (the nix-env query step breaks when spawned
     # by the nix-index binary — coqPackages eval error not reproducible
