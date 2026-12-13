@@ -75,5 +75,9 @@ models:
     priority: 1
     max-num-seqs: 6
     max-model-len: 32768 # model card context = plugin cap
-    max-num-batched-tokens: 2048 # image prompts fit via chunked prefill; same arena as gemma2-embed
+    # 2048->8192: max-num-batched-tokens doubles as the /v1/embeddings input
+    # cap (Config::max_tok -> IEmbedder::max_input); 2048 rejected 6 pages
+    # >2048 tok (longest 4164). Arena 632 MiB at 2048, ~2.5 GiB at 8192;
+    # fits 3.6 GiB card headroom. Drop to 4608 if bring-up says RAD_E_NOMEM.
+    max-num-batched-tokens: 8192
     vision-tower-placement: ram # Pixtral tower off the card; desktop compositor keeps VRAM
