@@ -160,6 +160,12 @@ Source-verified against the radiance repo source.
   TTFT — idle decode is unchanged, and with a warm prefix cache agent workloads
   barely notice. Raising it costs VRAM 1:1 — user vetoed raising it (VRAM-bound
   box).
+- **It doubles as the `/v1/embeddings` input cap** (`Config::max_tok` →
+  `IEmbedder::max_input`; `engine_server.cpp:401`, `config.cpp:706`): an embedder
+  entry sized too low rejects anything over it (`input N tokens, more than the
+  embedding input limit of M` / `context_length_exceeded`) — 2026-12-13 a nemotron
+  re-embed at 2048 rejected 6 ai-memory pages (longest 4164). Size it to the
+  longest page/content you embed, not just the arena.
 - **`draft pass -N at X token(s)` log lines are the drafter's speculation window, not the batch budget** — they never move when you change `max-num-batched-tokens` (the window comes from `draft-window: adaptive` / speculative-token settings). To confirm a config edit took effect, read the startup log's resolved-flag echo (`I   --max-num-batched-tokens  2048  [models.qwen.max-num-batched-tokens]`) or the activation-arena size — not the draft-pass lines.
 - **`checkpoint-policy: tip-only` alone saves nothing** when `checkpoint-slots`
   is set explicitly: the store allocates slots × per-slot bytes in pinned host
