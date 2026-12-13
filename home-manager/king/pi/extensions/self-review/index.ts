@@ -33,7 +33,9 @@ import os from "node:os";
 // MIN_TURNS_BETWEEN_REVIEWS assistant turns after the previous one
 // (the first one after session start), so long sessions that span
 // several compactions get reviewed repeatedly, each pass scoped to the
-// new context only. The watermark is stamped when the capture pass
+// new context only. A review that reported no changes doubles the
+// interval for the next window (capped ×2); any productive review resets
+// the streak. The watermark is stamped when the capture pass
 // settles — after the review's own turns — so a review never counts
 // toward, or triggers, its own next fire. Past BYPASS_ASSISTANT_TURNS
 // assistant turns the learning-signal requirement is waived: a session
@@ -79,6 +81,7 @@ import os from "node:os";
 // neither advance nor trigger the commit nudge.
 
 const MIN_TURNS_BETWEEN_REVIEWS = 20; // hard interval since the last fire
+const NO_CHANGE_PHRASE = "Self-review did not result in any necessary changes"; // the nudge's mandated no-change report; streak detection keys on it
 const MIN_FIRST_ASSISTANT_TURNS = 8; // first fire needs a real session
 const MIN_USER_MESSAGES = 2; // skip single-shot sessions (first fire only)
 const MIN_FAILED_TOOLS = 3; // repeated friction in the window
@@ -133,6 +136,7 @@ interface SessionState {
   entryCount: number; // branch entries at the last fire (signal window)
   lineCount: number; // session-file lines at the last fire (watermark compat)
   ts: number; // epoch ms of the last fire (for watermark pruning)
+  noChangeStreak?: number; // consecutive no-change reviews; doubles the interval, capped ×2
 }
 
 function loadState(file = WATERMARK_FILE): Map<string, SessionState> {
@@ -205,6 +209,7 @@ export default function (pi: ExtensionAPI) {
     sessionFile: string,
     branchLength: number,
     assistant: number,
+    noChangeStreak = 0,
   ): void => {
     // The parent captures inline and does not read the transcript file —
     // the line count is kept only for watermark schema stability.
@@ -219,6 +224,7 @@ export default function (pi: ExtensionAPI) {
       entryCount: branchLength,
       lineCount,
       ts: Date.now(),
+      noChangeStreak,
     });
     saveState(lastReview);
   };
@@ -260,12 +266,39 @@ export default function (pi: ExtensionAPI) {
       }
       const prev = lastReview.get(key);
       if (lastReviewNudgeIdx !== -1 && (!prev || prev.entryCount < lastReviewNudgeIdx)) {
-        stamp(key, sessionFile, branch.length, assistant);
+        // Adaptive backoff: scan the capture region (post-nudge turns up
+        // to the next user message) for the mandated no-change report;
+        // productive (or ignored) reviews reset the streak.
+        let captureEnd = branch.length;
+        for (let i = lastReviewNudgeIdx + 1; i < branch.length; i++) {
+          const e = branch[i] as { type?: string; message?: { role?: string } };
+          if (e.type === "message" && e.message?.role === "user") {
+            captureEnd = i;
+            break;
+          }
+        }
+        let noChange = false;
+        for (let i = lastReviewNudgeIdx + 1; i < captureEnd; i++) {
+          const e = branch[i] as {
+            type?: string;
+            message?: { role?: string; content?: unknown };
+          };
+          if (e.type !== "message" || e.message?.role !== "assistant") continue;
+          if (textOf(e.message.content).includes(NO_CHANGE_PHRASE)) {
+            noChange = true;
+            break;
+          }
+        }
+        const streak = noChange ? (prev?.noChangeStreak ?? 0) + 1 : 0;
+        stamp(key, sessionFile, branch.length, assistant, streak);
       } else {
         const inWindow = assistant - (prev?.assistantTurns ?? 0);
 
-        // Hard turn interval since the last fire (first fire: since start).
-        let fire = inWindow >= MIN_TURNS_BETWEEN_REVIEWS;
+        // Hard turn interval since the last fire (first fire: since
+        // start); a no-change streak doubles it (capped ×2).
+        const interval =
+          MIN_TURNS_BETWEEN_REVIEWS * ((prev?.noChangeStreak ?? 0) > 0 ? 2 : 1);
+        let fire = inWindow >= interval;
         if (
           fire &&
           !prev &&
@@ -343,7 +376,7 @@ Q3 — SKILL HYGIENE? Any skill touched this window now over ~15 KB, or
 Already captured, or nothing durable → change nothing.
 
 FINAL REPORT: one line per change (file/page + why), or exactly
-"Self-review did not result in any necessary changes." Nothing else.`;
+"${NO_CHANGE_PHRASE}." Nothing else.`;
 
           entries.push({
             type: "custom_message",
