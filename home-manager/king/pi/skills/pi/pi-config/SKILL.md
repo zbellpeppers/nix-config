@@ -90,7 +90,7 @@ need `./rebuild.nu`).
    `uv tool list`: an empty/missing entry means a `~/.local` cleanup wiped
    the tool (nothing in the nix config to fix). Fix: re-run
    `uv tool install <pkg>` (restores the symlink; nothing to rebuild —
-   mcp.json is unchanged). If it recurs, package it via nix for durability.
+   mcp.json is unchanged). If it recurs, package it via nix for durability. Deterministic house style (since 2026-12-13): a self-maintained `modules/<name>/` `buildPythonPackage` called via `pkgs.python3Packages.callPackage modules.<name> { }` (precedents: `modules/arxiv-mcp-server`, `modules/kitsune-mcp`) — the `~/.local` uv-tool copy is the stopgap, not the target. Packaging gotcha: nix python wrappers inject deps **in-process** (the `site.addsitedir` list in the generated `.-wrapped` script); if the server spawns its own children via `sys.executable -m <pkg>` (kitsune spawns bridge + script_worker), children inherit only `os.environ` → `ModuleNotFoundError: No module named '<pkg>'`. Fix: a `postFixup` that greps the site-packages closure out of the generated wrapper and exports it as `PYTHONPATH` from the entrypoint wrappers (worked example: `modules/kitsune-mcp/default.nix` postFixup).
    Multi-value secret: one ragenix secret file containing both values
    (sourceable `export VAR=...` lines), not one secret per value.
    `!grep VAR /run/agenix/<secret> | cut -d= -f2` is format-agnostic — it
