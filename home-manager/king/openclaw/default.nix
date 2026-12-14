@@ -92,9 +92,10 @@ in
         # the gateway attributes proxied clients instead of rejecting them
         # (proxy_attribution_required).
         trustedProxies = [ "192.168.5.1" ];
-        # HSTS rides the proxy's HTTPS through to browsers; short max-age
-        # first per docs rollout guidance — raise once validated.
-        http.securityHeaders.strictTransportSecurity = "max-age=300";
+        # HSTS rides the proxy's HTTPS through to browsers; all *.bpf.onl
+        # vhosts are https_only, so includeSubDomains is safe.
+        http.securityHeaders.strictTransportSecurity =
+          "max-age=31536000; includeSubDomains";
         auth = {
           mode = "token";
           token = {
