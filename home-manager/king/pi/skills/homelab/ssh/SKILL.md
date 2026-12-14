@@ -1,5 +1,5 @@
 ---
-name: homelab-ssh
+name: ssh
 description: "Use when ssh-ing from king to a homelab box (pve-main, pve-host, opnsense, the NAS) or debugging a failed remote command. Trigger signals: 'ssh into pve-main', 'check the homelab server', 'ssh to the router', remote 'xonsh: To log full traceback' in ssh output, 'Host key verification failed', 'Permission denied (publickey)' on a LAN host."
 ---
 
@@ -89,7 +89,7 @@ order is **read-only, no changes**.
   `cat /usr/local/etc/easyrelease_version`. Non-admin user: `sockstat`/`netstat`
   show only your own sockets and `/var/log/` is root-only — diagnose state
   from `/conf/config.xml` (world-readable) instead. Deeper OPNsense notes:
-  skill `homelab-opnsense`.
+  skill `opnsense`.
 
 ## Pitfalls
 

@@ -1,5 +1,5 @@
 ---
-name: radiance-fleet
+name: fleet
 description: "Use when editing the radiance fleet YAML on king, testing its chat templates against the live vLLM server, or answering radiance container/conversion questions (rad-convert, --reuse, drafters, checkpoint patches, building our own quant from a recipe). Trigger signals: 'rad_fleet.yaml', 'rad-convert', '--reuse', 'does the container need a checkpoint patch', 'drafter', 'which recipe/quantization', 'docker rad-convert command', 'build a container ourselves', 'calibration corpus', 'w4nl64 vs w6nl64', 'test the chat template', 'jinja template', 'does this template work with <model>', '$CALIB is not set', 'model.safetensors: No such file or directory', 'rad_arch_declare returned unsupported', 'rounding it to nearest', 'port features between chat templates', 'special tokens kill my turn', 'masked template copy', 'chat_template_kwargs', 'kwarg has no effect', 'gpu-headroom', 'kv cache full', 'max-num-batched-tokens', 'is my gpu saturated', 'diagnose mode', 'radiance.yaml', 'draft pass', 'embedder HTTP 400', 'batch exceeds admission limit', 'embeddings 429', 'expert_tiered', 'expert-pin-top', 'startup failed with out of memory', 'radiance logs after restart'."
 ---
 

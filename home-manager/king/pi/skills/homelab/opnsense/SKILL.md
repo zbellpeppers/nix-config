@@ -1,5 +1,5 @@
 ---
-name: homelab-opnsense
+name: opnsense
 description: "Use when working on the OPNsense router (192.168.5.1): reverse proxy / nginx app, ACME certificates, ports 80/443, reading /conf/config.xml, forward proxies / Squid, gateway pinning and egress path ('which gateway does my traffic use', 'traffic goes through the vpn', 'bypass the vpn for one site'), or why a router app won't start. Trigger signals: 'the router', 'opnsense', 'nginx on the router', 'reverse proxy', 'bpf.onl cert', 'ACME client', 'nginx won't start / flaps', 'port 443 in use', 'squid on the router', 'egress via proton', 'policy based routing', 'proxy for one site', 'ZeroOmega', 'enable squid via api'."
 ---
 
@@ -7,7 +7,7 @@ description: "Use when working on the OPNsense router (192.168.5.1): reverse pro
 
 Inspection and config walkthroughs for the OPNsense router over ssh (user
 `zachary`, non-admin). SSH mechanics and the no-bash quirk: skill
-`homelab-ssh`. Standing order during
+`ssh`. Standing order during
 investigations: **read-only** — UI changes are the user's to make; walk
 them through one object at a time.
 
@@ -42,7 +42,7 @@ them through one object at a time.
   TCP
   passthrough is not an option: stream mode can't SNI-route, so a stream
   listener on 443 steals the port from every other vhost. Mechanism + API
-  calls: skill `opnsense-nginx-vhosts`.
+  calls: skill `nginx-vhosts`.
 - **DNS cutover plan (npmplus → nginx-on-router)**: ai-memory page `notes/opnsense-live-state.md` (Unbound wildcard/host-override roll-out + WAN port-forward flip).
 - **opnsense-mcp server** (king-side, self-maintained nix package
   `modules/opnsense-mcp-server` — lucamarien upstream v0.4.2, 81
@@ -63,7 +63,7 @@ them through one object at a time.
   API calls. **Resolved:** the `/api` prefix on `:8443` is correct and HTTP Basic
   auth works (`/api/acmeclient/certificates/search` → 200 JSON). The 404s on
   `/api/nginx/…` in the migration session were *not* auth — they were
-  nginx's all-lowercase action names; see skill `opnsense-nginx-vhosts`. The
+  nginx's all-lowercase action names; see skill `nginx-vhosts`. The
   MCP client's own httpx base-URL join still drops `/api`, so prefer the REST
   API over MCP for anything nginx.
 - **nginx app feature mapping** (`Nginx.xml` v1.35.2): everything npmplus
@@ -255,7 +255,7 @@ Known state (egress path, Squid, ZeroOmega, firewall rule UUIDs, config-backup p
   (GUI: disable, then re-enable the nginx app — "restart" can degrade to a
   failing reload) fixed it; `router.bpf.onl` then served the GUI login page
   through the vhost with no trusted-proxy knob. See skill
-  `opnsense-nginx-vhosts` for the diagnosis.
+  `nginx-vhosts` for the diagnosis.
 
 ## Verification
 

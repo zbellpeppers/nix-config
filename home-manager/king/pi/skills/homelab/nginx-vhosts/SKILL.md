@@ -1,5 +1,5 @@
 ---
-name: opnsense-nginx-vhosts
+name: nginx-vhosts
 description: "Create, modify, or debug reverse-proxy vhosts in the OPNsense os-nginx plugin via its MVC REST API (batch migration from npmplus/Caddy, adding domains, 'Endpoint not found' on nginx API calls, result:failed on nginx adds, redirects instead of proxies, vhost smoke tests). Trigger signals: 'add a vhost to opnsense', 'migrate domains to the router nginx', 'os-nginx api', 'nginx on the router won't proxy', 'untrusted request 403', 'http_rewrite', 'redirect instead of proxy', 'setlocation endpoint not found', 'toggling nginx kills my session'."
 ---
 
@@ -38,7 +38,7 @@ those (`tool_search` for `opn_*`).
   repeated command strings and never echo the values.
 - **Dead key pair → 401 everywhere** (not 404): the ACME canary endpoint
   (`/api/acmeclient/certificates/search`) separates credential vs controller
-  problems — full detail + recovery in skill `homelab-opnsense`.
+  problems — full detail + recovery in skill `opnsense`.
 - Action names are **all lowercase**: `searchhttpserver`, `addhttpserver`,
   `delhttpserver/<uuid>` (POST), `setupstreamserver`, `addupstream`,
   `addlocation`, … per item: `search/get/add/del/set` + item name.
@@ -181,7 +181,7 @@ new vhosts then never match and requests fall through to the default server.
   search rows (flat) — don't mix them.
 - **`rg`/`fd` do not exist on the router** — `rg -l … 2>/dev/null` returns
   empty output that reads as "no matches". Use `grep -r`; never pair a tool
-  probe with `2>/dev/null`. Detail: skill `homelab-ssh`.
+  probe with `2>/dev/null`. Detail: skill `ssh`.
 - Don't diagnose a 403 as per-vhost before checking whether it's global:
   curl an **existing known-good vhost** through the same listener (it should
   still be 200) and compare the failing host's body to a random-unmatched
