@@ -239,6 +239,7 @@ export default definePluginEntry({
       if (terms(prompt).length < 3) return undefined;
       const memory = await withTimeout(memoryContext(prompt), MEMORY_TIMEOUT_MS);
       if (!memory) return undefined;
+      console.log(`auto-recall: inject ${JSON.stringify({ session: key, memory })}`);
       return {
         prependContext: `<auto-recall>\nmemory (top matches):\n${memory}\n</auto-recall>`,
       };

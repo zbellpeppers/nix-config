@@ -15,7 +15,10 @@ On every substantive user prompt (≥3 terms), before the model call:
 3. Fallback when the server has no synthesis provider or times out:
    durable-first hit snippets (`sessions/` pages demoted), top 3, ≤1500 chars.
 
-The result is prepended to the turn as `<auto-recall>` context. Bounded by
+The result is prepended to the turn as `<auto-recall>` context. Every
+injection logs one `auto-recall: inject {"session":…,"memory":…}` JSON line
+to the gateway log (`/tmp/openclaw/openclaw-gateway.log`) — tail it to see
+exactly what the model receives. Bounded by
 `PI_AR_MEMORY_TIMEOUT_MS` (default 8000 ms, under the 15 s hook budget); a
 slow or dead server silently skips and never blocks the turn.
 
