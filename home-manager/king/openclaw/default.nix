@@ -82,6 +82,11 @@ in
         # enum; "custom" + customBindHost is the exact-address form.
         bind = "custom";
         customBindHost = "0.0.0.0";
+        # Public HTTPS origin (OPNsense vhost). Doubles as the Control UI
+        # browser-origin allowlist when controlUi.allowedOrigins is omitted;
+        # bpf.onl is a public hostname, so the private/LAN auto-allow does not
+        # apply and the gateway otherwise rejects the browser origin.
+        publicOrigin = "https://openclaw.bpf.onl";
         # The OPNsense vhost forwards X-Forwarded-For (append semantics: the
         # router's real client IP lands rightmost); trust only the router so
         # the gateway attributes proxied clients instead of rejecting them
@@ -97,23 +102,23 @@ in
         };
       };
 
-      agents.defaults.model.primary = "vllm/qwen";
+      agents.defaults = {
+        # Set qwen as default and specify its reasoning default
+        model.primary = "vllm/qwen";
+        models."vllm/qwen".params.thinking = "xhigh";
 
-      # Default thinking level for the qwen route; /think and session
-      # overrides still take precedence.
-      agents.defaults.models."vllm/qwen".params.thinking = "high";
+        # Session working directory = the monorepo;
+        cwd = "~/nix-config";
 
-      # Session working directory = the monorepo; workspace stays at
-      # ~/.openclaw/workspace for bootstrap/memory files (SOUL.md, AGENTS.md,
-      # MEMORY.md). Distinct cwd requires unsandboxed runs (sandbox is off).
-      agents.defaults.cwd = "~/nix-config";
+        # Disabling of default memory system
+        compaction.memoryFlush.enabled = false;
+      };
 
       # Provider id must be `vllm`: OpenClaw's chat-template thinking ladder
       # (compat.thinkingFormat = "qwen-chat-template") is wired into the
       # bundled vllm provider extension only. A custom provider gets binary
       # thinking at best, and `off` omits the field entirely (template then
-      # keeps its own default). The live template (qwen4_testing_v2.jinja)
-      # resolves chat_template_kwargs.reasoning_effort leniently.
+      # keeps its own default).
       models.providers.vllm = {
         baseUrl = "http://127.0.0.1:8000/v1";
         api = "openai-completions";
@@ -129,13 +134,23 @@ in
             reasoning = true;
             contextWindow = 327680; # matches radiance max-model-len (pi parity)
             maxTokens = 65536; # per-turn output cap (pi parity)
-            input = [ "text" "image" ]; # fleet carries a vision tower (pi parity)
+            input = [
+              "text"
+              "image"
+            ]; # fleet carries a vision tower (pi parity)
             compat = {
               thinkingFormat = "qwen-chat-template";
               # Declared wire values the template resolves to distinct rungs
               # (medium collapses to high, minimal to low — don't declare).
-              supportedReasoningEfforts = [ "none" "low" "high" "xhigh" ];
-              reasoningEffortMap = { off = "none"; };
+              supportedReasoningEfforts = [
+                "none"
+                "low"
+                "high"
+                "xhigh"
+              ];
+              reasoningEffortMap = {
+                off = "none";
+              };
             };
           }
         ];
@@ -149,11 +164,9 @@ in
 
       # Built-in memory system off (ai-memory is the memory system):
       # the session-memory hook writes workspace memory/ daily notes on
-      # /new//reset/auto-reset, and the pre-compaction memory flush
-      # appends to them — both off. memory-core itself is disabled in
+      # /new//reset/auto-reset. memory-core itself is disabled in
       # plugins/default.nix. Option tree: docs/openclaw-config-reference.md.
       hooks.internal.entries.session-memory.enabled = false;
-      agents.defaults.compaction.memoryFlush.enabled = false;
 
       # Lifecycle capture + handoff injection (session start/end, tool calls,
       # compaction). Declarative stand-in for `openclaw plugins install --link`.
