@@ -12,18 +12,43 @@ until the skill is loaded, so it does all the routing.
 ## Where skills live
 
 - Repo copy (the only writable location):
-  `~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md`
-  (categories: `nix/`, `code/`, `pi/`, `home-devices/`; a few
-  skills sit flat at `skills/<name>/`). The skills module links both forms —
-  pi discovers skill directories recursively.
-- Choosing the category: `nix/` for nixpkgs/NixOS/system matters,
-  `code/` for coding workflows,
-  `pi/` for the pi harness itself, `home-devices/` for homelab hardware
-  (OPNsense, homelab SSH, home nginx). Genuinely cross-cutting tools stay
-  flat. New categories are auto-discovered — no Nix edit needed.
+  `~/nix-config/home-manager/king/pi/skills/<category>/<name>/SKILL.md`.
+  Categories (2026-12-14 taxonomy): `code/`, `planning/`, `homelab/`,
+  `nixos/`, `mcp/`, `pi/`, `radiance/`, `ai/`, `automation/` (+ empty
+  placeholders `web/`, `college-research/`). **Flat skills are forbidden** —
+  the eval-time drift lint rejects them. New categories are auto-discovered
+  by the module, but MUST get a `scopes.nix` entry (see below) or eval fails.
 - `~/.pi/agent/skills/` is READ-ONLY (nix-store symlinks) — never edit there.
-- The `pi/skills/` home-manager module auto-discovers every subdirectory
-  containing a SKILL.md. No Nix edit needed to add a skill.
+- The skills INDEX.md (rendered from the tree + `scopes.nix` into
+  `programs.pi-coding-agent.context` → `~/.pi/agent/AGENTS.md`) is the map
+  every session sees; `skill_search` ranks the full catalog regardless of
+  pruning.
+
+### Placement rules (explicit)
+
+1. **Category = subject, not mechanism.** Pick by what the skill is ABOUT
+   (`nixos/` = NixOS knowledge, `homelab/` = homelab network, `pi/` = the pi
+   harness). The one mechanism-based exception: `mcp/` = skills for operating
+   MCP-based servers (ai-memory). A skill that merely USES an MCP tool goes
+   to its subject category, never `mcp/` (precedent: mcp-nixos → `nixos/`).
+2. **Every skill needs a `scopes.nix` entry** (`skills/scopes.nix`):
+   `{ scope, direct, blurb }` per skill, keyed `<category>/<name>`.
+   - `scope`: `universal` (any cwd — general craft), `machine` (king
+     services/hardware), `project:<abs-path>` (repo/coursework-specific —
+     e.g. `project:/home/zachary/nix-config`, `project:/home/zachary/College`).
+   - `direct`: `true` only when the skill is extremely likely to be used
+     (usage-data-backed; current direct set: ai-memory, nix-agent, nix-config,
+     pi-config). Default `false` — deferred skills stay catalog-visible via
+     the INDEX + skill_search; the pruning extension keeps only direct∩scope
+     in the prompt.
+   - `blurb`: the one-line INDEX entry — curated, not auto-extracted from the
+     description.
+3. **Names carry no category prefix** (`ssh`, not `homelab-ssh`; `fleet`, not
+   `radiance-fleet`). Renaming = `git mv` + frontmatter `name` + cross-ref
+   sweep (other SKILL.md bodies, SYSTEM.md, INDEX.md) in one commit.
+4. **Adding/moving a skill = one commit**: `git add -N` new files, `git mv`
+   moves, `scopes.nix` entry, INDEX.md line, eval smoke (the drift lint names
+   any tree↔scopes.nix mismatch).
 
 ## SKILL.md format
 
@@ -97,7 +122,9 @@ Rules:
 
 1. `git add -N <new files>` in `~/nix-config` (never commit).
 2. Inert validation: the eval smoke test
-   `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`.
+   `nix eval --raw .#nixosConfigurations.king.config.system.build.toplevel.drvPath`
+   — this ALSO runs the skills drift lint (tree ↔ `scopes.nix`), so a new
+   skill without a scopes.nix entry fails here with the mismatch named.
 3. Human runs `./rebuild.nu` to activate; then `/reload` in an active pi
    session (skill changes only reach the live dir after the rebuild).
 4. Verify: skill appears in the startup skill list; force-load with
@@ -105,17 +132,21 @@ Rules:
 
 ## Maintenance notes (pruning & moving)
 
-- **Pruning buys routing clarity, not tokens**: only descriptions ride in
-  every context (~26 skills ≈ 1.5–2k tokens); bodies load on demand. Don't
-  delete skills to "save context". Delete when a skill references dead
-  infrastructure — verify liveness first (grep the repo for
-  services/endpoints, check the unit is running) before calling anything
-  dead.
+- **Pruning is token-aware now** (route B, 2026-12-14): the skill-scope
+  extension keeps only direct∩scope skills' full descriptions in the prompt;
+  deferred skills ride as one INDEX.md line each (context-injected). So
+  adding a skill costs ~1 line of context until promoted to direct; deleting
+  one still buys routing clarity. Don't delete skills to "save context"
+  beyond that; delete when a skill references dead infrastructure — verify
+  liveness first (grep the repo for services/endpoints, check the unit is
+  running) before calling anything dead.
 - **Bundled skills can't be pruned individually**: skills shipped inside an
   npm extension only go away with the whole package.
-- **Moving a skill directory** (e.g. into a new category): `git mv` keeps
-  history as a rename; routing is unaffected because skill names come from
-  frontmatter, not paths — only the `<location>` changes after the rebuild.
+- **Moving a skill directory**: `git mv` keeps history as a rename; routing
+  is unaffected because skill names come from frontmatter, not paths — only
+  the `<location>` changes after the rebuild. A move/rename MUST ride with
+  its `scopes.nix` key update (the lint fails otherwise) + INDEX.md line +
+  cross-ref sweep.
 - **Deleting a skill** (user-driven audit, Dec 2026): `git rm -rq` the dir,
   then (1) fold any content still worth keeping into a surviving skill and
   **move the deleted skill's trigger phrases into that skill's

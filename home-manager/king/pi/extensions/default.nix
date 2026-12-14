@@ -2,7 +2,19 @@
 # pi/default.nix's settings.extensions (they need no path here).
 # pi-subagents was removed 2026-12-11 (self-review went inline; archived
 # at archive/pi-subagents).
-{ }:
+{ pkgs, ... }:
+let
+  scopes = import ../skills/scopes.nix;
+  # skill-scope ships index.ts + the mapping rendered from skills/scopes.nix
+  # (single source — the skills lint checks the same tree↔scopes.nix pair).
+  skillScope = pkgs.runCommand "skill-scope-bundle" { } ''
+    mkdir -p $out
+    cp ${./skill-scope}/index.ts $out/index.ts
+    cat > $out/scopes.json <<'JSON'
+${builtins.toJSON scopes}
+JSON
+  '';
+in
 [
   # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
   # dir is interpolated so soul.md lands beside index.ts in the store
@@ -21,4 +33,7 @@
   "${./auto-recall}/index.ts"
   # in-repo: closes stale ai-memory pi sessions on new-session start
   "${./ai-memory-reaper}/index.ts"
+  # in-repo: per-cwd skill prompt pruning (direct∩scope stays in the prompt;
+  # deferred skills stay catalog-visible via the context INDEX + skill_search)
+  "${skillScope}/index.ts"
 ]

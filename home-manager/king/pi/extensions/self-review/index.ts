@@ -372,6 +372,10 @@ Q3 — SKILL HYGIENE? Any skill touched this window now over ~15 KB, or
   → If yes: split, move bulk to references/, or dedup to a pointer.
   (Reactive: catches skills touched this window, not drift from earlier
   windows.)
+  Any skill added/moved/renamed this window? Verify taxonomy compliance:
+  <category>/<name> placement per skill create-skills (subject-vs-mechanism
+  rule), a scopes.nix entry exists (eval lint enforces tree↔mapping), the
+  INDEX.md line is updated, no flat skill dirs.
 
 Already captured, or nothing durable → change nothing.
 
