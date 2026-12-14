@@ -57,6 +57,10 @@ description overrides, skill `pi-mcp`.
   setting `forceSystemPrompt` replaces the whole prompt for the run (a
   provider cache miss); prefer `sections` unless you truly need a forced
   prompt.
+- **Inline nudge/prompt strings in index.ts are template literals** — an
+  unescaped backtick in inserted text terminates the literal early (TS1005
+  `',' expected` on a text line; observed 2026-12-14, self-review Q3 edit).
+  Use plain text in nudge strings, and re-run tsc after editing them.
 
 ## Wiring & loading
 
