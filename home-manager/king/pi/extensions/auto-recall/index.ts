@@ -11,9 +11,9 @@
 //      summary call falls back to durable-first snippets (sessions/
 //      pages demoted).
 //   2. Semantic tool ranking (embed rerank + lexical bonus) over MCP tools
-//      (declared ones included). Three bands: ≥ STRONG_MIN activates via
-//      pi.setActiveTools(); > MIDDLE_MIN lists without activating; ≤
-//      MIDDLE_MIN is weak. Declared tools are tagged already-loaded and
+//      (declared ones included). ≥ STRONG_MIN activates via
+//      pi.setActiveTools(); ≥ MIDDLE_MIN lists without activating; below
+//      MIDDLE_MIN is dropped. Declared tools are tagged already-loaded and
 //      never re-activated.
 // Both parts are independent and timeout-bounded: a slow or dead
 // embedder/server silently skips its half and never blocks the turn.
@@ -46,10 +46,10 @@ const SUMMARY_SNIPPET_CHARS = Number(
   process.env.PI_AR_SUMMARY_SNIPPET_CHARS ?? "600",
 );
 const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
-// Three-band tool ranking. auto-recall fires on its own (unlike the
+// Tool ranking bands. auto-recall fires on its own (unlike the
 // targeted tool_search), so activation is reserved for a strong match:
-// ≥ STRONG_MIN activates; > MIDDLE_MIN lists without activating; ≤
-// MIDDLE_MIN is the weak band. Declared (already-loaded) MCP tools are
+// ≥ STRONG_MIN activates; ≥ MIDDLE_MIN lists without activating; below
+// MIDDLE_MIN is dropped. Declared (already-loaded) MCP tools are
 // ranked too and tagged as such — they are never re-activated.
 const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.95");
 const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.8");
@@ -374,20 +374,17 @@ async function toolMatches(
       active: activeNow.has(String(t.name)),
     }))
     .sort((a, b) => b.score - a.score)
+    .filter((t) => t.score >= MIDDLE_MIN)
     .slice(0, TOP_K);
 }
 
-// Band + load-state tagline for one ranked tool.
+// Band + load-state tagline for one listed tool (sub-MIDDLE_MIN never lists).
 function toolTag(t: { score: number; active: boolean }): string {
   if (t.score >= STRONG_MIN)
     return t.active ? "[strong — already loaded]" : "[strong — activated]";
-  if (t.score > MIDDLE_MIN)
-    return t.active
-      ? "[mild relevance — already loaded]"
-      : "[mild relevance — verify with tool_search]";
   return t.active
-    ? "[low relevance — already loaded]"
-    : "[not loaded, low relevance — call tool_search to activate]";
+    ? "[mild relevance — already loaded]"
+    : "[mild relevance — verify with tool_search]";
 }
 
 export default function (pi: ExtensionAPI) {

@@ -18,7 +18,7 @@
 - **Comments stay minimal** — only what's essential to understand or operate the code.
 - **Long-running commands**: pi → `bg_run` (pi-background-tasks; `/bg`). The completion wake resumes the session — don't poll. Unified stance: **yield to what can wake you; poll only what cannot.** MCP job handles with no push channel (e.g. nix-agent `build(job_id)`) are polled instead — polling is their only progress signal.
 - **Memory: ai-memory, strictly** (server: `hosts/king/ai/ai-memory.nix`; pi bridges it via the generated `ai-memory-pi` extension). See ai-memory skill.
-- **There is a tool for every task.** Before falling back to bash or answering from scratch, locate a specialized tool via `tool_search` (deferred tools are invisible until located; auto-recall's `[call tool_search to activate]` hints count as located).
+- **There is a tool for every task.** Before falling back to bash or answering from scratch, locate a specialized tool via `tool_search` (deferred tools are invisible until located; auto-recall's tool hints count as located).
 - **Scratch:** all throwaway scripts, probes, and temporary outputs go under `/tmp/agents/` — never project trees, never bare `/tmp`. systemd-tmpfiles deletes anything untouched for over 1d (daily sweep at 08:20); actively used scratch survives.
 -
 
