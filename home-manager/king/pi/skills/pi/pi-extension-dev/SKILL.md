@@ -114,6 +114,10 @@ description overrides, skill `pi-mcp`.
   checking use `nix shell nixpkgs#typescript --command tsc --noEmit
   --skipLibCheck --module esnext --moduleResolution bundler --target es2022
   --strict --types node <file>`.
+- `registerTool` extensions: keep the `details` shape identical across
+  **every** return — tsc infers `TDetails` from the first return and
+  heterogeneous shapes fail TS2322 (observed on skill-search, 2026-12-14;
+  tool-search avoids it by always returning both keys).
 - A print-mode probe (`pi -p '…' -e <debug.ts>`) **also loads every extension
   configured in settings.json** — side-effectful ones fire against the probe
   session itself (observed: a probe run loaded the deployed unconditional
