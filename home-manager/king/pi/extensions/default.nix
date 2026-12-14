@@ -14,6 +14,9 @@
   # via -builtin:tool-search in pi/default.nix); also echoes already-declared
   # tools so a search never misses a direct tool
   "${./tool-search}/index.ts"
+  # in-repo: embedder-backed semantic skill discovery (direct exposure);
+  # ranks the loadSkills catalog for the cwd, returns read-to-load pointers
+  "${./skill-search}/index.ts"
   # in-repo: mem0-style turn preflight (memory + tool recall per message)
   "${./auto-recall}/index.ts"
   # in-repo: closes stale ai-memory pi sessions on new-session start
