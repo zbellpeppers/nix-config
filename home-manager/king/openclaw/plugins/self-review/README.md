@@ -27,6 +27,13 @@ counterpart of pi's self-review extension
 
 Watermarks persist to `~/.openclaw/self-review-watermarks.json` (runtime
 state; a gateway restart re-counts the live window but keeps cadence).
+
+Observability, all in the gateway log (`/tmp/openclaw/openclaw-gateway.log`):
+every time the hard turn interval is met, one `[self-review] gate {…}` line
+records the window counters and the decision (`fire`, `skip:first-fire`,
+`skip:signals`); a fire additionally logs `review settled`, `fork refused`,
+or `fork failed`. Silence means the interval wasn't met. The reviewer's own
+output is the uncommitted repo diff it leaves (skills + `INDEX.md`).
 Tuning constants live at the top of `index.ts` — edit, commit, rebuild.
 
 ## Config

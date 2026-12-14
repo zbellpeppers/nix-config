@@ -198,18 +198,27 @@ export default function register(api: any) {
       const c = bump(key, "assistantTurns");
 
       const prev = lastReview.get(key);
+      const since = c.assistantTurns - (prev?.assistantTurns ?? 0);
       // Hard turn interval since the last fire (first fire: since start).
-      if (c.assistantTurns - (prev?.assistantTurns ?? 0) < MIN_TURNS_BETWEEN_REVIEWS)
-        return;
+      if (since < MIN_TURNS_BETWEEN_REVIEWS) return;
       // First fire needs a real session.
-      if (!prev && (c.assistantTurns < MIN_FIRST_ASSISTANT_TURNS || c.userMessages < MIN_USER_MESSAGES))
-        return;
+      const firstFireShort =
+        !prev &&
+        (c.assistantTurns < MIN_FIRST_ASSISTANT_TURNS ||
+          c.userMessages < MIN_USER_MESSAGES);
 
       // Learning signals, counted only over the window since the last fire —
       // old friction must not re-trigger a review.
       const failed = c.failedTools - (prev?.failedTools ?? 0);
       const corrections = c.corrections - (prev?.corrections ?? 0);
-      if (!(corrections > 0 || failed >= MIN_FAILED_TOOLS)) return;
+      const signalsShort = !(corrections > 0 || failed >= MIN_FAILED_TOOLS);
+      // One line per review-decision point (hard interval met at most), so
+      // gate near-misses are visible on the same gateway-log surface as the
+      // fire lines; silence below this point means the interval wasn't met.
+      console.log(
+        `[self-review] gate ${JSON.stringify({ session: key, since, assistantTurns: c.assistantTurns, userMessages: c.userMessages, corrections, failed, decision: firstFireShort ? "skip:first-fire" : signalsShort ? "skip:signals" : "fire" })}`,
+      );
+      if (firstFireShort || signalsShort) return;
 
       // Fire: record the watermark for the next interval (persisted), then
       // fork the finished turn. Deliberately not awaited — agent_end has a
