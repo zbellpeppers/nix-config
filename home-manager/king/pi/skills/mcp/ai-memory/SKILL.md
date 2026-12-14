@@ -261,8 +261,8 @@ ai-memory finalize-session --agent pi --all --all-owners   # from ~/nix-config
 ```
 
 - **`--agent` defaults to `codex`** (backward compat) — omitting it prints
-  `No open codex sessions matched …` and finalizes nothing for pi/hermes/
-  openclaw sessions. One agent kind per run; loop over agents to drain all.
+  `No open codex sessions matched …` and finalizes nothing for pi/hermes
+  sessions. One agent kind per run; loop over agents to drain all.
 - **Owner filter**: by default only your own + unattributed sessions are
   visible (protects teammates'/other actors' live sessions). Pass
   `--all-owners` to include sessions captured under other actor identities —
@@ -308,7 +308,7 @@ ai-memory`). The admin endpoints are **root-only in multi-user mode** — the
   `sarah-hermes`) need the root bearer even for reads — an `aim_` key fails
   with an explicit "not authorized … access problem, not empty memory".
   Delete the snapshot afterwards — it carries every project's pages.
-- An agent accumulating many never-ending sessions (e.g. openclaw) usually
+- An agent accumulating many never-ending sessions (e.g. pi) usually
   means its hooks aren't installed or its gateway died without FIN — worth a
   separate look if the number keeps growing.
 - **"Never ended" compass/briefing notices are heuristics — verify before

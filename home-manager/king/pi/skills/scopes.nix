@@ -4,9 +4,6 @@
 # project:<abs-path>; direct: keep the full description in the prompt
 # (deferred = one-line index entry, found via skill_search).
 {
-  ai = {
-    openclaw = { scope = "machine"; direct = false; blurb = "openclaw gateway on king"; };
-  };
   automation = {
     kitsune-browser = { scope = "machine"; direct = false; blurb = "drive the open Firefox-based browser"; };
   };
