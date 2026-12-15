@@ -24,7 +24,6 @@ section notes.
 - `audio/default.nix` — pipewire + pulse + alsa, rtkit.
 - `boot/default.nix` — bootloader, supported filesystems, kernel choice (linuxPackages_latest).
 - `docker/default.nix` — docker enablement.
-- `environment/default.nix` — session variables (e.g. goose MOIM file path).
 - `flatpak/default.nix` — nix-flatpak: flathub remote, per-app installs, update-on-activation.
 - `fonts/default.nix` — font packages (iosevka nerd fonts) + fontconfig.
 - `gaming/default.nix` — wine/winetricks, mangohud, packwiz, game tools.

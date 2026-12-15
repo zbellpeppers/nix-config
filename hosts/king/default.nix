@@ -4,7 +4,6 @@
     ./audio
     ./boot
     ./docker
-    ./environment
     ./flatpak
     ./fonts
     ./gaming
