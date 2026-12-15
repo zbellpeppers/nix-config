@@ -146,6 +146,13 @@ Remind the user: **disable and re-enable nginx in the GUI** (Services →
 Nginx) after each batch of vhost changes. A plain reload can silently fail
 (e.g. `bind() :80 failed`) and keep serving the last clean start's config —
 new vhosts then never match and requests fall through to the default server.
+**API stop/start does NOT render either** (verified Dec 2026: `add*` calls
+returned `saved` and config.xml persisted, but the rendered nginx.conf had no
+new server block even after `core/service/restart` and a full API stop→start;
+`configctl template reload nginx` → `ERR`). Only the GUI disable→enable cycle
+triggers configd's config.xml → nginx.conf render. Verify with
+`ssh opnsense 'grep -c <servername> /usr/local/etc/nginx/nginx.conf'` before
+declaring victory.
 
 ## Pitfalls
 
