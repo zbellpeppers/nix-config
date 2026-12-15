@@ -57,6 +57,13 @@ description overrides, skill `pi-mcp`.
   setting `forceSystemPrompt` replaces the whole prompt for the run (a
   provider cache miss); prefer `sections` unless you truly need a forced
   prompt.
+- **Pick the injection seam by cache behavior** (2026-12-15, top-of-mind design):
+  `before_agent_start`'s returned `message` appends a custom message at the
+  transcript TAIL (prefix-cache-safe, once per run) — the seam for standing
+  reminders/guardrails. The `context` hook rewrites the message list, which
+  makes Pi replay the prompt head — a per-call cache bust (radiance APC) and
+  transcript bloat; reserve it for filtering/windowing, not injection.
+  Per-turn re-injection is only worth its cost when freshness beats caching.
 - **Inline nudge/prompt strings in index.ts are template literals** — an
   unescaped backtick in inserted text terminates the literal early (TS1005
   `',' expected` on a text line; observed 2026-12-14, self-review Q3 edit).
