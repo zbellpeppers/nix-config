@@ -56,21 +56,23 @@ const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
 // ≥ STRONG_MIN activates; ≥ MIDDLE_MIN lists without activating; below
 // MIDDLE_MIN is dropped. Declared (already-loaded) MCP tools are
 // ranked too and tagged as such — they are never re-activated.
-const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.95");
-const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.8");
-// Skill display floor. Synthetic-probe calibration: an honestly relevant
-// prompt scored ~0.77 against the real nix-agent description, so the floor
-// sits at the tools' mild band, not above it.
-const SKILL_MIN = Number(process.env.PI_AR_SKILL_MIN ?? "0.8");
+// 2026-12-15 card-prefix bench (bench/): junk top-1 ceiling 0.13,
+// relevant correct tools 0.41-0.75, amb ceiling 0.55.
+const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.6");
+const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.25");
+// Skill display floor. 2026-12-15 bench: true-junk ceiling 0.12, relevant
+// correct skills 0.25-0.66; 0.35 lists the strong matches and leaves the
+// weak ones (covered by the tool half) out.
+const SKILL_MIN = Number(process.env.PI_AR_SKILL_MIN ?? "0.35");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
 const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
-const QUERY_PREFIX =
-  "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
-const SKILL_QUERY_PREFIX =
-  "Instruct: Given a task description, retrieve the skills that apply to it\nQuery:";
+// Nemotron-3.5-Embed model-card retrieval markers: "query: " on the query
+// side, "passage: " on candidate texts (inside rankByTexts). Prefixed texts
+// change the cache key, so the switch re-embeds cleanly.
+const QUERY_PREFIX = "query: ";
 const LEXICAL_BONUS = 0.2;
 
 const embedCache = new Map<string, number[]>();
@@ -362,7 +364,7 @@ async function toolMatches(
   const texts = candidates.map(
     (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
   );
-  const scores = await rankByTexts(QUERY_PREFIX, prompt, texts);
+  const scores = await rankByTexts(prompt, texts);
   const activeNow = new Set(pi.getActiveTools());
   return candidates
     .map((t: any, i: number) => ({
@@ -378,12 +380,12 @@ async function toolMatches(
 // Shared tool/skill scoring: one query embed, cache-miss candidate embeds,
 // cosine + lexical-overlap bonus. Returns one score per text, in order.
 async function rankByTexts(
-  prefix: string,
   prompt: string,
   texts: string[],
 ): Promise<number[]> {
-  const [queryVec] = await embed([`${prefix}${prompt}`]);
-  const missing = texts
+  const embedTexts = texts.map((t) => `passage: ${t}`);
+  const [queryVec] = await embed([`${QUERY_PREFIX}${prompt}`]);
+  const missing = embedTexts
     .map((text, i) => ({ text, i }))
     .filter(({ text }) => !embedCache.has(text));
   if (missing.length > 0) {
@@ -396,8 +398,8 @@ async function rankByTexts(
   }
   const queryTerms = terms(prompt);
   return texts.map(
-    (text) =>
-      cosine(queryVec, embedCache.get(text)!) +
+    (text, i) =>
+      cosine(queryVec, embedCache.get(embedTexts[i])!) +
       LEXICAL_BONUS * lexicalOverlap(queryTerms, text),
   );
 }
@@ -411,7 +413,7 @@ async function skillMatches(
   const catalog = skills.filter((s) => !s.disableModelInvocation);
   if (catalog.length === 0) return [];
   const texts = catalog.map((s) => `${s.name} ${s.description}`);
-  const scores = await rankByTexts(SKILL_QUERY_PREFIX, prompt, texts);
+  const scores = await rankByTexts(prompt, texts);
   return catalog
     .map((s, i) => ({ name: s.name, score: scores[i], filePath: s.filePath }))
     .sort((a, b) => b.score - a.score);

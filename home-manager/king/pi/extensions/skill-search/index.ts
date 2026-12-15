@@ -80,8 +80,11 @@ const KEY_FILE =
 const CACHE_FILE =
   process.env.PI_SS_CACHE_FILE ??
   `${process.env.HOME ?? "/home/zachary"}/.cache/pi/skill-search/embeddings.json`;
-const QUERY_PREFIX =
-  "Instruct: Given a task description, retrieve the skills that apply to it\nQuery:";
+// Nemotron-3.5-Embed model-card retrieval markers: "query: " on the query
+// side, "passage: " on skill texts. Prefixed texts change the cache key
+// (sha256 of model+text), so the switch re-embeds cleanly; old entries
+// orphan harmlessly.
+const QUERY_PREFIX = "query: ";
 const LEXICAL_BONUS = 0.2;
 const DESC_SNIPPET_CHARS = 160;
 
@@ -261,11 +264,12 @@ export default function (pi: ExtensionAPI) {
       }
 
       const texts = catalog.map((s) => `${s.name} ${s.description}`);
+      const embedTexts = texts.map((t) => `passage: ${t}`);
       const queryTerms = terms(params.query);
 
       try {
         const [queryVec] = await embed([`${QUERY_PREFIX}${params.query}`]);
-        const missing = texts
+        const missing = embedTexts
           .map((text, i) => ({ text, i }))
           .filter(({ text }) => !embedCache.has(cacheKey(text)));
         if (missing.length > 0) {
@@ -282,7 +286,7 @@ export default function (pi: ExtensionAPI) {
           .map((s, i) => ({
             skill: s,
             score:
-              cosine(queryVec, embedCache.get(cacheKey(texts[i]))!) +
+              cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
               LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
           }))
           .sort((a, b) => b.score - a.score);

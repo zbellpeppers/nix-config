@@ -53,17 +53,20 @@ lexical terms ("ok", "yes") inject nothing.
 | `PI_AR_EMBED_URL`, `PI_AR_EMBED_MODEL`, `PI_AR_EMBED_BATCH` | radiance, `nemotron-35-embed-1b`, 48 | embedder; batch = radiance admission cap, chunked client-side |
 | `PI_AR_CHAT_URL`, `PI_AR_SUMMARY_MODEL`, `PI_AR_SUMMARY_SNIPPET_CHARS` | radiance, `qwen`, 600 | memory summarizer |
 | `PI_AR_TOP_K` | 3 | per-section cap |
-| `PI_AR_STRONG_MIN`, `PI_AR_MIDDLE_MIN`, `PI_AR_SKILL_MIN` | 0.95 / 0.8 / 0.8 | activate / tool-list / skill-list floors |
+| `PI_AR_STRONG_MIN`, `PI_AR_MIDDLE_MIN`, `PI_AR_SKILL_MIN` | 0.6 / 0.25 / 0.35 | activate / tool-list / skill-list floors |
 | `PI_AR_TIMEOUT_MS`, `PI_AR_MEMORY_TIMEOUT_MS` | 2500 / 8000 | embed+rank budget / memory budget |
 
 ## Bands & calibration
 
-Measured data points (2026-12-15): an honestly relevant nix prompt vs
-the real nix-agent skill description scores ≈ 0.77 — why SKILL_MIN sits
-at the tools' mild band, not above it. Production tool mild-band hits
-cluster 0.80–0.82. Recalibrate with the smoke harness before editing
-defaults; raise a floor when a section fires on noise, never lower one
-without a measured prompt that should match.
+Bands are bench-derived, not guessed: `bench/bench.mjs` (its README has
+the flow + baselines) runs the real extension against the tool catalog +
+skill catalog with floors off, and reports TOP-1 BY KIND per half. 2026-12-15
+card-prefix baseline: tools junk ceiling 0.13 / correct 0.41–0.75 / amb
+ceiling 0.55 → 0.6 / 0.25; skills junk ceiling 0.12 / correct 0.25–0.66 →
+0.35. Junk queries score pure cosine (zero term overlap) — the lexical
+bonus can't lift them; `AR_BONUS` patches the constant for variant runs.
+Re-run the bench after catalog changes, embedder swaps, or prefix changes;
+never move a floor without bench data.
 
 ## Smoke harness (fake pi + real embedder)
 
