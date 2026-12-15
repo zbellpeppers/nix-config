@@ -99,12 +99,6 @@
         "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        # in-repo: vendored rtk.ts pi extension (rtk 1.3.0 `rtk init --agent
-        # pi --global` output; rewrite-only bash compaction — probe-verified
-        # 11/11 round-trip, recall sqlite recovers full output). Replaces
-        # tokenjuice (archived 2026-12-15); write-class commands excluded in
-        # ~/.config/rtk/config.toml [hooks] exclude_commands.
-        "${./rtk/rtk.ts}"
         "pi-attachments"
         "pi-vcc"
       ];
