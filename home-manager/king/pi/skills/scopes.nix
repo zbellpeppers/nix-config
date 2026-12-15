@@ -30,6 +30,7 @@
     pi-config = { scope = "project:/home/zachary/nix-config"; direct = true; blurb = "pi settings/extensions/skills; why a change didn't take"; };
     pi-mcp = { scope = "project:/home/zachary/nix-config"; direct = false; blurb = "MCP fleet + tool catalog: exposure, deferral, overrides"; };
     pi-extension-dev = { scope = "project:/home/zachary/nix-config"; direct = false; blurb = "author/verify in-repo TS pi extensions"; };
+    pi-auto-recall = { scope = "project:/home/zachary/nix-config"; direct = false; blurb = "auto-recall preflight: features, knobs, band calibration, smoke harness"; };
     create-skills = { scope = "project:/home/zachary/nix-config"; direct = false; blurb = "write a new SKILL.md; fix loading/routing"; };
     install-pi-extension = { scope = "project:/home/zachary/nix-config"; direct = false; blurb = "install/remove third-party pi extensions"; };
   };

@@ -1,6 +1,6 @@
 ---
 name: pi-config
-description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, models, soul.md, or debugging why a pi change didn't take effect. MCP server fleet + tool-catalog work goes to skill pi-mcp. Trigger signals: 'add a pi extension', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'ai-memory too many tools', 'context bloated before first message', 'tool_search', 'auto-recall gate', 'auto-recall suppressed', 'extension never fired', 'reaper closed my live session'."
+description: "Use when editing pi (pi-coding-agent / pi-web) configuration: extensions, skills, models, soul.md, or debugging why a pi change didn't take effect. MCP server fleet + tool-catalog work goes to skill pi-mcp; auto-recall turn-preflight internals go to skill pi-auto-recall. Trigger signals: 'add a pi extension', 'pi settings', 'pi skill not loading', 'pi-web config', 'which .md files does pi load', 'background task survived', 'bg job after restart', 'pi-background-tasks', 'hang-guard didn't fire', 'pi-break', 'extension never fired', 'reaper closed my live session'."
 ---
 
 # pi-config
@@ -93,6 +93,9 @@ need `./rebuild.nu`).
 - **Authoring in-repo (TypeScript) extensions** — state/lifecycle, gate
   scanning, TS load verification, API-seam probing, sibling-file wiring,
   `before_agent_start` prompt injection: skill `pi-extension-dev`.
+- **Auto-recall turn preflight** — the memory + tool + skill ranking
+  injected per message: features, knobs, band calibration, smoke
+  harness: skill `pi-auto-recall`.
 - **Tool exposure/tiering, deferred tools, ai-memory bridge description
   overrides**: skill `pi-mcp` (it owns the tool catalog + MCP fleet).
 
