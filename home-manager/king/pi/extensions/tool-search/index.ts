@@ -14,10 +14,10 @@
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
 // PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_WEAK_MIN, PI_TS_OVERRIDE_MIN,
 // PI_TS_CACHE_FILE, PI_TS_EMBED_KEY_FILE.
-// Score bands: >= WEAK_MIN (0.8) show normally; [ACTIVATE_MIN, WEAK_MIN)
-// (0.75-0.8) return a weak-results gate message without activating anything;
+// Score bands: >= WEAK_MIN (0.30) show normally; [ACTIVATE_MIN, WEAK_MIN)
+// (0.25-0.30) return a weak-results gate message without activating anything;
 // < ACTIVATE_MIN -> no-relevant-tools message. override_results drops the
-// floor to OVERRIDE_MIN (0.7) so the agent can opt in to seeing the weak
+// floor to OVERRIDE_MIN (0.2) so the agent can opt in to seeing the weak
 // band (tagged [weak]); below OVERRIDE_MIN nothing ever shows.
 // Embedding vectors persist on disk (keyed by model+description) so a fresh
 // session's first search costs 1 request (the query), not a full catalog
@@ -46,11 +46,13 @@ const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
 // Normal-show floor: matches below it neither activate nor echo. The band
 // [ACTIVATE_MIN, WEAK_MIN) is gated behind the weak-results message; below
 // ACTIVATE_MIN the search reports no relevant tools at all.
-const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.75");
+// 2026-12-15 card-prefix baseline (264-tool catalog, bench): junk top-1
+// ceiling 0.141, relevant correct-tool minimum ~0.35.
+const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.25");
 // At/above this the best match shows results normally.
-const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.8");
+const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.3");
 // override_results floor: the absolute "never show" line.
-const OVERRIDE_MIN = Number(process.env.PI_TS_OVERRIDE_MIN ?? "0.7");
+const OVERRIDE_MIN = Number(process.env.PI_TS_OVERRIDE_MIN ?? "0.2");
 const STOPWORDS = new Set([
   "the",
   "a",
@@ -103,8 +105,11 @@ function apiKey(): string | undefined {
     return undefined;
   }
 }
-const QUERY_PREFIX =
-  "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
+const QUERY_PREFIX = "query: ";
+// Nemotron-3.5-Embed retrieval markers (model card): "query: " on the query
+// side, "passage: " on candidate texts. Prefixed texts change the cache key,
+// so the switch re-embeds cleanly — no stale-vector risk. Lexical overlap
+// stays on the raw texts (markers must not count as query terms' hits).
 const LEXICAL_BONUS = 0.2;
 const MCP_WAIT_MS = 10_000;
 
@@ -251,7 +256,7 @@ export default function (pi: ExtensionAPI) {
       override_results: Type.Optional(
         Type.Boolean({
           description:
-            "Show weak-band results too (floor drops to 0.7, matches tagged [weak]). Use after a 'Weak results were found' response when you judge the weak matches worth seeing.",
+            "Show weak-band results too (floor drops to 0.2, matches tagged [weak]). Use after a 'Weak results were found' response when you judge the weak matches worth seeing.",
         }),
       ),
     }),
@@ -306,11 +311,12 @@ export default function (pi: ExtensionAPI) {
       const texts = candidates.map(
         (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
       );
+      const embedTexts = texts.map((t) => `passage: ${t}`);
       const queryTerms = terms(params.query);
 
       try {
         const [queryVec] = await embed([`${QUERY_PREFIX}${params.query}`]);
-        const missing = texts
+        const missing = embedTexts
           .map((text, i) => ({ text, i }))
           .filter(({ text }) => !embedCache.has(cacheKey(text)));
         if (missing.length > 0) {
@@ -328,7 +334,7 @@ export default function (pi: ExtensionAPI) {
             tool: t,
             name: String(t.name),
             score:
-              cosine(queryVec, embedCache.get(cacheKey(texts[i]))!) +
+              cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
               LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
           }))
           .sort((a, b) => b.score - a.score);

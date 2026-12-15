@@ -34,8 +34,17 @@ more can be registered safely as long as the gates keep weak matches out.
      score (so correct queries never hit the weak message),
    - junk battery = queries with no tool that could answer them.
 
-   2026-12-12 baseline (189-tool catalog): junk top-1 ceiling 0.746, relevant
-   correct-tool minimum 0.807 → floors 0.75 / 0.80 / override 0.70.
+   2026-12-12 baseline (189-tool catalog, instruct prefix — superseded):
+   junk top-1 ceiling 0.746, relevant correct-tool minimum 0.807 → floors
+   0.75 / 0.80 / override 0.70.
+
+   2026-12-15 baseline (264-tool catalog, model-card prefixes `query: ` /
+   `passage: `): junk top-1 ceiling 0.141, amb max 0.546, relevant
+   correct-tool minimum ≈0.35 (memory_write_page; nix_agent switch 0.411)
+   → floors 0.25 / 0.30 / override 0.20. Separation is far wider than the
+   instruct format (junk sat 0.06 below the relevant floor back then);
+   junk queries score pure cosine (zero term overlap), so the lexical
+   bonus cannot bridge a junk query into the bands.
 
 ## Notes
 
