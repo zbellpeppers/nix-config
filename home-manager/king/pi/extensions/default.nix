@@ -40,4 +40,7 @@ in [
   # in-repo: per-cwd skill prompt pruning (direct∩scope stays in the prompt;
   # deferred skills stay catalog-visible via the context INDEX + skill_search)
   "${skillScope}/index.ts"
+  # in-repo: format touched files in place after successful write/edit —
+  # .nix → alejandra, .nu → nufmt, .py → ruff format (best-effort)
+  "${./format-on-write}/index.ts"
 ]

@@ -75,6 +75,7 @@ section notes.
 - `king/pi/ai-memory/ai-memory-descriptions.json` — reviewed condensed descriptions for 8 ai-memory tools — the 4 direct ones pay first-turn token cost; deferred tools use theirs when tool_search loads them; injected into the generated bridge at build time by `ai-memory-patch-bridge.py`.
 - `king/pi/ai-memory/ai-memory-patch-bridge.py` — build-time bridge patcher: swaps the pass-through `description: tool.description` for the override map; asserts on both anchors so an ai-memory bump that moves them fails the build instead of silently dropping overrides.
 - `king/pi/extensions/ai-memory-reaper/index.ts` — on `session_start` (reason new/startup) finalizes this project's stale ai-memory pi sessions: newest non-current session only past 10min of transcript silence (LEAVE_BEHIND_QUIET_MS), older ones past 1h; root token + --all-owners, best-effort/silent.
+- `king/pi/extensions/format-on-write/index.ts` — formats touched files in place after successful `write`/`edit` tool results: `.nix` → `alejandra -q`, `.nu` → `nufmt`, `.py` → `ruff format --quiet` (15s timeout, relative paths resolved against session cwd); best-effort — formatter failures surface as a TUI warning and never block the tool result.
 - `king/pi-web/default.nix` — pi-web HM systemd user service (LAN 0.0.0.0:8504, no auth — trusted network; firewall opens 8504).
 - `king/plasma/default.nix` — plasma HM root: imports plasma-manager + desktop entries.
 - `king/plasma/plasma-manager.nix` — plasma-manager: shortcuts, kwin, panel, workspace rules.

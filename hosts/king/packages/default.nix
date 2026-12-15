@@ -56,5 +56,7 @@
     shellcheck
     python3
     nu-lint
+    nufmt
+    ruff
   ];
 }
