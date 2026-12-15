@@ -8,7 +8,19 @@ the key lives at `/run/agenix/radiance_api_key` (unauthenticated requests
 401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In
 bash, inline `$(cat /run/agenix/radiance_api_key)` at the point of use
 (curl header) rather than `KEY=$(cat …)` — the assignment form gets masked
-by the harness (ai-memory `gotchas/pi-harness-tool-quirks.md`). Lessons:
+by the harness (ai-memory `gotchas/pi-harness-tool-quirks.md`).
+
+**First-line tool for live probes**: `hosts/king/ai/radiance/tests/chat_template_battery.py`
+(usage + probe list: `hosts/king/ai/radiance/tests/README.md`) — 12 probes
+(plain/system/multi-turn, thinking on/off, single + parallel tool calls,
+tool-result continuation, unicode echo, code fences, needle, arithmetic) with
+automated checks (finish_reason sanity, raw-token-delimiter counts, invisible-char
+scan, system-text leak) and a masking contract: every recorded string is
+masked; raw response bodies are never written. Template A/B: per-probe
+`prompt_tokens` in `responses.jsonl` is the render signature — swap the
+override, reload, rerun, diff counts/finish/latency before reading prose.
+
+Lessons:
 
 - **Confirm the target model name with the user first.** `/v1/models` lists
   served IDs, but served set ≠ intended target (user correction: "the model
@@ -117,7 +129,13 @@ point name); (b) mask complete tokens; (c) mask leftover open/close fragments wi
 marker-tolerant regexes; (d) mask plain-text think open/close tags; then (e) **verify
 inertness before reading**: literal open/close adjacency counts == 0, invisible codepoint
 count == 0, and every remaining angle-bracket form containing `think` is an inert mask or
-comment text. Report token NAMES only. Working scripts from the v3 build: `sanitize.py` /
+comment text. Report token NAMES only. Byte-level scans apply to WRITTEN text
+too: after writing token-shaped prose (even masked/ellipsis forms), scan the
+file for delimiter adjacency + invisible codepoints before committing (a
+docstring carrying a literal close-delimiter got caught this way, Dec 2026);
+invisible characters in edit payloads also silently break exact-match edits —
+construct patterns with `chr(0x200B)` and verify bytes with a hex dump,
+never by eyeballing. Working scripts from the v3 build: `sanitize.py` /
 `build_v3.py` / `smoke_v3.py` in /tmp/agents scratch (regenerate, don't rely on persistence).
 
 ## 2. esc x in-band marker interaction

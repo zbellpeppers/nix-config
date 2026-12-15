@@ -51,7 +51,11 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bin
 
 Templates live in `hosts/king/ai/radiance/templates/`. To check whether one works for a
 model, probe the OpenAI-compatible API on 127.0.0.1:8000 (`/v1/chat/completions`): plain
-chat, single tool call, multi-turn tool result, thinking on/off. **Auth**: requests need
+chat, single tool call, multi-turn tool result, thinking on/off. First-line tool: run
+`hosts/king/ai/radiance/tests/chat_template_battery.py` (README beside it) — a 12-probe
+battery with automated checks and a masking contract (all records masked; raw response
+bodies never written) — before hand-rolling probes; for template A/B, per-probe
+`prompt_tokens` in the jsonl is the render signature. **Auth**: requests need
 `Authorization: Bearer` — the key lives at `/run/agenix/radiance_api_key` (unauthenticated
 requests 401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In bash,
 inline `$(cat /run/agenix/radiance_api_key)` at the point of use (curl header) rather than
