@@ -49,172 +49,56 @@ The live fleet file is `~/nix-config/hosts/king/ai/radiance/rad_fleet.yaml`, bin
 
 ## Testing chat templates against the live server
 
-Templates live in `hosts/king/ai/radiance/templates/`. To check whether one
-works for a model, probe the OpenAI-compatible API on 127.0.0.1:8000
-(`/v1/chat/completions`): plain chat, single tool call, multi-turn tool
-result, thinking on/off. **Auth**: requests need `Authorization: Bearer` —
-the key lives at `/run/agenix/radiance_api_key` (unauthenticated requests
-401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In
-bash, inline `$(cat /run/agenix/radiance_api_key)` at the point of use
-(curl header) rather than `KEY=$(cat …)` — the assignment form gets masked
-by the harness (ai-memory `gotchas/pi-harness-tool-quirks.md`). Lessons:
+Templates live in `hosts/king/ai/radiance/templates/`. To check whether one works for a
+model, probe the OpenAI-compatible API on 127.0.0.1:8000 (`/v1/chat/completions`): plain
+chat, single tool call, multi-turn tool result, thinking on/off. **Auth**: requests need
+`Authorization: Bearer` — the key lives at `/run/agenix/radiance_api_key` (unauthenticated
+requests 401; verified on `/v1/embeddings` — `qwen3-embed`, 2560-dim, Dec 2026). In bash,
+inline `$(cat /run/agenix/radiance_api_key)` at the point of use (curl header) rather than
+`KEY=$(cat …)` — the assignment form gets masked by the harness.
 
-- **Confirm the target model name with the user first.** `/v1/models` lists
-  served IDs, but served set ≠ intended target (user correction: "the model
-  is `qwen`, not `qwen4`").
-- **Keep probes short**: small `max_tokens`, short timeout — a 180 s timeout
-  on a reasoning probe is too long (user flagged it).
-- **`/v1/embeddings` refuses batches above the admission cap (48 observed) as
-  a whole**: HTTP 400 `input: batch of N exceeds this server's admission limit
-  (at most 48); split it` — single-prompt requests are unaffected, so a client
-  that embeds one text at a time never sees it. Chunk client-side; also retry
-  transient 429 `admission queue is full; retry after 1s`. When an embedding
-  client reports a generic "unreachable"/auth-style error, the true rejection
-  reason is in `docker logs radiance` on the `refused` lines — check there
-  before suspecting auth or reachability. (Dec 2026: pi's semantic-tool-search
-  (removed 2026-12-12) + auto-recall extensions batched all ~158 tool
-  descriptions in one request and died with 400; fixed by chunking at 48 —
-  auto-recall's `PI_AR_EMBED_BATCH` remains.)
-- **Thinking defaults to on** (`enable_thinking` defaults true in these
-  templates): reasoning can eat the entire `max_tokens` budget →
-  `finish_reason: "length"` with `tool_calls: null` — that's a budget
-  artifact, not a broken template.
-- To probe tools, disable thinking with
-  `chat_template_kwargs: {"enable_thinking": false}` in the request —
-  **not** inline markers like `<|think_off|>`: the template's marker scan
-  can miss a user-role message, and the marker then leaks a sentence of
-  reasoning into the output.
-- **Special tokens and think markers are "radioactive" to the agent** (user
-  correction, Dec 2026): reproducing `<|...|>` special tokens or the plain-text
-  think open/close markers in assistant output (or even discussing them inline)
-  gets them stripped or treated as generation terminators — agent turns (pi
-  runs on this fleet) die silently mid-task ("I think you stopped
-  early"), and re-reading a template verbatim re-triggers it. Safe pipeline for
-  template authoring/porting:
-  1. Never type or echo raw tokens. Make a masked copy first
-     (`re.sub(r'<\|([^<>|]*)\|>', lambda m: '<<'+m.group(1)+'>>', s)` →
-     /tmp file) and read/inspect only the masked copy; report token *names*
-     (safe ASCII) only, never bodies.
-  2. Build edits with a generator script that extracts tokens/markers from the
-     source template in memory and injects them into new code via
-     `@OPEN@`/`@CLOSE@`-style placeholders; never hand-retype a token line.
-     Derive plain-text think markers from the source too (e.g. regex on
-     `think_completion = reasoning + '...'`), don't guess their shape.
-  3. Assert match counts on every scripted replace (anchor + expected count) —
-     substring collisions are easy (e.g. `effort ==` matching inside
-     `reasoning_effort ==`); use a longer anchor like `if effort ==`.
-  4. Verify with a token-parity check (new file's token set ⊆ source's) and a
-     masked diff; mask any rendered output before printing — rendered templates
-     contain raw tokens.
-- **jinja2 smoke tests**: the base `python3` has no jinja2. Use
-  `nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages
-  (ps: [ps.jinja2])' -c python3 <test>`. jinja2 3.1.6 (verified 2026-12) supports
-  everything these templates use: namespace attribute assignment inside loops
-  (`set ns.a = ns.a + i`), macros mutating a namespace defined before them,
-  macros resolving variables `set` later in the template, the `boolean` test,
-  and the `items` filter. Strip `{%- generation -%}`/`{%- endgeneration -%}`
-  tags in the harness (they only carry loss-mask semantics, not text).
-- **`override-chat-template` on a production entry is fine.** An earlier
-  theory blamed an experimental override for `/v1/chat/completions`
-  rejecting qwen; thorough testing (user correction, confirmed) showed the
-  **base model** was the problem, not the template. Don't strip overrides
-  as a reflex fix. Still wire candidate templates through a scratch entry
-  first, and when a model misbehaves after a fleet edit, check the entry's
-  `override-chat-template` — but suspect the container/base model before
-  the jinja.
-- **Custom template kwargs ride inside `chat_template_kwargs`, never at
-  top level.** Top-level unknown request fields are silently dropped by
-  radiance's request parser — only `reasoning_effort`/`reasoning`/`thinking`
-  are special-cased (whitelist in `core/server/oai.cpp`, `parse_thinking`).
-  A probe that seems to "fail" a template feature (e.g. a custom kwarg like
-  `preserve_reasoning` or `auto_disable_thinking_with_tools` having no
-  effect) may be a request-wiring bug, not a template bug — check the
-  request shape against that parser before blaming the jinja.
-- **A live template test on the serving model tests the agent itself.** If
-  the agent session (pi) generates on the model whose
-  `override-chat-template` you just rewired (e.g. your model id is `qwen`
-  while editing the `qwen` entry), the fleet edit rewrites the agent's own
-  chat template mid-session — flag this
-  to the user first (user correction, Dec 2026: prefer a direct API probe
-  over force-overriding your own template). Only wire it with explicit
-  go-ahead; garbled agent replies after the reload are the pull-the-override
-  signal; once testing is done remove the override line and reload so the
-  engine returns to the bundled template (the running engine keeps the
-  test template only until the next reload).
+**Full detail in `references/template-testing.md`** — probe lessons, kwarg wiring, jinja2
+smoke harness, and the radioactive-template authoring pipeline (masking, generator builds,
+token parity, esc x marker interaction). Core rules:
+
+- **Special tokens and think markers are "radioactive" to the agent**: reproducing token
+  syntax or plain-text think markers in output gets them stripped or treated as generation
+  terminators — agent turns die silently mid-task. Never read a template raw: masked copy ->
+  verify inertness -> read the masked copy; report token NAMES only. Builds go through a
+  generator script with asserted anchors + token-parity checks. See the reference.
+- **Confirm the target model name with the user first** (served set != intended target);
+  **keep probes short** (small `max_tokens`, short timeout — a 180 s reasoning probe is too long).
+- **Thinking defaults to on** (`enable_thinking` defaults true): reasoning can eat the entire
+  `max_tokens` budget -> `finish_reason: "length"` with `tool_calls: null` is a budget
+  artifact, not a broken template. To probe tools, disable thinking with
+  `chat_template_kwargs: {"enable_thinking": false}` — not inline markers.
+- **`/v1/embeddings` refuses batches above the admission cap (48 observed) as a whole**:
+  HTTP 400; single-prompt requests unaffected. Chunk client-side; retry transient 429
+  admission-queue-full. True rejection reasons are in `docker logs radiance` (`refused` lines).
+- **Custom template kwargs ride inside `chat_template_kwargs`**, never at top level —
+  radiance's parser silently drops unknown top-level fields (only `reasoning_effort`/
+  `reasoning`/`thinking` are special-cased, `core/server/oai.cpp` `parse_thinking`). A
+  "failed" template feature may be a request-wiring bug, not a jinja bug.
+- **`override-chat-template` on a production entry is fine** (an earlier theory blamed the
+  override; the base model was the problem). But a live template test on the model pi itself
+  serves rewrites the agent's own chat template mid-session — prefer a scratch entry or a
+  direct API probe; explicit go-ahead; remove the override + reload when done.
+- **jinja2 smoke tests**: base `python3` has no jinja2 — use `nix shell --impure --expr
+  'with import <nixpkgs> {}; python3.withPackages (ps: [ps.jinja2])' -c python3 <test>`;
+  strip `{%- generation -%}`/`{%- endgeneration -%}` tags in the harness.
 
 ## Memory & VRAM capacity tuning
 
-Source-verified against the radiance repo source.
+Source-verified against the radiance repo source. **Full bullet set in
+`references/capacity.md`** (gpu-headroom <-> KV cache, batched-tokens arena + embedding input
+cap, expert_tiered / host-pool tiering, expert-pin-top no-op, ngram-placement disk vs ram,
+checkpoint-policy/slots, state-cache f16, prefill diagnose + room-gate, /admin/reload drains
+in-flight requests).
 
-- **The startup log's `kv:` line is the capacity signal** — it prints the KV
-  cache as a % of worst case (`max-num-seqs` × `max-model-len` tokens). The
-  request log is a different thing (cache hit rates); don't answer capacity
-  questions from it. Headroom trims and chunk-size changes show up there after
-  reload — verify the % moved (e.g. 88% → 100%).
-- **`gpu-headroom-mib` is 1:1 into the KV cache** (2048→1024 frees ~1 GiB).
-  Caveat: the card also drives the COSMIC desktop — compositor draw eats the
-  margin; stutter under load is the signal to restore headroom.
-- **`max-num-batched-tokens` scales the activation arena near-linearly**
-  (arena size in the startup log; the budget error text says "the arena scales
-  with it"). Lowering 4096→2048 frees ~1 GiB for KV; it costs only cold-prefill
-  TTFT — idle decode is unchanged, and with a warm prefix cache agent workloads
-  barely notice. Raising it costs VRAM 1:1 — user vetoed raising it (VRAM-bound
-  box).
-- **It doubles as the `/v1/embeddings` input cap** (`Config::max_tok` →
-  `IEmbedder::max_input`; `engine_server.cpp:401`, `config.cpp:706`): an embedder
-  entry sized too low rejects anything over it (`input N tokens, more than the
-  embedding input limit of M` / `context_length_exceeded`) — 2026-12-13 a nemotron
-  re-embed at 2048 rejected 6 ai-memory pages (longest 4164). Size it to the
-  longest page/content you embed, not just the arena.
-- **`draft pass -N at X token(s)` log lines are the drafter's speculation window, not the batch budget** — they never move when you change `max-num-batched-tokens` (the window comes from `draft-window: adaptive` / speculative-token settings). To confirm a config edit took effect, read the startup log's resolved-flag echo (`I   --max-num-batched-tokens  2048  [models.qwen.max-num-batched-tokens]`) or the activation-arena size — not the draft-pass lines.
-- **`checkpoint-policy: tip-only` alone saves nothing** when `checkpoint-slots`
-  is set explicitly: the store allocates slots × per-slot bytes in pinned host
-  RAM regardless of policy; the policy only changes retention within the fixed
-  slots. To save RAM, use `checkpoint-slots: auto` or a lower count first.
-  Fewer retained snapshots also slow prefix-resume (source carries a measured
-  regression: 424–521 t/s vs 738–754).
-- **`state-cache-dtype: f16`** halves recurrent-state memory (host RAM, not the
-  i8 KV pool); the plugin must declare `state_f16_ok` or startup is refused.
-  No published loss numbers — the only honest measurement is the built-in KLD
-  harness: `kld-record: DIR` (baseline) then `kld-ref: DIR` + f16; both modes
-  are prefill-only, no serving.
-- **Prefill saturation A/B**: `diagnose: <dir>` + `diagnose-runs: N` runs a
-  fixed prefill sweep instead of serving and reports tokens/s with
-  run-to-run `spread_pct`; add `deterministic: true` for a rigorous A/B. It
-  takes the model off the API for the duration — the user must drive the
-  edit/reload/revert loop.
-- **`prefill-room-gate: on`** admits a prompt only when it fits idle, avoiding
-  mid-prefill preemption → full recompute (matters at `max-num-seqs: 2` with
-  full-length context).
-- **`ngram-placement: ram` is a full pinned copy, not a move**: at load the
-  engine locks a copy of the WHOLE table (`ngram_copy_card` — "a pinned copy in
-  RAM the card reads in place, made at load"); the 38 GiB PLE table OOMed system
-  RAM with `ram` on this box. `disk`: the host gather reads the container through
-  io_uring — the container must run `seccomp=unconfined` (verified on king) or
-  reads fall back to synchronous pread ("the model starts and serves, the n-gram
-  reads are slower"); with page cache, hot rows read at RAM speed anyway
-  (reclaimable, unlike pinned). king verdict: keep `disk` (19.07 GiB table on the
-  current qwen container); `ram` only if the gather shows as host gap between
-  steps and RAM headroom exists to spare.
-- **`POST /admin/reload` drains in-flight requests.** If the agent session is
-  running on the model being reloaded, firing it can kill the agent's own turn
-  mid-reply — never fire it mid-turn on that model; hand the command to the
-  user instead.
-- **`placement: expert_tiered` requires a declared home for EVERY expert unit**
-  (source-verified Dec 2026, `core/place/planner.cpp`): VRAM → pinned host pool
-  (`host-pool-mib`, per-model; **unset = 0 room for experts** — the pool's only
-  bytes are the forced embedding/tower placements) → file tier (`weights-disk-tier`,
-  an engine flag; the fleet's `memory: disk-tier:` is for PARKED MODEL COPIES, a
-  different knob). Overflow with no home = `fits in no tier` → `RAD_E_NOMEM` →
-  `E model X: not loaded: startup failed with out of memory`. The same VRAM
-  shortfall under `all_vram` is only the startup warning "leaves the experts N,
-  short of the M the pinned host pool cannot hold" — advisory, not fatal.
-  Rule of thumb: `all_vram` when the expert plane fits beside KV; `expert_tiered`
-  + `host-pool-mib` when it doesn't and cold experts may stream over PCIe; `layer_offload` for dense.
-- **`expert-pin-top` is a no-op on an all-zero activation profile**: startup log
-  `--expert-pin-top 0.2 pins 0 of N routed experts resident (share above 0)`.
-  It needs a container profile with non-zero shares (or `--expert-profile`);
-  pinning only marks already-resident experts unmovable — it never creates VRAM.
+- **The startup log's `kv:` line is the capacity signal** — it prints the KV cache as a % of
+  worst case (`max-num-seqs` x `max-model-len` tokens). The request log is a different thing;
+  don't answer capacity questions from it. Headroom trims and chunk-size changes show up
+  there after reload — verify the % moved (e.g. 88% -> 100%).
 
 ## Tool & environment one-offs on king
 
