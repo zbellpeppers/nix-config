@@ -96,6 +96,8 @@ need `./rebuild.nu`).
 - **Auto-recall turn preflight** — the memory + tool + skill ranking
   injected per message: features, knobs, band calibration, smoke
   harness: skill `pi-auto-recall`.
+- **Behavioral config testing** — fresh headless pi sessions + prompt
+  battery against the switched-in config: skill `pi-config-testing`.
 - **Tool exposure/tiering, deferred tools, ai-memory bridge description
   overrides**: skill `pi-mcp` (it owns the tool catalog + MCP fleet).
 
