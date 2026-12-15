@@ -9,6 +9,11 @@
     ./ai-memory
   ];
 
+  # Global standing instructions for the top-of-mind extension
+  # (king/pi/extensions/top-of-mind/); per-cwd content lives in each repo's
+  # .pi/top-of-mind.md. Edit here, rebuild to apply.
+  home.file.".pi/agent/top-of-mind.md".source = ./top-of-mind.md;
+
   programs.pi-coding-agent = {
     enable = true;
     # Global system prompt appended to auto-generated
