@@ -78,7 +78,7 @@
     king = {
       hostname = "king";
       username = "zachary";
-      desktop = "cosmic";
+      desktop = "plasma";
 
       extraModules = [
         # Strictly for the fire-dragon browser
