@@ -1,11 +1,9 @@
 # drm-colortemp derivation; crate is drm-colortemp-rs, renamed at install. See skill `drm-colortemp`.
-
 {
   lib,
   fetchFromGitHub,
   rustPlatform,
 }:
-
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "drm-colortemp";
   version = "2.1.0";
@@ -17,7 +15,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-rljZfkRjWObswtH+OK9O1pOGOYtCN8tS/qu4nljTBxs=";
   };
 
-  cargoLock = { lockFile = finalAttrs.src + "/Cargo.lock"; };
+  cargoLock = {lockFile = finalAttrs.src + "/Cargo.lock";};
 
   # tests touch nix user/process APIs — sandbox can't; installCheck exercises the binary
   doCheck = false;
@@ -51,6 +49,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     changelog = "https://github.com/jjo/drm-colortemp/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.asl20;
     mainProgram = "drm-colortemp";
-    platforms = [ "x86_64-linux" "aarch64-linux" ];
+    platforms = ["x86_64-linux" "aarch64-linux"];
   };
 })

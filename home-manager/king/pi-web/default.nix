@@ -6,10 +6,8 @@
   lib,
   pkgs,
   ...
-}:
-
-let
-  pi-web = pkgs.callPackage ../../../modules/pi-web/pi-web.nix { };
+}: let
+  pi-web = pkgs.callPackage ../../../modules/pi-web/pi-web.nix {};
   unitEnv = [
     "PATH=${
       lib.makeBinPath [
@@ -29,8 +27,7 @@ let
     # pi-markdown-preview headless browser (probes /usr/bin/chromium* only)
     "PUPPETEER_EXECUTABLE_PATH=${pkgs.vivaldi}/bin/vivaldi"
   ];
-in
-{
+in {
   systemd.user.enable = true;
 
   # [Install] enables at login; no Restart= — this HM's freeform unit
@@ -38,7 +35,7 @@ in
   systemd.user.services = {
     # headless web/API server; --no-open skips browser launch
     pi-web = {
-      Install.WantedBy = [ "default.target" ];
+      Install.WantedBy = ["default.target"];
       Service = {
         ExecStart = "${pi-web}/bin/pi-web --no-open -H 0.0.0.0 -p 8504";
         Environment = unitEnv;

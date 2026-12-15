@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   # Networking / Ethernet / Wifi Configuration
   systemd.services."NetworkManager-wait-online".enable = true;
 

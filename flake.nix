@@ -72,11 +72,9 @@
       url = "github:cosmic-nightlight/cosmic-ext-nightlight/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
   };
 
-  outputs =
-    inputs@{ flakelight, ... }:
+  outputs = inputs @ {flakelight, ...}:
     flakelight ./. {
       # factory + registry unchanged — flakelight passes the results through
       nixosConfigurations = import ./hosts {

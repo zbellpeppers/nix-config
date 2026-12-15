@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{inputs, ...}: {
   imports = [
     inputs.nixos-update-notifier.homeManagerModules.default
   ];

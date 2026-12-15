@@ -4,8 +4,7 @@
 # StateDirectory as well as the user's Desktop. The repo is a plain directory
 # on the NAS — no daemon on the TrueNAS side; restore with `restic` anywhere
 # the share is mounted plus the agenix password.
-{ ... }:
-{
+{...}: {
   services.restic.backups.king = {
     paths = [
       "/var/lib/ai-memory"
@@ -57,5 +56,5 @@
   # Order the backup after the NFS mount so a slow/late mount is waited for
   # rather than tripping the mountpoint guard. `after` lists merge across
   # modules, so the restic module's network-online ordering is preserved.
-  systemd.services."restic-backups-king".after = [ "mnt-nfs.mount" ];
+  systemd.services."restic-backups-king".after = ["mnt-nfs.mount"];
 }

@@ -36,7 +36,6 @@
   tomlkit,
   websockets,
 }:
-
 buildPythonPackage (finalAttrs: {
   pname = "kitsune-browser-mcp";
   version = "0.9.1";
@@ -54,15 +53,15 @@ buildPythonPackage (finalAttrs: {
   # `kitsune-browser-mcp` both run kitsune.cli:main (no args = MCP server over
   # stdio).
   postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail 'name = "kitsune-browser"' 'name = "kitsune-browser-mcp"' \
-      --replace-fail 'kitsune-bridge = "kitsune.bridge:run"' 'kitsune = "kitsune.cli:main"
-kitsune-browser-mcp = "kitsune.cli:main"
-kitsune-bridge = "kitsune.bridge:run"'
+        substituteInPlace pyproject.toml \
+          --replace-fail 'name = "kitsune-browser"' 'name = "kitsune-browser-mcp"' \
+          --replace-fail 'kitsune-bridge = "kitsune.bridge:run"' 'kitsune = "kitsune.cli:main"
+    kitsune-browser-mcp = "kitsune.cli:main"
+    kitsune-bridge = "kitsune.bridge:run"'
   '';
 
   # --no-isolation builds: the backend must be an explicit nix dep
-  build-system = [ hatchling ];
+  build-system = [hatchling];
 
   # The server spawns the bridge and script worker as `sys.executable -m
   # kitsune.<mod>` — sys.executable is the bare nixpkgs interpreter, and the

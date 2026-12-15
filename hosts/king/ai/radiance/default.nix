@@ -1,4 +1,4 @@
-{ config, ... }: {
+{config, ...}: {
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
@@ -8,7 +8,7 @@
       "--config"
       "/etc/radiance/rad_fleet.yaml"
     ];
-    ports = [ "0.0.0.0:8000:8000" ];
+    ports = ["0.0.0.0:8000:8000"];
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
@@ -19,7 +19,7 @@
       "/dev/dri:/dev/dri"
     ];
     pull = "always";
-    environmentFiles = [ config.age.secrets.radiance_oci_env.path ];
+    environmentFiles = [config.age.secrets.radiance_oci_env.path];
     log-driver = "json-file";
     volumes = [
       "/var/lib/ai-models:/models:ro"

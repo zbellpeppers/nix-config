@@ -1,4 +1,4 @@
-{ ... }: {
+{...}: {
   xdg.desktopEntries = {
     "dbeaver" = {
       name = "DBeaver";
@@ -45,7 +45,7 @@
         "Development"
         "IDE"
       ];
-      mimeType = [ "x-scheme-handler/vscodium" ];
+      mimeType = ["x-scheme-handler/vscodium"];
       noDisplay = true;
     };
   };

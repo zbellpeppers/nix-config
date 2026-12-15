@@ -5,7 +5,6 @@
 # flake's nixpkgs (pattern: `modules/README.md`) → copy got: values back
 # (src, modelData, npmDepsHash). Watch: npmWorkspace layout, build:offline
 # renames, jiti postPatch target, postInstall workspace-dep list.
-
 {
   lib,
   buildNpmPackage,
@@ -49,7 +48,7 @@ buildNpmPackage (finalAttrs: {
   npmWorkspace = "packages/coding-agent";
 
   # Skip native module rebuild for unneeded workspaces (e.g. canvas from web-ui)
-  npmRebuildFlags = [ "--ignore-scripts" ];
+  npmRebuildFlags = ["--ignore-scripts"];
 
   nativeBuildInputs = [
     makeBinaryWrapper
@@ -119,7 +118,7 @@ buildNpmPackage (finalAttrs: {
     writableTmpDirAsHomeHook
     versionCheckHook
   ];
-  versionCheckKeepEnvironment = [ "HOME" ];
+  versionCheckKeepEnvironment = ["HOME"];
   versionCheckProgram = "${placeholder "out"}/bin/pi";
   versionCheckProgramArg = "--version";
 

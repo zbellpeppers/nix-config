@@ -13,7 +13,6 @@
   buildNpmPackage,
   fetchurl,
 }:
-
 buildNpmPackage (finalAttrs: {
   pname = "anki-mcp-server";
   version = "0.28.0";

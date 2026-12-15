@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   services = {
     flatpak.enable = true;
     # Packages that require higher permissions access
@@ -8,11 +8,11 @@
 
     openssh = {
       enable = true;
-      ports = [ 22 ];
+      ports = [22];
       openFirewall = false; # Firewall access is managed explicitly so SSH can be restricted by source IP
       settings = {
         PasswordAuthentication = true;
-        AllowUsers = [ "queen" ];
+        AllowUsers = ["queen"];
         UseDns = true;
         X11Forwarding = false;
         PermitRootLogin = "prohibit-password";

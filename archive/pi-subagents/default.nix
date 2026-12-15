@@ -8,7 +8,6 @@
 # Watch: the patch script locates createParentWake by content in the rollup
 # bundle; if upstream reshapes it, the build fails loudly — rebase
 # defer-wake-while-busy.mjs against the new bundle, do not relax assertions.
-
 {
   lib,
   buildNpmPackage,
@@ -48,7 +47,7 @@ buildNpmPackage (finalAttrs: {
     ${nodejs}/bin/node ${./defer-wake-while-busy.mjs} bundle
   '';
 
-  passthru.updateScript = nix-update-script { };
+  passthru.updateScript = nix-update-script {};
 
   meta = {
     description = "Pi extension for single-agent delegation and scripted multi-agent workflows";

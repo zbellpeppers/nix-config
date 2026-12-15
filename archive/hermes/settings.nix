@@ -6,8 +6,7 @@
 # list-valued key must be declared in exactly one file. Nix keys win over the
 # live file; runtime keys nix never declares are preserved. Full key schema:
 # docs/hermes-yaml-reference.yml (skill hermes-config).
-{ ... }:
-{
+{...}: {
   services.hermes-agent.settings = {
     model = {
       base_url = "http://127.0.0.1:8000/v1";
@@ -68,13 +67,30 @@
     # tools.tool_search.defer) — defaults kept verbatim, browser_exec +
     # skill_manage added.
     tools.tool_search.defer = [
-      "computer_use" "session_search" "image_generate"
-      "todo_list" "process_manage" "cronjob_manage" "browser_vault"
-      "text_to_speech" "manage_connections" "browser_exec" "skill_manage"
+      "computer_use"
+      "session_search"
+      "image_generate"
+      "todo_list"
+      "process_manage"
+      "cronjob_manage"
+      "browser_vault"
+      "text_to_speech"
+      "manage_connections"
+      "browser_exec"
+      "skill_manage"
       # Desktop GUI surface (desktop_ui, project and catalog toolsets)
-      "drive_preview" "gui_tour" "desktop_preview" "annotate_preview"
-      "manage_catalog" "show_tip" "desktop_project" "close_terminal"
-      "set_theme" "read_terminal" "read_window_below" "focus_pane"
+      "drive_preview"
+      "gui_tour"
+      "desktop_preview"
+      "annotate_preview"
+      "manage_catalog"
+      "show_tip"
+      "desktop_project"
+      "close_terminal"
+      "set_theme"
+      "read_terminal"
+      "read_window_below"
+      "focus_pane"
     ];
     display.skin = "dark-kanagawa";
     display.message_reactions = true;
@@ -97,7 +113,7 @@
     # gates every skill_manage mutation behind /skills pending -> diff ->
     # approve.
     skills = {
-      external_dirs = [ "${./skills}" ];
+      external_dirs = ["${./skills}"];
       write_approval = true;
     };
 

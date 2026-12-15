@@ -11,9 +11,11 @@
 }:
 pkgs.mcp-nixos.overrideAttrs (
   finalAttrs: prevAttrs: {
-    nativeBuildInputs = (prevAttrs.nativeBuildInputs or [ ]) ++ [ python3 ];
-    postPatch = (prevAttrs.postPatch or "") + ''
-      python3 ${./patch-description.py} ${./description.txt}
-    '';
+    nativeBuildInputs = (prevAttrs.nativeBuildInputs or []) ++ [python3];
+    postPatch =
+      (prevAttrs.postPatch or "")
+      + ''
+        python3 ${./patch-description.py} ${./description.txt}
+      '';
   }
 )

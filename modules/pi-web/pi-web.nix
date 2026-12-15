@@ -4,7 +4,6 @@
 # (npm install --package-lock-only --ignore-scripts) → npmDepsHash="" + build
 # via callPackage against the flake's nixpkgs (pattern: `modules/README.md`)
 # → copy the got: sha256 back in.
-
 {
   lib,
   buildNpmPackage,
@@ -13,7 +12,6 @@
   python3,
   pkg-config,
 }:
-
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
   version = "0.22.2";

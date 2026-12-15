@@ -5,8 +5,7 @@
 #
 # The enabled/disabled lists below are their SINGLE declaration site — the
 # settings deep-merge REPLACES lists (see settings.nix header).
-{ ... }:
-{
+{...}: {
   imports = [
     ./advanced-delegation.nix
     ./auto-recall.nix

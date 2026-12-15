@@ -1,9 +1,8 @@
-{ pkgs, ... }:
-let
+{pkgs, ...}: let
   # zoxide's nushell init is static output and `source` can't take a pipe, so
   # bake it at build time (same approach as the HM zoxide module) and source
   # the store path from extraConfig.
-  zoxideInitNu = pkgs.runCommand "zoxide-init-nushell" { } ''
+  zoxideInitNu = pkgs.runCommand "zoxide-init-nushell" {} ''
     ${pkgs.zoxide}/bin/zoxide init nushell > "$out"
   '';
   # atuin ships no .nu file in the package; `atuin init nu` generates the
@@ -12,11 +11,10 @@ let
   # mktemp). Keys are baked from atuin's defaults — bind_* in
   # ~/.atuin/config.toml won't affect the baked script (re-bake with a
   # config to change them).
-  atuinInitNu = pkgs.runCommand "atuin-init-nu" { } ''
+  atuinInitNu = pkgs.runCommand "atuin-init-nu" {} ''
     HOME=$(mktemp -d) ${pkgs.atuin}/bin/atuin init nu > "$out"
   '';
-in
-{
+in {
   # Theme module at a stable path so config.nu can `use` it (module name =
   # file basename); applied there together with the typo-red override.
   xdg.configFile."nushell/themes/onedark.nu".source = ./themes/onedark.nu;

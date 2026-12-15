@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}:
-{
+{pkgs, ...}: {
   imports = [
     ./skills
     ./mcp/default.nix
@@ -87,16 +83,18 @@
         "npm:pi-attachments"
         "npm:@sting8k/pi-vcc"
       ];
-      extensions = (import ./extensions { inherit pkgs; }) ++ [
-        # built-in BM25 tool_search disabled; the in-repo embedder-backed
-        # tool-search extension registers the same name (with reachesTools)
-        # and is the sole deferred-tool loader + already-declared echo
-        "-builtin:tool-search"
-        "rpiv-ask-user-question"
-        "pi-background-tasks"
-        "pi-attachments"
-        "pi-vcc"
-      ];
+      extensions =
+        (import ./extensions {inherit pkgs;})
+        ++ [
+          # built-in BM25 tool_search disabled; the in-repo embedder-backed
+          # tool-search extension registers the same name (with reachesTools)
+          # and is the sole deferred-tool loader + already-declared echo
+          "-builtin:tool-search"
+          "rpiv-ask-user-question"
+          "pi-background-tasks"
+          "pi-attachments"
+          "pi-vcc"
+        ];
     };
   };
 

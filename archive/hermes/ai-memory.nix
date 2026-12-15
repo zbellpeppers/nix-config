@@ -17,8 +17,13 @@
 # the block it prints, with the absolute store path (the gateway's curated
 # PATH has no `ai-memory`). hooks_auto_accept covers the headless gateway's
 # first-use consent (there is no CLI to approve).
-{ config, inputs, lib, pkgs, ... }:
-let
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}: let
   ai-memory = inputs.ai-memory.packages.${pkgs.system}.default;
   dataDir = "/home/zachary/.local/share/ai-memory";
   serverUrl = "http://127.0.0.1:49374";
@@ -30,19 +35,19 @@ let
     timeout = 20;
   };
   hooks = {
-    pre_tool_call = [ (hookEvent "pre-tool-use") ];
-    post_tool_call = [ (hookEvent "post-tool-use") ];
-    on_session_start = [ (hookEvent "session-start") ];
+    pre_tool_call = [(hookEvent "pre-tool-use")];
+    post_tool_call = [(hookEvent "post-tool-use")];
+    on_session_start = [(hookEvent "session-start")];
     # pre_llm_call captures each prompt and brings the pending handoff into
     # the next turn; on_session_end marks a turn; on_session_finalize ends
     # the session. Idle-expired gateway sessions are never finalized — close
     # with `ai-memory finalize-session --agent hermes`.
-    pre_llm_call = [ (hookEvent "user-prompt-submit") ];
-    on_session_end = [ (hookEvent "stop") ];
-    on_session_finalize = [ (hookEvent "session-end") ];
+    pre_llm_call = [(hookEvent "user-prompt-submit")];
+    on_session_end = [(hookEvent "stop")];
+    on_session_finalize = [(hookEvent "session-end")];
   };
 
-  ai-memory-hermes-skills = pkgs.runCommand "ai-memory-hermes-skills" { } ''
+  ai-memory-hermes-skills = pkgs.runCommand "ai-memory-hermes-skills" {} ''
     export HOME=$TMP/home HERMES_HOME=$TMP/home/.hermes
     mkdir -p "$HOME"
     ${lib.getExe ai-memory} setup --yes --agent hermes --no-service || true
@@ -51,8 +56,7 @@ let
     cp -r "$HERMES_HOME"/skills/ai-memory-* "$out"/
   '';
   skillNames = builtins.attrNames (builtins.readDir ai-memory-hermes-skills);
-in
-{
+in {
   services.hermes-agent = {
     settings = {
       hooks_auto_accept = true;

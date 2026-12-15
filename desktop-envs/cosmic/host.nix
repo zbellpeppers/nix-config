@@ -1,11 +1,13 @@
-{ modules, pkgs, ... }:
-let
+{
+  modules,
+  pkgs,
+  ...
+}: let
   # snapshot COSMIC settings on activation — outside the repo so the
   # machine-generated JSON never dirties the git tree (it lands in the
   # restic-backed ~/Desktop/All backup set instead)
   settingsBackupDir = "/home/zachary/Desktop/All/Cosmic-Settings";
-in
-{
+in {
   services = {
     displayManager.cosmic-greeter.enable = true;
     desktopManager.cosmic.enable = true;

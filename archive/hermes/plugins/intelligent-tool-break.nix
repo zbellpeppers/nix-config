@@ -1,8 +1,7 @@
 # Catalog plugin pinned to the sha this hermes release's plugin-catalog
 # ships. Public edition (src below): hooks only — no process kills, no host
 # patching.
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   services.hermes-agent.extraPlugins = [
     (pkgs.stdenvNoCC.mkDerivation {
       pname = "intelligent-tool-break";

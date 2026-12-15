@@ -2,8 +2,7 @@
 # in settings.nix under delegation.*). Catalog plugin pinned to the sha this
 # hermes release's plugin-catalog ships; extraPlugins wants plugin.yaml +
 # __init__.py at the package root, so flatten the repo's subdirectory.
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   services.hermes-agent.extraPlugins = [
     (pkgs.stdenvNoCC.mkDerivation {
       pname = "advanced-delegation";

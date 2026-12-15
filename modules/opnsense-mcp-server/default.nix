@@ -21,7 +21,6 @@
   hatchling,
   httpx,
 }:
-
 buildPythonPackage (finalAttrs: {
   pname = "opnsense-mcp-server";
   version = "0.4.2";
@@ -34,16 +33,16 @@ buildPythonPackage (finalAttrs: {
   };
 
   # --no-isolation builds: the backend must be an explicit nix dep
-  build-system = [ hatchling ];
+  build-system = [hatchling];
 
   dependencies = [
-    (callPackage ./fastmcp-slim.nix { })
+    (callPackage ./fastmcp-slim.nix {})
     httpx
   ];
 
   # upstream tests need pytest-asyncio (not in nixpkgs); import-smoke instead
   doCheck = false;
-  pythonImportsCheck = [ "opnsense_mcp" ];
+  pythonImportsCheck = ["opnsense_mcp"];
 
   # upstream declares a runtime dep on the `fastmcp` distribution, but we
   # supply the `fastmcp-slim` distribution (same `fastmcp` module, see the

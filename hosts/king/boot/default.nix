@@ -2,8 +2,7 @@
   pkgs,
   config,
   ...
-}:
-{
+}: {
   boot = {
     supportedFilesystems = [
       "ntfs"
@@ -14,9 +13,9 @@
     # config.boot.kernelPackages.
     kernelPackages = pkgs.linuxPackages_latest;
     # Realtek r8125 Ethernet driver (replaces the blacklisted r8169)
-    extraModulePackages = [ config.boot.kernelPackages.r8125 ];
-    blacklistedKernelModules = [ "r8169" ];
-    kernelModules = [ "r8125" ];
+    extraModulePackages = [config.boot.kernelPackages.r8125];
+    blacklistedKernelModules = ["r8169"];
+    kernelModules = ["r8125"];
 
     loader = {
       efi.canTouchEfiVariables = true;
@@ -33,7 +32,7 @@
         path: guid(e3abd1c2-19f2-4ba2-8e9d-d0007b852ca2):/efi/Microsoft/Boot/bootmgfw.efi
         ";
         style = {
-          wallpapers = [ pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath ];
+          wallpapers = [pkgs.nixos-artwork.wallpapers.binary-black.kdeFilePath];
           wallpaperStyle = "centered";
         };
       };

@@ -3,8 +3,7 @@ let
   # users = [ zachary ];
   king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUy87A6QmiptExKjktLlsOiWcHTenkaiVcmHNn/UHCq";
   # systems = [ king ];
-in
-{
+in {
   "github_access_token.age".publicKeys = [
     zachary
     king

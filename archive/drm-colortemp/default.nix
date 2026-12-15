@@ -1,15 +1,12 @@
 # drm-colortemp — fixed DRM color temperature for COSMIC DE (wlr-gamma-control workaround).
 # Config rendered via environment.etc — edit the options; daemon inotify-watches, switch applies live.
 # See skill `drm-colortemp`.
-
 {
   config,
   lib,
   pkgs,
   ...
-}:
-
-let
+}: let
   cfg = config.services.drm-colortemp;
 
   confFile = pkgs.writeTextFile {
@@ -19,14 +16,14 @@ let
       # Rendered by NixOS — edit the services.drm-colortemp options.
 
       ${
-        if cfg.devices != [ ] then
+        if cfg.devices != []
+        then
           lib.concatMapStrings (
             d: i: "DEVICE${toString (i + 1)}=\"${d}\"\n"
           )
           (lib.range 0 (lib.length cfg.devices - 1))
           cfg.devices
-        else
-          "# DEVICE auto-detection: no DEVICEn keys → all cards with active CRTCs.\n"
+        else "# DEVICE auto-detection: no DEVICEn keys → all cards with active CRTCs.\n"
       }
       # day == night → scheduling never kicks in
       DAY_TEMP=${toString cfg.temperature}
@@ -46,13 +43,12 @@ let
       NOTIFY_MINUTES_BEFORE=5
     '';
   };
-in
-{
+in {
   options.services.drm-colortemp = {
     enable = lib.mkEnableOption "drm-colortemp, a fixed DRM color temperature for COSMIC DE";
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ./drm-colortemp.nix { };
+      default = pkgs.callPackage ./drm-colortemp.nix {};
       defaultText = lib.literalExpression "(pkgs.callPackage ./drm-colortemp.nix { })";
       description = "The drm-colortemp package to use.";
     };
@@ -78,31 +74,31 @@ in
     };
     devices = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [ "/dev/dri/card1" ];
+      default = [];
+      example = ["/dev/dri/card1"];
       description = "Explicit DRM devices (up to 8, DEVICE1..DEVICE8). Empty = auto-detect all cards with active CRTCs.";
     };
   };
 
   config = lib.mkIf cfg.enable {
     # Manual one-shot usage: sudo drm-colortemp -d /dev/dri/card1 -t 2000
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [cfg.package];
 
     environment.etc."default/drm-colortemp.conf".source = "${confFile}/drm-colortemp.conf";
 
     # mirrors upstream hardening; char-drm covers all /dev/dri/*; tty0/console for VT_GETSTATE
     systemd.services.drm-colortemp = {
       description = "DRM Color Temperature Daemon";
-      documentation = [ "https://github.com/jjo/drm-colortemp" ];
-      wantedBy = [ "multi-user.target" ];
-      after = [ "display-manager.service" ];
-      wants = [ "display-manager.service" ];
+      documentation = ["https://github.com/jjo/drm-colortemp"];
+      wantedBy = ["multi-user.target"];
+      after = ["display-manager.service"];
+      wants = ["display-manager.service"];
       serviceConfig = {
         Type = "simple";
         ExecStart = "${lib.getExe cfg.package} --daemon";
         Restart = "on-failure";
         RestartSec = "5s";
-        Environment = [ "RUST_LOG=info" ];
+        Environment = ["RUST_LOG=info"];
 
         NoNewPrivileges = true;
         ProtectSystem = "strict";

@@ -2,8 +2,7 @@
   nixpkgs,
   inputs,
   ...
-}:
-let
+}: let
   lib = nixpkgs.lib;
   modules = import ../modules;
 
@@ -16,62 +15,63 @@ let
     ];
   };
 
-  mkHost =
-    {
-      hostname,
-      username,
-      system ? "x86_64-linux",
-      desktop ? null,
-      overlays ? [ ],
-      extraModules ? [ ],
-    }:
+  mkHost = {
+    hostname,
+    username,
+    system ? "x86_64-linux",
+    desktop ? null,
+    overlays ? [],
+    extraModules ? [],
+  }:
     assert lib.assertMsg (builtins.pathExists ../hosts/${hostname}) ''
       hosts/${hostname}/ does not exist (or is not tracked by git yet —
       run `git add -N hosts/${hostname}`)
     '';
-    nixpkgs.lib.nixosSystem {
-      inherit system;
+      nixpkgs.lib.nixosSystem {
+        inherit system;
 
-      specialArgs = {
-        inherit
-          inputs
-          hostname
-          desktop
-          modules
-          ;
+        specialArgs = {
+          inherit
+            inputs
+            hostname
+            desktop
+            modules
+            ;
+        };
+
+        modules =
+          [
+            nixpkgsPolicy
+            {nixpkgs.overlays = overlays;}
+
+            ../hosts/${hostname}
+
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "bak";
+                users.${username} = {
+                  imports =
+                    [
+                      ../home-manager/${hostname}
+                    ]
+                    ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
+                };
+                extraSpecialArgs = {
+                  inherit
+                    inputs
+                    desktop
+                    hostname
+                    modules
+                    ;
+                };
+              };
+            }
+          ]
+          ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/host.nix
+          ++ extraModules;
       };
-
-      modules = [
-        nixpkgsPolicy
-        { nixpkgs.overlays = overlays; }
-
-        ../hosts/${hostname}
-
-        {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            backupFileExtension = "bak";
-            users.${username} = {
-              imports = [
-                ../home-manager/${hostname}
-              ]
-              ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
-            };
-            extraSpecialArgs = {
-              inherit
-                inputs
-                desktop
-                hostname
-                modules
-                ;
-            };
-          };
-        }
-      ]
-      ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/host.nix
-      ++ extraModules;
-    };
 
   # ---- host registry -----------------------------------------------------
   hosts = {
@@ -110,4 +110,4 @@ let
     };
   };
 in
-lib.mapAttrs (_: mkHost) hosts
+  lib.mapAttrs (_: mkHost) hosts

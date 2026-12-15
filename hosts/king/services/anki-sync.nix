@@ -1,4 +1,4 @@
-{ config, ... }: {
+{config, ...}: {
   services.anki-sync-server = {
     enable = true;
     address = "0.0.0.0";
@@ -14,5 +14,5 @@
 
   # The module's DynamicUser only chowns its own StateDirectory; declare ours
   # so systemd creates and chowns /var/lib/anki-sync for the service user.
-  systemd.services.anki-sync-server.serviceConfig.StateDirectory = [ "anki-sync" ];
+  systemd.services.anki-sync-server.serviceConfig.StateDirectory = ["anki-sync"];
 }

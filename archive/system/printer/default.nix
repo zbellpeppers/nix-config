@@ -1,8 +1,8 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   # Canon laser printer driver (cups-filters and cups-browsed come from the NixOS module)
   services.printing = {
     enable = true;
-    drivers = [ pkgs.canon-cups-ufr2 ];
+    drivers = [pkgs.canon-cups-ufr2];
     # Auto-discovery of network printers (on by default when avahi is enabled)
     browsed.enable = true;
   };

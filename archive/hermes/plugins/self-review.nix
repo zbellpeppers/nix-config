@@ -4,8 +4,7 @@
 # under ../skills and ai-memory via the CLI (never skill_manage, never commits).
 # Replaces the built-in auxiliary.background_review fork (disabled in
 # settings.nix).
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   services.hermes-agent = {
     extraPlugins = [
       (pkgs.stdenvNoCC.mkDerivation {
@@ -22,7 +21,7 @@
     ];
 
     settings.plugins.entries.self-review = {
-      granted_capabilities = [ "llm.session_fork" ];
+      granted_capabilities = ["llm.session_fork"];
       # 0.2.6 hybrid completion delivery: on fork completion the plugin pings
       # the parent with ONE short injected line (gated by this flag) so the
       # report lands as context on the next turn instead of waiting for the

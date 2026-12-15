@@ -1,5 +1,5 @@
 # Agent-requested packages; add after confirming availability via mcp-nixos.
-{ pkgs, ... }: {
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     git # Needed in system packages
     yq # YAML/XML/TOML processing (jq-style)

@@ -1,4 +1,4 @@
-{ ... }: {
+{...}: {
   age = {
     identityPaths = [
       "/home/zachary/.ssh/id_ed25519"

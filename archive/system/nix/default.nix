@@ -1,10 +1,9 @@
-{ inputs, ... }:
-{
+{inputs, ...}: {
   nix = {
     settings = {
       # wheel users may nix build
-      allowed-users = [ "@wheel" ];
-      trusted-users = [ "@wheel" ];
+      allowed-users = ["@wheel"];
+      trusted-users = ["@wheel"];
 
       experimental-features = [
         "blake3-hashes"
@@ -16,7 +15,7 @@
       http-connections = 50;
       keep-derivations = true;
       keep-going = true;
-      nix-path = [ "nixpkgs=${inputs.nixpkgs}" ];
+      nix-path = ["nixpkgs=${inputs.nixpkgs}"];
       show-trace = true;
       substituters = [
         "https://cache.nixos.org"

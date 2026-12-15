@@ -9,17 +9,14 @@
   modules,
   inputs,
   ...
-}:
-let
-  projectOverride =
-    name:
+}: let
+  projectOverride = name:
     pkgs.writeText "pi-mcp-${name}.json" (
       builtins.toJSON {
         mcpServers = import (./. + "/${name}.nix");
       }
     );
-in
-{
+in {
   home.file.".pi/agent/mcp.json".source = pkgs.writeText "pi-mcp.json" (
     builtins.toJSON {
       mcpServers = {
@@ -30,7 +27,7 @@ in
           # module's flake option still drives the sudoers narrowing; keep
           # NIX_AGENT_FLAKE in sync with it.
           command = lib.getExe' inputs.nix-agent.packages.${pkgs.system}.default "nix-agent";
-          args = [ ];
+          args = [];
           description = "NixOS rebuild operations: check/build/diff/switch/generations/eval_config/locate_option";
           env = {
             NIX_AGENT_FLAKE = "/home/zachary/nix-config";
@@ -50,7 +47,7 @@ in
           # Condensed `nix` description via the self-maintained override
           # (modules/mcp-nixos) — the upstream docstring was the fleet's
           # largest single direct-tool cost (~920 tok → ~440).
-          command = lib.getExe (pkgs.callPackage modules.mcp-nixos { });
+          command = lib.getExe (pkgs.callPackage modules.mcp-nixos {});
           description = "Query NixOS system configuration, services, and options";
           exposure = "deferred";
         };
@@ -76,7 +73,7 @@ in
         "opnsense" = {
           # self-maintained nix package (not in nixpkgs): modules/opnsense-mcp-server
           # (python-scope callPackage: explicit-arg nixpkgs style)
-          command = lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server { });
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.opnsense-mcp-server {});
           env = {
             # API rides the web server on :8443; self-signed cert
             OPNSENSE_URL = "https://192.168.5.1:8443/api";
@@ -91,7 +88,7 @@ in
         };
         "github" = {
           command = lib.getExe pkgs.github-mcp-server;
-          args = [ "stdio" ];
+          args = ["stdio"];
           env = {
             GITHUB_PERSONAL_ACCESS_TOKEN = "!cat /run/agenix/github_access_token";
           };
@@ -100,7 +97,7 @@ in
         };
         "arxiv" = {
           # self-maintained nix package (not in nixpkgs): modules/arxiv-mcp-server
-          command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server { });
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server {});
           description = "arXiv literature work: search, paper downloads, original-LaTeX section reads, BibTeX export, topic watches";
           exposure = "deferred";
           # index rebuild is pure maintenance — script-only surface
@@ -110,8 +107,8 @@ in
         };
         "anki" = {
           # self-maintained nix package (not in nixpkgs): modules/anki-mcp-server
-          command = lib.getExe (pkgs.callPackage modules.anki-mcp-server { });
-          args = [ "--stdio" ];
+          command = lib.getExe (pkgs.callPackage modules.anki-mcp-server {});
+          args = ["--stdio"];
           env = {
             # Anki must be running with the Anki-Connect add-on (AnkiWeb code 2055492159)
             ANKI_CONNECT_URL = "http://localhost:8765";
@@ -162,7 +159,7 @@ in
           # self-maintained nix package (not in nixpkgs): modules/kitsune-mcp
           # (kitsune-browser PyPI sdist + the kitsune-browser-mcp wrapper's
           # entry points). Spawns its bridge via sys.executable — no PATH needs.
-          command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp { });
+          command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp {});
           description = "Kitsune browser automation: drive the user's open Firefox-based browser (FireDragon) via the Kitsune extension — agent works in background tabs, user tabs read-only, handoffs consent-gated";
           exposure = "deferred";
         };

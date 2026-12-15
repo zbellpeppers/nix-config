@@ -1,13 +1,11 @@
 # scalpel (https://github.com/scalpelpoe/scalpel) — Path of Exile's First
 # Fourth-Party Tool. See skill `scalpel` for update steps and the verified
 # extraPkgs rationale (incl. the tray icon / gtk2 note).
-
 {
   lib,
   appimageTools,
   fetchurl,
-}:
-let
+}: let
   pname = "scalpel";
   version = "1.0.7";
 
@@ -16,52 +14,52 @@ let
     hash = "sha256-WyLajsf70MPaum4lvzB7c/tq1/Oy/FtRPv0HYpVwRws=";
   };
 
-  appimageContents = appimageTools.extract { inherit pname version src; };
+  appimageContents = appimageTools.extract {inherit pname version src;};
 in
-appimageTools.wrapType2 {
-  inherit pname version src;
+  appimageTools.wrapType2 {
+    inherit pname version src;
 
-  # direct links of the AppImage binary (verified with readelf/ldd); full analysis: skill `scalpel`
-  extraPkgs = pkgs: [
-    pkgs.glib
-    pkgs.gtk3
-    pkgs.nss
-    pkgs.nspr
-    pkgs.alsa-lib
-    pkgs.at-spi2-atk
-    pkgs.at-spi2-core
-    pkgs.atk
-    pkgs.cairo
-    pkgs.pango
-    pkgs.cups
-    pkgs.dbus
-    pkgs.expat
-    pkgs.libdrm
-    pkgs.libxkbcommon
-    pkgs.mesa # libgbm
-    pkgs.libX11
-    pkgs.libXcomposite
-    pkgs.libXdamage
-    pkgs.libXext
-    pkgs.libXfixes
-    pkgs.libXrandr
-    pkgs.libxcb
-  ];
+    # direct links of the AppImage binary (verified with readelf/ldd); full analysis: skill `scalpel`
+    extraPkgs = pkgs: [
+      pkgs.glib
+      pkgs.gtk3
+      pkgs.nss
+      pkgs.nspr
+      pkgs.alsa-lib
+      pkgs.at-spi2-atk
+      pkgs.at-spi2-core
+      pkgs.atk
+      pkgs.cairo
+      pkgs.pango
+      pkgs.cups
+      pkgs.dbus
+      pkgs.expat
+      pkgs.libdrm
+      pkgs.libxkbcommon
+      pkgs.mesa # libgbm
+      pkgs.libX11
+      pkgs.libXcomposite
+      pkgs.libXdamage
+      pkgs.libXext
+      pkgs.libXfixes
+      pkgs.libXrandr
+      pkgs.libxcb
+    ];
 
-  extraInstallCommands = ''
-    install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
-    install -m 444 -D ${appimageContents}/usr/share/icons/hicolor/256x256/apps/${pname}.png \
-      $out/share/icons/hicolor/256x256/apps/${pname}.png
+    extraInstallCommands = ''
+      install -m 444 -D ${appimageContents}/${pname}.desktop $out/share/applications/${pname}.desktop
+      install -m 444 -D ${appimageContents}/usr/share/icons/hicolor/256x256/apps/${pname}.png \
+        $out/share/icons/hicolor/256x256/apps/${pname}.png
 
-    substituteInPlace $out/share/applications/${pname}.desktop \
-      --replace 'Exec=AppRun --no-sandbox %U' 'Exec=${pname} --ozone-platform=x11 --no-sandbox %U'
-  '';
+      substituteInPlace $out/share/applications/${pname}.desktop \
+        --replace 'Exec=AppRun --no-sandbox %U' 'Exec=${pname} --ozone-platform=x11 --no-sandbox %U'
+    '';
 
-  meta = {
-    description = "Path of Exile's First Fourth-Party Tool";
-    homepage = "https://github.com/scalpelpoe/scalpel";
-    license = lib.licenses.agpl3Only;
-    platforms = [ "x86_64-linux" ];
-    mainProgram = "scalpel";
-  };
-}
+    meta = {
+      description = "Path of Exile's First Fourth-Party Tool";
+      homepage = "https://github.com/scalpelpoe/scalpel";
+      license = lib.licenses.agpl3Only;
+      platforms = ["x86_64-linux"];
+      mainProgram = "scalpel";
+    };
+  }

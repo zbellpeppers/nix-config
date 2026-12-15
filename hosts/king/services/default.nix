@@ -1,6 +1,9 @@
-{ lib, pkgs, ... }:
 {
-  imports = [ ./restic.nix ./anki-sync.nix ];
+  lib,
+  pkgs,
+  ...
+}: {
+  imports = [./restic.nix ./anki-sync.nix];
 
   services = {
     # Kill the largest process before the kernel OOM-kills the desktop
@@ -19,11 +22,11 @@
 
     openssh = {
       enable = true;
-      ports = [ 22 ];
+      ports = [22];
       openFirewall = false; # Firewall access is managed explicitly so SSH can be restricted by source IP
       settings = {
         PasswordAuthentication = true;
-        AllowUsers = [ "queen" ];
+        AllowUsers = ["queen"];
         UseDns = true;
         X11Forwarding = false;
         PermitRootLogin = "prohibit-password";
@@ -38,7 +41,7 @@
       enable = true;
       keyboards = {
         default = {
-          ids = [ "*" ];
+          ids = ["*"];
           settings = {
             main = {
               space = "macro2(0, 0, space)";
@@ -54,5 +57,5 @@
   ];
 
   # Prevent keyd from starting on boot
-  systemd.services.keyd.wantedBy = lib.mkForce [ ];
+  systemd.services.keyd.wantedBy = lib.mkForce [];
 }

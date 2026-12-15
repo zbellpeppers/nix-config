@@ -2,8 +2,7 @@
   options,
   pkgs,
   ...
-}:
-{
+}: {
   programs = {
     kdeconnect.enable = true;
     xwayland.enable = true;

@@ -54,7 +54,6 @@
   watchfiles,
   websockets,
 }:
-
 buildPythonPackage (finalAttrs: {
   pname = "fastmcp-slim";
   version = "3.4.13";
@@ -113,7 +112,7 @@ buildPythonPackage (finalAttrs: {
   ];
 
   doCheck = false;
-  pythonImportsCheck = [ "fastmcp" ];
+  pythonImportsCheck = ["fastmcp"];
 
   meta = {
     description = "Dependency-slim FastMCP package (pinned to mcp 1.x for fastmcp 3.x consumers)";

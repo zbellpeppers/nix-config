@@ -2,8 +2,7 @@
   inputs,
   pkgs,
   ...
-}:
-{
+}: {
   imports = [
     inputs.hermes-agent.homeManagerModules.default
     ./ai-memory.nix
@@ -44,6 +43,6 @@
     # Selected by display.skin in settings.nix.
     hermesHomeFiles."skins/dark-kanagawa.yaml" = ./skins/dark-kanagawa.yaml;
 
-    environmentFiles = [ "/run/agenix/hermes_env" ];
+    environmentFiles = ["/run/agenix/hermes_env"];
   };
 }

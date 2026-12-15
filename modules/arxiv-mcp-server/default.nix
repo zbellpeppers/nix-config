@@ -33,7 +33,6 @@
   starlette,
   uvicorn,
 }:
-
 buildPythonPackage (finalAttrs: {
   pname = "arxiv-mcp-server";
   version = "0.8.2";
@@ -46,7 +45,7 @@ buildPythonPackage (finalAttrs: {
   };
 
   # --no-isolation builds: the backend must be an explicit nix dep
-  build-system = [ hatchling ];
+  build-system = [hatchling];
 
   dependencies = [
     aiofiles
@@ -68,7 +67,7 @@ buildPythonPackage (finalAttrs: {
 
   # upstream tests need pytest-asyncio/aioresponses and hit the network; import-smoke instead
   doCheck = false;
-  pythonImportsCheck = [ "arxiv_mcp_server" ];
+  pythonImportsCheck = ["arxiv_mcp_server"];
 
   meta = {
     description = "Local MCP server for arXiv literature work: search, downloads, LaTeX section reads, BibTeX";

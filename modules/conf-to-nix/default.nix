@@ -1,4 +1,3 @@
-{ pkgs, ... }:
-{
-  environment.systemPackages = [ (import ./package.nix { inherit pkgs; }) ];
+{pkgs, ...}: {
+  environment.systemPackages = [(import ./package.nix {inherit pkgs;})];
 }

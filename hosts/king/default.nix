@@ -1,4 +1,8 @@
-{ pkgs, modules, ... }: {
+{
+  pkgs,
+  modules,
+  ...
+}: {
   imports = [
     ./ai
     ./audio
@@ -51,7 +55,7 @@
     description = "Queen";
     uid = 1001;
     shell = pkgs.bash;
-    extraGroups = [ "networkmanager" ];
+    extraGroups = ["networkmanager"];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG044UXz+3J3Y9LIke65CLlxRQIcf1aITVykxZoG1kKJ"
     ];
@@ -59,7 +63,7 @@
 
   services = {
     xserver = {
-      videoDrivers = [ "amdgpu" ];
+      videoDrivers = ["amdgpu"];
       xkb = {
         layout = "us";
         variant = ",";

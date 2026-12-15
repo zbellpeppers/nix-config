@@ -12,8 +12,7 @@
 #
 # Still no cloud: both the LLM (consolidation) and the embedder point at this
 # box's own AI stack — radiance vLLM + the llama.cpp embedding sidecar.
-{ ... }:
-{
+{...}: {
   services.ai-memory = {
     enable = true;
 
