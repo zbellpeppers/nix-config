@@ -2,17 +2,16 @@
   pkgs,
   modules,
   ...
-}:
-{
+}: {
   environment.systemPackages = with pkgs; [
     # Helix keybinding trainer (self-maintained; not in nixpkgs)
-    (pkgs.callPackage modules.helix-trainer { })
+    (pkgs.callPackage modules.helix-trainer {})
 
     # Privacy focused browser
     firedragon-bin
 
     # Nix specific tooling
-    nixfmt-rs
+    alejandra
     nixd
     nvd
     nushell

@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   programs.zed-editor = {
     defaultEditor = true;
     enable = true;
@@ -32,17 +31,17 @@
           threshold = "80%";
         };
         dock = "left";
-        favorite_models = [ ];
-        model_parameters = [ ];
+        favorite_models = [];
+        model_parameters = [];
         play_sound_when_agent_done = "always";
         terminal_init_command = "";
         thinking_display = "preview";
         tool_permissions = {
           default = "confirm";
-          tools = { };
+          tools = {};
         };
       };
-      agent_servers = { };
+      agent_servers = {};
       agent_ui_font_size = 16.0;
       auto_update = false;
       base_keymap = "VSCode";
@@ -99,7 +98,7 @@
           settings = {
             nix = {
               formatting = {
-                command = [ "nixfmt" ];
+                command = ["alejandra"];
               };
               options = {
                 "home-manager" = {
@@ -123,7 +122,7 @@
         dock = "right";
       };
       proxy = "";
-      session = { };
+      session = {};
       show_whitespaces = "all";
       soft_wrap = "editor_width";
       telemetry = {

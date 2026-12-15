@@ -124,8 +124,8 @@ while wrapping a `wrapFirefox`-based browser:
    while it runs, patch the hash on the notification, re-verify with the
    toplevel eval smoke + `dry-activate`, and only then commit — never
    commit a definition with a placeholder hash or an unverified build.
-8. **Format before finishing**: run `nixfmt` on every file you touched —
-   repo CI expects it, and `nixfmt --check` may flag pre-existing files;
+8. **Format before finishing**: run `alejandra` on every file you touched —
+   repo CI expects it, and `alejandra --check` may flag pre-existing files;
    stash your changes and re-check to tell yours apart.
 
 ## App configs that self-rewrite
