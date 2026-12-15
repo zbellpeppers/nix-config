@@ -48,6 +48,13 @@
         owner = "zachary";
         mode = "0400";
       };
+      # anki-sync-server user password (raw value); loaded via systemd
+      # LoadCredential by the anki-sync-server service.
+      anki_sync_password = {
+        file = ../../../secrets/anki_sync_password.age;
+        owner = "root";
+        mode = "0400";
+      };
       # restic repo password; read by restic-backups-king.service (runs as root).
       restic_backup_password = {
         file = ../../../secrets/restic_backup_password.age;

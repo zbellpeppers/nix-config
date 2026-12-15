@@ -45,6 +45,10 @@ in
     zachary
     king
   ];
+  "anki_sync_password.age".publicKeys = [
+    zachary
+    king
+  ];
   # ai-memory: env-format file for the service's EnvironmentFile (root
   # bearer, recovery token, pepper, secure cookie — sealed, root-only), plus
   # the user-scoped aim_ key the pi extension symlinks to

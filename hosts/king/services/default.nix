@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 {
-  imports = [ ./restic.nix ];
+  imports = [ ./restic.nix ./anki-sync.nix ];
 
   services = {
     # Kill the largest process before the kernel OOM-kills the desktop
