@@ -212,8 +212,8 @@ Config introspection:
   Success returns a short output tail with `log_truncated` and `log_paths`
   to full local logs; failures retain their capped diagnostics.
 
-Formatting is not a tool: format edited files with the flake's own
-formatter (`nix fmt`, or `nixfmt` on the files) via your Bash tool. Repo
+Formatting is not a tool: format edited files with the repo's formatter
+(`alejandra` on the files) via your Bash tool. Repo
 onboarding is the `nix-agent inspect-flake` CLI subcommand, not a tool; the
 `nix-agent-init` skill drives it.
 
@@ -254,7 +254,7 @@ recover; pass an explicit `flake_uri` (`.../repo#realhost`) or
    `eval_config` for what the machine currently resolves; `locate_option`
    for which file to open.
 2. Edit `.nix` files with your native file tools.
-3. Format with the flake's formatter (`nix fmt`, or `nixfmt` on the edited files) via Bash, then `check("lint")`: fix findings worth fixing.
+3. Format with the repo's formatter (`alejandra` on the edited files) via Bash, then `check("lint")`: fix findings worth fixing.
 4. `check("dry-build")`: catches eval/build errors cheaply.
 5. `diff()`: include the changeset in the reply and switch unless the
    user asked only to preview or check.
