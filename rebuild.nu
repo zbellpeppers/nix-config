@@ -17,7 +17,11 @@ const nix_etc = "/etc/nixos"
 # nu raises on non-zero external exits; `complete` captures without raising
 def readlink-resolved [path: string] {
     let result = (^readlink -f $path | complete)
-    if $result.exit_code == 0 { $result.stdout | str trim } else { "" }
+    if $result.exit_code == 0 {
+        $result.stdout | str trim
+    } else {
+        ""
+    }
 }
 
 def backup [source: string, dest: string] {
@@ -27,12 +31,12 @@ def backup [source: string, dest: string] {
 
 def main [cmd: string = "switch", ...flags: string] {
     let nix_home = $"($env.HOME)/nix-config"
-    let do_git = ($git_commands | any {|candidate| $candidate == $cmd})
-    let do_diff = ($diff_commands | any {|candidate| $candidate == $cmd})
+    let do_git = $git_commands | any {|candidate| $candidate == $cmd}
+    let do_diff = $diff_commands | any {|candidate| $candidate == $cmd}
     let user = (^whoami | str trim)
-    let old_sys = (readlink-resolved "/run/current-system")  # running system, pre-rebuild
+    let old_sys = (readlink-resolved "/run/current-system") # running system, pre-rebuild
 
-    let temp_build = (mktemp -d | str trim)
+    let temp_build = mktemp -d | str trim
     print $"Creating safety backup of system state to ($temp_build)..."
     backup $"($nix_etc)/" $"($temp_build)/"
 
@@ -70,11 +74,12 @@ def main [cmd: string = "switch", ...flags: string] {
     }
 
     if $do_diff {
+
         # newest generation profile: updated by switch/test activation and
         # by boot (boot default). For boot this diffs the still-running
         # system against what the next boot will run.
         let new_sys = (readlink-resolved "/nix/var/nix/profiles/system")
-        if ($old_sys != "" and $new_sys != "" and $new_sys != $old_sys) {
+        if $old_sys != "" and $new_sys != "" and $new_sys != $old_sys {
             print $"📊 Diffing system changes: ($old_sys) → ($new_sys)"
             try {
                 ^nvd diff $old_sys $new_sys
