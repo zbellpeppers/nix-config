@@ -110,7 +110,7 @@ output).
   warn that any UI edits to that file are lost on the next rebuild.
 - **Two compaction/rewrite extensions at once** (any rewrite extension
   plus an output compactor) both rewrite/replace bash results — expect
-  interference. king runs one (vendored tokenjuice, 2026-12-12) by
+  interference. king runs one (vendored rtk.ts, 2026-12-15) by
   deliberate choice; pi-rtk-rewrite and pi-rtk-optimizer were both removed
   for command-rewriting risk (the optimizer also truncated head-only,
   dropping tail errors). If stacking

@@ -17,7 +17,7 @@ changeable — read the live files (jq `~/.pi/agent/mcp.json` + project
 |---|---|---|
 | Built-in core (read/bash/edit/write/bg_*/tool_search/codemode…) | pi-coding-agent bundle (store) | declared by pi; remove via `-builtin:<name>` in `settings.extensions` |
 | MCP servers (nix-agent, mcp-nixos, context7, searxng, opnsense, github, …) | `home-manager/king/pi/mcp/default.nix` | renders `~/.pi/agent/mcp.json` (store symlink) + per-project `.pi/mcp.json` overrides — see MCP fleet |
-| Extension tools (bg_*, fusion_*, pi-vcc, tokenjuice…) | npm pkgs under `~/.pi/agent/npm/node_modules/` + in-repo `pi/extensions/`; enabled in `settings.extensions` (`pi/default.nix`) | loaded by pi at startup |
+| Extension tools (bg_*, fusion_*, pi-vcc, rtk…) | npm pkgs under `~/.pi/agent/npm/node_modules/` + in-repo `pi/extensions/`; enabled in `settings.extensions` (`pi/default.nix`) | loaded by pi at startup |
 | ai-memory `memory_*` (~29 tools) | generated bridge: `pi/ai-memory/default.nix` runCommand (`install-hooks`) → `~/.pi/agent/extensions/ai-memory-pi.ts` | store symlink; regenerated on every ai-memory bump |
 
 ## MCP fleet

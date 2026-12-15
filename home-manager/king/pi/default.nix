@@ -94,11 +94,12 @@
         "-builtin:tool-search"
         "rpiv-ask-user-question"
         "pi-background-tasks"
-        # in-repo: vendored tokenjuice pi extension (v0.11.3 `tokenjuice
-        # install pi` output; result-replacement bash compaction only —
-        # never rewrites commands). Replaces pi-rtk-optimizer (removed
-        # 2026-12-12: live command rewriting + head-only truncation bricks).
-        "${./tokenjuice/tokenjuice.js}"
+        # in-repo: vendored rtk.ts pi extension (rtk 1.3.0 `rtk init --agent
+        # pi --global` output; rewrite-only bash compaction — probe-verified
+        # 11/11 round-trip, recall sqlite recovers full output). Replaces
+        # tokenjuice (archived 2026-12-15); write-class commands excluded in
+        # ~/.config/rtk/config.toml [hooks] exclude_commands.
+        "${./rtk/rtk.ts}"
         "pi-attachments"
         "pi-vcc"
       ];
@@ -108,4 +109,22 @@
   # pi-markdown-preview launches a headless Chromium for browser/PDF preview;
   # its probe list has no vivaldi, so point it at the daily browser
   home.sessionVariables.PUPPETEER_EXECUTABLE_PATH = "${pkgs.vivaldi}/bin/vivaldi";
+
+  # rtk config: recall sqlite on (lossless recovery of elided output),
+  # telemetry off, write-class commands never auto-rewritten (Dec-8/Dec-12
+  # brick risk lives in rewrite of mutating commands).
+  xdg.configFile."rtk/config.toml".text = ''
+    [tracking]
+    enabled = false
+    history_days = 90
+
+    [telemetry]
+    enabled = false
+
+    [retriever]
+    mode = "sqlite"
+
+    [hooks]
+    exclude_commands = ["sudo", "shutdown", "reboot", "rm ", "git push", "git commit", "git checkout", "nixos-rebuild", "agenix"]
+  '';
 }

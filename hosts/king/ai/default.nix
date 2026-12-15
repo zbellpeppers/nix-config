@@ -39,6 +39,7 @@
     fff-mcp
     mcp-server-git
     mcp-server-fetch
+    rtk # nixpkgs 1.3.0; pi extension vendored in king/pi/rtk/rtk.ts
 
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports
