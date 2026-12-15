@@ -15,15 +15,20 @@
 //      pi.setActiveTools(); ≥ MIDDLE_MIN lists without activating; below
 //      MIDDLE_MIN is dropped. Declared tools are tagged already-loaded and
 //      never re-activated.
-// Both parts are independent and timeout-bounded: a slow or dead
+//   3. Semantic skill ranking over the loaded catalog (same pipeline, its
+//      own query prefix). ≥ SKILL_MIN lists top TOP_K as read-to-load
+//      pointers. A listed MCP tool whose server maps to a skill the section
+//      didn't list gets the skill annotated on its line instead — the
+//      pairing is never lost, never duplicated.
+// All parts are independent and timeout-bounded: a slow or dead
 // embedder/server silently skips its half and never blocks the turn.
 //
 // Config via env: PI_AR_MEMORY_URL, PI_AR_TOKEN_FILE, PI_AR_EMBED_URL,
 // PI_AR_EMBED_MODEL, PI_AR_CHAT_URL, PI_AR_SUMMARY_MODEL,
 // PI_AR_SUMMARY_SNIPPET_CHARS, PI_AR_TOP_K, PI_AR_MEMORY_TIMEOUT_MS,
-// PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_TIMEOUT_MS.
+// PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_SKILL_MIN, PI_AR_TIMEOUT_MS.
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, Skill } from "@earendil-works/pi-coding-agent";
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -53,6 +58,10 @@ const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
 // ranked too and tagged as such — they are never re-activated.
 const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.95");
 const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.8");
+// Skill display floor. Synthetic-probe calibration: an honestly relevant
+// prompt scored ~0.77 against the real nix-agent description, so the floor
+// sits at the tools' mild band, not above it.
+const SKILL_MIN = Number(process.env.PI_AR_SKILL_MIN ?? "0.8");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
@@ -60,6 +69,8 @@ const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
 const QUERY_PREFIX =
   "Instruct: Given a task description, retrieve the agent tools that can perform it\nQuery:";
+const SKILL_QUERY_PREFIX =
+  "Instruct: Given a task description, retrieve the skills that apply to it\nQuery:";
 const LEXICAL_BONUS = 0.2;
 
 const embedCache = new Map<string, number[]>();
@@ -351,31 +362,74 @@ async function toolMatches(
   const texts = candidates.map(
     (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
   );
-  const [queryVec] = await embed([`${QUERY_PREFIX}${prompt}`]);
+  const scores = await rankByTexts(QUERY_PREFIX, prompt, texts);
+  const activeNow = new Set(pi.getActiveTools());
+  return candidates
+    .map((t: any, i: number) => ({
+      name: String(t.name),
+      score: scores[i],
+      active: activeNow.has(String(t.name)),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .filter((t) => t.score >= MIDDLE_MIN)
+    .slice(0, TOP_K);
+}
+
+// Shared tool/skill scoring: one query embed, cache-miss candidate embeds,
+// cosine + lexical-overlap bonus. Returns one score per text, in order.
+async function rankByTexts(
+  prefix: string,
+  prompt: string,
+  texts: string[],
+): Promise<number[]> {
+  const [queryVec] = await embed([`${prefix}${prompt}`]);
   const missing = texts
     .map((text, i) => ({ text, i }))
     .filter(({ text }) => !embedCache.has(text));
   if (missing.length > 0) {
     const vecs = await embed(missing.map((m) => m.text));
     // Never cache a missing/invalid vector — an undefined entry
-    // would poison scoring for that tool until restart.
+    // would poison scoring for that candidate until restart.
     missing.forEach((m, j) => {
       if (Array.isArray(vecs[j])) embedCache.set(m.text, vecs[j]);
     });
   }
   const queryTerms = terms(prompt);
-  const activeNow = new Set(pi.getActiveTools());
-  return candidates
-    .map((t: any, i: number) => ({
-      name: String(t.name),
-      score:
-        cosine(queryVec, embedCache.get(texts[i])!) +
-        LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
-      active: activeNow.has(String(t.name)),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .filter((t) => t.score >= MIDDLE_MIN)
-    .slice(0, TOP_K);
+  return texts.map(
+    (text) =>
+      cosine(queryVec, embedCache.get(text)!) +
+      LEXICAL_BONUS * lexicalOverlap(queryTerms, text),
+  );
+}
+
+// Full scored catalog, best first — the caller picks the section cutoff and
+// uses the tail for tool→skill annotations.
+async function skillMatches(
+  skills: Skill[],
+  prompt: string,
+): Promise<{ name: string; score: number; filePath: string }[]> {
+  const catalog = skills.filter((s) => !s.disableModelInvocation);
+  if (catalog.length === 0) return [];
+  const texts = catalog.map((s) => `${s.name} ${s.description}`);
+  const scores = await rankByTexts(SKILL_QUERY_PREFIX, prompt, texts);
+  return catalog
+    .map((s, i) => ({ name: s.name, score: scores[i], filePath: s.filePath }))
+    .sort((a, b) => b.score - a.score);
+}
+
+// "mcp__<server>__tool" → the best-matching catalog skill (exact name, or
+// name under the server as a hyphen prefix: kitsune → kitsune-browser).
+function skillForTool(
+  toolName: string,
+  skills: { name: string; filePath: string }[],
+): { name: string; filePath: string } | null {
+  const server = toolName.split("__")[1]?.replace(/_/g, "-");
+  if (!server) return null;
+  return (
+    skills.find(
+      (s) => s.name === server || s.name.startsWith(`${server}-`),
+    ) ?? null
+  );
 }
 
 // Band + load-state tagline for one listed tool (sub-MIDDLE_MIN never lists).
@@ -394,13 +448,21 @@ export default function (pi: ExtensionAPI) {
     // Skip trivial turns ("ok", "yes", "lgtm") — no recall value, pure noise.
     if (terms(prompt).length < 3) return;
 
-    const [memory, tools] = await Promise.all([
+    const [memory, tools, skills] = await Promise.all([
       withTimeout(memoryContext(prompt), "memory_query", MEMORY_TIMEOUT_MS),
       withTimeout(toolMatches(pi, prompt), "tool ranking"),
+      withTimeout(
+        skillMatches(event.systemPromptOptions.skills, prompt),
+        "skill ranking",
+      ),
     ]);
 
     const lines: string[] = [];
     if (memory) lines.push("memory (top matches):", memory);
+    const skillList = (skills ?? [])
+      .filter((s) => s.score >= SKILL_MIN)
+      .slice(0, TOP_K);
+    const listedSkills = new Set(skillList.map((s) => s.name));
     if (tools && tools.length > 0) {
       // Activate only strong-band matches that are not already loaded.
       const toActivate = tools.filter((t) => t.score >= STRONG_MIN && !t.active);
@@ -412,7 +474,22 @@ export default function (pi: ExtensionAPI) {
       }
       lines.push(
         "relevant tools:",
-        ...tools.map((t) => `- ${t.name} (${t.score.toFixed(2)}) ${toolTag(t)}`),
+        ...tools.map((t) => {
+          const skill = skills ? skillForTool(t.name, skills) : null;
+          const note =
+            skill && !listedSkills.has(skill.name)
+              ? ` (skill: ${skill.name} — read ${skill.filePath})`
+              : "";
+          return `- ${t.name} (${t.score.toFixed(2)}) ${toolTag(t)}${note}`;
+        }),
+      );
+    }
+    if (skillList.length > 0) {
+      lines.push(
+        "relevant skills (read the SKILL.md to load):",
+        ...skillList.map(
+          (s) => `- ${s.name} (${s.score.toFixed(2)}) — read ${s.filePath}`,
+        ),
       );
     }
     if (lines.length === 0) return;
