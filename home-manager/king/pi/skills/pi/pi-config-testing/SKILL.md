@@ -59,10 +59,14 @@ target already exists.
   the default 2500 ms budget silently drops both ranked halves (no log
   line). Observed 2026-12-15: first battery run showed memory-only.
   Always set `PI_AR_TIMEOUT_MS=15000` in the harness.
-- **MCP attach race**: MCP servers connect async at session start; the
-  extension's tool ranking waits only 1200 ms for candidates, then
-  silently yields none. An expected tools section that's missing with no
-  warning = likely this — rerun once before diagnosing.
+- **Missing tools section, no warning**: score gating or MCP attach
+  race (MCP servers connect async at session start; tool ranking waits
+  only 1200 ms for candidates, then silently yields none). Rule out the
+  race by rerunning once; then discriminate with an
+  offline score probe (embed query + tool text, cosine + 0.2×overlap —
+  see `pi-auto-recall` smoke harness). Measured: the web-search battery
+  prompt scores 0.55 against the searxng tool — correctly gated, not a
+  race.
 - Sessions land **flat** in `--session-dir` (one jsonl per run, no
   per-cwd subdir); `find <dir> -name '*.jsonl'` is the robust locator.
 - The battery's model calls are real agent turns killed mid-work —
@@ -73,5 +77,6 @@ target already exists.
 ## Verified baseline (2026-12-15)
 
 nix-verify → memory only (skill scores ≈ 0.77, below the 0.8 floor —
-expected); nu-script → skills section, `shell-scripting`; rebuild-rb →
+expected); nu-script → memory + skills section, `shell-scripting`;
+web-search → memory only (searxng tool 0.55, gated); rebuild-rb →
 memory + tools + skills (`nix-agent`); trivial → no injection.
