@@ -11,8 +11,8 @@
 //
 // Config via env: PI_SS_EMBED_URL, PI_SS_EMBED_MODEL, PI_SS_EMBED_BATCH,
 // PI_SS_MAX, PI_SS_SHOW_MIN, PI_SS_OVERRIDE_MIN, PI_SS_CACHE_FILE,
-// PI_SS_EMBED_KEY_FILE. Bands: >= SHOW_MIN (0.8) shows normally;
-// override_results drops the floor to OVERRIDE_MIN (0.7, tagged [weak]);
+// PI_SS_EMBED_KEY_FILE. Bands: >= SHOW_MIN (0.35) shows normally;
+// override_results drops the floor to OVERRIDE_MIN (0.2, tagged [weak]);
 // below the floor nothing shows. Embedding vectors persist on disk (keyed
 // by model+text) like tool-search, so a fresh session's first search costs
 // one query embed, not a full catalog re-embed.
@@ -38,9 +38,11 @@ const EMBED_MODEL = process.env.PI_SS_EMBED_MODEL ?? "nemotron-35-embed-1b";
 // filtered), clamped to [1, SS_MAX]. An explicit `limit` param overrides.
 const SS_MAX = Number(process.env.PI_SS_MAX ?? "6");
 // Show floor: matches below it neither show nor (n/a) activate.
-const SHOW_MIN = Number(process.env.PI_SS_SHOW_MIN ?? "0.8");
+// 2026-12-15 card-prefix bench (auto-recall's bench/ — same corpus +
+// formula): true-junk ceiling 0.12, relevant correct skills 0.25-0.66.
+const SHOW_MIN = Number(process.env.PI_SS_SHOW_MIN ?? "0.35");
 // override_results floor: the absolute "never show" line.
-const OVERRIDE_MIN = Number(process.env.PI_SS_OVERRIDE_MIN ?? "0.7");
+const OVERRIDE_MIN = Number(process.env.PI_SS_OVERRIDE_MIN ?? "0.2");
 const STOPWORDS = new Set([
   "the",
   "a",

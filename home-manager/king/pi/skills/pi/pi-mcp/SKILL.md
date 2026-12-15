@@ -141,8 +141,10 @@ HM overwrites it at the next rebuild — mirror the edit into
    ones). Built-in stays disabled via `-builtin:tool-search`; first
    registration per name wins.
 5. **auto-recall** ranks `mcp__*` tools per message and acts by band:
-   ≥ `PI_AR_STRONG_MIN` (0.95) silently activates; ≥ `PI_AR_MIDDLE_MIN`
-   (0.8) lists without activating; below MIDDLE_MIN is not listed at all.
+   ≥ `PI_AR_STRONG_MIN` silently activates; ≥ `PI_AR_MIDDLE_MIN`
+   lists without activating; below MIDDLE_MIN is not listed at all
+   (bands are bench-derived — skill `pi-auto-recall`,
+   `extensions/auto-recall/bench/README.md`).
    Extension tools (`memory_*`, `bg_*`)
    fall outside it — `tool_search` is their only loader; prompts that
    mandate a deferred extension tool must spell out the tool_search step.
