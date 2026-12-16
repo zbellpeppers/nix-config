@@ -114,6 +114,10 @@
     # approve.
     skills = {
       external_dirs = ["${./skills}"];
+      # Skill-index description chars in the prompt catalog (60..1024): the
+      # 60-char default clipped most repo-skill descriptions mid-phrase and
+      # under-routed; 120 restores routing signal at modest token cost.
+      index_desc_limit = 120;
       write_approval = true;
     };
 
