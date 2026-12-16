@@ -45,6 +45,16 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
   PATH value: `/run/wrappers/bin:/run/current-system/sw/bin` (wrappers
   first — the store sudo has no setuid). Source: hermes
   `tools/mcp/transport.py` `_build_safe_env` / `_SAFE_ENV_KEYS`.
+- OAuth servers (url + `auth = "oauth"`): consent runs via `hermes mcp
+  login <name>` (browser PKCE; ~5-min callback timeout — finish it or
+  rerun). The CLI saves tokens under `~/.hermes/mcp-tokens/` but CANNOT
+  persist the `auth: oauth` marker — managed mode refuses config.yaml
+  writes — so declare `auth = "oauth"` in the mcp.nix entry or every
+  connection runs unauthenticated (`hermes mcp test` shows `Auth: none` →
+  401 parked). Scope narrowing happens on the server's consent screen:
+  hermes requests every advertised scope (per-server `oauth.scope` pinning
+  exists in config.yaml, but the HM module doesn't expose the key).
+  Proven with moneymatter, Dec 2026 (91ec457f).
 
 ## Declarative settings & the managed config file
 
