@@ -41,9 +41,9 @@ into categories: `nix/`, `code/`, `home-devices/`, `hermes/`, `docker/`.
 - **Edit**: change the repo SKILL.md, keep INDEX.md current, commit; the user
   rebuilds. Never edit the installed copy — the `external_dirs` store path is
   read-only, and `skill_manage` patches against it fail.
-- Commits from a gateway session need gpg on PATH (signing is configured;
-  the curated gateway PATH omits it): prefix
-  `PATH=/run/current-system/sw/bin:$PATH` on the `git commit`.
+- Gateway-session `git commit` signs (repo signing configured); gpg rides
+  in the hermes service `extraPackages` (`default.nix`) — the curated
+  gateway PATH omits everything else.
 - A skill improvement is therefore always a repo change, surfaced for the user
   to commit — not an in-place edit.
 

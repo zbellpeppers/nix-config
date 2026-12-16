@@ -37,6 +37,7 @@
       ripgrep
       fd
       gnumake
+      gnupg # provides gpg — repo commit signing from gateway sessions (git invokes gpg from PATH)
     ];
 
     hermesHomeFiles."SOUL.md" = ./docs/SOUL.md;
