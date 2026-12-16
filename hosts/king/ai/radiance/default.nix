@@ -2,7 +2,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "stilldeadcode/radiance:2.9.0";
+    image = "stilldeadcode/radiance:latest";
     user = "1000:100";
     cmd = [
       "--config"
@@ -12,7 +12,6 @@
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
-      RADIANCE_HOME = "/plugins:/opt/radiance/share/radiance";
     };
     devices = [
       "/dev/kfd:/dev/kfd"
@@ -25,7 +24,6 @@
       "/var/lib/ai-models:/models:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/rad_fleet.yaml:/etc/radiance/rad_fleet.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
-      "/home/zachary/Downloads/oot-plugins:/plugins:ro"
       "/var/cache/radiance:/var/cache/radiance"
       "/var/lib/radiance/tier:/var/lib/radiance/tier"
     ];

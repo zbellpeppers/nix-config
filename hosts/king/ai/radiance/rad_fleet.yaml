@@ -21,25 +21,8 @@ defaults:
   ttl: 30m
 
 models:
-  # qwen:
-  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
-  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
-  #   tp: 1
-  #   priority: 10
-  #   flex: true
-  #   ngram-placement: ram
-  #   kv-cache-dtype: i8
-  #   max-model-len: 327680
-  #   max-num-seqs: 3
-  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-  #   num-speculative-tokens: 3
-  #   prefix-cache-mib: 8192
-  #   prefix-resume: nearest
-  #   checkpoint-slots: 32
-  #   vision-tower-placement: ram
-
   qwen:
-    model: /models/qwen4-35b-a3b-ktq-v1-m510-bf16lite-dflash2.rad
+    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
     override-chat-template: /chat-templates/qwen4_testing_v3.jinja
     tp: 1
     priority: 10
@@ -49,12 +32,7 @@ models:
     max-model-len: 327680
     max-num-seqs: 3
     max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-    num-speculative-tokens: 7
-    draft-coupling: on
-    draft-short-from: 4
-    draft-window: adaptive
-    draft-verify: traversal
-    draft-depth0: on
+    num-speculative-tokens: 3
     prefix-cache-mib: 8192
     prefix-resume: nearest
     checkpoint-slots: 32
