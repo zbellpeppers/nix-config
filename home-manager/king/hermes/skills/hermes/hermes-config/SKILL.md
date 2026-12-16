@@ -35,6 +35,17 @@ boxes): skill `hermes-agent`. Repo layout, rebuilds, secrets: skill
 - `docs/SOUL.md` — installed via hermesHomeFiles;
   `docs/hermes-yaml-reference.yml` — vendored full settings-key schema
 
+## MCP servers
+
+- stdio servers spawn with a safe-key baseline env (PATH/HOME/USER/LANG/
+  LC_ALL/TERM/SHELL/TMPDIR + `XDG_*` + injected secrets); the entry's
+  `env` overlays it PER KEY — an entry `PATH` REPLACES the gateway's
+  curated one. A server that shells out to system binaries (nix-agent
+  spawns bare nix/sudo/nixos-rebuild/systemctl) therefore needs the full
+  PATH value: `/run/wrappers/bin:/run/current-system/sw/bin` (wrappers
+  first — the store sudo has no setuid). Source: hermes
+  `tools/mcp/transport.py` `_build_safe_env` / `_SAFE_ENV_KEYS`.
+
 ## Declarative settings & the managed config file
 
 - `services.hermes-agent.settings` is a freeform attrset (dotted paths like
