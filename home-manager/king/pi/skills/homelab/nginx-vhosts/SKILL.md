@@ -35,7 +35,11 @@ those (`tool_search` for `opn_*`).
   Pull them with `rg '^OPNSENSE_API_KEY=' /run/agenix/opnsense_api | cut -d= -f2- | tr -d '\n'`,
   stage into `chmod 600` `/tmp/.opn_key` / `/tmp/.opn_secret` once per session
   (many curl calls), and `shred -u` them when finished — keep them out of
-  repeated command strings and never echo the values.
+  repeated command strings and never echo the values. Read them back with
+  `read -r OPN_KEY < /tmp/.opn_key || true` — never `$(cat ...)` on these
+  files: the harness intermittently mangles the substitution (written files
+  arrive as `***`; commands die with exit 126 or syntax errors). Detail:
+  memory gotcha `pi-harness-tool-quirks`.
 - **Dead key pair → 401 everywhere** (not 404): the ACME canary endpoint
   (`/api/acmeclient/certificates/search`) separates credential vs controller
   problems — full detail + recovery in skill `opnsense`.
@@ -185,7 +189,9 @@ declaring victory.
   37 in the migration — crafty, frigate, nginx). Set the TLS fields on the
   upstream object; a TLS backend proxied as plain http breaks silently.
 - The get-endpoints' wrapped shape (`{"location": {…}}`) differs from
-  search rows (flat) — don't mix them.
+  the search endpoints — `search<item>` returns `{current, rowCount, rows,
+  total}`: iterate `.rows[]` (rows are flat; strip `%field` display keys
+  for payloads). Don't mix them.
 - **`rg`/`fd` do not exist on the router** — `rg -l … 2>/dev/null` returns
   empty output that reads as "no matches". Use `grep -r`; never pair a tool
   probe with `2>/dev/null`. Detail: skill `ssh`.
