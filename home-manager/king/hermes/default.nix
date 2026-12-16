@@ -20,7 +20,7 @@
     enable = true;
     # The flake defaults the package version to "0.0.0"; pin the release.
     package = inputs.hermes-agent.packages.${pkgs.system}.default.override {
-      version = "1.0.2";
+      version = "1.0.5";
     };
     gateway.enable = true;
     backend.mode = "dashboard";
