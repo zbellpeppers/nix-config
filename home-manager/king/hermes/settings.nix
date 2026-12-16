@@ -45,9 +45,9 @@
     # Global default effort (what the desktop composer reads; what
     # /reasoning --global writes). agent.reasoning_overrides is checked
     # before it (docs/hermes-yaml-reference.yml).
-    agent.reasoning_effort = "high";
+    agent.reasoning_effort = "xhigh";
     agent.reasoning_overrides = {
-      qwen = "high";
+      qwen = "xhigh";
     };
     # Drop web (no cloud keys). platform_toolsets.cli replaces the CLI
     # default set, so "hermes-cli" is repeated; video is default-off and
