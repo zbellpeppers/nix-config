@@ -11,7 +11,7 @@ section notes.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
 - `rebuild.nu` — human activation entrypoint (nushell): switch/test/boot + commit flow + nvd diff; `nr*` aliases in the nushell config target it. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env, trilium api key).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, hermes gateway env, hermes trilium env, trilium api key).
 
 ## hosts/king — system configuration
 

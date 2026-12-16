@@ -44,6 +44,10 @@
     # Selected by display.skin in settings.nix.
     hermesHomeFiles."skins/dark-kanagawa.yaml" = ./skins/dark-kanagawa.yaml;
 
-    environmentFiles = ["/run/agenix/hermes_env"];
+    environmentFiles = [
+      "/run/agenix/hermes_env"
+      # TRILIUM_API_KEY for the trilium MCP header (rendered at connect time).
+      "/run/agenix/hermes_trilium_env"
+    ];
   };
 }

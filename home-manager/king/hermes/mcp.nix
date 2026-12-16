@@ -106,5 +106,68 @@
         PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
       };
     };
+
+    # ── pi-parity fleet (../pi/mcp/default.nix) ────────────────────────────
+    # hermes' mcpServerType has no exposure/toolExposure/description keys:
+    # every MCP tool defers behind tool_search regardless, and pi's codemode
+    # (script-only) tools map to tools.exclude.
+
+    arxiv = {
+      command = lib.getExe (pkgs.python3Packages.callPackage modules.arxiv-mcp-server {});
+      # pi demotes reindex to codemode — index rebuild is pure maintenance.
+      tools.exclude = [
+        "reindex"
+      ];
+    };
+
+    anki = {
+      command = lib.getExe (pkgs.callPackage modules.anki-mcp-server {});
+      args = [
+        "--stdio"
+      ];
+      env = {
+        # Anki must be running with the Anki-Connect add-on (AnkiWeb code 2055492159)
+        ANKI_CONNECT_URL = "http://localhost:8765";
+      };
+      # pi's codemode set — GUI-driving + note-model administration (22
+      # tools) — has no hermes equivalent; excluded to keep them out of the
+      # deferred catalog.
+      tools.exclude = [
+        "guiBrowse"
+        "guiSelectCard"
+        "guiSelectedNotes"
+        "guiAddCards"
+        "guiEditNote"
+        "guiDeckOverview"
+        "guiDeckBrowser"
+        "guiCurrentCard"
+        "guiShowQuestion"
+        "guiShowAnswer"
+        "guiUndo"
+        "modelNames"
+        "modelFieldNames"
+        "modelStyling"
+        "createModel"
+        "updateModelStyling"
+        "modelTemplates"
+        "updateModelTemplates"
+        "addModelField"
+        "removeModelField"
+        "renameModelField"
+        "repositionModelField"
+      ];
+    };
+
+    trilium = {
+      # Trilium's built-in MCP server (desktop app, default port). The
+      # Bearer value renders from environmentFiles (/run/agenix/hermes_trilium_env).
+      url = "http://127.0.0.1:37840/mcp";
+      headers.Authorization = "Bearer \${TRILIUM_API_KEY}";
+    };
+
+    kitsune = {
+      # Spawns its bridge via sys.executable — no PATH needs.
+      command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp {});
+    };
   };
 }

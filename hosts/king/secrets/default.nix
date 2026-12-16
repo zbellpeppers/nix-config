@@ -92,6 +92,13 @@
         owner = "zachary";
         mode = "0400";
       };
+      # hermes gateway environmentFiles: TRILIUM_API_KEY for the trilium MCP
+      # Authorization header (env format; raw-token twin of trilium_api_key).
+      hermes_trilium_env = {
+        file = ../../../secrets/hermes_trilium_env.age;
+        owner = "zachary";
+        mode = "0400";
+      };
     };
   };
 }
