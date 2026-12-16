@@ -7,6 +7,7 @@
   lib,
   pkgs,
   modules,
+  inputs,
   ...
 }: {
   services.hermes-agent.mcpServers = {
@@ -81,6 +82,29 @@
     in {
       command = "${github-mcp}";
       args = ["stdio"];
+    };
+
+    # NixOS rebuild operations (parity with pi's nix-agent entry — same raw
+    # flake package, same sudoers-driven pin). The server spawns bare
+    # nix/sudo/nixos-rebuild/systemctl, and hermes overlays the entry env
+    # PER KEY over a safe-key baseline (tools/mcp/transport.py
+    # _build_safe_env) — so PATH here REPLACES the gateway's curated one:
+    # full value required. /run/wrappers/bin first: nix-agent invokes sudo
+    # by name and the store sudo in sw/bin has no setuid (broken on the
+    # immutable store).
+    nix-agent = {
+      # Raw flake package (deterministic store path, pi convention) — NOT the
+      # module-wrapped systemPackages binary, so the pin the wrapper would
+      # bake in must be explicit here. The system module's flake option
+      # (hosts/king/ai/default.nix) still drives the sudoers narrowing; keep
+      # NIX_AGENT_FLAKE in sync with it.
+      command = lib.getExe' inputs.nix-agent.packages.${pkgs.system}.default "nix-agent";
+      args = [];
+      env = {
+        NIX_AGENT_FLAKE = "/home/zachary/nix-config";
+        NIX_AGENT_USAGE_LOG = "1";
+        PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
+      };
     };
   };
 }
