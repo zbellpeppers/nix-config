@@ -53,6 +53,19 @@ no entries block); the gateway-side API is `hermes_cli/plugins_context.py`
   tools."). Keep the tool names in `__init__.py` and `fork_tools` in the nix
   entry in lockstep. No in-repo plugin forks as of self-review 0.3.0 (it
   dropped the fork for pi's inline-capture design, 2026-12-16).
+- **Fork sessions are warm, MCP-less, and race the next user message**
+  (verified in `agent/plugin_session_fork.py`, Dec 2026). A same-model fork
+  replays the parent's captured system prompt + `tools[]` byte-for-byte —
+  `_pin_capture`'s cache parity keeps the parent's warm prompt-cache prefix;
+  a different-model-routed fork gets a lossy history digest instead. MCP
+  tools are structurally unreachable from ANY fork: the allowlist admits only
+  the plugin's own tools and operator-granted `fork_tools`
+  (`FORK_SAFE_CORE_TOOLS` is empty), and the `tool_call` bridge is unwrapped
+  to its target and denied — fork-side memory capture needs an external CLI
+  recipe. And the parent starting its next live turn fences every plugin fork
+  (`interrupt_plugin_forks`): an interactive message cancels a running fork
+  (`outcome=cancelled`). These three facts are the structural reason
+  self-review 0.3.0 captures inline instead of forking.
 - **Injected messages are gated and must not become user turns.**
   `PluginContext.inject_message` requires `allow_gateway_injection = true` in
   the plugin's `settings.plugins.entries.<name>`. Route plugin reports/pings
