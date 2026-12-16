@@ -59,15 +59,17 @@ mask a repo edit (the stale copy hides the change). Keep one source of truth:
 the repo. After a repo skill goes live, delete any duplicate
 `~/.hermes/skills/<name>` copy.
 
-## Self-improvement review (the fork)
+## Self-improvement review (inline capture)
 
-The post-turn self-improvement review inherits this repo's SOUL.md and may
-save or update skills. Its rules:
+The periodic self-review (plugin `self-review` 0.3.0+, skill `hermes-plugin`)
+inherits this repo's SOUL.md and may save or update skills. Its rules:
 - Load this skill and follow it before touching any skill.
 - Repo-managed skills are read-only at runtime — never patch the installed
-  copy; an improvement is a repo edit (above). The active self-review fork
-  makes those repo edits directly, within its granted scope (skill
-  `hermes-plugin`).
-- Anything it creates via `skill_manage` is approval-gated (`write_approval`)
-  — staged for `/skills`, never applied silently.
+  copy; an improvement is a repo edit (above). The review runs INLINE in the
+  parent session (pi's 2026-12-11 redesign — no fork) and makes those repo
+  edits directly; it may commit and push its own limited edits (skill
+  patches, INDEX.md fixes) but never rebuilds and never sudoes.
+- Anything created via `skill_manage` is approval-gated (`write_approval`)
+  — staged for `/skills`, never applied silently. (The review edits the repo
+  tree directly and does not use `skill_manage`.)
 - Generated `ai-memory-*` skills are build artifacts — don't edit them.

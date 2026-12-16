@@ -1,45 +1,29 @@
-# self-review: pi-style periodic session self-review — parent-gated reviewer
-# fork. The gate nudges the parent session, which picks one of three scopes
-# (skills-only / memory-only / both) for the fork; the fork edits repo skills
-# under ../skills and ai-memory via the CLI (never skill_manage, never commits).
-# Replaces the built-in auxiliary.background_review fork (disabled in
-# settings.nix).
+# self-review: pi-style periodic session self-review — inline capture. The gate
+# nudges the parent session (pre_llm_call context, never a user turn); the
+# parent captures durable lessons itself within pi's version-D three-question
+# checklist — repo skills under ../skills, ai-memory pages via its own MCP
+# tools, INDEX.md fixes — and may commit and push its OWN limited edits (never
+# ./rebuild.nu, never sudo). The watermark is stamped post-capture with adaptive
+# backoff (a no-change streak doubles the interval, capped ×2).
+#
+# Since 0.3.0 the plugin needs NO grants: the 0.2.x fork design (parent picks a
+# scope, a background fork captures) was the two-stage shape pi replaced on
+# 2026-12-11 (pi ab3e3372) — llm.session_fork, fork_tools and
+# allow_gateway_injection are gone with it, so there is no
+# settings.plugins.entries.self-review block. Replaces the built-in
+# auxiliary.background_review fork (disabled in settings.nix).
 {pkgs, ...}: {
-  services.hermes-agent = {
-    extraPlugins = [
-      (pkgs.stdenvNoCC.mkDerivation {
-        pname = "self-review";
-        version = "0.2.6";
-        src = ./self-review;
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out
-          cp plugin.yaml __init__.py $out/
-          runHook postInstall
-        '';
-      })
-    ];
-
-    settings.plugins.entries.self-review = {
-      granted_capabilities = ["llm.session_fork"];
-      # 0.2.6 hybrid completion delivery: on fork completion the plugin pings
-      # the parent with ONE short injected line (gated by this flag) so the
-      # report lands as context on the next turn instead of waiting for the
-      # user. The report BODY still rides the pre_llm_call context channel —
-      # never a persisted user turn — so the ai-memory compounding bug (user
-      # turns recorded as observations and replayed by session recovery) cannot
-      # recur: the ping is one-shot and carries no report text.
-      allow_gateway_injection = true;
-      # Must match FORK_TOOLS in ./self-review/__init__.py: the fork's
-      # whitelist is the tools it NAMES ∩ this allow-list (host builds it as
-      # own-tools ∩ operator grant); either side alone yields a tool-less fork.
-      fork_tools = [
-        "read_file"
-        "search_files"
-        "patch"
-        "write_file"
-        "terminal"
-      ];
-    };
-  };
+  services.hermes-agent.extraPlugins = [
+    (pkgs.stdenvNoCC.mkDerivation {
+      pname = "self-review";
+      version = "0.3.0";
+      src = ./self-review;
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out
+        cp plugin.yaml __init__.py $out/
+        runHook postInstall
+      '';
+    })
+  ];
 }

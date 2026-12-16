@@ -21,13 +21,15 @@ A plugin is a directory — `plugin.yaml` (name, version, `capabilities`,
 `provides_hooks`) + `__init__.py` (hook implementations) — wrapped
 declaratively in `<name>.nix`: a `stdenvNoCC.mkDerivation` whose installPhase
 copies `plugin.yaml` + `__init__.py`, listed in
-`services.hermes-agent.extraPlugins`, plus `settings.plugins.entries.<name>`
-for grants (`granted_capabilities`, `fork_tools`, `allow_gateway_injection`,
-…). Bump the version in BOTH the mkDerivation and `plugin.yaml` on a behavior
+`services.hermes-agent.extraPlugins`; a plugin needing grants ALSO declares
+`settings.plugins.entries.<name>` (`granted_capabilities`, `fork_tools`,
+`allow_gateway_injection`, …) — a grant-free plugin needs no entry at all.
+Bump the version in BOTH the mkDerivation and `plugin.yaml` on a behavior
 change. Hooks fire across the turn lifecycle (`pre_llm_call`, `post_llm_call`,
-`post_tool_call`, `post_compaction`, …). The fullest in-repo reference is
-self-review (`plugins/self-review/`); the gateway-side API is
-`hermes_cli/plugins_context.py` (`PluginContext`).
+`post_tool_call`, `post_compaction`, …). The fullest in-repo hook reference is
+self-review (`plugins/self-review/` — inline capture; grant-free since 0.3.0,
+no entries block); the gateway-side API is `hermes_cli/plugins_context.py`
+(`PluginContext`).
 
 ## Pitfalls (verified)
 
@@ -44,11 +46,13 @@ self-review (`plugins/self-review/`); the gateway-side API is
   `_CTX.inject_message(text, **{"session_key": key})` — and after writing any
   plugin code that routes by session key, confirm with `py_compile` plus
   `grep -n '\*\*\*' <file>` (expect zero hits).
-- **A fork's tool whitelist is an intersection.** A background fork may call
-  only the tools it NAMES ∩ `fork_tools` in `<name>.nix`; a mismatch on either
+- **A fork's tool whitelist is an intersection.** A background fork
+  (`ctx.fork_session`, needs the `llm.session_fork` grant) may call only the
+  tools it NAMES ∩ `fork_tools` in the plugin's nix entry; a mismatch on either
   side yields a tool-less fork ("This background task may only call: no
-  tools."). Keep `FORK_TOOLS` in `__init__.py` and `fork_tools` in the nix
-  entry in lockstep.
+  tools."). Keep the tool names in `__init__.py` and `fork_tools` in the nix
+  entry in lockstep. No in-repo plugin forks as of self-review 0.3.0 (it
+  dropped the fork for pi's inline-capture design, 2026-12-16).
 - **Injected messages are gated and must not become user turns.**
   `PluginContext.inject_message` requires `allow_gateway_injection = true` in
   the plugin's `settings.plugins.entries.<name>`. Route plugin reports/pings
@@ -69,25 +73,28 @@ self-review (`plugins/self-review/`); the gateway-side API is
   change's behavior markers; `grep -c '\*\*\*' __init__.py` = 0 (redaction
   pitfall above); `py_compile` from a writable copy (`cp` to `/tmp/agents/`
   — the store is read-only, `__pycache__` writes fail there).
-- **Self-review gate mechanics** (reference plugin): first fire needs ≥ 8
-  assistant turns + ≥ 2 user messages + a learning signal (a `CORRECTION`
-  regex hit in a user message, ≥ 3 failed tool calls in the window, or the
-  ≥ 40-turn bypass); later fires need ≥ 15 assistant turns past the
-  watermark. State lives in `$HERMES_HOME/self-review-watermarks.json`
-  (v2: watermarks/failures/turn_counts), loaded only at registration —
-  editing it under a running gateway does nothing. The nudge phase
-  (pending → nudged) is in-memory only: a restart drops a queued nudge, and
-  the scope marker is consumed only while the phase exists (2 h TTL from
-  delivery).
+- **Self-review gate mechanics** (reference plugin, 0.3.0 inline capture):
+  first fire needs ≥ 8 assistant turns + ≥ 2 user messages + a learning signal
+  (a `CORRECTION` regex hit in a user message, ≥ 3 failed tool calls in the
+  window, or the ≥ 40-turn peak bypass); later fires need ≥ 20 assistant turns
+  past the last STAMP, doubled while a no-change streak lives (capped ×2).
+  The stamp lands when the capture turn settles (`post_llm_call` after
+  `pre_llm_call` delivery) — NOT at fire time — so a review's own turns never
+  count toward its trigger. State lives in
+  `$HERMES_HOME/self-review-watermarks.json` (v3:
+  watermarks/failures/turn_counts; watermarks carry `noChangeStreak`), loaded
+  only at registration — editing it under a running gateway does nothing. The
+  nudge phase (pending → nudged) is in-memory only: a restart drops a queued
+  nudge (2 h TTL from fire, refreshed at delivery). Capture is INLINE (pi's
+  2026-12-11 redesign): the parent does the capture itself on the delivery
+  turn — no fork, no scope markers.
 - **Observation points** (`agent.log`, logger `hermes_plugins.self_review`):
-  `nudge queued sid=` → `context delivered via pre_llm_call sid=` →
-  `parent skipped the review` | `self-review fork sid=… scope=… outcome=…
-  report=…` | `completion ping sent|not routed`. The fork run itself logs
-  `agent.plugin_session_fork: session_fork plugin=<name> outcome=… calls=…`,
-  and its turns show `origin=plugin_fork:<name>`.
+  `nudge queued sid=` → `nudge delivered via pre_llm_call sid=` → `capture
+  settled sid=… no_change=… streak=…`. The 0.2.x fork logs
+  (`agent.plugin_session_fork`, `origin=plugin_fork:<name>`, completion ping)
+  are gone with the fork design.
 - **No external trigger exists**: the gate is evaluated in-process from turn
   and friction accumulation — there is no CLI/config lever, and pasting
-  nudge text as a user message does not arm the flow (the marker is only
-  consumed when the gateway's in-memory phase exists for that sid). Pasting
-  control text as a user turn is also the compounding anti-pattern above.
-  Let the gate fire naturally.
+  nudge text as a user message does not arm the flow (the phase is in-memory
+  only; pasted text is never consumed). Pasting control text as a user turn is
+  also the compounding anti-pattern above. Let the gate fire naturally.
