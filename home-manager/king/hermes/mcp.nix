@@ -107,6 +107,14 @@
       };
     };
 
+    # MoneyMatter — self-hosted finance MCP (pve-main; vhost moneymatter.bpf.onl
+    # → 192.168.5.11:8010). No headers: hermes' native MCP OAuth client runs the
+    # 401 → PRM/ASM → DCR/PKCE consent once, interactively (read+write agreed);
+    # tokens live in hermes' runtime token store, not agenix.
+    moneymatter = {
+      url = "https://moneymatter.bpf.onl/mcp";
+    };
+
     # ── pi-parity fleet (../pi/mcp/default.nix) ────────────────────────────
     # hermes' mcpServerType has no exposure/toolExposure/description keys:
     # every MCP tool defers behind tool_search regardless, and pi's codemode
