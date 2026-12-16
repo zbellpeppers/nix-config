@@ -32,10 +32,16 @@ covers those (`tool_search` for `opn_*`).
   a stray newline splits the `-H` argument and curl falls back to an
   interactive "Enter host password" prompt that hangs non-interactive calls.
 - Credentials: `/run/agenix/opnsense_api` (ragenix; plain `KEY=value` lines).
-  Pull them with `rg '^OPNSENSE_API_KEY=' /run/agenix/opnsense_api | cut -d= -f2- | tr -d '\n'`,
-  stage into `chmod 600` `/tmp/.opn_key` / `/tmp/.opn_secret` once per session
-  (many curl calls), and `shred -u` them when finished — keep them out of
-  repeated command strings and never echo the values.
+  Never echo values. **On the hermes gateway, run the whole auth flow in one
+  Python block (execute_code): parse the file, build the Basic header, make
+  the urllib calls.** Bash-side staging mangled the values
+  non-deterministically (one run echoed correct 80/80 lengths yet 401'd
+  everywhere; another truncated each value to 43 chars → Basic header len
+  116, not 216); python on the same file → HTTP 200. Sanity: intact
+  80+1+80 creds give a 216-char Basic header; a 401 canary *with* a 216-len
+  header is a genuinely dead key pair, not mangling. (`awk` is not on the
+  gateway PATH.) If you stage `/tmp` files for repeated curl calls anyway,
+  `shred -u` them when finished.
 - **Dead key pair → 401 everywhere**: if the key/secret was deleted or
   rotated on the router side, every endpoint answers HTTP 401 with
   `{"status":401,"message":"Authentication Failed"}` — including the
@@ -103,6 +109,16 @@ upstream_server  description, server, port, priority
 Live `*.bpf.onl` ACME cert refid: `69e386bd460ae`. Writes take effect
 immediately (no separate reload action; ServiceController only has
 stop/status/vts).
+
+**Streaming backends (MCP/SSE):** the location object carries the streaming
+knobs — set `proxy_buffering="0"` and `proxy_read_timeout="3600"`
+(IntegerField, seconds) or SSE stalls until the buffer fills; `websocket="1"`
+passes Upgrade headers through. Field types from `Nginx.xml`: `proxy_buffering`
+is a BooleanField, `max_body_size` a TextField masked `^\d+[kmg]$` (e.g. `20m`
+for upload-heavy apps). One `/` prefix location passes every path through
+unchanged, so apps whose docs demand `/mcp`, `/authorize`, `/token`,
+`/.well-known/oauth-*` passthrough need no extra locations (the location
+template emits `proxy_http_version 1.1` for proxied locations).
 
 ## Batch pattern
 
