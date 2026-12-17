@@ -1,9 +1,0 @@
-name: self-review
-version: 0.3.0
-description: "Pi-style periodic session self-review, inline capture: a signal-gated nudge rides the parent's next turn as context (never a user turn) and the PARENT captures durable lessons itself — pi's version-D three-question checklist (durable lesson routed to exactly one place, INDEX.md structural drift, skill hygiene + taxonomy layout), observations-first grounding, adaptive backoff (no-change streak doubles the interval), post-capture watermark stamp. The capture may commit and push its own limited edits but never rebuilds or sudoes. Replaces the built-in auxiliary.background_review fork, which this box disables."
-author: zachary
-provides_hooks:
-  - pre_llm_call
-  - post_llm_call
-  - post_tool_call
-  - post_compaction

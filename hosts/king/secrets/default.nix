@@ -78,24 +78,10 @@
         owner = "zachary";
         mode = "0400";
       };
-      # hermes gateway environmentFiles: AI_MEMORY_TOKEN bearer for the
-      # ai-memory MCP connection (env format, read by the user service).
-      hermes_env = {
-        file = ../../../secrets/hermes_env.age;
-        owner = "zachary";
-        mode = "0400";
-      };
       # trilium ETAPI token (raw value); pi resolves it into the
       # Authorization header for Trilium's built-in MCP server.
       trilium_api_key = {
         file = ../../../secrets/trilium_api_key.age;
-        owner = "zachary";
-        mode = "0400";
-      };
-      # hermes gateway environmentFiles: TRILIUM_API_KEY for the trilium MCP
-      # Authorization header (env format; raw-token twin of trilium_api_key).
-      hermes_trilium_env = {
-        file = ../../../secrets/hermes_trilium_env.age;
         owner = "zachary";
         mode = "0400";
       };

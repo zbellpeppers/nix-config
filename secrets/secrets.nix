@@ -60,18 +60,4 @@ in {
     zachary
     king
   ];
-  # hermes: env-format file for the gateway's environmentFiles — carries
-  # AI_MEMORY_TOKEN, the bearer for hermes' ai-memory MCP connection.
-  # Reuses the same user-scoped aim_ key as pi's extension, by design.
-  "hermes_env.age".publicKeys = [
-    zachary
-    king
-  ];
-  # hermes trilium MCP: env-format file (TRILIUM_API_KEY) rendered into the
-  # Authorization header at connect time; KEY=value mirror of the raw
-  # trilium_api_key token pi consumes via !command.
-  "hermes_trilium_env.age".publicKeys = [
-    zachary
-    king
-  ];
 }

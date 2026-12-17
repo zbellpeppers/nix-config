@@ -1,6 +1,0 @@
-name: auto-recall
-version: 0.2.0
-description: "mem0-style per-turn recall (port of pi's auto-recall extension, aligned with pi's 2026-12-15 feature set): on each substantive user message, pre_llm_call runs two timeout-bounded halves concurrently — (1) retrieval-only ai-memory memory_query (top-8) summarized by our own summarize-only radiance chat call (INSUFFICIENT -> inject nothing; summary-call failure -> durable-first snippets), and (2) semantic skill ranking over the loadable catalog (nemotron embed rerank + lexical bonus) listing the top >= 0.35 matches as skill_view pointers. Lexical-relevance + trivial-turn gates; silently skips on any failure. The tool half is deliberately not ported (hermes defers tools via tool_search/tool_describe; no plugin pre-activation API)."
-author: zachary
-provides_hooks:
-  - pre_llm_call

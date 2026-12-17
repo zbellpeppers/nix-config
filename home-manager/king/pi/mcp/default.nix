@@ -158,7 +158,7 @@ in {
         "moneymatter" = {
           # self-hosted finance MCP (pve-main; vhost moneymatter.bpf.onl).
           # OAuth 2.1 PKCE — pi signs in via `/mcp login moneymatter`; tokens
-          # live in ~/.pi/agent/mcp-auth.json (same pattern as hermes').
+          # live in ~/.pi/agent/mcp-auth.json.
           url = "https://moneymatter.bpf.onl/mcp";
           description = "MoneyMatter personal finance: budget plans, trackers, automations, review";
           exposure = "deferred";
