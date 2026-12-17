@@ -185,6 +185,16 @@ declaring victory.
   migration, every such 403 turned out to be the stale-config fallthrough
   above (homebox/traccar returned 200 right after a true stop→start, with
   no app-side trusted-proxy changes at all).
+- **A vhost that TIMES OUT (curl 000/exit 28), not 502s, is usually a
+  backend-side L3/L4 problem, not a router problem**: the router's objects
+  can be perfectly intact and rendered while the backend binds loopback
+  (unreachable from a proxy on a different host) or the backend host's
+  firewall drops the proxy's SYNs (timeout) vs refuses (fast 502). Before
+  touching router objects, check the backend's listen address and host
+  firewall; the fix is backend bind + firewall rule with the router
+  untouched (openclaw.bpf.onl, 2026-12-17: chain intact all along; gateway
+  was loopback-bound behind a dropping firewall — `bind = "lan"` + a
+  router-only allow rule restored it, no GUI stop→start needed).
 - Some backends are TLS upstreams (npmplus DB: `forward_scheme=https`; 3 of
   37 in the migration — crafty, frigate, nginx). Set the TLS fields on the
   upstream object; a TLS backend proxied as plain http breaks silently.
