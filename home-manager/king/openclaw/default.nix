@@ -18,7 +18,11 @@
 
     config.gateway = {
       mode = "local";
-      bind = "loopback";
+      # The OPNsense os-nginx vhost openclaw.bpf.onl proxies here from a
+      # separate host (192.168.5.1) — loopback bind breaks that path.
+      bind = "lan";
+      publicOrigin = "https://openclaw.bpf.onl";
+      trustedProxies = ["192.168.5.1"];
       auth = {
         mode = "token";
         token = {
