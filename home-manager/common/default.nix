@@ -11,6 +11,7 @@
     xclicker
     vivaldi
     vivaldi-ffmpeg-codecs
+    chromium # for college
     vesktop
     protonmail-desktop
     proton-vpn
