@@ -38,7 +38,7 @@ models:
   #   vision-tower-placement: ram
 
   qwen:
-    model: /models/swift-qwen4-35b-a3b-iq4r-v4-df2.rad
+    model: /models/Qwen4-35B-A3B-Fable-5-Coding-Radiance-IQ4R-V4.rad
     override-chat-template: /chat-templates/qwen4_testing_v3.jinja
     tp: 1
     priority: 10
@@ -50,8 +50,7 @@ models:
     prefix-cache-mib: 8192
     prefix-resume: nearest
     checkpoint-slots: 32
-    num-speculative-tokens: 7
-    draft-window: adaptive
+    num-speculative-tokens: 2
     vision-tower-placement: ram
 
   # Self-converted 2026-12-13 from nvidia/Nemotron-3.5-Embed-1B-BF16 (bf16,

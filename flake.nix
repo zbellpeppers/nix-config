@@ -31,12 +31,7 @@
     # Strictly for the firedragon browser
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-    # Prebuilt weekly nix-index database for nix-locate. Local `nix-index`
-    # DB builds fail on this box (the nix-env query step breaks when spawned
-    # by the nix-index binary — coqPackages eval error not reproducible
-    # standalone), so we use the prebuilt DB instead. No nixpkgs.follows:
-    # keeping upstream's pin makes the DB derivation match their CI binary
-    # cache.
+    # Prebuilt weekly nix-index database for nix-locate.
     nix-index-database.url = "github:nix-community/nix-index-database";
 
     # ---- host tooling ----------------------------------------------------
@@ -54,7 +49,7 @@
     # Pinned to the latest stable release tag (docs: main can break the nix
     # packages at any time). No nixpkgs.follows: their uv2nix python pin is
     # tied to their pinned nixpkgs.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.5";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.6";
 
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
