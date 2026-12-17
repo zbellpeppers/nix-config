@@ -155,6 +155,14 @@ in {
           description = "Trilium notes via the built-in MCP server: search/read/create notes (needs Trilium running)";
           exposure = "deferred";
         };
+        "moneymatter" = {
+          # self-hosted finance MCP (pve-main; vhost moneymatter.bpf.onl).
+          # OAuth 2.1 PKCE — pi signs in via `/mcp login moneymatter`; tokens
+          # live in ~/.pi/agent/mcp-auth.json (same pattern as hermes').
+          url = "https://moneymatter.bpf.onl/mcp";
+          description = "MoneyMatter personal finance: budget plans, trackers, automations, review";
+          exposure = "deferred";
+        };
         "kitsune" = {
           # self-maintained nix package (not in nixpkgs): modules/kitsune-mcp
           # (kitsune-browser PyPI sdist + the kitsune-browser-mcp wrapper's
