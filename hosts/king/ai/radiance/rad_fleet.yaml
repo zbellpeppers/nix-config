@@ -20,38 +20,38 @@ defaults:
   ttl: 30m
 
 models:
-  # qwen:
-  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
-  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
-  #   tp: 1
-  #   priority: 10
-  #   flex: true
-  #   ngram-placement: ram
-  #   kv-cache-dtype: i8
-  #   max-model-len: 327680
-  #   max-num-seqs: 3
-  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-  #   num-speculative-tokens: 3
-  #   prefix-cache-mib: 8192
-  #   prefix-resume: nearest
-  #   checkpoint-slots: 32
-  #   vision-tower-placement: ram
-
   qwen:
-    model: /models/Qwen4-35B-A3B-Fable-5-Coding-Radiance-IQ4R-V4.rad
+    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
     override-chat-template: /chat-templates/qwen4_testing_v3.jinja
     tp: 1
     priority: 10
     flex: true
+    ngram-placement: ram
     kv-cache-dtype: i8
-    max-num-seqs: 2
-    max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
     max-model-len: 327680
+    max-num-seqs: 3
+    max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
+    num-speculative-tokens: 3
     prefix-cache-mib: 8192
     prefix-resume: nearest
     checkpoint-slots: 32
-    num-speculative-tokens: 2
     vision-tower-placement: ram
+
+  # qwen:
+  #   model: /models/Qwen4-35B-A3B-Fable-5-Coding-Radiance-IQ4R-V4.rad
+  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
+  #   tp: 1
+  #   priority: 10
+  #   flex: true
+  #   kv-cache-dtype: i8
+  #   max-num-seqs: 2
+  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
+  #   max-model-len: 327680
+  #   prefix-cache-mib: 8192
+  #   prefix-resume: nearest
+  #   checkpoint-slots: 32
+  #   num-speculative-tokens: 2
+  #   vision-tower-placement: ram
 
   # Self-converted 2026-12-13 from nvidia/Nemotron-3.5-Embed-1B-BF16 (bf16,
   # rad-convert --max-ctx 32768 --max-spec 0; plugin hard-caps ctx at 32768).
