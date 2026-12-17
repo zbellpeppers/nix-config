@@ -203,7 +203,7 @@ Mirror of the revive procedure, proven on exiled-exchange, scalpel, and dropshad
    ignore (`__pycache__/*.pyc` staged that way, Dec 2026) — review staged
    paths before committing.
 4. An archived skill's deployed symlink dangles until the next
-   `./rebuild.nu` (pi: `~/.pi/agent/skills/<name>`; openclaw: the nix-managed
+   `~/nix-config/rebuild.nu` (pi: `~/.pi/agent/skills/<name>`; openclaw: the nix-managed
    runtime dir under `~/.local/share/nix-openclaw/skills/`; both `readDir` the
    tree) — it disappears on its own; don't hand-fix the live dir.
 5. After activation, confirm removal: `command -v <name>` is empty and HM
@@ -237,14 +237,14 @@ closure — eval smoke test after.
    (a firewall comment naming the retired agent survives as "her agent
    harnesses").
 5. Eval smoke test + commit. Repo removal lands on the live system only
-   at the next `./rebuild.nu`.
+   at the next `~/nix-config/rebuild.nu`.
 
 ## Rebuilds
 
 - Agent verify + apply via the nix-agent MCP server (skill `nix-agent`);
   the eval smoke runs there as `eval_config`, not raw `nix eval`.
-  Human entrypoint stays `./rebuild.nu`.
-- Human entrypoint: `./rebuild.nu` (`nrs` = switch, `nrt` = test, `nrb` = boot).
+  Human entrypoint stays `~/nix-config/rebuild.nu`.
+- Human entrypoint: `~/nix-config/rebuild.nu` (`nrs` = switch, `nrt` = test, `nrb` = boot).
 - Commits: the repo's commit convention authorizes the agent to stage the relevant
   files, commit with a descriptive one-line message (no body), and push — exclude
   machine-generated churn (agent bg-job logs under `.pi/`; the COSMIC settings
@@ -337,7 +337,7 @@ Validate config changes before calling them done through nix-agent MCP
 (skill `nix-agent`) — quick gate: `eval_config` smoke; full ladder:
 `check("lint")` → `check("dry-build")` → `diff()` → `switch()`. Raw shell
 (`nix eval`/`nix build`/`nvd diff`) is the human/rootless fallback.
-`./rebuild.nu` stays the human entrypoint.
+`~/nix-config/rebuild.nu` stays the human entrypoint.
 
 Home-manager extensions wired as raw store paths (e.g.
 `home-manager/king/pi/extensions/*/index.ts`) have no build step catching TS
@@ -355,6 +355,6 @@ For repo-wide restructuring (flake inputs, host layout):
 3. Before swapping in, re-check `git status`/`git log`: the user may have committed changes to the originals since you drafted (a stale draft would silently revert them). If the tree moved, regenerate the draft from the new HEAD before `cp`-ing.
 4. Swap in (`cp`), refresh `flake.lock` for any input changes, delete `draft/` (`git reset -- draft && rm -rf draft`).
 5. Verify rootless with the eval smoke test + `nix build`; report the
-   changeset to the user (apply via `./rebuild.nu`).
+   changeset to the user (apply via `~/nix-config/rebuild.nu`).
 
 Same pattern for doc rewrites (e.g. `AGENTS.md`): draft the new version as a separate file (`new_agents.md`, `git add -N`'d), show the user `delta AGENTS.md new_agents.md` hunks, and swap in only after the user picks hunks — the user compares directly and may reject individual changes. **While a draft exists, all further edits to that content go into the draft, not the original** (user correction: an edit meant for the AGENTS consolidation draft landed in AGENTS.md and had to be reverted — the original stays untouched until the user accepts the comparison).
