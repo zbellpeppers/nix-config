@@ -1,6 +1,6 @@
-# OpenClaw gateway — bare-bones bring-up. Local-only (loopback), token
-# auth via the agenix-rendered OPENCLAW_GATEWAY_TOKEN. Model providers,
-# MCP fleet, and skills are later iterations.
+# OpenClaw gateway: LAN-bound behind the openclaw.bpf.onl vhost, token auth
+# via agenix, radiance (local vLLM) as the model provider — mirroring pi's
+# provider/model config. MCP fleet and skills are later iterations.
 {inputs, ...}: {
   imports = [inputs.nix-openclaw.homeManagerModules.openclaw];
 
@@ -15,6 +15,8 @@
 
     # Values pointing at files are read at runtime (no _FILE suffix needed).
     environment.OPENCLAW_GATEWAY_TOKEN = "/run/agenix/openclaw_gateway_token";
+    # radiance vLLM enforces the same bearer pi uses (!cat of this file).
+    environment.RADIANCE_API_KEY = "/run/agenix/radiance_api_key";
 
     config.gateway = {
       mode = "local";
@@ -31,6 +33,50 @@
           id = "OPENCLAW_GATEWAY_TOKEN";
         };
       };
+    };
+
+    # radiance: local vLLM fleet, openai-completions adapter (the docs'
+    # recommended api for /v1/chat/completions backends). The custom
+    # loopback baseUrl is auto-trusted by the guarded fetch path — no
+    # allowPrivateNetwork needed.
+    config.models = {
+      mode = "merge";
+      providers.radiance = {
+        api = "openai-completions";
+        baseUrl = "http://127.0.0.1:8000/v1";
+        name = "Radiance";
+        apiKey = {
+          source = "env";
+          provider = "default";
+          id = "RADIANCE_API_KEY";
+        };
+        models = [
+          {
+            id = "qwen";
+            name = "Qwen (radiance)";
+            input = ["text" "image"];
+            reasoning = true;
+            contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
+            maxTokens = 65536; # output cap, not window — mirrors pi
+            # qwen4 template accepts only off/high/low/xhigh; medium maps to
+            # the nearest supported level, minimal/max unsupported (mirrors pi).
+            thinkingLevelMap = {
+              off = "off";
+              minimal = null;
+              low = "low";
+              medium = "high";
+              high = "high";
+              xhigh = "xhigh";
+              max = null;
+            };
+          }
+        ];
+      };
+    };
+
+    config.agents.defaults = {
+      model.primary = "radiance/qwen";
+      thinkingDefault = "high"; # pi's modelThinkingLevels radiance/qwen = high
     };
   };
 }
