@@ -8,7 +8,7 @@
   # home-manager never creates the default.target.wants symlink and the
   # gateway stays inactive (dead) after activation. Enablement lives in
   # Install.WantedBy (home-manager modules/systemd.nix).
-  systemd.user.services.openclaw-gateway.install.WantedBy = ["default.target"];
+  systemd.user.services.openclaw-gateway.Install.WantedBy = ["default.target"];
 
   programs.openclaw = {
     enable = true;
