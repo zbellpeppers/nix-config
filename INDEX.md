@@ -7,11 +7,11 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
-- `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, nix-openclaw, …) and host/home registry.
+- `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy; per-host overlays (king: nix-openclaw, supplies `pkgs.openclaw`).
 - `rebuild.nu` — human activation entrypoint (nushell): switch/test/boot + commit flow + nvd diff; `nr*` aliases in the nushell config target it. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
-- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, trilium api key).
+- `secrets/*.age` — agenix-encrypted files (github token, context7/lcm/mnemosyne/radiance env + keys, opnsense api, restic backup password, ai-memory pi key, trilium api key, openclaw gateway token).
 
 ## hosts/king — system configuration
 
@@ -51,8 +51,9 @@ section notes.
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).
 - `common/configs/zellij/default.nix` — zellij + default layout kdl.
 - `common/services/default.nix` — nixos-update-notifier (points at this flake).
-- `king/default.nix` — king HM root: common + git + pi + pi-web (+ plasma when `desktop == "plasma"`).
+- `king/default.nix` — king HM root: common + git + openclaw + pi + pi-web (+ plasma when `desktop == "plasma"`).
 - `king/git/default.nix` — git identity, LFS, settings.
+- `king/openclaw/default.nix` — OpenClaw gateway (bare-bones bring-up): nix-openclaw HM module, local mode, loopback bind, token auth via agenix `openclaw_gateway_token` (env SecretRef); user service `openclaw-gateway` on port 18789. Model providers / MCP fleet / skills are later iterations.
 - `king/pi/default.nix` — pi-coding-agent: radiance provider (qwen, contextWindow 327680 = radiance max-model-len; maxTokens 65536 output cap; apiKey via `!cat /run/agenix/radiance_api_key`), settings (native compaction ON — pi-vcc algorithmic compactor hooks session_before_compact: no LLM calls, transcript preserved via vcc_recall), npm packages + extensions assembled from `king/pi/extensions/default.nix` + npm names (incl. vendored `extensions/rtk/rtk.ts`); declarative `~/.config/rtk/config.toml` (recall sqlite, telemetry off, write-class exclude_commands); imports `king/pi/mcp/` + `king/pi/ai-memory/`. `appendSystem` = `king/pi/SYSTEM.md` (→ `~/.pi/agent/APPEND_SYSTEM.md` store symlink). Revived from `archive/pi/` 2026-12-09.
 - `king/pi/extensions/rtk/rtk.ts` — vendored rtk pi extension (rtk 1.3.0 `rtk init --agent pi --global` output, wired via `king/pi/extensions/default.nix`): rewrite-only bash compaction (`rtk rewrite` per command; recall sqlite recovers elided output byte-faithfully). Probe-verified 11/11 round-trip 2026-12-15; write-class commands excluded via `[hooks] exclude_commands`. Replaces tokenjuice (archived 2026-12-15 → `archive/pi/tokenjuice/`). Moved under `extensions/` 2026-12-15.
 - `king/pi/extensions/default.nix` — the nix-wired extension list (in-repo dirs), imported by `default.nix` into `settings.extensions`; npm-named extensions stay in `default.nix`.

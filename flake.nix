@@ -45,6 +45,14 @@
     # routing skills).
     ai-memory.url = "github:akitaonrails/ai-memory";
 
+    # openclaw: declarative OpenClaw gateway packaging (HM module + overlay
+    # providing pkgs.openclaw). Pinned to the latest stable release tag.
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw/v2026.12.14";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";

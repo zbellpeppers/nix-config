@@ -7,6 +7,7 @@
     [
       ../common
       ./git
+      ./openclaw
       ./pi
       ./pi-web
     ]
