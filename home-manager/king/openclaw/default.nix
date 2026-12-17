@@ -1,8 +1,9 @@
 # OpenClaw gateway: LAN-bound behind the openclaw.bpf.onl vhost, token auth
 # via agenix, radiance (local vLLM) as the model provider — mirroring pi's
-# provider/model config. MCP fleet and skills are later iterations.
+# provider/model config. MCP fleet lives in ./mcp.nix; skills are a later
+# iteration.
 {inputs, ...}: {
-  imports = [inputs.nix-openclaw.homeManagerModules.openclaw];
+  imports = [inputs.nix-openclaw.homeManagerModules.openclaw ./mcp.nix];
 
   # The upstream module renders the unit WITHOUT an [Install] section, so
   # home-manager never creates the default.target.wants symlink and the
