@@ -4,6 +4,12 @@
 {inputs, ...}: {
   imports = [inputs.nix-openclaw.homeManagerModules.openclaw];
 
+  # The upstream module renders the unit WITHOUT an [Install] section, so
+  # home-manager never creates the default.target.wants symlink and the
+  # gateway stays inactive (dead) after activation. Enablement lives in
+  # Install.WantedBy (home-manager modules/systemd.nix).
+  systemd.user.services.openclaw-gateway.install.WantedBy = ["default.target"];
+
   programs.openclaw = {
     enable = true;
 
