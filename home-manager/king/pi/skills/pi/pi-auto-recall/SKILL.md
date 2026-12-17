@@ -30,9 +30,13 @@ briefing, ranked MCP tools, ranked skills. Extension:
    of briefing); INSUFFICIENT → inject nothing; summary-call failure →
    durable-first snippet list (sessions/ demoted).
 2. **Tools** — embed rerank + lexical bonus over MCP tools (declared
-   included, tagged already-loaded, never re-activated). ≥ STRONG_MIN
-   activates via `pi.setActiveTools()`; ≥ MIDDLE_MIN lists without
-   activating; below dropped.
+   included, tagged already-loaded). **Suggest-only since Design B
+   (2026-12-17) — never activates** (mid-session activation would change
+   the tool block and invalidate radiance's APC prefix cache; deferred
+   matches run through the tool-search extension's `call_tool` instead).
+   ≥ STRONG_MIN suggests with an invocation pointer (already-declared:
+   "call directly"; otherwise "invoke via call_tool"); ≥ MIDDLE_MIN lists
+   plainly; below dropped.
 3. **Skills** — same pipeline over `event.systemPromptOptions.skills`
    (`disableModelInvocation` filtered). ≥ SKILL_MIN lists top TOP_K as
    read-to-load pointers (`- name (score) — read <SKILL.md path>`). A
@@ -53,7 +57,7 @@ lexical terms ("ok", "yes") inject nothing.
 | `PI_AR_EMBED_URL`, `PI_AR_EMBED_MODEL`, `PI_AR_EMBED_BATCH` | radiance, `nemotron-35-embed-1b`, 48 | embedder; batch = radiance admission cap, chunked client-side |
 | `PI_AR_CHAT_URL`, `PI_AR_SUMMARY_MODEL`, `PI_AR_SUMMARY_SNIPPET_CHARS` | radiance, `qwen`, 600 | memory summarizer |
 | `PI_AR_TOP_K` | 3 | per-section cap |
-| `PI_AR_STRONG_MIN`, `PI_AR_MIDDLE_MIN`, `PI_AR_SKILL_MIN` | 0.6 / 0.25 / 0.35 | activate / tool-list / skill-list floors |
+| `PI_AR_STRONG_MIN`, `PI_AR_MIDDLE_MIN`, `PI_AR_SKILL_MIN` | 0.6 / 0.25 / 0.35 | strong-suggest (with call pointer) / tool-list / skill-list floors — nothing activates |
 | `PI_AR_TIMEOUT_MS`, `PI_AR_MEMORY_TIMEOUT_MS` | 2500 / 8000 | embed+rank budget / memory budget |
 
 ## Bands & calibration
@@ -103,9 +107,14 @@ and fake the failures.
   the key, unlike skill-search/tool-search disk caches): an embedder
   model swap mid-process serves stale-dim vectors. Swap procedure:
   ai-memory `gotchas/radiance-embedder-swap-cache-collision.md`.
-- **Activating tools mid-session changes the tool set** → radiance APC
-  prefix-cache invalidation (~16–22s TTFT): ai-memory
-  `gotchas/radiance-tool-activation-prefix-cache-break.md`.
+- **Never reintroduce `pi.setActiveTools()` here.** Mid-session tool-set
+  changes invalidate radiance's APC prefix cache (~16–22s TTFT); Design B
+  (2026-12-17) made auto-recall AND tool_search suggest-only — deferred
+  tools run via the tool-search extension's `call_tool` dispatcher
+  (deferred/codemode tools are callable via `ctx.executeTool()` without
+  activation). Diagnosis + proof: ai-memory
+  `gotchas/radiance-tool-activation-prefix-cache-break.md` and
+  `notes/design-b-frozen-tool-dispatch-verified.md`.
 - **radiance refuses embed batches > 48** — keep `PI_AR_EMBED_BATCH`
   at or below the admission limit.
 - "already loaded" tags on declared tools are informational; they are

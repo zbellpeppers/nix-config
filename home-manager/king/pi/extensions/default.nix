@@ -21,8 +21,10 @@ in [
   # folded 2026-12-12; capture turns excluded from the commit gate)
   "${./self-review}/index.ts"
   # in-repo: embedder-backed tool_search replacement (built-in BM25 disabled
-  # via -builtin:tool-search in pi/default.nix); also echoes already-declared
-  # tools so a search never misses a direct tool
+  # via -builtin:tool-search in pi/default.nix) + call_tool dispatcher —
+  # Design B frozen-prompt discovery: search returns schemas, dispatch runs
+  # deferred/codemode tools via ctx.executeTool() without activation, so the
+  # tool block never changes mid-session and radiance's prefix cache stays warm
   "${./tool-search}/index.ts"
   # in-repo: embedder-backed semantic skill discovery (direct exposure);
   # ranks the loadSkills catalog for the cwd, returns read-to-load pointers

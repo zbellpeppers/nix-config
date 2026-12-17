@@ -49,12 +49,13 @@ const mod = await import(`${scratch}/index.ts?t=${Date.now()}`);
 const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
 
 // Mock pi: direct tools + core built-ins active; activation is a no-op so the
-// pools stay stable across queries within one bench run.
+// pools stay stable across queries within one bench run. The extension
+// registers tool_search AND call_tool (Design B) — bench the search half.
 let tool;
 const activeSet = new Set(catalog.filter((t) => t.exposure === "direct").map((t) => t.name));
 for (const b of ["read", "bash", "edit", "write", "tool_search", "codemode"]) activeSet.add(b);
 mod.default({
-  registerTool: (t) => { tool = t; },
+  registerTool: (t) => { if (t.name === "tool_search") tool = t; },
   getActiveTools: () => [...activeSet],
   setActiveTools: () => {},
   getAllTools: () => catalog,
@@ -95,7 +96,7 @@ for (const [query, kind] of QUERIES) {
     .map((m) => ({
       score: parseFloat(m[1]),
       name: m[2],
-      kind: m[3].includes("already declared") ? "declared" : "activated",
+      kind: m[3].includes("already declared") ? "declared" : "dispatch",
     }));
   rows.push({ query, kind, results: parsed });
   if (parsed.length === 0) {
@@ -111,7 +112,7 @@ console.log("\n=== FULL SCORE TABLE ===");
 for (const row of rows) {
   console.log(`\n[${row.kind}] ${row.query}`);
   for (const r of row.results) {
-    console.log(`  ${r.score.toFixed(3)} ${r.kind === "declared" ? "(decl)" : "      "} ${r.name}`);
+    console.log(`  ${r.score.toFixed(3)} ${r.kind === "declared" ? "(decl)" : "(disp)"} ${r.name}`);
   }
 }
 

@@ -11,10 +11,11 @@
 //      summary call falls back to durable-first snippets (sessions/
 //      pages demoted).
 //   2. Semantic tool ranking (embed rerank + lexical bonus) over MCP tools
-//      (declared ones included). ≥ STRONG_MIN activates via
-//      pi.setActiveTools(); ≥ MIDDLE_MIN lists without activating; below
-//      MIDDLE_MIN is dropped. Declared tools are tagged already-loaded and
-//      never re-activated.
+//      (declared ones included). NEVER activates — mid-session tool-set
+//      changes detonate radiance's APC prefix cache (Design B, 2026-12-17).
+//      ≥ STRONG_MIN suggests with an invocation pointer (already-declared:
+//      "call directly"; otherwise "invoke via call_tool"); ≥ MIDDLE_MIN
+//      lists plainly; below MIDDLE_MIN is dropped.
 //   3. Semantic skill ranking over the loaded catalog (same pipeline, its
 //      own query prefix). ≥ SKILL_MIN lists top TOP_K as read-to-load
 //      pointers. A listed MCP tool whose server maps to a skill the section
@@ -51,11 +52,12 @@ const SUMMARY_SNIPPET_CHARS = Number(
   process.env.PI_AR_SUMMARY_SNIPPET_CHARS ?? "600",
 );
 const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
-// Tool ranking bands. auto-recall fires on its own (unlike the
-// targeted tool_search), so activation is reserved for a strong match:
-// ≥ STRONG_MIN activates; ≥ MIDDLE_MIN lists without activating; below
-// MIDDLE_MIN is dropped. Declared (already-loaded) MCP tools are
-// ranked too and tagged as such — they are never re-activated.
+// Tool ranking bands. auto-recall never activates tools (Design B:
+// mid-session activation invalidates radiance's APC prefix cache; deferred
+// tools run through the tool-search extension's call_tool dispatcher
+// instead). ≥ STRONG_MIN suggests with an invocation pointer; ≥ MIDDLE_MIN
+// lists without a pointer; below MIDDLE_MIN is dropped. Declared
+// (already-loaded) MCP tools are ranked too and tagged as such.
 // 2026-12-15 card-prefix bench (bench/): junk top-1 ceiling 0.13,
 // relevant correct tools 0.41-0.75, amb ceiling 0.55.
 const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.6");
@@ -435,9 +437,12 @@ function skillForTool(
 }
 
 // Band + load-state tagline for one listed tool (sub-MIDDLE_MIN never lists).
+// Never says "activated" — auto-recall activates nothing (Design B).
 function toolTag(t: { score: number; active: boolean }): string {
   if (t.score >= STRONG_MIN)
-    return t.active ? "[strong — already loaded]" : "[strong — activated]";
+    return t.active
+      ? "[strong — already loaded, call directly]"
+      : "[strong — invoke via call_tool; schema via tool_search]";
   return t.active
     ? "[mild relevance — already loaded]"
     : "[mild relevance — verify with tool_search]";
@@ -466,14 +471,9 @@ export default function (pi: ExtensionAPI) {
       .slice(0, TOP_K);
     const listedSkills = new Set(skillList.map((s) => s.name));
     if (tools && tools.length > 0) {
-      // Activate only strong-band matches that are not already loaded.
-      const toActivate = tools.filter((t) => t.score >= STRONG_MIN && !t.active);
-      if (toActivate.length > 0) {
-        pi.setActiveTools([
-          ...pi.getActiveTools(),
-          ...toActivate.map((t) => t.name),
-        ]);
-      }
+      // Suggest only — never activate (Design B: activation would change
+      // the tool block and invalidate radiance's prefix cache; deferred
+      // matches are invoked via the tool-search extension's call_tool).
       lines.push(
         "relevant tools:",
         ...tools.map((t) => {
