@@ -78,5 +78,16 @@
       model.primary = "radiance/qwen";
       thinkingDefault = "high"; # pi's modelThinkingLevels radiance/qwen = high
     };
+
+    # Workspace bootstrap files, sourced from the repo: SOUL.md/AGENTS.md
+    # mirror pi's soul.md/SYSTEM.md; the rest blank. Setting this makes the
+    # module set agents.defaults.skipBootstrap = true (Nix owns these).
+    workspace.bootstrapFiles = {
+      agents = ./docs/AGENTS.md;
+      soul = ./docs/SOUL.md;
+      tools = ./docs/TOOLS.md;
+      identity = ./docs/IDENTITY.md;
+      user = ./docs/USER.md;
+    };
   };
 }
