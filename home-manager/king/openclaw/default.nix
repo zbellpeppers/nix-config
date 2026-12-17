@@ -79,6 +79,25 @@
       thinkingDefault = "high"; # pi's modelThinkingLevels radiance/qwen = high
     };
 
+    # Plugin allowlist: default-deny. Bundled plugins not listed here stay
+    # off — including all 35 unused model providers. radiance needs no
+    # provider plugin (openai-completions is a core adapter); memory-core
+    # also force-enables via the implicit memory slot. To add a provider or
+    # tool plugin later, put its id here explicitly.
+    config.plugins.allow = [
+      "acpx" # ACP runtime backend (sessions_spawn runtime: acp)
+      "browser"
+      "canvas"
+      "deep-research"
+      "device-pair"
+      "document-extract" # attachment text extraction (message pipeline)
+      "file-transfer"
+      "github"
+      "memory-core"
+      "skill-workshop"
+      "web-readability"
+    ];
+
     # Workspace bootstrap files, sourced from the repo: SOUL.md/AGENTS.md
     # mirror pi's soul.md/SYSTEM.md; the rest blank. Setting this makes the
     # module set agents.defaults.skipBootstrap = true (Nix owns these).
