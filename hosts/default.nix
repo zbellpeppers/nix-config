@@ -80,11 +80,6 @@
       username = "zachary";
       desktop = "plasma";
 
-      overlays = [
-        # nix-openclaw: supplies pkgs.openclaw (batteries-included gateway)
-        inputs.nix-openclaw.overlays.default
-      ];
-
       extraModules = [
         # Strictly for the fire-dragon browser
         inputs.chaotic.nixosModules.default
