@@ -14,8 +14,9 @@ variant is a separate user-confirmed op — see `notes/ai-memory-harness-purge-
 census.md` in ai-memory; this skill does not touch keep-project sessions).
 
 Boundaries — this skill does NOT: purge sessions inside keep projects, delete
-wiki pages (it reports non-session page leftovers in trash projects instead —
-ask the user first), or touch any other actor's project.
+wiki pages unprompted (leftover pages in trash projects get the user's
+keep/migrate/delete call BEFORE `purge-project` wipes them), or touch any
+other actor's project.
 
 ## The keep-list (state — edit here as projects come and go)
 
@@ -26,10 +27,12 @@ As of 2026-12-18, user-confirmed:
 - **NEVER TOUCH (different actor):** `sarah-hermes` — Sarah's live agent on
   the LAN; her `aim_` key is active. Even if it looks trashy, it isn't ours.
 - **Trash candidates (everything else):** projects not on the keep-list and
-  not `sarah-hermes`. As of 2026-12-18 these are probe/test/cwd-fallback
-  projects: `agents`, `toolsearch-probe`, `zachary`, `policy-test`, `fmt-probe`,
-  `design-b`, `scratch`. If the list looks stale (new/renamed projects),
-  confirm with the user before purging — projects come and go.
+  not `sarah-hermes`. As of 2026-12-18 all probe/test/cwd-fallback projects
+  were purged (sessions + project rows): `agents`, `toolsearch-probe`,
+  `policy-test`, `fmt-probe`, `design-b`, `scratch`. Only `zachary` remains
+  (0 sessions, 6 non-session pages pending the user's keep/migrate/delete
+  call). If the list looks stale (new/renamed projects), confirm with the
+  user before purging — projects come and go.
 
 ## Procedure
 
@@ -51,7 +54,15 @@ As of 2026-12-18, user-confirmed:
    observations, handoffs it authored, and its derived `sessions/*.md` page +
    embeddings. Non-session pages in the purge-project stay behind — report
    the leftover count to the user, don't delete unprompted.
-6. Re-run the census to verify.
+6. Trash projects still show in the webui dashboard: `purge-session` leaves
+   the PROJECT row behind, and the dashboard lists projects. Remove it with
+   `ai-memory purge-project --workspace default --project <proj>` (preview
+   prints counts then refuses; `--confirm` runs it). It deletes everything
+   under the project — pages included — so only purge after the leftover
+   pages have their keep/migrate decision (step 5). A project holding a live
+   workstream run lease is refused unless `--force`.
+7. Re-run the census + `ai-memory list-projects` to verify: trash projects
+   gone from the dashboard, keep projects untouched.
 
 ## Pitfalls
 
@@ -62,6 +73,11 @@ As of 2026-12-18, user-confirmed:
   iterating its rows — it resets the outer loop after the first row (the
 census script silently printed one project until this was fixed). Pre-build
   lookup dicts (or use a second cursor) before the loops.
+- `purge-session` leaves the project row — the webui dashboard keeps listing
+  the now-empty project. `purge-project` removes it (row + pages + sessions +
+  workstreams + on-disk wiki files); its preview counts are the check before
+  `--confirm`. Freed DB bytes stay in free pages until a `--compact` pass
+  (cosmetic; neither is forensic erasure — git history/backups hold content).
 - `purge-session` is irreversible and root-bearer-only (aim_ keys get 401).
   Never `delete-page` session pages instead — that orphans the raw
   observations from every decay path (ai-memory page
