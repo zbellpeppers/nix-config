@@ -9,4 +9,5 @@
   kitsune-mcp = import ./kitsune-mcp;
   mcp-nixos = import ./mcp-nixos;
   opnsense-mcp-server = import ./opnsense-mcp-server;
+  rtk = import ./rtk;
 }

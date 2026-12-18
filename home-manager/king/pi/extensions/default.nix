@@ -34,7 +34,8 @@ in [
   # in-repo: closes stale ai-memory pi sessions on new-session start
   "${./ai-memory-reaper}/index.ts"
   # vendored (verbatim stock, do not edit): rtk pi extension — rtk 1.3.0
-  # `rtk init --agent pi --global` output; rewrite-only bash compaction
+  # `rtk init --agent pi --global` output (template byte-identical in 1.4.0);
+  # rewrite-only bash compaction
   # (probe-verified 11/11 round-trip, recall sqlite recovers elided output).
   # Write-class commands excluded via ~/.config/rtk/config.toml [hooks]
   # exclude_commands (king/pi/default.nix).
