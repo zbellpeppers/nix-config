@@ -47,6 +47,11 @@
       direct = true;
       blurb = "memory server ops: consolidation, embeddings, sessions";
     };
+    clean-aimem-trash-sessions = {
+      scope = "machine";
+      direct = false;
+      blurb = "census + purge trash ai-memory sessions (keep-list gated)";
+    };
   };
   nixos = {
     nix-agent = {
