@@ -19,5 +19,6 @@
     via
     trilium-desktop
     qbittorrent-enhanced
+    stremio-linux-shell
   ];
 }

@@ -18,24 +18,7 @@
         }
       ];
     packages =
-      [
-        {
-          appId = "com.stremio.Stremio";
-          origin = "flathub";
-        }
-        {
-          appId = "com.rustdesk.RustDesk";
-          origin = "flathub";
-        }
-        {
-          appId = "org.prismlauncher.PrismLauncher";
-          origin = "flathub";
-        }
-        {
-          appId = "com.usebottles.bottles";
-          origin = "flathub";
-        }
-      ]
+      []
       ++ lib.optionals (desktop == "cosmic") [
         {
           appId = "dev.edfloreshz.CosmicTweaks";
