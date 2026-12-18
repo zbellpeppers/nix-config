@@ -29,10 +29,11 @@ As of 2026-12-18, user-confirmed:
 - **Trash candidates (everything else):** projects not on the keep-list and
   not `sarah-hermes`. As of 2026-12-18 all probe/test/cwd-fallback projects
   were purged (sessions + project rows): `agents`, `toolsearch-probe`,
-  `policy-test`, `fmt-probe`, `design-b`, `scratch`. Only `zachary` remains
-  (0 sessions, 6 non-session pages pending the user's keep/migrate/delete
-  call). If the list looks stale (new/renamed projects), confirm with the
-  user before purging — projects come and go.
+  `policy-test`, `fmt-probe`, `design-b`, `scratch`, `zachary` (its 6
+  leftover pages triaged first: 1 migrated to the keep project as
+  `decisions/context-mode-rejected.md`, 5 dropped as skill/keep-project
+  duplicates or stale). If the list looks stale (new/renamed projects),
+  confirm with the user before purging — projects come and go.
 
 ## Procedure
 
