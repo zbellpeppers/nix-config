@@ -58,6 +58,10 @@ As of 2026-12-18, user-confirmed:
 - `sessions.id`/`projects.id` are 16-byte UUID **BLOBs** in sqlite — format
   with `str(uuid.UUID(bytes=…))`; timestamps are **microseconds** (÷1e9 prints
   1970 dates). The census script handles both.
+- **sqlite cursor reuse**: never call `c.execute()` on the same cursor while
+  iterating its rows — it resets the outer loop after the first row (the
+census script silently printed one project until this was fixed). Pre-build
+  lookup dicts (or use a second cursor) before the loops.
 - `purge-session` is irreversible and root-bearer-only (aim_ keys get 401).
   Never `delete-page` session pages instead — that orphans the raw
   observations from every decay path (ai-memory page

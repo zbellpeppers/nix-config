@@ -16,10 +16,12 @@ import sqlite3, sys, uuid, datetime
 db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
 c = db.cursor()
 def sid(v): return str(uuid.UUID(bytes=v)) if isinstance(v, bytes) else str(v)
+# Pre-build the project map: pj() must NOT c.execute() on the shared cursor
+# mid-iteration — that resets the outer loop after its first row.
+pjs = dict(c.execute("SELECT id, name FROM projects"))
 def pj(pid):
     if pid is None: return "?"
-    r = c.execute("SELECT name FROM projects WHERE id=?", (pid,)).fetchone()
-    if r: return r[0]
+    if pid in pjs: return pjs[pid]
     return (pid[:8].hex() if isinstance(pid, bytes) else str(pid)[:8])
 def ts(v):
     return "-" if v is None else datetime.datetime.fromtimestamp(v/1e6, datetime.UTC).strftime("%Y-%m-%d %H:%M")
