@@ -15,6 +15,12 @@
         owner = "zachary";
         mode = "0400";
       };
+      # openclaw gateway auth token; read at runtime by the user service.
+      openclaw_gateway_token = {
+        file = ../../../secrets/openclaw_gateway_token.age;
+        owner = "zachary";
+        mode = "0400";
+      };
       radiance_api_key = {
         file = ../../../secrets/radiance_api_key.age;
         # pi reads this via `!cat` in models.json; must be user-owned.
