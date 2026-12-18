@@ -12,11 +12,6 @@ in {
     zachary
     king
   ];
-  # openclaw gateway auth token (bare-bones bring-up; loopback-only gateway).
-  "openclaw_gateway_token.age".publicKeys = [
-    zachary
-    king
-  ];
   "opnsense_api.age".publicKeys = [
     zachary
     king
