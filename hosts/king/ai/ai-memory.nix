@@ -74,7 +74,7 @@
       # service user could not read it, so every scheduled LLM call died with
       # class=auth.
       llm_provider = "openai-compat";
-      llm_model = "qwen";
+      llm_model = "muse";
       llm_base_url = "http://127.0.0.1:8000/v1";
       # Suppress the thinking pass (sent as chat_template_kwargs
       # {"enable_thinking": false}, which radiance accepts) so structured
@@ -127,7 +127,7 @@
       };
       llm.dream = {
         provider = "openai-compat";
-        model = "qwen";
+        model = "muse";
         base_url = "http://127.0.0.1:8000/v1";
       };
 

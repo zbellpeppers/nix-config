@@ -20,22 +20,36 @@ defaults:
   ttl: 30m
 
 models:
-  qwen:
-    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
-    override-chat-template: /chat-templates/qwen4_testing_v3.jinja
+  # qwen:
+  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
+  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
+  #   tp: 1
+  #   priority: 10
+  #   flex: true
+  #   ngram-placement: ram
+  #   kv-cache-dtype: i8
+  #   max-model-len: 327680
+  #   max-num-seqs: 3
+  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
+  #   num-speculative-tokens: 3
+  #   prefix-cache-mib: 8192
+  #   prefix-resume: nearest
+  #   checkpoint-slots: 32
+  #   vision-tower-placement: ram
+
+  muse:
     tp: 1
     priority: 10
     flex: true
-    ngram-placement: ram
+    model: /models/muse15-u5.rad
+    override-chat-template: /models/muse15.jinja
+    mm-max-patches: 0 # Text only: the vision tower is not loaded.
     kv-cache-dtype: i8
-    max-model-len: 327680
+    max-model-len: 262144
     max-num-seqs: 3
-    max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-    num-speculative-tokens: 3
-    prefix-cache-mib: 8192
-    prefix-resume: nearest
-    checkpoint-slots: 32
-    vision-tower-placement: ram
+    max-num-batched-tokens: 2048
+    num-speculative-tokens: 7 # Faster than the default 15 in long conversations on 2.10.1.
+    draft-window: adaptive
 
   # qwen:
   #   model: /models/Qwen4-35B-A3B-Fable-5-Coding-Radiance-IQ4R-V4.rad
