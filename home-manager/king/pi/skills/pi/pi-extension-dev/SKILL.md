@@ -43,6 +43,15 @@ description overrides, skill `pi-mcp`.
   when scanning.
 - Wrap the handler in try/catch and return silently — a broken gate must never
   disturb the session.
+- **No subagent discriminator exists on `ExtensionContext`** (verified pi
+  1.10.0) — `ctx.isSubagentInfo()` was a phantom API; a `typeof` guard on it
+  silently never fires. Detect child sessions by the env pi-background-tasks
+  sets on the child process instead: `PI_BG_DELEGATE_TASK_ID` (delegate
+  children; `isolated` mode runs `--no-extensions` and never loads you at
+  all) or `PI_FUSION_SOURCE_POLICY_PATH` (fusion children). Tools that
+  resolve a path from cwd must use `ctx.cwd`, never `process.cwd()` —
+  pi-web runs pi in-process via the SDK, so `process.cwd()` is the
+  server's cwd, not the session's (skill-search bug, fixed 2026-12-19).
 - **`session_start` event payload**: `event.reason` is
   `"startup"|"reload"|"new"|"resume"|"fork"`; `event.previousSessionFile` is
   present for new/resume/fork; current session via
