@@ -269,7 +269,9 @@ export default function (pi: ExtensionAPI) {
           content: [
             { type: "text", text: "No rankable tools are registered." },
           ],
-          details: {},
+          // Keep the details shape identical on every return — tsc infers
+          // TDetails from the first return.
+          details: { dispatchable: [], declared: [], weak_gate: false },
         };
       }
 
@@ -321,7 +323,7 @@ export default function (pi: ExtensionAPI) {
                 text: "No relevant tools were located. Refine your search phrasing or request additional tools be added by the user.",
               },
             ],
-            details: { dispatchable: [], declared: [] },
+            details: { dispatchable: [], declared: [], weak_gate: false },
           };
         }
 
@@ -376,6 +378,7 @@ export default function (pi: ExtensionAPI) {
           details: {
             dispatchable: dispatchable.map((s) => s.name),
             declared: declared.map((s) => s.name),
+            weak_gate: false,
           },
         };
       } catch (err: any) {
@@ -405,7 +408,7 @@ export default function (pi: ExtensionAPI) {
               }`,
             },
           ],
-          details: {},
+          details: { dispatchable: [], declared: [], weak_gate: false },
         };
       }
     },

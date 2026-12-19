@@ -231,7 +231,15 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("agent_before_settle", async (event, ctx) => {
     try {
-      if (typeof ctx.isSubagentInfo === "function" && ctx.isSubagentInfo())
+      // Delegate/fusion child sessions inherit these gates; skip them.
+      // pi 1.10 exposes no subagent discriminator on ExtensionContext, so
+      // key off the child-process env markers pi-background-tasks sets
+      // (isolated delegate children run --no-extensions and never reach
+      // here at all).
+      if (
+        process.env.PI_BG_DELEGATE_TASK_ID ||
+        process.env.PI_FUSION_SOURCE_POLICY_PATH
+      )
         return;
 
       const entries = [...event.entries];
@@ -361,7 +369,9 @@ Q1 — DURABLE LESSON? Any of these NOT already in a skill or memory page:
     • both → memory holds the fact, skill holds the procedure and
       points at it
     Route to EXACTLY ONE place. Never both.
-    Memory writes: always pass workspace "default" + project "zbellpeppers-nix-config" explicitly — cwd-derived scope misresolves from a scratch dir.
+    Memory writes: always pass workspace "default" explicitly, and the
+      project for the session's starting cwd (${ctx.cwd}) — cwd-derived
+      scope misresolves if you cd'd to a scratch dir for this work.
 
 Q2 — STRUCTURAL DRIFT? Files added/moved/renamed/deleted that INDEX.md
   doesn't reflect?

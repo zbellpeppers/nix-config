@@ -30,6 +30,7 @@
 // PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_SKILL_MIN, PI_AR_TIMEOUT_MS.
 
 import type { ExtensionAPI, Skill } from "@earendil-works/pi-coding-agent";
+import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -78,6 +79,11 @@ const QUERY_PREFIX = "query: ";
 const LEXICAL_BONUS = 0.2;
 
 const embedCache = new Map<string, number[]>();
+
+// Key by model + text (as tool-search/skill-search do) so swapping
+// PI_AR_EMBED_MODEL invalidates stale vectors instead of serving them.
+const cacheKey = (text: string) =>
+  createHash("sha256").update(`${EMBED_MODEL}\n${text}`).digest("hex");
 
 function readToken(): string | undefined {
   try {
@@ -389,19 +395,19 @@ async function rankByTexts(
   const [queryVec] = await embed([`${QUERY_PREFIX}${prompt}`]);
   const missing = embedTexts
     .map((text, i) => ({ text, i }))
-    .filter(({ text }) => !embedCache.has(text));
+    .filter(({ text }) => !embedCache.has(cacheKey(text)));
   if (missing.length > 0) {
     const vecs = await embed(missing.map((m) => m.text));
     // Never cache a missing/invalid vector — an undefined entry
     // would poison scoring for that candidate until restart.
     missing.forEach((m, j) => {
-      if (Array.isArray(vecs[j])) embedCache.set(m.text, vecs[j]);
+      if (Array.isArray(vecs[j])) embedCache.set(cacheKey(m.text), vecs[j]);
     });
   }
   const queryTerms = terms(prompt);
   return texts.map(
     (text, i) =>
-      cosine(queryVec, embedCache.get(embedTexts[i])!) +
+      cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
       LEXICAL_BONUS * lexicalOverlap(queryTerms, text),
   );
 }

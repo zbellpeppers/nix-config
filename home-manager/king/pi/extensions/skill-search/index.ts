@@ -221,12 +221,18 @@ export default function (pi: ExtensionAPI) {
       override_results: Type.Optional(
         Type.Boolean({
           description:
-            "Show sub-floor results too (floor drops to 0.7, matches tagged [weak]).",
+            "Show sub-floor results too (floor drops to 0.2, matches tagged [weak]).",
         }),
       ),
     }),
     exposure: "direct",
-    async execute(_toolCallId: string, params: any) {
+    async execute(
+      _toolCallId: string,
+      params: any,
+      _signal: AbortSignal | undefined,
+      _onUpdate: any,
+      ctx: any,
+    ) {
       loadDiskCache();
       const uniqueWords = new Set(
         String(params.query ?? "")
@@ -240,10 +246,11 @@ export default function (pi: ExtensionAPI) {
           : Math.min(Math.max(uniqueWords.size, 1), SS_MAX);
 
       // The same scan pi feeds the system prompt: global + project-local
-      // skills for the session cwd. process.cwd() is the session workspace
-      // under pi-web.
+      // skills for the session cwd. Use ctx.cwd, not process.cwd(): pi-web
+      // runs pi in-process, so process.cwd() is the server's cwd, not the
+      // session's.
       const { skills } = loadSkills({
-        cwd: process.cwd(),
+        cwd: ctx?.cwd ?? process.cwd(),
         agentDir:
           process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi", "agent"),
         skillPaths: [],
