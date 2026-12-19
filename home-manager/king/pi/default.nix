@@ -36,7 +36,7 @@
                 xhigh = "xhigh";
                 max = null;
               };
-              contextWindow = 327680; # radiance max-model-len (2 full sessions in the KV pool)
+              contextWindow = 262144; # radiance max-model-len (2 full sessions in the KV pool)
               # Output cap (not window): 65536 covers long reviews and
               # keeps a sane per-response ceiling below the window.
               maxTokens = 65536;
@@ -46,6 +46,7 @@
               # Fleet entry runs mm-max-patches: 0 — vision tower not loaded.
               input = [
                 "text"
+                "image"
               ];
               reasoning = true;
               # muse15.jinja branches on reasoning_effort with keys
@@ -73,7 +74,7 @@
     settings = {
       # Model and Thinking
       defaultProvider = "radiance";
-      defaultModel = "muse";
+      defaultModel = "qwen";
       modelThinkingLevels = {
         "radiance/qwen" = "xhigh";
         "radiance/muse" = "xhigh";
