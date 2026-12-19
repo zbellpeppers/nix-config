@@ -39,6 +39,8 @@
     mcp-server-git
     mcp-server-fetch
     (pkgs.callPackage modules.rtk {}) # self-maintained: tracks upstream (1.4.0) ahead of nixpkgs; pi extension vendored in king/pi/extensions/rtk/rtk.ts
+    (pkgs.callPackage modules.goose-cli {}) # self-maintained: tracks upstream (v1.64.0) ahead of nixpkgs (1.60.2)
+    (pkgs.callPackage modules.goose-desktop {}) # self-maintained: v1.64.0, bundles the sibling goose-cli above
 
     graphviz # network/ER/state diagrams (dot -> svg/png)
     textidote # grammar/style linting for essays and reports
