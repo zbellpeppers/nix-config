@@ -62,7 +62,7 @@
                 xhigh = "xhigh";
                 max = "xhigh";
               };
-              contextWindow = 262144; # radiance max-model-len (muse fleet entry)
+              contextWindow = 327680; # radiance max-model-len (muse fleet entry)
               # Output cap (not window), same ceiling as the qwen entry.
               maxTokens = 65536;
             }
