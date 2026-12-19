@@ -74,7 +74,7 @@
     settings = {
       # Model and Thinking
       defaultProvider = "radiance";
-      defaultModel = "qwen";
+      defaultModel = "muse";
       modelThinkingLevels = {
         "radiance/qwen" = "xhigh";
         "radiance/muse" = "xhigh";

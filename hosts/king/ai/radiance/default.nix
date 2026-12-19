@@ -2,7 +2,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "radiance:latest"; # Custom radiance build for muse 1.5 support
+    image = "docker.io/library/radiance:latest"; # Custom radiance build for muse 1.5 support
     user = "1000:100";
     cmd = [
       "--config"
@@ -17,7 +17,7 @@
       "/dev/kfd:/dev/kfd"
       "/dev/dri:/dev/dri"
     ];
-    pull = "always";
+    # pull = "always";
     environmentFiles = [config.age.secrets.radiance_oci_env.path];
     log-driver = "json-file";
     volumes = [

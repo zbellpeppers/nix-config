@@ -38,7 +38,7 @@ models:
   muse:
     tp: 1
     model: /models/muse15-u5.rad
-    override-chat-template: /chat-templates/muse15_main.jinja
+    override-chat-template: /chat-templates/muse15.jinja
     kv-cache-dtype: i8
     max-model-len: 327680
     max-num-seqs: 3
