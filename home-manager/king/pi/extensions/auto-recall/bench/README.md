@@ -4,7 +4,9 @@ Recalibrate auto-recall's bands (`PI_AR_STRONG_MIN` / `PI_AR_MIDDLE_MIN` /
 `PI_AR_SKILL_MIN`) against real score data — run it after catalog changes,
 embedder swaps, or prefix changes. Both ranked halves are measured: MCP
 tools (from tool-search's `catalog.json`) and the skill catalog
-(`loadSkills` for the repo cwd).
+(`loadSkills` for the repo cwd). Scoring variants (bonus/blend/lexical)
+are decided in the shared bench (`../shared/bench/`), not here — this
+runs the shipped `embed.ts` formula end-to-end.
 
 ## Flow
 
@@ -19,7 +21,6 @@ tools (from tool-search's `catalog.json`) and the skill catalog
 
    ```sh
    node bench.mjs                     # default
-   AR_BONUS=0.1 node bench.mjs        # LEXICAL_BONUS variant (patches the copy)
    node bench.mjs "your query" ...    # custom queries
    ```
 
@@ -41,8 +42,9 @@ tools (from tool-search's `catalog.json`) and the skill catalog
 
 ## Baselines
 
-2026-12-15 (264-tool catalog, model-card prefixes `query: ` / `passage: `,
-`LEXICAL_BONUS` 0.2):
+2026-12-19 shared-bench re-check (254-tool catalog, `query: `/`passage: `,
+default bonus 0.2): junk ceiling 0.18, prompt MRR 0.410 — bands
+unchanged (0.6 / 0.25 / 0.35).
 
 - tools: junk ceiling 0.13, relevant correct 0.41–0.75, amb ceiling 0.55
   → `STRONG_MIN` 0.6 / `MIDDLE_MIN` 0.25.
@@ -52,6 +54,6 @@ Notes:
 
 - `catalog.json` is generated and gitignored; the bench reads it from
   `../../tool-search/bench/`.
-- Scratch copies live under `/tmp/agents/auto-recall-bench*` (tmpfiles-
-  swept >1d idle); `AR_BONUS` variants get their own dir.
+- Scratch copy lives under `/tmp/agents/auto-recall-bench` (tmpfiles-
+  swept >1d idle).
 - Not wired into the nix build — pure repo tooling.

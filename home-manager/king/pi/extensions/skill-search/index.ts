@@ -11,7 +11,7 @@
 //
 // Config via env: PI_SS_EMBED_URL, PI_SS_EMBED_MODEL, PI_SS_EMBED_BATCH,
 // PI_SS_MAX, PI_SS_SHOW_MIN, PI_SS_OVERRIDE_MIN, PI_SS_CACHE_FILE,
-// PI_SS_EMBED_KEY_FILE. Bands: >= SHOW_MIN (0.35) shows normally;
+// PI_SS_EMBED_KEY_FILE. Bands (shared-bench 2026-12-19): >= SHOW_MIN (0.35) shows normally;
 // override_results drops the floor to OVERRIDE_MIN (0.2, tagged [weak]);
 // below the floor nothing shows. Embedding vectors persist on disk (keyed
 // by model+text) like tool-search, so a fresh session's first search costs
@@ -36,8 +36,8 @@ const EMBED_MODEL = process.env.PI_SS_EMBED_MODEL ?? "nemotron-35-embed-1b";
 // filtered), clamped to [1, SS_MAX]. An explicit `limit` param overrides.
 const SS_MAX = Number(process.env.PI_SS_MAX ?? "6");
 // Show floor: matches below it neither show nor (n/a) activate.
-// 2026-12-15 card-prefix bench (auto-recall's bench/ — same corpus +
-// formula): true-junk ceiling 0.12, relevant correct skills 0.25-0.66.
+// Shared-bench 2026-12-19 (shared/bench/, bonus 0.1): junk ceiling 0.23,
+// relevant correct skills 0.23-0.64; 0.35 lists the strong matches.
 const SHOW_MIN = Number(process.env.PI_SS_SHOW_MIN ?? "0.35");
 // override_results floor: the absolute "never show" line.
 const OVERRIDE_MIN = Number(process.env.PI_SS_OVERRIDE_MIN ?? "0.2");
@@ -56,6 +56,9 @@ const embedder = createEmbedder({
   batch: EMBED_BATCH,
   keyFile: KEY_FILE,
   cacheFile: CACHE_FILE,
+  // Shared-bench 2026-12-19 (shared/bench/): ranking is bonus-insensitive
+  // on the skill corpus; 0.1 gives the lowest junk ceiling (0.23).
+  scoring: { lexicalBonus: 0.1 },
 });
 
 export default function (pi: ExtensionAPI) {

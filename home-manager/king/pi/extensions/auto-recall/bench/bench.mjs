@@ -1,13 +1,13 @@
-// auto-recall calibration bench: runs the REAL extension (../index.ts)
+// auto-recall end-to-end bench: runs the REAL extension (../index.ts)
 // against the REAL tool catalog (tool-search's catalog.json) + the real
 // skill catalog (loadSkills for the repo cwd), floors disabled, so you see
-// the full top-10 score profile per query for BOTH ranked halves. Recalibrate
-// PI_AR_STRONG_MIN / PI_AR_MIDDLE_MIN / PI_AR_SKILL_MIN (and decide
-// LEXICAL_BONUS) after catalog changes, embedder swaps, or prefix changes.
+// the full top-10 score profile per query for BOTH ranked halves.
+// Scoring variants (bonus/blend/lexical) live in the shared bench
+// (../shared/bench/bench.mjs) — this harness only recalibrates the
+// PI_AR_* bands against the shipped embed.ts formula.
 //
 // Usage (from this directory):
-//   node bench.mjs                    # default battery, LEXICAL_BONUS 0.2
-//   AR_BONUS=0.1 node bench.mjs       # variant run (patches the constant)
+//   node bench.mjs                    # default battery
 //   node bench.mjs "my query" ...     # custom queries (tool kind: rel)
 //
 // Prereqs: tool-search's catalog.json (pi -p -e ../tool-search/bench/probe-dump.ts
@@ -15,14 +15,18 @@
 // refuse) so the bench never hits ai-memory. Scratch copies live under
 // /tmp/agents (tmpfiles-swept >1d idle).
 
-import { readFileSync, writeFileSync, mkdirSync, cpSync } from "node:fs";
+import { readFileSync, mkdirSync, cpSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CATALOG = join(HERE, "..", "..", "tool-search", "bench", "catalog.json");
-const PI_PKG =
-  "/nix/store/f0828nadr2jxcgvfkcfnkh8kdy4sa4gm-pi-web-0.22.2/lib/node_modules/@agegr/pi-web/node_modules/@earendil-works/pi-coding-agent/dist/index.js";
+// Resolve loadSkills through the installed pi binary instead of a
+// hardcoded store path (the old 0.22.2 pin went stale on every pi bump).
+const PI_PKG = execSync("readlink -f \"$(command -v pi)\"").toString().trim();
+// pi-monorepo root IS the pi-coding-agent package (dist/ at its root).
+const PI_DIST = join(dirname(dirname(PI_PKG)), "lib/node_modules/pi-monorepo/dist/index.js");
 
 try {
   readFileSync(CATALOG);
@@ -39,21 +43,16 @@ process.env.PI_AR_TOP_K = "10";
 process.env.PI_AR_TIMEOUT_MS = "20000";
 process.env.PI_AR_MEMORY_URL = "http://127.0.0.1:1/mcp";
 
-const bonus = process.env.AR_BONUS;
-let src = readFileSync(join(HERE, "..", "index.ts"), "utf8");
-if (bonus) {
-  if (!/const LEXICAL_BONUS = [\d.]+;/.test(src))
-    throw new Error("LEXICAL_BONUS constant not found");
-  src = src.replace(/const LEXICAL_BONUS = [\d.]+;/, `const LEXICAL_BONUS = ${bonus};`);
-}
-const scratch = `/tmp/agents/auto-recall-bench${bonus ? `-${bonus}` : ""}`;
+const scratch = "/tmp/agents/auto-recall-bench";
 mkdirSync(scratch, { recursive: true });
+// index.ts imports the shared pipeline from ./embed.ts — copy both.
+cpSync(join(HERE, "..", "index.ts"), join(scratch, "index.ts"));
+cpSync(join(HERE, "..", "..", "shared", "embed.ts"), join(scratch, "embed.ts"));
 const entry = join(scratch, "index.ts");
-writeFileSync(entry, src);
 
 const mod = await import(`${entry}?t=${Date.now()}`);
 const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
-const { loadSkills } = await import(PI_PKG);
+const { loadSkills } = await import(PI_DIST);
 const { skills } = loadSkills({
   cwd: join(HERE, "..", "..", "..", "..", "..", ".."), // repo root (project-scope skills are cwd-keyed)
   agentDir: `${process.env.HOME}/.pi/agent`,

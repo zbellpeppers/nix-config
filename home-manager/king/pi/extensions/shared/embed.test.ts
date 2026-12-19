@@ -6,6 +6,7 @@ import {
   cosine,
   createEmbedder,
   lexicalOverlap,
+  scorePair,
   terms,
 } from "./embed.ts";
 
@@ -112,6 +113,44 @@ test("embed throws on a non-429 error", async () => {
     fetchImpl,
   });
   await assert.rejects(() => embedder.embed(["x"]), /embedder HTTP 500/);
+});
+
+test("scorePair: additive default, convex blend, stopword filter", () => {
+  const q = [1, 0];
+  const p = [1, 0];
+  // cosine 1 + 0.2 * lexical(2/2) = 1.2 (current production formula)
+  assert.deepEqual(scorePair(q, p, "nix rebuild", "nix rebuild switch"), {
+    cosine: 1,
+    lexical: 1,
+    score: 1.2,
+  });
+  // convex: 0.8*1 + 0.2*1 = 1.0
+  assert.equal(
+    scorePair(q, p, "nix rebuild", "nix rebuild switch", { blend: "convex" })
+      .score,
+    1,
+  );
+  // stopword-filtered: 'the' dropped from query terms, lexical stays 1
+  assert.equal(
+    scorePair(q, p, "the nix rebuild", "nix rebuild", {
+      filterStopwords: true,
+    }).lexical,
+    1,
+  );
+  // bonus 0: pure cosine
+  assert.equal(scorePair(q, p, "nix rebuild", "nix rebuild", { lexicalBonus: 0 }).score, 1);
+});
+
+test("rank honours cfg.scoring (bonus 0 = pure cosine)", async () => {
+  const calls: string[][] = [];
+  const embedder = createEmbedder({
+    url: "http://embed.test/v1/embeddings",
+    model: "test-embed",
+    scoring: { lexicalBonus: 0 },
+    fetchImpl: stubFetch(VECTORS, calls),
+  });
+  const scores = await embedder.rank("nix rebuild", ["nix rebuild switch"]);
+  assert.equal(scores[0], 1); // cosine only, no lexical bonus
 });
 
 test("cosine / terms / lexicalOverlap basics", () => {

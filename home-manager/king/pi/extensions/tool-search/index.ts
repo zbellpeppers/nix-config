@@ -32,8 +32,9 @@
 // Config via env: PI_TS_EMBED_URL, PI_TS_EMBED_MODEL, PI_TS_EMBED_BATCH,
 // PI_TS_MAX, PI_TS_ACTIVATE_MIN, PI_TS_WEAK_MIN, PI_TS_OVERRIDE_MIN,
 // PI_TS_CACHE_FILE, PI_TS_EMBED_KEY_FILE.
-// Score bands: >= WEAK_MIN (0.30) show normally; [ACTIVATE_MIN, WEAK_MIN)
-// (0.25-0.30) return a weak-results gate message; < ACTIVATE_MIN ->
+// Score bands (shared-bench 2026-12-19, bonus 0.3: junk ceiling 0.217,
+// relevant minimum 0.37): >= WEAK_MIN (0.30) show normally;
+// [ACTIVATE_MIN, WEAK_MIN) (0.25-0.30) return a weak-results gate message; < ACTIVATE_MIN ->
 // no-relevant-tools message. override_results drops the floor to
 // OVERRIDE_MIN (0.2) so the agent can opt in to seeing the weak band
 // (tagged [weak]); below OVERRIDE_MIN nothing ever shows.
@@ -71,6 +72,9 @@ const embedder = createEmbedder({
   batch: EMBED_BATCH,
   keyFile: KEY_FILE,
   cacheFile: CACHE_FILE,
+  // Shared-bench 2026-12-19 (shared/bench/): short queries rank best at
+  // bonus 0.3 — R@6 1.00 (vs 0.92 at 0.2), junk ceiling 0.217 < floor.
+  scoring: { lexicalBonus: 0.3 },
 });
 
 const NEVER_RANK = new Set([

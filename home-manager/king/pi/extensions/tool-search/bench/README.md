@@ -22,9 +22,11 @@ more can be registered safely as long as the gates keep weak matches out.
    nix shell nixpkgs#nodejs -c node bench.mjs "your query" "another one"
    ```
 
-   It runs the real `../index.ts` with floors disabled and `limit=10`, so
-   every query shows its full top-10 score profile — including matches that
-   would fall below production floors.
+   It runs the real `../index.ts` (+ `shared/embed.ts`) with floors disabled
+   and `limit=10`, so every query shows its full top-10 score profile —
+   including matches that would fall below production floors. Scoring
+   variants are decided in the shared bench (`../shared/bench/`); this
+   harness recalibrates the `PI_TS_*` gates against the shipped formula.
 
 3. **Read the output**: per-query top-1 summary, full score table, and a
    TOP-1 BY KIND min/max block. Calibration rule:

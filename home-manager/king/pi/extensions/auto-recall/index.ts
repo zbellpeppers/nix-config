@@ -49,7 +49,7 @@ const EMBED_MODEL = process.env.PI_AR_EMBED_MODEL ?? "nemotron-35-embed-1b";
 const EMBED_BATCH = Number(process.env.PI_AR_EMBED_BATCH ?? "48");
 const CHAT_URL =
   process.env.PI_AR_CHAT_URL ?? "http://127.0.0.1:8000/v1/chat/completions";
-const SUMMARY_MODEL = process.env.PI_AR_SUMMARY_MODEL ?? "qwen";
+const SUMMARY_MODEL = process.env.PI_AR_SUMMARY_MODEL ?? "muse";
 const SUMMARY_SNIPPET_CHARS = Number(
   process.env.PI_AR_SUMMARY_SNIPPET_CHARS ?? "600",
 );
@@ -60,13 +60,13 @@ const TOP_K = Number(process.env.PI_AR_TOP_K ?? "3");
 // instead). ≥ STRONG_MIN suggests with an invocation pointer; ≥ MIDDLE_MIN
 // lists without a pointer; below MIDDLE_MIN is dropped. Declared
 // (already-loaded) MCP tools are ranked too and tagged as such.
-// 2026-12-15 card-prefix bench (bench/): junk top-1 ceiling 0.13,
-// relevant correct tools 0.41-0.75, amb ceiling 0.55.
+// Shared-bench 2026-12-19 (shared/bench/, default bonus 0.2): prompt
+// MRR is best near cosine-dominant scoring; junk ceiling 0.18, amb 0.55.
 const STRONG_MIN = Number(process.env.PI_AR_STRONG_MIN ?? "0.6");
 const MIDDLE_MIN = Number(process.env.PI_AR_MIDDLE_MIN ?? "0.25");
-// Skill display floor. 2026-12-15 bench: true-junk ceiling 0.12, relevant
-// correct skills 0.25-0.66; 0.35 lists the strong matches and leaves the
-// weak ones (covered by the tool half) out.
+// Skill display floor. Shared-bench 2026-12-19: junk ceiling 0.27 at
+// default bonus, relevant correct skills 0.25-0.64; 0.35 lists the strong
+// matches and leaves the weak ones (covered by the tool half) out.
 const SKILL_MIN = Number(process.env.PI_AR_SKILL_MIN ?? "0.35");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
@@ -91,7 +91,10 @@ const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
 // Trimmed file contents, cached by mtime so per-call reads (token,
 // radiance key) cost one stat, and rotation is still picked up.
-const fileValueCache = new Map<string, { mtimeMs: number; value: string | undefined }>();
+const fileValueCache = new Map<
+  string,
+  { mtimeMs: number; value: string | undefined }
+>();
 function cachedFileValue(path: string): string | undefined {
   try {
     const mtimeMs = statSync(path).mtimeMs;
@@ -361,9 +364,8 @@ function skillForTool(
   const server = toolName.split("__")[1]?.replace(/_/g, "-");
   if (!server) return null;
   return (
-    skills.find(
-      (s) => s.name === server || s.name.startsWith(`${server}-`),
-    ) ?? null
+    skills.find((s) => s.name === server || s.name.startsWith(`${server}-`)) ??
+    null
   );
 }
 

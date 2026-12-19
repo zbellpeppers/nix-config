@@ -27,7 +27,27 @@ export const STOPWORDS = new Set([
 
 export const QUERY_PREFIX = "query: ";
 export const PASSAGE_PREFIX = "passage: ";
-export const LEXICAL_BONUS = 0.2;
+
+/** Lexical/cosine blend for rank(). Defaults are the shared-bench
+ *  winner (shared/bench/); override per embedder only with bench data. */
+export interface ScoringOptions {
+  /** Weight of the lexical-overlap term. */
+  lexicalBonus?: number;
+  /** Query/passage terms shorter than this are ignored (default 3). */
+  minTermLength?: number;
+  /** Drop STOPWORDS from query terms before overlap (default false). */
+  filterStopwords?: boolean;
+  /** 'additive': cosine + bonus*lexical (unbounded).
+   *  'convex': (1-bonus)*cosine + bonus*lexical (bounded in [-1, 1]). */
+  blend?: "additive" | "convex";
+}
+
+export const DEFAULT_SCORING: Required<ScoringOptions> = {
+  lexicalBonus: 0.2,
+  minTermLength: 3,
+  filterStopwords: false,
+  blend: "additive",
+};
 
 export interface EmbedderConfig {
   url: string;
@@ -42,6 +62,8 @@ export interface EmbedderConfig {
   backoffBaseMs?: number;
   /** Optional on-disk vector cache (keyed by model + text). */
   cacheFile?: string;
+  /** Scoring blend for rank(); defaults to DEFAULT_SCORING. */
+  scoring?: ScoringOptions;
   fetchImpl?: typeof fetch;
 }
 
@@ -66,19 +88,50 @@ export function cosine(a: number[], b: number[]): number {
   return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
 }
 
-export function terms(text: string): string[] {
-  return text
+export function terms(
+  text: string,
+  opts: Pick<ScoringOptions, "minTermLength" | "filterStopwords"> = {},
+): string[] {
+  const minLen = opts.minTermLength ?? DEFAULT_SCORING.minTermLength;
+  const out = text
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 2);
+    .filter((t) => t.length >= minLen);
+  return opts.filterStopwords ?? DEFAULT_SCORING.filterStopwords
+    ? out.filter((t) => !STOPWORDS.has(t))
+    : out;
 }
 
-export function lexicalOverlap(queryTerms: string[], text: string): number {
+export function lexicalOverlap(
+  queryTerms: string[],
+  text: string,
+  opts: Pick<ScoringOptions, "minTermLength"> = {},
+): number {
   if (queryTerms.length === 0) return 0;
-  const hay = new Set(terms(text));
+  const hay = new Set(terms(text, opts));
   let hits = 0;
   for (const t of queryTerms) if (hay.has(t)) hits++;
   return hits / queryTerms.length;
+}
+
+/** Pure scoring of one passage against a query vector — the single
+ *  formula every consumer ranks with. Bench-sweepable without HTTP:
+ *  embed once, then score with any ScoringOptions. */
+export function scorePair(
+  queryVec: number[],
+  passageVec: number[],
+  query: string,
+  text: string,
+  opts: ScoringOptions = {},
+): { cosine: number; lexical: number; score: number } {
+  const scoring = { ...DEFAULT_SCORING, ...opts };
+  const cos = cosine(queryVec, passageVec);
+  const lexical = lexicalOverlap(terms(query, scoring), text, scoring);
+  const score =
+    scoring.blend === "convex"
+      ? (1 - scoring.lexicalBonus) * cos + scoring.lexicalBonus * lexical
+      : cos + scoring.lexicalBonus * lexical;
+  return { cosine: cos, lexical, score };
 }
 
 export function createEmbedder(cfg: EmbedderConfig): Embedder {
@@ -186,11 +239,15 @@ export function createEmbedder(cfg: EmbedderConfig): Embedder {
       });
       saveDiskCache();
     }
-    const queryTerms = terms(query);
     return texts.map(
       (text, i) =>
-        cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
-        LEXICAL_BONUS * lexicalOverlap(queryTerms, text),
+        scorePair(
+          queryVec,
+          embedCache.get(cacheKey(embedTexts[i]))!,
+          query,
+          text,
+          cfg.scoring,
+        ).score,
     );
   }
 

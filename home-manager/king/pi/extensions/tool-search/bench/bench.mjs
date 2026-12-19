@@ -11,7 +11,8 @@
 // Prereq: a catalog snapshot at ./catalog.json — generate it with the probe:
 //   pi -p -e ./probe-dump.ts "ok"        (writes ./catalog.json; see README.md)
 //
-// The harness copies index.ts into a scratch dir and symlinks `typebox` from
+// The harness copies index.ts + shared/embed.ts into a scratch dir and
+// symlinks `typebox` from
 // pi's bundled node_modules (ESM resolves deps relative to the importing
 // file, so the repo copy can't resolve them in place). Scratch lives under
 // /tmp/agents (systemd-tmpfiles sweeps >1d idle).
@@ -35,6 +36,9 @@ const piModules = join(dirname(dirname(piBin)), "lib/node_modules/pi-monorepo/no
 const scratch = "/tmp/agents/tool-search-bench";
 mkdirSync(join(scratch, "node_modules"), { recursive: true });
 cpSync(join(HERE, "..", "index.ts"), join(scratch, "index.ts"));
+// index.ts imports the shared pipeline from ./embed.ts (bundled by
+// extensions/default.nix) — copy it beside the scratch entry.
+cpSync(join(HERE, "..", "..", "shared", "embed.ts"), join(scratch, "embed.ts"));
 for (const dep of ["typebox"]) {
   const link = join(scratch, "node_modules", dep);
   if (!existsSync(link)) symlinkSync(join(piModules, dep), link);
