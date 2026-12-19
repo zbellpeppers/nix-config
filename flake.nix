@@ -45,6 +45,12 @@
     # routing skills).
     ai-memory.url = "github:akitaonrails/ai-memory";
 
+    # nix-hermes-agent: lean Hermes Agent package + HM/NixOS module wrappers
+    # over upstream NousResearch/hermes-agent (pinned v1.0.7 there). No
+    # nixpkgs.follows: it follows hermes-agent's own nixpkgs pin, the set
+    # upstream tests against.
+    nix-hermes.url = "github:0xrsydn/nix-hermes-agent";
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
