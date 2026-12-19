@@ -1,8 +1,8 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import os from "node:os";
 
 // Settle-time gates. The git-commit-nudge extension was folded in here
@@ -172,6 +172,7 @@ function saveState(watermarks: Map<string, SessionState>, file = WATERMARK_FILE)
       const sorted = [...watermarks.entries()].sort((a, b) => b[1].ts - a[1].ts);
       for (const [key] of sorted.slice(MAX_TRACKED_SESSIONS)) watermarks.delete(key);
     }
+    mkdirSync(dirname(file), { recursive: true });
     writeFileSync(
       file,
       JSON.stringify(

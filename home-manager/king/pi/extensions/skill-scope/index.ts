@@ -19,13 +19,18 @@ import { fileURLToPath } from "node:url";
 type ScopeEntry = { scope: string; direct: boolean; blurb: string };
 type Mapping = Record<string, Record<string, ScopeEntry>>;
 
+// The mapping is store-rendered and immutable for the process lifetime;
+// parse once, not on every before_agent_start.
+let cachedMapping: Mapping | null | undefined;
 function loadMapping(): Mapping | null {
+  if (cachedMapping !== undefined) return cachedMapping;
   try {
     const path = join(dirname(fileURLToPath(import.meta.url)), "scopes.json");
-    return JSON.parse(readFileSync(path, "utf-8")) as Mapping;
+    cachedMapping = JSON.parse(readFileSync(path, "utf-8")) as Mapping;
   } catch {
-    return null;
+    cachedMapping = null;
   }
+  return cachedMapping;
 }
 
 function coversScope(scope: string, cwd: string): boolean {

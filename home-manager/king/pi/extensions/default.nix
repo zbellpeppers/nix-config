@@ -13,6 +13,15 @@
     ${builtins.toJSON scopes}
     JSON
   '';
+  # Embedder-backed extensions import the shared pipeline from
+  # ./embed.ts, but each store copy is its own directory — bundle
+  # index.ts + shared/embed.ts into one $out per extension.
+  embedBundle = name:
+    pkgs.runCommand "${name}-bundle" {} ''
+      mkdir -p $out
+      cp ${./${name}}/index.ts $out/index.ts
+      cp ${./shared}/embed.ts $out/embed.ts
+    '';
 in [
   # in-repo: soul.md injected verbatim (replaces npm:pi-soul); the whole
   # dir is interpolated so soul.md lands beside index.ts in the store
@@ -25,12 +34,12 @@ in [
   # Design B frozen-prompt discovery: search returns schemas, dispatch runs
   # deferred/codemode tools via ctx.executeTool() without activation, so the
   # tool block never changes mid-session and radiance's prefix cache stays warm
-  "${./tool-search}/index.ts"
+  "${embedBundle "tool-search"}/index.ts"
   # in-repo: embedder-backed semantic skill discovery (direct exposure);
   # ranks the loadSkills catalog for the cwd, returns read-to-load pointers
-  "${./skill-search}/index.ts"
+  "${embedBundle "skill-search"}/index.ts"
   # in-repo: mem0-style turn preflight (memory + tool recall per message)
-  "${./auto-recall}/index.ts"
+  "${embedBundle "auto-recall"}/index.ts"
   # in-repo: closes stale ai-memory pi sessions on new-session start
   "${./ai-memory-reaper}/index.ts"
   # vendored (verbatim stock, do not edit): rtk pi extension — rtk 1.3.0

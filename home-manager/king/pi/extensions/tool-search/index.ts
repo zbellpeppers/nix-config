@@ -44,14 +44,11 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import {
-  readFileSync,
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-  renameSync,
-} from "node:fs";
-import { createHash } from "node:crypto";
-import { dirname } from "node:path";
+  createEmbedder,
+  lexicalOverlap,
+  STOPWORDS,
+  terms,
+} from "./embed.ts";
 
 const EMBED_URL =
   process.env.PI_TS_EMBED_URL ?? "http://127.0.0.1:8000/v1/embeddings";
@@ -60,30 +57,21 @@ const TS_MAX = Number(process.env.PI_TS_MAX ?? "6");
 const ACTIVATE_MIN = Number(process.env.PI_TS_ACTIVATE_MIN ?? "0.25");
 const WEAK_MIN = Number(process.env.PI_TS_WEAK_MIN ?? "0.3");
 const OVERRIDE_MIN = Number(process.env.PI_TS_OVERRIDE_MIN ?? "0.2");
-const STOPWORDS = new Set([
-  "the", "a", "an", "and", "or", "of", "to", "in", "for", "with", "on", "at",
-  "is", "are", "be", "my", "our", "it", "that", "this", "from", "as", "by",
-  "how", "do", "does", "can", "i", "you", "we",
-]);
 const EMBED_BATCH = Number(process.env.PI_TS_EMBED_BATCH ?? "48");
 const KEY_FILE =
   process.env.PI_TS_EMBED_KEY_FILE ?? "/run/agenix/radiance_api_key";
 const CACHE_FILE =
   process.env.PI_TS_CACHE_FILE ??
   `${process.env.HOME ?? "/home/zachary"}/.cache/pi/tool-search/embeddings.json`;
-
-function apiKey(): string | undefined {
-  try {
-    return existsSync(KEY_FILE)
-      ? readFileSync(KEY_FILE, "utf8").trim()
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-const QUERY_PREFIX = "query: ";
-const LEXICAL_BONUS = 0.2;
 const MCP_WAIT_MS = 10_000;
+
+const embedder = createEmbedder({
+  url: EMBED_URL,
+  model: EMBED_MODEL,
+  batch: EMBED_BATCH,
+  keyFile: KEY_FILE,
+  cacheFile: CACHE_FILE,
+});
 
 const NEVER_RANK = new Set([
   "read",
@@ -105,96 +93,6 @@ const NEVER_RANK = new Set([
 // needed to run them.
 const DISPATCHABLE = new Set(["deferred", "codemode"]);
 
-const embedCache = new Map<string, number[]>();
-let diskCacheLoaded = false;
-
-const cacheKey = (text: string) =>
-  createHash("sha256").update(`${EMBED_MODEL}\n${text}`).digest("hex");
-
-function loadDiskCache(): void {
-  if (diskCacheLoaded) return;
-  diskCacheLoaded = true;
-  try {
-    const raw = JSON.parse(readFileSync(CACHE_FILE, "utf8"));
-    for (const [k, v] of Object.entries(raw))
-      if (Array.isArray(v)) embedCache.set(k, v as number[]);
-  } catch {
-    // absent/corrupt cache: cold start, no harm
-  }
-}
-
-function saveDiskCache(): void {
-  try {
-    mkdirSync(dirname(CACHE_FILE), { recursive: true });
-    const obj: Record<string, number[]> = {};
-    for (const [k, v] of embedCache) obj[k] = v;
-    const tmp = `${CACHE_FILE}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(obj));
-    renameSync(tmp, CACHE_FILE);
-  } catch {
-    // a lost cache write only costs the next session some embed requests
-  }
-}
-
-async function embedChunk(chunk: string[]): Promise<number[][]> {
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(EMBED_URL, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(apiKey() ? { authorization: `Bearer ${apiKey()}` } : {}),
-      },
-      body: JSON.stringify({ model: EMBED_MODEL, input: chunk }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (res.ok) {
-      const payload: any = await res.json();
-      return [...(payload.data ?? [])]
-        .sort((a: any, b: any) => a.index - b.index)
-        .map((d: any) => d.embedding as number[]);
-    }
-    if (res.status === 429 && attempt < 4) {
-      await sleep(1000 * 2 ** attempt);
-      continue;
-    }
-    throw new Error(`embedder HTTP ${res.status}`);
-  }
-}
-
-async function embed(texts: string[]): Promise<number[][]> {
-  const out: number[][] = [];
-  for (let i = 0; i < texts.length; i += EMBED_BATCH) {
-    out.push(...(await embedChunk(texts.slice(i, i + EMBED_BATCH))));
-  }
-  return out;
-}
-
-function cosine(a: number[], b: number[]): number {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
-  }
-  return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
-}
-
-function terms(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 2);
-}
-
-function lexicalOverlap(queryTerms: string[], text: string): number {
-  if (queryTerms.length === 0) return 0;
-  const hay = new Set(terms(text));
-  let hits = 0;
-  for (const t of queryTerms) if (hay.has(t)) hits++;
-  return hits / queryTerms.length;
-}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -233,7 +131,6 @@ export default function (pi: ExtensionAPI) {
     // servers our call may need.
     reachesTools: () => "all",
     async execute(_toolCallId: string, params: any) {
-      loadDiskCache();
       const uniqueWords = new Set(
         String(params.query ?? "")
           .toLowerCase()
@@ -278,29 +175,15 @@ export default function (pi: ExtensionAPI) {
       const texts = candidates.map(
         (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
       );
-      const embedTexts = texts.map((t) => `passage: ${t}`);
       const queryTerms = terms(params.query);
 
       try {
-        const [queryVec] = await embed([`${QUERY_PREFIX}${params.query}`]);
-        const missing = embedTexts
-          .map((text, i) => ({ text, i }))
-          .filter(({ text }) => !embedCache.has(cacheKey(text)));
-        if (missing.length > 0) {
-          const vecs = await embed(missing.map((m) => m.text));
-          missing.forEach((m, j) => {
-            if (Array.isArray(vecs[j]))
-              embedCache.set(cacheKey(m.text), vecs[j]);
-          });
-          saveDiskCache();
-        }
+        const scores = await embedder.rank(params.query, texts);
         const scored = candidates
           .map((t: any, i: number) => ({
             tool: t,
             name: String(t.name),
-            score:
-              cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
-              LEXICAL_BONUS * lexicalOverlap(queryTerms, texts[i]),
+            score: scores[i],
           }))
           .sort((a, b) => b.score - a.score);
 

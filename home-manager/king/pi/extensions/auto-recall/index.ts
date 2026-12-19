@@ -27,13 +27,14 @@
 // Config via env: PI_AR_MEMORY_URL, PI_AR_TOKEN_FILE, PI_AR_EMBED_URL,
 // PI_AR_EMBED_MODEL, PI_AR_CHAT_URL, PI_AR_SUMMARY_MODEL,
 // PI_AR_SUMMARY_SNIPPET_CHARS, PI_AR_TOP_K, PI_AR_MEMORY_TIMEOUT_MS,
-// PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_SKILL_MIN, PI_AR_TIMEOUT_MS.
+// PI_AR_STRONG_MIN, PI_AR_MIDDLE_MIN, PI_AR_SKILL_MIN, PI_AR_TIMEOUT_MS,
+// PI_AR_CACHE_FILE. Embedding/ranking lives in ./embed.ts (shared).
 
 import type { ExtensionAPI, Skill } from "@earendil-works/pi-coding-agent";
-import { createHash } from "node:crypto";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { createEmbedder, terms } from "./embed.ts";
 
 const MEMORY_URL = process.env.PI_AR_MEMORY_URL ?? "http://127.0.0.1:49374/mcp";
 const TOKEN_FILE =
@@ -70,29 +71,42 @@ const SKILL_MIN = Number(process.env.PI_AR_SKILL_MIN ?? "0.35");
 const TIMEOUT_MS = Number(process.env.PI_AR_TIMEOUT_MS ?? "2500");
 // The memory half = retrieval + our own summarization LLM call; give it room.
 const MEMORY_TIMEOUT_MS = Number(process.env.PI_AR_MEMORY_TIMEOUT_MS ?? "8000");
+const CACHE_FILE =
+  process.env.PI_AR_CACHE_FILE ??
+  join(homedir(), ".cache", "pi", "auto-recall", "embeddings.json");
+
+const embedder = createEmbedder({
+  url: EMBED_URL,
+  model: EMBED_MODEL,
+  batch: EMBED_BATCH,
+  keyFile: "/run/agenix/radiance_api_key",
+  timeoutMs: TIMEOUT_MS,
+  // Preflight budget: fewer retries than the search extensions; the
+  // withTimeout race abandons the rest anyway.
+  maxRetries: 2,
+  backoffBaseMs: 1100,
+  cacheFile: CACHE_FILE,
+});
 const MEMORY_HIT_LIMIT = 8;
 const MEMORY_MAX_CHARS = 1500;
-// Nemotron-3.5-Embed model-card retrieval markers: "query: " on the query
-// side, "passage: " on candidate texts (inside rankByTexts). Prefixed texts
-// change the cache key, so the switch re-embeds cleanly.
-const QUERY_PREFIX = "query: ";
-const LEXICAL_BONUS = 0.2;
-
-const embedCache = new Map<string, number[]>();
-
-// Key by model + text (as tool-search/skill-search do) so swapping
-// PI_AR_EMBED_MODEL invalidates stale vectors instead of serving them.
-const cacheKey = (text: string) =>
-  createHash("sha256").update(`${EMBED_MODEL}\n${text}`).digest("hex");
-
-function readToken(): string | undefined {
+// Trimmed file contents, cached by mtime so per-call reads (token,
+// radiance key) cost one stat, and rotation is still picked up.
+const fileValueCache = new Map<string, { mtimeMs: number; value: string | undefined }>();
+function cachedFileValue(path: string): string | undefined {
   try {
-    return existsSync(TOKEN_FILE)
-      ? readFileSync(TOKEN_FILE, "utf8").trim()
-      : undefined;
+    const mtimeMs = statSync(path).mtimeMs;
+    const hit = fileValueCache.get(path);
+    if (hit?.mtimeMs === mtimeMs) return hit.value;
+    const value = readFileSync(path, "utf8").trim() || undefined;
+    fileValueCache.set(path, { mtimeMs, value });
+    return value;
   } catch {
     return undefined;
   }
+}
+
+function readToken(): string | undefined {
+  return cachedFileValue(TOKEN_FILE);
 }
 
 function withTimeout<T>(
@@ -278,71 +292,9 @@ function radianceHeaders(): Record<string, string> {
     "content-type": "application/json",
     accept: "application/json, text/event-stream",
   };
-  if (existsSync("/run/agenix/radiance_api_key")) {
-    headers.authorization = `Bearer ${readFileSync(
-      "/run/agenix/radiance_api_key",
-      "utf8",
-    ).trim()}`;
-  }
+  const key = cachedFileValue("/run/agenix/radiance_api_key");
+  if (key) headers.authorization = `Bearer ${key}`;
   return headers;
-}
-
-async function embedChunk(chunk: string[]): Promise<number[][]> {
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(EMBED_URL, {
-      method: "POST",
-      headers: radianceHeaders(),
-      body: JSON.stringify({ model: EMBED_MODEL, input: chunk }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (res.ok) {
-      const payload: any = await res.json();
-      return [...(payload.data ?? [])]
-        .sort((a: any, b: any) => a.index - b.index)
-        .map((d: any) => d.embedding as number[]);
-    }
-    // Admission queue full: retry per the server's "retry after 1s" hint.
-    if (res.status === 429 && attempt < 2) {
-      await new Promise((r) => setTimeout(r, 1100));
-      continue;
-    }
-    throw new Error(`embedder HTTP ${res.status}`);
-  }
-}
-
-async function embed(texts: string[]): Promise<number[][]> {
-  const out: number[][] = [];
-  for (let i = 0; i < texts.length; i += EMBED_BATCH) {
-    out.push(...(await embedChunk(texts.slice(i, i + EMBED_BATCH))));
-  }
-  return out;
-}
-
-function cosine(a: number[], b: number[]): number {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
-  }
-  return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
-}
-
-function terms(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 2);
-}
-
-function lexicalOverlap(queryTerms: string[], text: string): number {
-  if (queryTerms.length === 0) return 0;
-  const hay = new Set(terms(text));
-  let hits = 0;
-  for (const t of queryTerms) if (hay.has(t)) hits++;
-  return hits / queryTerms.length;
 }
 
 async function toolMatches(
@@ -372,7 +324,7 @@ async function toolMatches(
   const texts = candidates.map(
     (t: any) => `${t.name} ${t.label ?? ""} ${t.description ?? ""}`,
   );
-  const scores = await rankByTexts(prompt, texts);
+  const scores = await embedder.rank(prompt, texts);
   const activeNow = new Set(pi.getActiveTools());
   return candidates
     .map((t: any, i: number) => ({
@@ -385,33 +337,6 @@ async function toolMatches(
     .slice(0, TOP_K);
 }
 
-// Shared tool/skill scoring: one query embed, cache-miss candidate embeds,
-// cosine + lexical-overlap bonus. Returns one score per text, in order.
-async function rankByTexts(
-  prompt: string,
-  texts: string[],
-): Promise<number[]> {
-  const embedTexts = texts.map((t) => `passage: ${t}`);
-  const [queryVec] = await embed([`${QUERY_PREFIX}${prompt}`]);
-  const missing = embedTexts
-    .map((text, i) => ({ text, i }))
-    .filter(({ text }) => !embedCache.has(cacheKey(text)));
-  if (missing.length > 0) {
-    const vecs = await embed(missing.map((m) => m.text));
-    // Never cache a missing/invalid vector — an undefined entry
-    // would poison scoring for that candidate until restart.
-    missing.forEach((m, j) => {
-      if (Array.isArray(vecs[j])) embedCache.set(cacheKey(m.text), vecs[j]);
-    });
-  }
-  const queryTerms = terms(prompt);
-  return texts.map(
-    (text, i) =>
-      cosine(queryVec, embedCache.get(cacheKey(embedTexts[i]))!) +
-      LEXICAL_BONUS * lexicalOverlap(queryTerms, text),
-  );
-}
-
 // Full scored catalog, best first — the caller picks the section cutoff and
 // uses the tail for tool→skill annotations.
 async function skillMatches(
@@ -421,7 +346,7 @@ async function skillMatches(
   const catalog = skills.filter((s) => !s.disableModelInvocation);
   if (catalog.length === 0) return [];
   const texts = catalog.map((s) => `${s.name} ${s.description}`);
-  const scores = await rankByTexts(prompt, texts);
+  const scores = await embedder.rank(prompt, texts);
   return catalog
     .map((s, i) => ({ name: s.name, score: scores[i], filePath: s.filePath }))
     .sort((a, b) => b.score - a.score);

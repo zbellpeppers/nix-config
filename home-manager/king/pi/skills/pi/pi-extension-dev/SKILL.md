@@ -111,6 +111,16 @@ description overrides, skill `pi-mcp`.
 
 ## Verifying TS extensions
 
+- **Typecheck gate**: `./pi-extensions-typecheck.nu` (repo root) runs
+  `tsc --noEmit --strict` over every in-repo extension against the
+  installed pi-coding-agent's own `.d.ts`, replicating the
+  `extensions/default.nix` bundle layout (embedder extensions import
+  `./embed.ts`, bundled beside `index.ts`). The nix build does not
+  typecheck extensions, so run it before `./rebuild.nu` after editing
+  any `pi/extensions/*`. The pi-monorepo root *is* the
+  `@earendil-works/pi-coding-agent` package — symlink it (and
+  `typebox`) into a scratch `node_modules/`; resolution is relative to
+  the importing file, so typecheck a scratch copy, not the repo tree.
 - **`node --check` fails on `.ts`** (`import type` syntax) — don't use it.
   Test behavior with a throwaway node harness that imports the extension file
   directly (node ≥24 strips types — but the scratch copy must keep the `.ts`

@@ -27,7 +27,7 @@ export default function formatOnWrite(pi: ExtensionAPI) {
       const result = await pi.exec(
         formatter.cmd,
         [...formatter.args, path],
-        { timeout: TIMEOUT_MS },
+        { timeout: TIMEOUT_MS, signal: ctx.signal },
       );
       if (result.code !== 0) {
         const detail = (result.stderr || result.stdout).trim().split("\n")[0];
