@@ -41,6 +41,30 @@
               # keeps a sane per-response ceiling below the window.
               maxTokens = 65536;
             }
+            {
+              id = "muse";
+              # Fleet entry runs mm-max-patches: 0 — vision tower not loaded.
+              input = [
+                "text"
+              ];
+              reasoning = true;
+              # muse15.jinja branches on reasoning_effort with keys
+              # low/medium/high/xhigh only (default xhigh); off/minimal clamp
+              # to the template's floor (low), max to its ceiling (xhigh) —
+              # same clamps as the author's reasoning-effort-map.
+              thinkingLevelMap = {
+                off = "low";
+                minimal = "low";
+                low = "low";
+                medium = "medium";
+                high = "high";
+                xhigh = "xhigh";
+                max = "xhigh";
+              };
+              contextWindow = 262144; # radiance max-model-len (muse fleet entry)
+              # Output cap (not window), same ceiling as the qwen entry.
+              maxTokens = 65536;
+            }
           ];
         };
       };
