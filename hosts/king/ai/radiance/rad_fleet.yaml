@@ -42,7 +42,7 @@ models:
     priority: 10
     flex: true
     model: /models/muse15-u5.rad
-    override-chat-template: /models/muse15.jinja
+    override-chat-template: /chat-templates/muse15.jinja
     mm-max-patches: 0 # Text only: the vision tower is not loaded.
     kv-cache-dtype: i8
     max-model-len: 262144

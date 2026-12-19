@@ -8,6 +8,7 @@
     {{- raise_exception('Unsupported reasoning_effort: ' ~ reasoning_effort ~ '. Expected one of: low, medium, high, xhigh.') -}}
 {%- endif -%}
 {%- set deferred_render_mode = deferred_render_mode | default('tool_name_and_description') -%}
+
 {#- Neutralise control sequences in caller-supplied text so it cannot be
     tokenized as structure. "<|" is broken because every special token has the
     form "<|...|>"; the bare media placeholders are broken because the
@@ -19,9 +20,11 @@
         | replace('<image>', '< image>')
         | replace('<video>', '< video>') -}}
 {%- endmacro -%}
+
 {%- macro esc_header(value) -%}
     {{- esc(value) | replace('\r', ' ') | replace('\n', ' ') -}}
 {%- endmacro -%}
+
 {%- macro esc_attr(value) -%}
     {{- esc_header(value)
         | replace('&', '&amp;')
@@ -30,6 +33,7 @@
         | replace('<', '&lt;')
         | replace('>', '&gt;') -}}
 {%- endmacro -%}
+
 {%- macro render_content(content) -%}
     {%- if content is string -%}
         {{- esc(content) -}}
@@ -46,6 +50,7 @@
         {%- endfor -%}
     {%- endif -%}
 {%- endmacro -%}
+
 {%- macro render_atem(tc) -%}
     {%- set args = tc.function.arguments -%}
     {%- if args is not mapping -%}
@@ -71,6 +76,7 @@
     {%- endfor -%}
     {{- '</atem:invoke>\n</atem:function_calls>' -}}
 {%- endmacro -%}
+
 {#- One function line, as the training renderer prints it. Deferred: name plus description and annotation
     (tool_name_and_description) or annotation only (tool_name_only). Full: "additionalProperties": false is added
     when the schema lacks it, and empty parameters become an empty object schema. -#}
@@ -91,6 +97,7 @@
         {{- '\n{"name": ' ~ esc(name | tojson) ~ ', "description": ' ~ esc(desc | tojson) ~ ', "parameters": ' ~ esc(p) ~ '}' -}}
     {%- endif -%}
 {%- endmacro -%}
+
 {#- tools: OpenAI function tools, plus namespace tools {"type": "namespace", "name", "description", "defer_loading",
     "tools": [function, ...]}. In a deferred namespace, functions without their own flag inherit the deferral; only
     when some are true and some explicitly false do the explicitly eager ones keep their full schema. -#}
@@ -146,6 +153,7 @@
     {{- 'Tool Use Constraints:\n' -}}
     {{- 'You can only invoke one tool call in a single message. To invoke multiple tools in parallel, emit them across separate messages in the same assistant turn, one per message.' -}}
 {%- endmacro -%}
+
 {%- macro render_valid_recipients(tools) -%}
     {%- set rns = namespace(recipients=[]) -%}
     {{- 'Use the appropriate recipient for each message:\n\n' -}}
@@ -173,6 +181,7 @@
     {{- '- "user": messages that end the assistant turn, such as a completed response or clarification question that waits for the user\'s reply; do not use for pre-tool updates or partial responses.\n' -}}
     {{- '\n# Valid recipients: ' ~ rns.recipients | join(', ') ~ '.' -}}
 {%- endmacro -%}
+
 {{- bos_token -}}
 {%- set ns = namespace(instructions=none, rest=messages) -%}
 {%- if messages and messages[0]['role'] in ['system', 'developer'] -%}
