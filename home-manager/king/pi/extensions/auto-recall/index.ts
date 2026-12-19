@@ -218,9 +218,11 @@ async function radianceChat(
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      // Same thinking suppression the ai-memory server uses for its
-      // structured calls — keeps the preflight short.
-      chat_template_kwargs: { enable_thinking: false },
+      // muse's template reads reasoning_effort (default xhigh=512),
+      // not enable_thinking: at xhigh it burns the whole budget on
+      // reasoning_content and returns empty content. 'low' (8) keeps
+      // the preflight short: measured ~2.4s end-to-end, ~250 tokens.
+      reasoning_effort: "low",
       max_tokens: 800,
     }),
     signal: AbortSignal.timeout(MEMORY_TIMEOUT_MS),
