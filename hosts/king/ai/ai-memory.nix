@@ -127,7 +127,7 @@
       };
       llm.dream = {
         provider = "openai-compat";
-        model = "muse";
+        model = "qwen";
         base_url = "http://127.0.0.1:8000/v1";
       };
 
