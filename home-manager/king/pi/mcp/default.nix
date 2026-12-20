@@ -90,7 +90,8 @@ in {
           command = lib.getExe pkgs.github-mcp-server;
           args = ["stdio"];
           env = {
-            GITHUB_PERSONAL_ACCESS_TOKEN = "!cat /run/agenix/github_access_token";
+            # env-format secret; !grep|cut extracts the value (as opnsense)
+            GITHUB_PERSONAL_ACCESS_TOKEN = "!grep GITHUB_PERSONAL_ACCESS_TOKEN /run/agenix/github_access_env | cut -d= -f2";
           };
           description = "GitHub repository, issue, PR, and code operations";
           exposure = "deferred";
@@ -149,8 +150,8 @@ in {
           type = "http";
           url = "http://127.0.0.1:37840/mcp";
           headers = {
-            # raw ETAPI token in the secret; !command must be the whole value
-            Authorization = "!echo Bearer $(cat /run/agenix/trilium_api_key)";
+            # env-format secret; !command must be the whole value
+            Authorization = "!echo Bearer $(grep '^TRILIUM_API_KEY=*** /run/agenix/trilium_api_env | cut -d= -f2)";
           };
           description = "Trilium notes via the built-in MCP server: search/read/create notes (needs Trilium running)";
           exposure = "deferred";

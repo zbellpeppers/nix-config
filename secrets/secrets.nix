@@ -4,11 +4,11 @@ let
   king = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUy87A6QmiptExKjktLlsOiWcHTenkaiVcmHNn/UHCq";
   # systems = [ king ];
 in {
-  "github_access_token.age".publicKeys = [
+  "github_access_env.age".publicKeys = [
     zachary
     king
   ];
-  "trilium_api_key.age".publicKeys = [
+  "trilium_api_env.age".publicKeys = [
     zachary
     king
   ];

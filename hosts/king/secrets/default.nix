@@ -5,8 +5,9 @@
       "/etc/ssh/ssh_host_ed25519_key"
     ];
     secrets = {
-      github_access_token = {
-        file = ../../../secrets/github_access_token.age;
+      github_access_env = {
+        # env format: GITHUB_PERSONAL_ACCESS_TOKEN=*** pi + hermes MCP.
+        file = ../../../secrets/github_access_env.age;
         owner = "zachary";
         mode = "0400";
       };
@@ -78,10 +79,10 @@
         owner = "zachary";
         mode = "0400";
       };
-      # trilium ETAPI token (raw value); pi resolves it into the
-      # Authorization header for Trilium's built-in MCP server.
-      trilium_api_key = {
-        file = ../../../secrets/trilium_api_key.age;
+      # trilium ETAPI token, env format: TRILIUM_API_KEY=*** pi + hermes
+      # MCP Authorization header.
+      trilium_api_env = {
+        file = ../../../secrets/trilium_api_env.age;
         owner = "zachary";
         mode = "0400";
       };

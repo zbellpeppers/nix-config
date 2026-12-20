@@ -6,7 +6,10 @@
   system = pkgs.stdenv.hostPlatform.system;
   hermesPackage = inputs.hermes-agent.packages.${system}.default.override {version = "1.0.8";};
 in {
-  imports = [inputs.hermes-agent.homeManagerModules.default];
+  imports = [
+    inputs.hermes-agent.homeManagerModules.default
+    ./mcp.nix # MCP fleet (pi's servers, translated) — see mcp.nix
+  ];
 
   programs.hermes-agent = {
     enable = true;
