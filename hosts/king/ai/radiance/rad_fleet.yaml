@@ -37,13 +37,13 @@ models:
 
   muse:
     tp: 1
-    model: /models/muse15-u5.rad
-    override-chat-template: /chat-templates/muse15.jinja
+    model: /models/muse-glimmer-1.5-30b-ktq-v1-m500-tp1.rad
+    # override-chat-template: /chat-templates/muse15.jinja
     kv-cache-dtype: i8
     max-model-len: 262144
     max-num-seqs: 3
     max-num-batched-tokens: 2048
-    num-speculative-tokens: 7 # Faster than the default 15 in long conversations on 2.10.1.
+    num-speculative-tokens: auto
     draft-window: adaptive
     prefix-cache-mib: 8192
     prefix-resume: nearest

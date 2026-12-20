@@ -2,7 +2,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "docker.io/library/radiance:latest"; # Custom radiance build for muse 1.5 support
+    image = "stilldeadcode/radiance:2.11.0"; # Custom radiance build for muse 1.5 support
     user = "1000:100";
     cmd = [
       "--config"
@@ -12,12 +12,12 @@
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
+      RADIANCE_HOME = "/plugins:/opt/radiance/share/radiance";
     };
     devices = [
       "/dev/kfd:/dev/kfd"
       "/dev/dri:/dev/dri"
     ];
-    # pull = "always";
     environmentFiles = [config.age.secrets.radiance_oci_env.path];
     log-driver = "json-file";
     volumes = [
@@ -26,6 +26,7 @@
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
       "/var/lib/radiance/tier:/var/lib/radiance/tier"
+      "/home/zachary/Downloads/oot-plugins:/plugins:ro"
     ];
     # Parity with the compose file (init, ulimits, logging, healthcheck).
     extraOptions = [
