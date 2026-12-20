@@ -16,6 +16,28 @@
       XDG_CONFIG_HOME=$TMPDIR ${lib.getExe pkgs.oxwm} --validate
       cp $configPath $out
     '';
+
+  # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
+  # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
+  volumeOsd = pkgs.writeShellScriptBin "volume-osd" ''
+    case "$1" in
+      up) wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%+ ;;
+      down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%- ;;
+      mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+      *) exit 1 ;;
+    esac
+    out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+    pct=$(printf '%.0f' "$(printf '%s' "$out" | awk '{print $2 * 100}')")
+    if [ "$1" = mute ]; then
+      case "$out" in
+        *MUTED*) msg="Muted" ;;
+        *) msg="Unmuted: $pct%" ;;
+      esac
+    else
+      msg="Volume: $pct%"
+    fi
+    dunstify -u low -t 1200 -r 9999 "$msg"
+  '';
 in {
   # Restored from home-manager/common/configs/alacritty/default.nix
   # (pruned in 82e6e897); scoped to oxwm — foot covers Wayland desktops.
@@ -63,6 +85,7 @@ in {
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
+    volumeOsd # volume keys: wpctl + dunst OSD
   ];
 
   # picom 13 exits immediately without an explicit backend
