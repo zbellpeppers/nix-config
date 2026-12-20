@@ -55,4 +55,6 @@ in [
   # in-repo: format touched files in place after successful write/edit —
   # .nix → alejandra, .nu → nufmt, .py → ruff format (best-effort)
   "${./format-on-write}/index.ts"
+  # in-repo: dunst desktop notification on agent_settled (pi-web + terminal)
+  "${./desktop-notify}/index.ts"
 ]
