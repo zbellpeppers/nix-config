@@ -114,7 +114,7 @@ section notes.
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
 - `oxwm/host.nix` — oxwm (X11) system side: `services.xserver.windowManager.oxwm` (nixpkgs) + SDDM in X11 mode; inert while `desktop = "plasma"`.
-- `oxwm/home.nix` — oxwm home side: `programs.alacritty` (restored from git history, zellij shell) + btop/dmenu/picom (backend=glx)/dunst/nm-applet + build-time `oxwm --validate`d Lua config.
+- `oxwm/home.nix` — oxwm home side: `programs.alacritty` (restored from git history, zellij shell) + btop/dmenu/picom (backend=glx)/dunst/nm-applet/redshift/blueman/pavucontrol + build-time `oxwm --validate`d Lua config.
 - `oxwm/config.lua` — oxwm Lua config (Mod4, tiling/scrolling/monocle, Iosevka bar, tag loop); validated at build.
 
 ## Dormant trees (never import, never index their contents)
