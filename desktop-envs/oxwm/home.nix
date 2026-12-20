@@ -36,7 +36,7 @@
     else
       msg="Volume: $pct%"
     fi
-    dunstify -u low -t 1200 -r 9999 "$msg"
+    dunstify -u low -t 2500 -r 9999 "$msg"
   '';
 in {
   # Restored from home-manager/common/configs/alacritty/default.nix
@@ -92,6 +92,13 @@ in {
   # ("Backend not specified" FATAL in the session journal).
   xdg.configFile."picom/picom.conf".text = ''
     backend = "glx";
+  '';
+
+  # Show notifications on the monitor with keyboard focus (default: primary
+  # only, so popups were invisible when working on the second monitor).
+  xdg.configFile."dunst/dunst.conf".text = ''
+    [global]
+        follow = keyboard
   '';
 
   xdg.configFile."oxwm/config.lua".source = validatedConfig;
