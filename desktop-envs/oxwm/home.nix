@@ -84,7 +84,7 @@ in {
 
   home.packages = with pkgs; [
     btop # bar RAM-block click target
-    dmenu # Mod+D launcher
+    rofi # Mod+D launcher (drun: history-sorted, fuzzy)
     picom # compositing (autostart)
     dunst # notifications (autostart)
     networkmanagerapplet # systray applet (autostart)

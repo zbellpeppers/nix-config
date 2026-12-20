@@ -111,7 +111,7 @@ oxwm.bar.set_scheme_selected(colors.blue, colors.bg, colors.purple)
 oxwm.bar.set_scheme_urgent(colors.red, colors.bg, colors.red)
 
 oxwm.key.bind({ modkey }, "Return", oxwm.spawn_terminal())
-oxwm.key.bind({ modkey }, "D", oxwm.spawn("dmenu_run"))
+oxwm.key.bind({ modkey }, "D", oxwm.spawn("rofi -show drun")) -- drun sorts by launch history (most used first)
 oxwm.key.bind({ modkey }, "Q", oxwm.client.kill())
 
 -- hardware volume keys: volume-osd (wpctl + dunst popup, 3% steps)
