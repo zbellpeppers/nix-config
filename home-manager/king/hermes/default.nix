@@ -12,15 +12,15 @@ in {
     enable = true;
     package = hermesPackage;
     # Desktop app: launcher carries HERMES_HOME itself; runs its own
-    # backend (backend.mode = "none"), so manual desktop configuration
-    # writes ~/.hermes/config.yaml and survives rebuilds via deep-merge.
+    # backend (backend.mode = "none"), so it owns ~/.hermes while ad-hoc.
     desktop.enable = true;
   };
 
-  # Baseline only: CLI + declarative ~/.hermes. No gateway, provider,
-  # secrets, MCP, or documents yet — added deliberately from here.
-  services.hermes-agent = {
-    enable = true;
-    package = hermesPackage;
-  };
+  # AD-HOC PHASE: services disabled so no activation writes ~/.hermes/.managed
+  # and the desktop launcher sets no HERMES_MANAGED — every config write
+  # (desktop settings panes, `hermes config set`) is blocked while managed.
+  # After configuring manually, re-enable this and declare the resulting
+  # config.yaml via `settings` (activation deep-merges, preserving keys).
+  # One-off after switching: `rm ~/.hermes/.managed` (stale marker persists).
+  services.hermes-agent.enable = false;
 }
