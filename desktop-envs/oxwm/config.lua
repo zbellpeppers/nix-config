@@ -79,14 +79,6 @@ local function sep()
 end
 
 local blocks = {
-    oxwm.bar.block.shell({
-        format = " {}",
-        command = "uname -r",
-        interval = 999999999,
-        color = colors.red,
-        underline = true,
-    }),
-    sep(),
     oxwm.bar.block.ram({
         format = "󰍛 Ram: {used}/{total} GB",
         interval = 5,
