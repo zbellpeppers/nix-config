@@ -102,6 +102,7 @@ in {
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
     thunar # graphical file manager (Xfce; light, tabs + split view)
+    thunar-archive-plugin # right-click Extract/Compress in Thunar (uses p7zip/unzip/unrar)
     maim # screenshot capture (drag-select)
     xclip # clipboard for screenshot PNG
     screenshot # Super+Shift+S: save + clipboard
