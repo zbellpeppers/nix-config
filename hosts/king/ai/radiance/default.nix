@@ -2,7 +2,7 @@
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "stilldeadcode/radiance:2.11.0"; # Custom radiance build for muse 1.5 support
+    image = "stilldeadcode/radiance:2.11.0"; # Track radiance releases per ktq plugin support
     user = "1000:100";
     cmd = [
       "--config"

@@ -14,34 +14,35 @@ scheduler:
   drain-timeout: 30s # a model being evicted gets this long to finish its requests
   swap-hold: 120s
   max-in-flight: 8 # global concurrent request cap (0 = unlimited)
-  warm-up: false
+  warm-up: true
 
 defaults:
   ttl: 30m
 
 models:
-  qwen:
-    model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
-    override-chat-template: /chat-templates/qwen4_testing_v3.jinja
-    tp: 1
-    ngram-placement: disk
-    kv-cache-dtype: i8
-    max-model-len: 262144
-    max-num-seqs: 3
-    max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-    num-speculative-tokens: 3
-    prefix-cache-mib: 8192
-    prefix-resume: nearest
-    checkpoint-slots: 32
-    vision-tower-placement: ram
+  # qwen:
+  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
+  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
+  #   tp: 1
+  #   ngram-placement: disk
+  #   kv-cache-dtype: i8
+  #   max-model-len: 262144
+  #   max-num-seqs: 3
+  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
+  #   num-speculative-tokens: 3
+  #   prefix-cache-mib: 8192
+  #   prefix-resume: nearest
+  #   checkpoint-slots: 32
+  #   vision-tower-placement: ram
 
   muse:
+    priority: 10
     tp: 1
     model: /models/muse-glimmer-1.5-30b-ktq-v1-m500-tp1.rad
-    # override-chat-template: /chat-templates/muse15.jinja
+    override-chat-template: /chat-templates/muse15.jinja
     kv-cache-dtype: i8
-    max-model-len: 262144
-    max-num-seqs: 3
+    max-model-len: 327680
+    max-num-seqs: 2
     max-num-batched-tokens: 2048
     num-speculative-tokens: auto
     draft-window: adaptive
