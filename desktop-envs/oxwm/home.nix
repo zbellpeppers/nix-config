@@ -17,6 +17,15 @@
       cp $configPath $out
     '';
 
+  # Screenshot: drag a box with maim, save to ~/Pictures/Screenshots/
+  # and copy the PNG to the clipboard (xclip).
+  screenshot = pkgs.writeShellScriptBin "screenshot" ''
+    dir="$HOME/Pictures/Screenshots"
+    mkdir -p "$dir"
+    file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+    /etc/profiles/per-user/zachary/bin/maim -s | tee "$file" | /etc/profiles/per-user/zachary/bin/xclip -selection clipboard -t image/png
+  '';
+
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
   # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
   # Absolute paths + runtime-dir exports: belt-and-braces (oxwm inherits the
@@ -92,6 +101,9 @@ in {
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
+    maim # screenshot capture (drag-select)
+    xclip # clipboard for screenshot PNG
+    screenshot # Super+Shift+S: save + clipboard
     volumeOsd # volume keys: wpctl + dunst OSD
   ];
 

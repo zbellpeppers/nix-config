@@ -120,6 +120,8 @@ oxwm.key.bind({}, "XF86AudioRaiseVolume", oxwm.spawn(volumeOsd .. " up"))
 oxwm.key.bind({}, "XF86AudioLowerVolume", oxwm.spawn(volumeOsd .. " down"))
 oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn(volumeOsd .. " mute"))
 
+oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
+
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())
 oxwm.key.bind({ modkey, "Shift" }, "Space", oxwm.client.toggle_floating())
