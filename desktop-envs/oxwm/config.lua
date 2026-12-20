@@ -168,6 +168,9 @@ for i = 1, 9 do
 end
 
 local autostart = {
+    -- 165 Hz on both panels (xrandr defaults to 60 Hz preferred mode;
+    -- first, so picom starts at the final refresh rate)
+    "xrandr --output DisplayPort-0 --mode 1920x1080 --rate 165 --pos 0x0 --output DisplayPort-1 --mode 1920x1080 --rate 165 --pos 1920x0",
     "picom",
     "dunst",
     "nm-applet",

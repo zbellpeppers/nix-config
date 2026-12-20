@@ -97,8 +97,10 @@ in {
 
   # picom 13 exits immediately without an explicit backend
   # ("Backend not specified" FATAL in the session journal).
+  # vsync explicit: glx backend swaps on vblank (tearing fix).
   xdg.configFile."picom/picom.conf".text = ''
     backend = "glx";
+    vsync = true;
   '';
 
   # Show notifications on the monitor with keyboard focus (default: primary
