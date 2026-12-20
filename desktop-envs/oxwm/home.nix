@@ -103,9 +103,19 @@ in {
 
   # Show notifications on the monitor with keyboard focus (default: primary
   # only, so popups were invisible when working on the second monitor).
+  # Centered, oversized popups: origin/width/height are global-only in dunst
+  # 1.13 (not rule-settable), so every notification gets the OSD treatment.
   xdg.configFile."dunst/dunst.conf".text = ''
     [global]
         follow = keyboard
+        origin = center
+        offset = (0, 0)
+        width = 420
+        height = 90
+        font = "Iosevka Nerd Font Mono 16"
+        padding = 14
+        horizontal_padding = 18
+        frame_width = 2
   '';
 
   xdg.configFile."oxwm/config.lua".source = validatedConfig;
