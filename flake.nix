@@ -45,6 +45,12 @@
     # routing skills).
     ai-memory.url = "github:akitaonrails/ai-memory";
 
+    # Hermes Agent (Nous Research) — Home Manager module only; pinned to a
+    # release tag, version label overridden in home-manager/king/hermes.
+    # No nixpkgs.follows: its pm-packages patch only applies to patchelf
+    # 0.19.2 (its locked nixpkgs); this repo's nixpkgs has 0.15.2.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
+
     nixos-update-notifier = {
       url = "github:stuckj/nixos-update-notifier";
       inputs.nixpkgs.follows = "nixpkgs";
