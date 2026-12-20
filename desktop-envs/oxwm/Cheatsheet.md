@@ -1,0 +1,77 @@
+# oxwm Cheatsheet
+
+Source of truth: `config.lua` in this directory (modkey = Super). oxwm does
+not fall back to built-in default keybinds when a config file exists, so
+this list is complete. In-session help: **Super+Shift+/** shows the
+keybind overlay.
+
+## Launch & session
+
+| Keys | Action |
+|---|---|
+| Super+Return | Terminal (alacritty) |
+| Super+D | App launcher (rofi, history-sorted) |
+| Super+Q | Close focused window |
+| Super+Shift+Q | Quit oxwm |
+| Super+Shift+R | Restart oxwm (reloads config) |
+
+## Focus & movement
+
+| Keys | Action |
+|---|---|
+| Super+J / Super+K | Focus next / previous window |
+| Super+Shift+J / Super+Shift+K | Swap focused window with next / previous |
+| Super+Tab / Super+Shift+Tab | Next / previous non-empty tag |
+| Super+Comma / Super+Period | Focus previous / next monitor |
+| Super+Shift+Comma / Super+Shift+Period | Send focused window to previous / next monitor |
+| Super+Left / Super+Right | Scroll left / right (scrolling layout) |
+
+## Tags (workspaces)
+
+| Keys | Action |
+|---|---|
+| Super+1–9 | View tag 1–9 |
+| Super+Shift+1–9 | Move focused window to tag 1–9 |
+| Super+Ctrl+1–9 | Toggle tag 1–9 into view (multi-tag view) |
+| Super+Ctrl+Shift+1–9 | Toggle tag 1–9 on focused window |
+
+Tags are per-monitor: tag 1 on the left monitor is independent of tag 1
+on the right. Autostart placement (rules in `config.lua`):
+
+- Monitor 0: tag 1 FireDragon, tag 2 Steam
+- Monitor 1: tag 1 Vesktop, tag 2 Zed
+
+## Layout
+
+| Keys | Action |
+|---|---|
+| Super+N | Cycle layout |
+| Super+C | Tiling layout |
+| Super+M | Monocle layout (one window, full screen) |
+| Super+G | Grid layout |
+| Super+H / Super+L | Shrink / grow master window width |
+| Super+I / Super+P | More / fewer master windows |
+| Super+A | Toggle gaps on/off |
+| Super+B | Toggle bar on/off |
+
+Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
+
+## Window state
+
+| Keys | Action |
+|---|---|
+| Super+Shift+F | Toggle fullscreen |
+| Super+Shift+Space | Toggle floating |
+
+## Media keys (no modifier)
+
+| Keys | Action |
+|---|---|
+| Volume Up / Volume Down | ±3% with on-screen popup |
+| Mute | Toggle mute with popup |
+
+## Notes
+
+- Clicking a window focuses it; the RAM block in the top bar opens btop.
+- `Super+Shift+R` reloads the config file but does **not** re-run
+  autostart — new autostart entries need a re-login.
