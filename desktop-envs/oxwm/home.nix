@@ -101,7 +101,7 @@ in {
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
-    kdePackages.dolphin # graphical file manager (GUI; dolphinrc from plasma)
+    thunar # graphical file manager (Xfce; light, tabs + split view)
     maim # screenshot capture (drag-select)
     xclip # clipboard for screenshot PNG
     screenshot # Super+Shift+S: save + clipboard
