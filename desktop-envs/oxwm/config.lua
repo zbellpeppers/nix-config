@@ -54,8 +54,11 @@ oxwm.gaps.set_inner(5, 5)
 oxwm.gaps.set_outer(5, 5)
 
 local rules = {
-    -- autostart placement: FireDragon on the left monitor's tag 1
+    -- autostart placement (verified WM_CLASS from live windows)
     { class = "org.garudalinux.firedragon", tag = 1, monitor = 0 },
+    { class = "Steam", tag = 2, monitor = 0 },
+    { class = "vesktop", tag = 1, monitor = 1 },
+    { class = "dev.zed.Zed", tag = 2, monitor = 1 },
     { instance = "gimp", floating = true },
     { class = "mpv", floating = true },
     { title = "Picture-in-Picture", floating = true },
@@ -174,7 +177,10 @@ local autostart = {
     -- first, so picom starts at the final refresh rate)
     "xrandr --output DisplayPort-0 --mode 1920x1080 --rate 165 --pos 0x0 --output DisplayPort-1 --mode 1920x1080 --rate 165 --pos 1920x0",
     "picom",
-    "firedragon", -- placed on monitor 0 / tag 1 by the rule above
+    "firedragon", -- placed on monitor 0 / tag 1 by the rules above
+    "steam", -- monitor 0 / tag 2
+    "vesktop", -- monitor 1 / tag 1
+    "zeditor", -- monitor 1 / tag 2
     "dunst",
     "nm-applet",
     "blueman-applet", -- bluetooth tray icon: pair/connect speaker
