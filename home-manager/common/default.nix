@@ -20,5 +20,6 @@
     trilium-desktop
     qbittorrent-enhanced
     stremio-linux-shell
+    vlc
   ];
 }
