@@ -59,6 +59,9 @@ in {
     picom # compositing (autostart)
     dunst # notifications (autostart)
     networkmanagerapplet # systray applet (autostart)
+    redshift # constant 2000K via config.lua autostart
+    pavucontrol # sink/source volume UI (dmenu)
+    blueman # bluetooth manager + tray applet (autostart)
   ];
 
   # picom 13 exits immediately without an explicit backend

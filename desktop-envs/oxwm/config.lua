@@ -114,6 +114,11 @@ oxwm.key.bind({ modkey }, "Return", oxwm.spawn_terminal())
 oxwm.key.bind({ modkey }, "D", oxwm.spawn("dmenu_run"))
 oxwm.key.bind({ modkey }, "Q", oxwm.client.kill())
 
+-- hardware volume keys (PipeWire via pactl; no plasmoid equivalent in oxwm)
+oxwm.key.bind({}, "XF86AudioRaiseVolume", oxwm.spawn({ "pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%" }))
+oxwm.key.bind({}, "XF86AudioLowerVolume", oxwm.spawn({ "pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%" }))
+oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn({ "pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle" }))
+
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())
 oxwm.key.bind({ modkey, "Shift" }, "Space", oxwm.client.toggle_floating())
@@ -162,6 +167,8 @@ local autostart = {
     "picom",
     "dunst",
     "nm-applet",
+    "blueman-applet", -- bluetooth tray icon: pair/connect speaker
+    "redshift -P -O 2000", -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
 }
 
 for _, cmd in ipairs(autostart) do
