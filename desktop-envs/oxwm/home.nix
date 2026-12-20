@@ -22,6 +22,7 @@
   # oxwm's sh has no PATH/DBUS/XDG_RUNTIME_DIR (SDDM X11 session), so use
   # absolute paths and export the runtime dirs the tools need.
   volumeOsd = pkgs.writeShellScriptBin "volume-osd" ''
+    export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
     export XDG_RUNTIME_DIR="/run/user/$(id -u)"
     export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
     WPCTL=/run/current-system/sw/bin/wpctl
