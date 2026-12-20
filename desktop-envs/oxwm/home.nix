@@ -26,6 +26,17 @@
     /etc/profiles/per-user/zachary/bin/maim -s | tee "$file" | /etc/profiles/per-user/zachary/bin/xclip -selection clipboard -t image/png
   '';
 
+  # Thunar scans only its own compiled-in lib/thunarx-3 for plugins, so
+  # the archive plugin .so must be baked into thunar's output at build
+  # time (the plugin builds against unpatched thunar; no cycle).
+  thunarWithArchivePlugin = pkgs.thunar.overrideAttrs (old: {
+    postInstall =
+      (old.postInstall or "")
+      + ''
+        cp ${pkgs.thunar-archive-plugin}/lib/thunarx-3/*.so $out/lib/thunarx-3/
+      '';
+  });
+
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
   # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
   # Absolute paths + runtime-dir exports: belt-and-braces (oxwm inherits the
@@ -101,8 +112,7 @@ in {
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
-    thunar # graphical file manager (Xfce; light, tabs + split view)
-    thunar-archive-plugin # right-click Extract/Compress in Thunar (uses p7zip/unzip/unrar)
+    thunarWithArchivePlugin # thunar + archive plugin baked in (right-click Extract/Compress)
     maim # screenshot capture (drag-select)
     xclip # clipboard for screenshot PNG
     screenshot # Super+Shift+S: save + clipboard
