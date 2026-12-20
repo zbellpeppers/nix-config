@@ -62,6 +62,7 @@ in {
     redshift # constant 2000K via config.lua autostart
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
+    xev # X11 keysym viewer (debug volume keys)
   ];
 
   # picom 13 exits immediately without an explicit backend
