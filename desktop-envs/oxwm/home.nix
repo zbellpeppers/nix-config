@@ -19,8 +19,8 @@
 
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
   # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
-  # oxwm's sh has no PATH/DBUS/XDG_RUNTIME_DIR (SDDM X11 session), so use
-  # absolute paths and export the runtime dirs the tools need.
+  # Absolute paths + runtime-dir exports: belt-and-braces (oxwm inherits the
+  # full pam_env session env, but this keeps the OSD working regardless).
   volumeOsd = pkgs.writeShellScriptBin "volume-osd" ''
     export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
     export XDG_RUNTIME_DIR="/run/user/$(id -u)"
