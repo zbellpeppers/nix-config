@@ -18,7 +18,15 @@ in {
   services.hermes-agent = {
     enable = true;
     package = hermesPackage;
+    # Default workspace: sessions/terminal tools (and the gateway unit) start
+    # here instead of $HOME. The module writes this to terminal.cwd.
+    workingDirectory = "/home/zachary/nix-config";
     environmentFiles = ["/run/agenix/radiance_api_env"];
+
+    hermesHomeFiles = {
+      "SOUL.md" = ./homefiles/SOUL.md;
+    };
+
     settings = {
       model = {
         default = "muse";
