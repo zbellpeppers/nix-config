@@ -107,13 +107,16 @@ in {
   # only, so popups were invisible when working on the second monitor).
   # Centered, oversized popups: origin/width/height are global-only in dunst
   # 1.13 (not rule-settable), so every notification gets the OSD treatment.
-  xdg.configFile."dunst/dunst.conf".text = ''
+  # File MUST be named dunstrc — dunst 1.13 searches ~/.config/dunst/dunstrc
+  # and silently falls back to defaults for dunst.conf (the bug that made
+  # every earlier restart look unchanged).
+  xdg.configFile."dunst/dunstrc".text = ''
     [global]
         follow = keyboard
         origin = center
         offset = (0, 0)
         width = 420
-        height = 90
+        height = (90, 90)
         font = "Iosevka Nerd Font Mono 16"
         padding = 14
         horizontal_padding = 18
