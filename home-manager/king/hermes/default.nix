@@ -11,6 +11,10 @@ in {
   programs.hermes-agent = {
     enable = true;
     package = hermesPackage;
+    # Desktop app: launcher carries HERMES_HOME itself; runs its own
+    # backend (backend.mode = "none"), so manual desktop configuration
+    # writes ~/.hermes/config.yaml and survives rebuilds via deep-merge.
+    desktop.enable = true;
   };
 
   # Baseline only: CLI + declarative ~/.hermes. No gateway, provider,
