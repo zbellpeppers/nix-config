@@ -54,11 +54,18 @@ in {
   };
 
   home.packages = with pkgs; [
+    btop # bar RAM-block click target
     dmenu # Mod+D launcher
     picom # compositing (autostart)
     dunst # notifications (autostart)
     networkmanagerapplet # systray applet (autostart)
   ];
+
+  # picom 13 exits immediately without an explicit backend
+  # ("Backend not specified" FATAL in the session journal).
+  xdg.configFile."picom/picom.conf".text = ''
+    backend = "glx";
+  '';
 
   xdg.configFile."oxwm/config.lua".source = validatedConfig;
 }
