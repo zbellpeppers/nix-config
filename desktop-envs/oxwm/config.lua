@@ -115,9 +115,11 @@ oxwm.key.bind({ modkey }, "D", oxwm.spawn("dmenu_run"))
 oxwm.key.bind({ modkey }, "Q", oxwm.client.kill())
 
 -- hardware volume keys: volume-osd (wpctl + dunst popup, 3% steps)
-oxwm.key.bind({}, "XF86AudioRaiseVolume", oxwm.spawn({ "volume-osd", "up" }))
-oxwm.key.bind({}, "XF86AudioLowerVolume", oxwm.spawn({ "volume-osd", "down" }))
-oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn({ "volume-osd", "mute" }))
+-- absolute path: oxwm's sh inherits no PATH from the SDDM X11 session
+local volumeOsd = "/etc/profiles/per-user/zachary/bin/volume-osd"
+oxwm.key.bind({}, "XF86AudioRaiseVolume", oxwm.spawn({ volumeOsd, "up" }))
+oxwm.key.bind({}, "XF86AudioLowerVolume", oxwm.spawn({ volumeOsd, "down" }))
+oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn({ volumeOsd, "mute" }))
 
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())

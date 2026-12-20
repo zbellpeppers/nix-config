@@ -19,14 +19,20 @@
 
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
   # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
+  # oxwm's sh has no PATH/DBUS/XDG_RUNTIME_DIR (SDDM X11 session), so use
+  # absolute paths and export the runtime dirs the tools need.
   volumeOsd = pkgs.writeShellScriptBin "volume-osd" ''
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+    WPCTL=/run/current-system/sw/bin/wpctl
+    DUNSTIFY=/etc/profiles/per-user/zachary/bin/dunstify
     case "$1" in
-      up) wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%+ ;;
-      down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%- ;;
-      mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+      up) "$WPCTL" set-volume @DEFAULT_AUDIO_SINK@ 3%+ ;;
+      down) "$WPCTL" set-volume @DEFAULT_AUDIO_SINK@ 3%- ;;
+      mute) "$WPCTL" set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
       *) exit 1 ;;
     esac
-    out=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+    out=$("$WPCTL" get-volume @DEFAULT_AUDIO_SINK@)
     pct=$(printf '%.0f' "$(printf '%s' "$out" | awk '{print $2 * 100}')")
     if [ "$1" = mute ]; then
       case "$out" in
@@ -36,7 +42,7 @@
     else
       msg="Volume: $pct%"
     fi
-    dunstify -u low -t 2500 -r 9999 "$msg"
+    "$DUNSTIFY" -u low -t 2500 -r 9999 "$msg"
   '';
 in {
   # Restored from home-manager/common/configs/alacritty/default.nix
