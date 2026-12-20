@@ -8,7 +8,7 @@
     layout {
       pane split_direction="vertical" {
           pane
-          pane command="yazi"
+          pane command="ns"
       }
     }
   '';
