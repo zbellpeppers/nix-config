@@ -132,6 +132,11 @@ oxwm.key.bind({}, "XF86AudioRaiseVolume", oxwm.spawn(volumeOsd .. " up"))
 oxwm.key.bind({}, "XF86AudioLowerVolume", oxwm.spawn(volumeOsd .. " down"))
 oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn(volumeOsd .. " mute"))
 
+-- brightness keys: xrandr gamma scaling, 10% steps, both monitors
+local brightness = "/etc/profiles/per-user/zachary/bin/brightness"
+oxwm.key.bind({}, "XF86MonBrightnessUp", oxwm.spawn(brightness .. " up"))
+oxwm.key.bind({}, "XF86MonBrightnessDown", oxwm.spawn(brightness .. " down"))
+
 oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
 
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())

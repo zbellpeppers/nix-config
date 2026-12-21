@@ -51,6 +51,30 @@
     awk -v u="$used" -v t="$total" 'BEGIN{printf "%.1f/%.1f GB", u/1073741824, t/1073741824}'
   '';
 
+  # Brightness: xrandr gamma scaling (software dimming — no DDC/CI needed;
+  # true hardware backlight would need ddcutil). One level for all
+  # connected outputs, state in ~/.local/state/oxwm/brightness.
+  # DISPLAY/XAUTHORITY inherited from oxwm's session env.
+  brightness = pkgs.writeShellScriptBin "brightness" ''
+    export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
+    XRANDR=/run/current-system/sw/bin/xrandr
+    DUNSTIFY=/etc/profiles/per-user/zachary/bin/dunstify
+    state="$HOME/.local/state/oxwm/brightness"
+    mkdir -p "$(dirname "$state")"
+    level=$(cat "$state" 2>/dev/null || echo 1.0)
+    case "$1" in
+      up) level=$(awk -v l="$level" 'BEGIN{printf "%.1f", (l+0.1>1.0?1.0:l+0.1)}') ;;
+      down) level=$(awk -v l="$level" 'BEGIN{printf "%.1f", (l-0.1<0.1?0.1:l-0.1)}') ;;
+      *) exit 1 ;;
+    esac
+    echo "$level" > "$state"
+    for out in $("$XRANDR" --query | awk '/ connected/{print $1}'); do
+      "$XRANDR" --output "$out" --brightness "$level"
+    done
+    pct=$(awk -v l="$level" 'BEGIN{printf "%d", l*100}')
+    "$DUNSTIFY" -u low -t 2500 -r 9998 "Brightness: $pct%"
+  '';
+
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
   # (dunstify ships with dunst; -r replaces the previous popup instead of stacking.)
   # Absolute paths + runtime-dir exports: belt-and-braces (oxwm inherits the
@@ -132,6 +156,7 @@ in {
     screenshot # Super+Shift+S: save + clipboard
     volumeOsd # volume keys: wpctl + dunst OSD
     vramUsage # bar VRAM block (amdgpu sysfs)
+    brightness # hardware brightness keys: xrandr + dunst OSD
   ];
 
   # picom 13 exits immediately without an explicit backend
