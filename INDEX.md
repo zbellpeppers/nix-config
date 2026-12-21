@@ -114,7 +114,7 @@ section notes.
 - `cosmic/host.nix` — COSMIC host side: activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
-- `oxwm/host.nix` — oxwm (X11) system side: `services.xserver.windowManager.oxwm` (nixpkgs) + SDDM in X11 mode + cursor theme (simp1e-cursors, `XCURSOR_THEME`/`XCURSOR_SIZE` via `environment.sessionVariables`); inert while `desktop = "plasma"`.
+- `oxwm/host.nix` — oxwm (X11) system side: `services.xserver.windowManager.oxwm` (nixpkgs, patched via `patches/xcursor-theme.patch` to use Xcursor theme cursors) + SDDM in X11 mode + cursor theme (simp1e-cursors, `XCURSOR_THEME`/`XCURSOR_SIZE` via `environment.sessionVariables`); inert while `desktop = "plasma"`.
 - `oxwm/home.nix` — oxwm home side: `programs.alacritty` (restored from git history, zellij shell) + bottom (btm)/rofi/thunar (archive plugin baked into its output)/picom (backend=glx, vsync)/dunst (centered `dunstrc`)/nm-applet/redshift/blueman/pavucontrol/xev + `volume-osd` (wpctl + dunst popup) + `screenshot` (maim drag-select → ~/Pictures/Screenshots + xclip clipboard) + build-time `oxwm --validate`d Lua config.
 - `oxwm/config.lua` — oxwm Lua config (Mod4, tiling/scrolling/monocle, Iosevka bar, tag loop, 165 Hz xrandr + autostart placement rules); validated at build.
 - `oxwm/Cheatsheet.md` — keybind cheatsheet for the config above (Super+J/K, tags, layouts, autostart placement).

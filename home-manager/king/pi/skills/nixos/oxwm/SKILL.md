@@ -86,7 +86,13 @@ mode `nixos` — HM is integrated).
   merge happens under SDDM, so don't use `xresources` for this. Theme
   packages are dep-free (`simp1e-cursors`, `capitaine-cursors`);
   `kdePackages.breeze` drags Qt/Frameworks — avoid. Verify with
-  `rg XCURSOR /etc/pam/environment` after a switch.
+  `rg XCURSOR /etc/pam/environment` after a switch. Caveat: upstream
+  oxwm hardcodes `XCreateFontCursor` for root/border cursors, so
+  `XCURSOR_THEME` only reaches client windows unless patched. Patch:
+  `desktop-envs/oxwm/patches/xcursor-theme.patch` (applied via
+  `pkgs.oxwm.overrideAttrs` in `host.nix`, `XcursorLibraryLoadCursor`
+  with font-cursor fallback; regenerated against the pinned v0.13.0
+  source, not master).
 - **Brightness is DDC/CI, not gamma**: the `brightness` helper uses
   `ddcutil` VCP 10 (hardware backlight, 0–100%, persists in the
   monitor, independent of the 2000K gamma ramp). Both Acer ED270R Ms

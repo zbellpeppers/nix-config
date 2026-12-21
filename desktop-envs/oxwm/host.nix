@@ -2,7 +2,19 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  # Upstream oxwm hardcodes XCreateFontCursor (font cursor set, ignores
+  # XCURSOR_THEME). Patch it to load Xcursor theme cursors instead,
+  # falling back to font cursors when the theme lacks a shape.
+  oxwmXcursor = pkgs.oxwm.overrideAttrs (old: {
+    buildInputs = old.buildInputs ++ [pkgs.libxcursor];
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        patch -p1 < ${./patches/xcursor-theme.patch}
+      '';
+  });
+in {
   services = {
     # oxwm is X11-only; SDDM in X11 mode (wayland.enable defaults off) so
     # the session list offers oxwm. Plasma stays the live desktop — this
@@ -10,6 +22,7 @@
     xserver.enable = true;
     displayManager.sddm.enable = true;
     xserver.windowManager.oxwm.enable = true;
+    xserver.windowManager.oxwm.package = oxwmXcursor;
     # Match Plasma's kcminputrc PointerAcceleration=-0.100 (X11 default
     # 0.0 felt faster). Applies to all pointer devices at X start;
     # Plasma overrides it from its own config, so no-op there.

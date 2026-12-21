@@ -1,0 +1,58 @@
+--- a/build.zig
++++ b/build.zig
+@@ -33,6 +33,7 @@
+     exe.root_module.linkSystemLibrary("X11", .{});
+     exe.root_module.linkSystemLibrary("Xinerama", .{});
+     exe.root_module.linkSystemLibrary("Xft", .{});
++    exe.root_module.linkSystemLibrary("Xcursor", .{});
+     exe.root_module.linkSystemLibrary("fontconfig", .{});
+ 
+     b.installArtifact(exe);
+@@ -70,6 +71,7 @@
+     src_main_unit_tests.root_module.linkSystemLibrary("X11", .{});
+     src_main_unit_tests.root_module.linkSystemLibrary("Xinerama", .{});
+     src_main_unit_tests.root_module.linkSystemLibrary("Xft", .{});
++    src_main_unit_tests.root_module.linkSystemLibrary("Xcursor", .{});
+     src_main_unit_tests.root_module.linkSystemLibrary("fontconfig", .{});
+     test_step.dependOn(&b.addRunArtifact(src_main_unit_tests).step);
+ 
+--- a/src/x11/xlib.zig
++++ b/src/x11/xlib.zig
+@@ -3,6 +3,7 @@
+     @cInclude("X11/Xutil.h");
+     @cInclude("X11/Xatom.h");
+     @cInclude("X11/cursorfont.h");
++    @cInclude("X11/Xcursor/Xcursor.h");
+     @cInclude("X11/keysym.h");
+     @cInclude("X11/extensions/Xinerama.h");
+     @cInclude("X11/Xft/Xft.h");
+@@ -261,6 +262,7 @@
+ 
+ pub const Cursor = c.Cursor;
+ pub const XCreateFontCursor = c.XCreateFontCursor;
++pub const XcursorLibraryLoadCursor = c.XcursorLibraryLoadCursor;
+ pub const XFreeCursor = c.XFreeCursor;
+ pub const XDefineCursor = c.XDefineCursor;
+ pub const XC_left_ptr = c.XC_left_ptr;
+--- a/src/wm/wm.zig
++++ b/src/wm/wm.zig
+@@ -41,11 +41,16 @@
+     resize: xlib.Cursor,
+     move: xlib.Cursor,
+ 
++    fn loadOrFallback(display: *Display, name: [:0]const u8, fallback: u32) xlib.Cursor {
++        const cursor = xlib.XcursorLibraryLoadCursor(display.handle, name.ptr);
++        return if (cursor != 0) cursor else xlib.XCreateFontCursor(display.handle, fallback);
++    }
++
+     pub fn init(display: *Display) Cursors {
+         return .{
+-            .normal = xlib.XCreateFontCursor(display.handle, xlib.XC_left_ptr),
+-            .resize = xlib.XCreateFontCursor(display.handle, xlib.XC_sizing),
+-            .move = xlib.XCreateFontCursor(display.handle, xlib.XC_fleur),
++            .normal = loadOrFallback(display, "left_ptr", xlib.XC_left_ptr),
++            .resize = loadOrFallback(display, "sizing", xlib.XC_sizing),
++            .move = loadOrFallback(display, "fleur", xlib.XC_fleur),
+         };
+     }
+ };
