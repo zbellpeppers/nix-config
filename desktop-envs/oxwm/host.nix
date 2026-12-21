@@ -22,6 +22,17 @@
     '';
   };
 
+  # Cursor: Simp1e Breeze variant at 32px (default is 24). Env vars
+  # are read by libXcursor at client startup; no Xresources merge
+  # happens under SDDM, so this is the reliable declarative route.
+  environment = {
+    systemPackages = [pkgs.simp1e-cursors];
+    sessionVariables = {
+      XCURSOR_THEME = "Simp1e-Breeze";
+      XCURSOR_SIZE = "32";
+    };
+  };
+
   # flatpak (hosts/king/flatpak) asserts on this; plasma6 sets it itself.
   xdg.portal = {
     enable = true;

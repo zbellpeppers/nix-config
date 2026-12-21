@@ -80,6 +80,13 @@ mode `nixos` — HM is integrated).
   completes.** Verify with `readlink -f /run/current-system` (should be
   the diff's store_path), the deployed `~/.config/oxwm/config.lua`
   symlink, and the helper in the profile bin — do not blindly re-switch.
+- **Cursor theme/size**: `environment.sessionVariables.XCURSOR_THEME` /
+  `XCURSOR_SIZE` in `desktop-envs/oxwm/host.nix` (renders to
+  `/etc/pam/environment`, applied at next login). No `~/.Xresources`
+  merge happens under SDDM, so don't use `xresources` for this. Theme
+  packages are dep-free (`simp1e-cursors`, `capitaine-cursors`);
+  `kdePackages.breeze` drags Qt/Frameworks — avoid. Verify with
+  `rg XCURSOR /etc/pam/environment` after a switch.
 - **Brightness is DDC/CI, not gamma**: the `brightness` helper uses
   `ddcutil` VCP 10 (hardware backlight, 0–100%, persists in the
   monitor, independent of the 2000K gamma ramp). Both Acer ED270R Ms
