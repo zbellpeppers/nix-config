@@ -8,3 +8,11 @@
     padding = 14
     horizontal_padding = 18
     frame_width = 2
+
+# FireDragon's "Session complete" duplicates the pi task-complete
+# notification (which says what actually finished): keep the popup,
+# drop it from history.
+[no_history_firedragon_session]
+    appname = "FireDragon"
+    summary = "Session complete"
+    history_ignore = true

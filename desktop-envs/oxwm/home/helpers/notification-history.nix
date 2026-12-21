@@ -10,7 +10,9 @@
     ROFI=/etc/profiles/per-user/zachary/bin/rofi
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    "$DUNSTCTL" history | "$JQ" -r '.data[0][] | [.id.data, .summary.data, .appname.data, ((.body.data // "") | split("\n")[0])] | @tsv' > "$tmp/history.tsv" || exit 0
+    # Also hide FireDragon "Session complete" entries already in history
+    # (the dunstrc rule keeps new ones out entirely).
+    "$DUNSTCTL" history | "$JQ" -r '.data[0][] | select(.summary.data != "Session complete" or .appname.data != "FireDragon") | [.id.data, .summary.data, .appname.data, ((.body.data // "") | split("\n")[0])] | @tsv' > "$tmp/history.tsv" || exit 0
     [ -s "$tmp/history.tsv" ] || exit 0
     cut -f2- "$tmp/history.tsv" | sed 's/\t/ — /g' > "$tmp/history.txt"
     idx=$("$ROFI" -dmenu -p 'Notification history' -format 'i' -i < "$tmp/history.txt") || exit 0
