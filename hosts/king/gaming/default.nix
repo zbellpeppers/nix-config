@@ -29,9 +29,6 @@
         proton-ge-bin
         proton-cachyos-bin
       ];
-      gamescopeSession = {
-        enable = true;
-      };
       protontricks.enable = true;
     };
 
