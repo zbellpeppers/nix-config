@@ -12,7 +12,62 @@ import { execFile } from "node:child_process";
 // session.
 
 const DUNSTIFY = "/etc/profiles/per-user/zachary/bin/dunstify";
+const XPROP = "/run/current-system/sw/bin/xprop";
 const REPLACE_ID = 9998; // volume OSD uses 9999
+
+type XEnv = { DISPLAY?: string; XAUTHORITY?: string };
+
+function run(cmd: string, args: string[], env?: XEnv): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      cmd,
+      args,
+      { timeout: 5000, env: env ? { ...process.env, ...env } : process.env },
+      (err, stdout) => (err ? reject(err) : resolve(stdout)),
+    );
+  });
+}
+
+// pi-web's service has no DISPLAY; recover it from oxwm's environ.
+async function xEnv(): Promise<XEnv | null> {
+  if (process.env.DISPLAY) return process.env;
+  try {
+    const pid = (await run("pgrep", ["-x", "oxwm"])).trim().split("\n")[0];
+    const raw = await new Promise<string>((resolve, reject) => {
+      execFile(
+        "sh",
+        ["-c", `tr '\\0' '\\n' < /proc/${pid}/environ`],
+        { timeout: 5000 },
+        (err, stdout) => (err ? reject(err) : resolve(stdout)),
+      );
+    });
+    const env: XEnv = {};
+    for (const line of raw.split("\n")) {
+      if (line.startsWith("DISPLAY=")) env.DISPLAY = line.slice(8);
+      if (line.startsWith("XAUTHORITY=")) env.XAUTHORITY = line.slice(11);
+    }
+    return env.DISPLAY ? env : null;
+  } catch {
+    return null;
+  }
+}
+
+// True when the focused window is a gamescope nested window: the pointer
+// is captured there, so a dunst popup would be unclickable until the
+// game exits. Defer instead of dropping.
+async function gamescopeFocused(): Promise<boolean> {
+  const env = await xEnv();
+  if (!env) return false;
+  try {
+    const root = await run(XPROP, ["-root", "_NET_ACTIVE_WINDOW"], env);
+    const id = root.match(/0x[0-9a-f]+/i)?.[0];
+    if (!id) return false;
+    const cls = await run(XPROP, ["-id", id, "WM_CLASS"], env);
+    return cls.includes(".gamescope-wrapped");
+  } catch {
+    return false;
+  }
+}
 
 function textOf(content: unknown): string {
   if (typeof content === "string") return content;
@@ -50,6 +105,12 @@ export default function (pi: ExtensionAPI): void {
           body = text.split("\n")[0].slice(0, 140);
           break;
         }
+      }
+      // Hold while a gamescope window has focus; send once focus leaves
+      // (cap 1h, then send anyway).
+      for (let i = 0; i < 720; i++) {
+        if (!(await gamescopeFocused())) break;
+        await new Promise((r) => setTimeout(r, 5000));
       }
       await new Promise<void>((resolve) => {
         execFile(
