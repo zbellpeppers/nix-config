@@ -11,6 +11,7 @@ keybind overlay.
 |---|---|
 | Super+Return | Terminal (alacritty) |
 | Super+D | App launcher (rofi, history-sorted) |
+| Super+V | Notification history (rofi, newest first; pick re-displays) |
 | Super+Q | Close focused window |
 | Super+Shift+Q | Quit oxwm |
 | Super+Shift+R | Restart oxwm (reloads config) |

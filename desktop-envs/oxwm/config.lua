@@ -139,6 +139,8 @@ oxwm.key.bind({}, "XF86MonBrightnessDown", oxwm.spawn(brightness .. " down"))
 
 oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
 
+oxwm.key.bind({ modkey }, "V", oxwm.spawn("notification-history")) -- dunst history in rofi (newest first; pick re-displays)
+
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())
 oxwm.key.bind({ modkey, "Shift" }, "Space", oxwm.client.toggle_floating())

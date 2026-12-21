@@ -9,6 +9,7 @@
     ./helpers/brightness.nix
     ./helpers/vram-usage.nix
     ./helpers/nixpkgs-update-check.nix
+    ./helpers/notification-history.nix
     ./configs.nix
   ];
 }
