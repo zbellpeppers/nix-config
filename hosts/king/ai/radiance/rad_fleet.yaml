@@ -39,7 +39,7 @@ models:
     priority: 10
     tp: 1
     model: /models/muse-glimmer-1.5-30b-ktq-v1-m500-tp1.rad
-    override-chat-template: /chat-templates/muse15.jinja
+    # override-chat-template: /chat-templates/muse15.jinja
     kv-cache-dtype: i8
     max-model-len: 262144
     max-num-seqs: 2

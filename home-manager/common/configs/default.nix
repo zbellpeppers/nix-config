@@ -1,5 +1,6 @@
 {...}: {
   imports = [
+    ./fastfetch
     ./foot
     ./helix
     ./nushell
