@@ -454,26 +454,6 @@
         "type": "github"
       }
     },
-    "nixos-update-notifier": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797488362,
-        "narHash": "sha256-uDs6mGKd7iZ/ZOMqoZ6yC849V6hDU8io5WkKgalgYus=",
-        "owner": "stuckj",
-        "repo": "nixos-update-notifier",
-        "rev": "c017b1c0eae037b088c30d554af869d663b418cf",
-        "type": "github"
-      },
-      "original": {
-        "owner": "stuckj",
-        "repo": "nixos-update-notifier",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1787070829,
@@ -711,7 +691,6 @@
         "nix-agent": "nix-agent",
         "nix-flatpak": "nix-flatpak",
         "nix-index-database": "nix-index-database",
-        "nixos-update-notifier": "nixos-update-notifier",
         "nixpkgs": "nixpkgs_6",
         "nur": "nur",
         "plasma-manager": "plasma-manager",

@@ -1,7 +1,6 @@
 {pkgs, ...}: {
   imports = [
     ./configs
-    ./services
   ];
   home.enableNixpkgsReleaseCheck = true;
   home.packages = with pkgs; [
