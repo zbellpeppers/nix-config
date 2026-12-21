@@ -50,8 +50,11 @@ in {
   };
 
   # flatpak (hosts/king/flatpak) asserts on this; plasma6 sets it itself.
+  # config.common.default is required since xdg-desktop-portal 1.17:
+  # extraPortals installs the backend but does not select it.
   xdg.portal = {
     enable = true;
     extraPortals = [pkgs.xdg-desktop-portal-gtk];
+    config.common.default = ["gtk"];
   };
 }

@@ -1,4 +1,15 @@
-{...}: {
+{pkgs, ...}: let
+  # copy_command target: wl-copy on Wayland (foot), xclip on X11
+  # (alacritty/oxwm). A single copy_command serves both desktops.
+  zellijCopy = pkgs.writeShellScriptBin "zellij-copy" ''
+    if [ -n "$WAYLAND_DISPLAY" ]; then
+      exec /run/current-system/sw/bin/wl-copy
+    else
+      exec /etc/profiles/per-user/zachary/bin/xclip -selection clipboard
+    fi
+  '';
+in {
+  home.packages = [zellijCopy];
   programs.zellij = {
     enable = true;
     enableBashIntegration = true;
@@ -385,8 +396,7 @@
     // that will be used by default if this option is not set.
     // Examples:
     //
-    // copy_command "xclip -selection clipboard" // x11
-    copy_command "wl-copy"                    // wayland
+    copy_command "/etc/profiles/per-user/zachary/bin/zellij-copy" // wl-copy on Wayland, xclip on X11
     // copy_command "pbcopy"                     // osx
 
     // Choose the destination for copied text
