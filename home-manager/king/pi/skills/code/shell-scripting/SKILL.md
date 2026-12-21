@@ -72,6 +72,9 @@ Data wrangling:
 - Tables/records: `where`, `get`, `select`, `reject`, `each`, `transpose`,
   `sort`, `first`/`last`, `to nuon`/`to json` for serialization.
 - `%ls` bypasses king's `ls`→eza alias when you need record-shaped output.
+- `open` returns a byte stream for files whose extension nu doesn't
+  recognize (e.g. `flake.lock`) — parse JSON with
+  `open --raw <file> | from json`, not bare `open`.
 - History idiom: `history | last 1000 | get command | reverse | where {|c|
   $c starts-with $line} | first`.
 - Token split: `($line | split row --regex '\s+' | last)` — trailing space

@@ -79,6 +79,11 @@ mode `nixos` — HM is integrated).
 - **Lua `\u` escapes need braces**: `\u{XXXX}` only. `\uf11b` is a
   syntax error. Use literal Nerd Font glyphs in format strings, as the
   existing datetime/ram blocks do.
+- **Systray is legacy XEmbed only** (`_NET_SYSTEM_TRAY_S{d}` in
+  `src/bar/systray.zig`, no D-Bus). StatusNotifierItem apps (ksni-based,
+  e.g. nixos-update-notifier) never appear; they need an SNI→XEmbed
+  bridge such as `snixembed` (nixpkgs) run before them. nm-applet /
+  blueman-applet show because they fall back to XEmbed.
 - **No default keybinds when a config file exists**, and autostart is
   global — placement is via `oxwm.rule.add` (class/instance/title →
   tag/monitor). Check `Cheatsheet.md` for what is actually bound.
