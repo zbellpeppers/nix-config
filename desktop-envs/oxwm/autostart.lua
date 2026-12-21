@@ -10,6 +10,7 @@ return {
     "firedragon",           -- placed on monitor 0 / tag 1 by the rules in config.lua
     "steam",                -- monitor 0 / tag 2
     "vesktop",              -- monitor 1 / tag 1
+    "kdeconnect-sms",       -- monitor 1 / tag 1
     "zeditor",              -- monitor 1 / tag 2
     "dunst",
     "nixpkgs-update-check", -- after dunst: nixpkgs update → notification + bell

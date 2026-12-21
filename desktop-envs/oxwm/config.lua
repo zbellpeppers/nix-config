@@ -58,6 +58,7 @@ local rules = {
     { class = "org.garudalinux.firedragon", tag = 1,        monitor = 0 },
     { class = "Steam",                      tag = 2,        monitor = 0 },
     { class = "vesktop",                    tag = 1,        monitor = 1 },
+    { class = "kdeconnect-sms",             tag = 1,        monitor = 1 },
     { class = "dev.zed.Zed",                tag = 2,        monitor = 1 },
     { instance = "gimp",                    floating = true },
     { class = "mpv",                        floating = true },
@@ -142,7 +143,7 @@ local lockScreen = "/etc/profiles/per-user/zachary/bin/lock-screen"
 oxwm.key.bind({ modkey, "Shift" }, "L", oxwm.spawn(lockScreen))
 oxwm.key.bind({}, "XF86ScreenLock", oxwm.spawn(lockScreen))
 
-oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
+oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot"))  -- drag-select screenshot: save + clipboard
 
 oxwm.key.bind({ modkey }, "V", oxwm.spawn("notification-history")) -- dunst history in rofi (newest first; pick re-displays)
 
