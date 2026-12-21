@@ -33,9 +33,9 @@
       protontricks.enable = true;
     };
 
-    gamescope = {
-      enable = true;
-      capSysNice = true;
-    };
+    # capSysNice must stay off: its setuid wrapper in /run/wrappers/bin
+    # fails to inherit capabilities inside Steam's bwrap, breaking
+    # gamescope launch options ("failed to inherit capabilities").
+    gamescope.enable = true;
   };
 }
