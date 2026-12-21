@@ -72,6 +72,6 @@ Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
 
 ## Notes
 
-- Clicking a window focuses it; the RAM block in the top bar opens btop.
+- Clicking a window focuses it; the RAM and VRAM blocks in the top bar open btop.
 - `Super+Shift+R` reloads the config file but does **not** re-run
   autostart — new autostart entries need a re-login.

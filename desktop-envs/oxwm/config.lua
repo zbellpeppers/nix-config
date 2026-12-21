@@ -87,6 +87,17 @@ local blocks = {
         underline = true,
     }),
     sep(),
+    -- shell block: no native vram block; command prints "used/total GB"
+    -- (absolute path: oxwm's /bin/sh inherits no PATH from the session)
+    oxwm.bar.block.shell({
+        format = " Vram: {}",
+        command = "/etc/profiles/per-user/zachary/bin/vram-usage",
+        interval = 5,
+        color = colors.orange,
+        underline = true,
+        click = { command = terminal .. " -e btop", floating = true },
+    }),
+    sep(),
     oxwm.bar.block.ram({
         format = "󰍛 Ram: {used}/{total} GB",
         interval = 5,
