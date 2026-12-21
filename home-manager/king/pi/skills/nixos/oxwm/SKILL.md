@@ -1,0 +1,92 @@
+---
+name: oxwm
+description: "Use when editing the oxwm desktop config on king (desktop-envs/oxwm/): Lua config.lua, bar blocks (ram/datetime/shell/static/battery/systray), adding a custom status-bar metric (VRAM/GPU/temp), keybinds, autostart placement rules, oxwm --validate. Trigger signals: 'oxwm', 'add a bar block', 'vram block', 'shell block', 'oxwm --validate', 'config valid', 'bar block', 'oxwm reload', 'Super+Shift+R', 'mem_info_vram'."
+---
+
+# oxwm (king)
+
+X11 window manager (nixpkgs 0.13.0, `tonybanters/oxwm`). Config is raw
+Lua, no new flake input. Files:
+
+- `desktop-envs/oxwm/config.lua` — the Lua config (Mod4, bar, keybinds,
+  autostart). Deployed via `xdg.configFile."oxwm/config.lua"`.
+- `desktop-envs/oxwm/home.nix` — HM side: alacritty, btop/rofi/thunar,
+  picom, dunst, helpers (`volume-osd`, `screenshot`, `vram-usage`), and
+  the build-time `oxwm --validate` gate.
+- `desktop-envs/oxwm/host.nix` — system side: `services.xserver.windowManager.oxwm`
+  + SDDM in X11 mode.
+- `desktop-envs/oxwm/Cheatsheet.md` — keybind cheatsheet; keep in sync
+  with config.lua changes.
+
+Selection: `hosts/default.nix` has `desktop = "oxwm"`; host.nix/home.nix
+are inert while `desktop = "plasma"`.
+
+## When to Use
+
+Any edit to `desktop-envs/oxwm/`, a new bar block, a new keybind/rule,
+or a broken oxwm session. Rebuild/switch via nix-agent (skill `nix-agent`,
+mode `nixos` — HM is integrated).
+
+## Procedure
+
+1. **Bar blocks**: `oxwm.bar.block.*` constructors, assembled in order
+   into `oxwm.bar.set_blocks(blocks)` — array order IS display order;
+   separate blocks with the `sep()` helper. Available constructors
+   (0.13): `ram`, `datetime`, `shell`, `static`, `battery`, `systray`.
+   There is **no native GPU/VRAM block** — use `shell` for custom metrics.
+2. **Shell block semantics** (verified against upstream
+   `src/bar/blocks/shell.zig`): runs `/bin/sh -c command`, trims trailing
+   `\n`/`\r` from stdout, substitutes it into the first `{}` of `format`.
+   The command's stdout IS the value — print exactly `used/total GB`.
+   API reference lives in the installed package:
+   `$out/share/oxwm/oxwm.lua` (the `---@meta` file); upstream source is
+   `github.com/tonybanters/oxwm` at the tag pinned in nixpkgs
+   `pkgs/by-name/ox/oxwm/package.nix`.
+3. **Custom metric helper**: `pkgs.writeShellScriptBin` in `home.nix`,
+   added to `home.packages` — it lands in
+   `/etc/profiles/per-user/zachary/bin/<name>`. Reference it by absolute
+   path in the Lua command (see Pitfalls).
+4. **VRAM source**: amdgpu sysfs, no extra deps:
+   `/sys/class/drm/card*/device/mem_info_vram_{used,total}` (bytes).
+   king has TWO cards — `card0` is a 512 MiB stub (device 0x164e) and
+   `card1` is the R9700 (0x7551, 31.9 GiB). Pick the card with the
+   largest `mem_info_vram_total`; never hardcode `card1`. Print GB as
+   `bytes / 1073741824`, one decimal, to match the `ram` block.
+5. **Validate before switching**: `oxwm --validate` needs
+   `XDG_CONFIG_HOME=<dir>` where `<dir>/oxwm/config.lua` exists (it
+   looks under `$XDG_CONFIG_HOME/oxwm/`). The HM build already runs
+   this at build time (`validatedConfig` runCommand in home.nix) and
+   fails the build on a Lua error — so a green switch implies a valid
+   config, but validate standalone first for fast feedback.
+6. **Apply**: nix-agent `diff()` then `switch()` (default, mode
+   `nixos`). Then reload the running WM with **Super+Shift+R** — it
+   reloads config.lua but does NOT re-run autostart; new autostart
+   entries need a re-login. New helper scripts only exist after the
+   switch.
+
+## Pitfalls
+
+- **No PATH in bar commands.** oxwm's `/bin/sh` inherits no PATH from
+  the SDDM X11 session — bare `vram-usage` fails. Always use the
+  absolute `/etc/profiles/per-user/zachary/bin/...` path (same rule as
+  the `volume-osd` keybinds in config.lua).
+- **Lua `\u` escapes need braces**: `\u{XXXX}` only. `\uf11b` is a
+  syntax error. Use literal Nerd Font glyphs in format strings, as the
+  existing datetime/ram blocks do.
+- **No default keybinds when a config file exists**, and autostart is
+  global — placement is via `oxwm.rule.add` (class/instance/title →
+  tag/monitor). Check `Cheatsheet.md` for what is actually bound.
+- **nix-agent switch can time out client-side (60 s) while activation
+  completes.** Verify with `readlink -f /run/current-system` (should be
+  the diff's store_path), the deployed `~/.config/oxwm/config.lua`
+  symlink, and the helper in the profile bin — do not blindly re-switch.
+- **Click handlers**: `click = { command = ..., floating = true }`
+  spawns the command; `terminal .. " -e btop"` is the bar's monitor
+  pattern for ram/vram blocks.
+
+## Verification
+
+- `XDG_CONFIG_HOME=<dir with oxwm/config.lua> oxwm --validate` → `✓ config valid`.
+- Helper prints expected values: `/etc/profiles/per-user/zachary/bin/vram-usage` → e.g. `26.5/31.9 GB`.
+- After switch: `Super+Shift+R`, block appears in bar between its
+  neighbours; click opens btop.

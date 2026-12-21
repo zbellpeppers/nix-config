@@ -74,6 +74,11 @@
       direct = false;
       blurb = "nixpkgs/NixOS package+option data queries";
     };
+    oxwm = {
+      scope = "machine";
+      direct = false;
+      blurb = "oxwm Lua bar blocks, sysfs VRAM, config validation";
+    };
   };
   pi = {
     pi-config = {
