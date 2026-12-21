@@ -39,7 +39,10 @@ in {
   # are read by libXcursor at client startup; no Xresources merge
   # happens under SDDM, so this is the reliable declarative route.
   environment = {
-    systemPackages = [pkgs.simp1e-cursors];
+    systemPackages = with pkgs; [
+      simp1e-cursors
+      xclip
+    ];
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
       XCURSOR_SIZE = "24";
