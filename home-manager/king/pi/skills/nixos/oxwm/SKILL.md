@@ -10,7 +10,7 @@ Lua, no new flake input. Files:
 
 - `desktop-envs/oxwm/config.lua` — the Lua config (Mod4, bar, keybinds,
   autostart). Deployed via `xdg.configFile."oxwm/config.lua"`.
-- `desktop-envs/oxwm/home.nix` — HM side: alacritty, btop/rofi/thunar,
+- `desktop-envs/oxwm/home/` — HM side (imports in `default.nix`): alacritty, btop/rofi/thunar,
   picom, dunst, helpers (`volume-osd`, `screenshot`, `vram-usage`), and
   the build-time `oxwm --validate` gate.
 - `desktop-envs/oxwm/host.nix` — system side: `services.xserver.windowManager.oxwm`
@@ -18,7 +18,7 @@ Lua, no new flake input. Files:
 - `desktop-envs/oxwm/Cheatsheet.md` — keybind cheatsheet; keep in sync
   with config.lua changes.
 
-Selection: `hosts/default.nix` has `desktop = "oxwm"`; host.nix/home.nix
+Selection: `hosts/default.nix` has `desktop = "oxwm"`; host.nix/home/
 are inert while `desktop = "plasma"`.
 
 ## When to Use
@@ -42,7 +42,7 @@ mode `nixos` — HM is integrated).
    `$out/share/oxwm/oxwm.lua` (the `---@meta` file); upstream source is
    `github.com/tonybanters/oxwm` at the tag pinned in nixpkgs
    `pkgs/by-name/ox/oxwm/package.nix`.
-3. **Custom metric helper**: `pkgs.writeShellScriptBin` in `home.nix`,
+3. **Custom metric helper**: `pkgs.writeShellScriptBin` in `home/helpers/*.nix`,
    added to `home.packages` — it lands in
    `/etc/profiles/per-user/zachary/bin/<name>`. Reference it by absolute
    path in the Lua command (see Pitfalls).
@@ -55,7 +55,7 @@ mode `nixos` — HM is integrated).
 5. **Validate before switching**: `oxwm --validate` needs
    `XDG_CONFIG_HOME=<dir>` where `<dir>/oxwm/config.lua` exists (it
    looks under `$XDG_CONFIG_HOME/oxwm/`). The HM build already runs
-   this at build time (`validatedConfig` runCommand in home.nix) and
+   this at build time (`validatedConfig` runCommand in `home/oxwm.nix` and
    fails the build on a Lua error — so a green switch implies a valid
    config, but validate standalone first for fast feedback.
 6. **Apply**: nix-agent `diff()` then `switch()` (default, mode

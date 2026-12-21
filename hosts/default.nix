@@ -56,7 +56,7 @@
                     [
                       ../home-manager/${hostname}
                     ]
-                    ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home.nix;
+                    ++ lib.optional (desktop != null) ../desktop-envs/${desktop}/home;
                 };
                 extraSpecialArgs = {
                   inherit

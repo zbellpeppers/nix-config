@@ -1,0 +1,10 @@
+[global]
+    follow = keyboard
+    origin = center
+    offset = (0, 0)
+    width = 420
+    height = (90, 90)
+    font = "Iosevka Nerd Font Mono 16"
+    padding = 14
+    horizontal_padding = 18
+    frame_width = 2

@@ -11,7 +11,7 @@ Lets break down each section!
    - **`cosmic`** — my daily driver. The COSMIC desktop (System76's Rust-based desktop), wired up via `host.nix`/`home.nix`.
    - **`plasma`** — my former daily driver, kept around so I can switch back. It still uses the older `default.nix` (home-manager) + `nixos.nix` (NixOS, Plasma 6 with SDDM and a custom "monochrome" theme) file names, and `default.nix` imports `desktop-entries/` plus the KDE-specific packages. The user's `plasma-manager.nix` dump (with my actual KDE config) lives in `home-manager/king/plasma/` and is conditionally imported only when `desktop = "plasma"`.
 
-     Each host in `hosts/` declares which desktop it uses (via the `desktop` field in `mkHost`). The wiring in `hosts/default.nix` pulls both sides from `desktop-envs/${desktop}/` — no per-host or per-user desktop directories needed. To add a new desktop, create a new subfolder with `home.nix` + `host.nix` and set `desktop` on the host.
+     Each host in `hosts/` declares which desktop it uses (via the `desktop` field in `mkHost`). The wiring in `hosts/default.nix` pulls both sides from `desktop-envs/${desktop}/` — no per-host or per-user desktop directories needed. To add a new desktop, create a new subfolder with `home/` (HM modules, `default.nix` imports) + `host.nix` and set `desktop` on the host.
 
 2. **home-manager:** Here we have the shared + host-specific home-manager setups.
    - **`common/`** — everything that's shared across all users (shell, editor, terminal, apps, etc.), organized under `common/configs/` (foot, helix, nushell, starship, yazi, zed, zellij).
