@@ -15,6 +15,7 @@ keybind overlay.
 | Super+Q | Close focused window |
 | Super+Shift+Q | Quit oxwm |
 | Super+Shift+R | Restart oxwm (reloads config) |
+| Super+Shift+L / lock key | Lock screen now (monitors off after 60s) |
 
 ## Focus & movement
 
@@ -71,6 +72,13 @@ Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
 | Volume Up / Volume Down | ±3% with on-screen popup |
 | Mute | Toggle mute with popup |
 | Brightness Up / Down | ±5% both monitors (hardware DDC) with popup |
+
+## Idle lock
+
+`xautolock` (autostart) locks after 5 min idle, warning 60s ahead;
+`lock-screen` then turns monitors off via DPMS after a further 60s
+and restores DPMS off on unlock. Needs a re-login to start
+(Super+Shift+R does not re-run autostart).
 
 ## Notes
 

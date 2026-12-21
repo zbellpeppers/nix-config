@@ -137,6 +137,11 @@ local brightness = "/etc/profiles/per-user/zachary/bin/brightness"
 oxwm.key.bind({}, "XF86MonBrightnessUp", oxwm.spawn(brightness .. " up"))
 oxwm.key.bind({}, "XF86MonBrightnessDown", oxwm.spawn(brightness .. " down"))
 
+-- lock now: lock-screen (DPMS while locked); idle lock via xautolock in autostart.lua
+local lockScreen = "/etc/profiles/per-user/zachary/bin/lock-screen"
+oxwm.key.bind({ modkey, "Shift" }, "L", oxwm.spawn(lockScreen))
+oxwm.key.bind({}, "XF86ScreenLock", oxwm.spawn(lockScreen))
+
 oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
 
 oxwm.key.bind({ modkey }, "V", oxwm.spawn("notification-history")) -- dunst history in rofi (newest first; pick re-displays)

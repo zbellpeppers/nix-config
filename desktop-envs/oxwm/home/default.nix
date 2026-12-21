@@ -10,6 +10,7 @@
     ./helpers/vram-usage.nix
     ./helpers/nixpkgs-update-check.nix
     ./helpers/notification-history.nix
+    ./helpers/lock-screen.nix
     ./configs.nix
   ];
 }

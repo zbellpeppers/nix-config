@@ -16,4 +16,8 @@ return {
     "nm-applet",
     "blueman-applet",      -- bluetooth tray icon: pair/connect speaker
     "redshift -P -O 2000", -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
+    -- idle lock: warn 60s before locking at 5 min idle; lock-screen
+    -- turns monitors off 60s into the lock (DPMS while locked only).
+    -- xautolock feeds -locker/-notifier to /bin/sh, so quote them.
+    "xautolock -time 5 -locker '/etc/profiles/per-user/zachary/bin/lock-screen' -notify 60 -notifier 'dunstify \"Locking in 60s\"'"
 }
