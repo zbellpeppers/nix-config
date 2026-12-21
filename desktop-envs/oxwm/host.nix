@@ -15,6 +15,12 @@
       '';
   });
 in {
+  # i3lock (lock-screen helper) authenticates via PAM service "i3lock";
+  # without a declared service PAM falls back to `other` (pam_deny) and
+  # no password ever unlocks. enable = true is required: the submodule
+  # defaults it to false and no file is generated while disabled.
+  security.pam.services.i3lock.enable = true;
+
   services = {
     # oxwm is X11-only; SDDM in X11 mode (wayland.enable defaults off) so
     # the session list offers oxwm. Plasma stays the live desktop — this
