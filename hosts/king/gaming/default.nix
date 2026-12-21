@@ -7,6 +7,7 @@
     mrpack-install
     mangohud
     goverlay
+    gamescope # nested compositor for Steam launch options (pointer lock under oxwm)
     lutris
     rusty-path-of-building
     # (callPackage ../../../modules/dwarftherapist/default.nix {}) # Remove boot setting when removing this
