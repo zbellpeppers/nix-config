@@ -70,10 +70,9 @@ Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
 | Volume Up / Volume Down | ±3% with on-screen popup |
 | Mute | Toggle mute with popup |
 | Brightness Up / Down | ±5% both monitors (hardware DDC) with popup |
-| Super+PageUp / Super+PageDown | Same as brightness keys |
 
 ## Notes
 
-- Clicking a window focuses it; the RAM and VRAM blocks in the top bar open btop.
+- Clicking a window focuses it; the RAM and VRAM blocks in the top bar open bottom (btm).
 - `Super+Shift+R` reloads the config file but does **not** re-run
   autostart — new autostart entries need a re-login.

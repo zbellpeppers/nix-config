@@ -142,7 +142,7 @@ in {
   };
 
   home.packages = with pkgs; [
-    btop # bar RAM-block click target
+    bottom # bar RAM/VRAM-block click target (binary: btm)
     rofi # Mod+D launcher (drun: history-sorted, fuzzy)
     picom # compositing (autostart)
     dunst # notifications (autostart)
@@ -164,6 +164,35 @@ in {
   # picom 13 exits immediately without an explicit backend
   # ("Backend not specified" FATAL in the session journal).
   # vsync explicit: glx backend swaps on vblank (tearing fix).
+  # bottom (btm): default layout minus the net widget — proc takes the
+  # full bottom row instead of sharing it with net.
+  xdg.configFile."bottom/bottom.toml".text = ''
+    [processes]
+    columns = ["PID", "Name", "CPU%", "Mem%", "User", "State", "Time"]
+    default_sort = "CPU%"
+
+    [[row]]
+      ratio = 30
+      [[row.child]]
+        type = "cpu"
+    [[row]]
+      ratio = 40
+      [[row.child]]
+        ratio = 4
+        type = "mem"
+      [[row.child]]
+        ratio = 3
+        [[row.child.child]]
+          type = "temp"
+        [[row.child.child]]
+          type = "disk"
+    [[row]]
+      ratio = 30
+      [[row.child]]
+        type = "proc"
+        default = true
+  '';
+
   xdg.configFile."picom/picom.conf".text = ''
     backend = "glx";
     vsync = true;

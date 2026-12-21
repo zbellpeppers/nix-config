@@ -95,7 +95,7 @@ local blocks = {
         interval = 5,
         color = colors.orange,
         underline = true,
-        click = { command = terminal .. " -e btop", floating = true },
+        click = { command = terminal .. " -e btm", floating = true },
     }),
     sep(),
     oxwm.bar.block.ram({
@@ -103,7 +103,7 @@ local blocks = {
         interval = 5,
         color = colors.light_blue,
         underline = true,
-        click = { command = terminal .. " -e btop", floating = true },
+        click = { command = terminal .. " -e btm", floating = true },
     }),
     sep(),
     oxwm.bar.block.systray({}),
@@ -136,8 +136,6 @@ oxwm.key.bind({}, "XF86AudioMute", oxwm.spawn(volumeOsd .. " mute"))
 local brightness = "/etc/profiles/per-user/zachary/bin/brightness"
 oxwm.key.bind({}, "XF86MonBrightnessUp", oxwm.spawn(brightness .. " up"))
 oxwm.key.bind({}, "XF86MonBrightnessDown", oxwm.spawn(brightness .. " down"))
-oxwm.key.bind({ modkey }, "Page_Up", oxwm.spawn(brightness .. " up"))
-oxwm.key.bind({ modkey }, "Page_Down", oxwm.spawn(brightness .. " down"))
 
 oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot")) -- drag-select screenshot: save + clipboard
 
