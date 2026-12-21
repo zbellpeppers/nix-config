@@ -183,21 +183,8 @@ for i = 1, 9 do
     oxwm.key.bind({ modkey, "Control", "Shift" }, key, oxwm.tag.toggletag(tag))
 end
 
-local autostart = {
-    -- 165 Hz on both panels (xrandr defaults to 60 Hz preferred mode;
-    -- first, so picom starts at the final refresh rate)
-    "xrandr --output DisplayPort-0 --mode 1920x1080 --rate 165 --pos 0x0 --output DisplayPort-1 --mode 1920x1080 --rate 165 --pos 1920x0",
-    "picom",
-    "firedragon", -- placed on monitor 0 / tag 1 by the rules above
-    "steam",      -- monitor 0 / tag 2
-    "vesktop",    -- monitor 1 / tag 1
-    "zeditor",    -- monitor 1 / tag 2
-    "dunst",
-    "nm-applet",
-    "blueman-applet",      -- bluetooth tray icon: pair/connect speaker
-    "redshift -P -O 2000", -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
-}
-
-for _, cmd in ipairs(autostart) do
+-- autostart list lives in autostart.lua (deployed alongside this file)
+local oxwm_dir = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/oxwm"
+for _, cmd in ipairs(dofile(oxwm_dir .. "/autostart.lua")) do
     oxwm.autostart(cmd)
 end
