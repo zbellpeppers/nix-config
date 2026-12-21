@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  osConfig,
   ...
 }: {
   programs.helix = {
@@ -114,6 +115,16 @@
         };
         nixd = {
           command = "nixd";
+          config.nixd = let
+            myFlake = ''(builtins.getFlake "/home/zachary/nix-config")'';
+            nixosOpts = "${myFlake}.nixosConfigurations.${osConfig.networking.hostName}.options";
+          in {
+            nixpkgs.expr = "import ${myFlake}.inputs.nixpkgs { }";
+            options = {
+              nixos.expr = nixosOpts;
+              home-manager.expr = "${nixosOpts}.home-manager.users.type.getSubOptions []";
+            };
+          };
         };
       };
     };
