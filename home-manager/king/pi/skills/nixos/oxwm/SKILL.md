@@ -79,6 +79,11 @@ mode `nixos` — HM is integrated).
 - **Lua `\u` escapes need braces**: `\u{XXXX}` only. `\uf11b` is a
   syntax error. Use literal Nerd Font glyphs in format strings, as the
   existing datetime/ram blocks do.
+- **Agent shells have no `DISPLAY`/`XAUTHORITY`.** X11 GUI tools
+  (rofi, xclip) launched from an agent bash fail with "Can't open
+  display" / "Authorization required"; recover both from
+  `/proc/$(pgrep -x oxwm)/environ` (`DISPLAY=:0`, `XAUTHORITY=/tmp/xauth_*`).
+  Rofi exit 1 means the user hit Esc, not a failure.
 - **Systray is legacy XEmbed only** (`_NET_SYSTEM_TRAY_S{d}` in
   `src/bar/systray.zig`, no D-Bus). StatusNotifierItem apps (ksni-based,
   e.g. nixos-update-notifier) never appear; they need an SNI→XEmbed
