@@ -8,8 +8,14 @@ description: "Use when editing the oxwm desktop config on king (desktop-envs/oxw
 X11 window manager (nixpkgs 0.13.0, `tonybanters/oxwm`). Config is raw
 Lua, no new flake input. Files:
 
-- `desktop-envs/oxwm/config.lua` — the Lua config (Mod4, bar, keybinds,
-  autostart). Deployed via `xdg.configFile."oxwm/config.lua"`.
+- `desktop-envs/oxwm/config.lua` — the Lua config (Mod4, bar, keybinds).
+  Deployed via `xdg.configFile."oxwm/config.lua"`; loads the autostart
+  list from `autostart.lua` via `dofile` under
+  `$XDG_CONFIG_HOME/oxwm/` (falls back to `$HOME/.config/oxwm/`).
+- `desktop-envs/oxwm/autostart.lua` — autostart commands (one string per
+  entry, run in order at login). `home/oxwm.nix`'s `validatedConfig`
+  must stage this file next to `config.lua` before `oxwm --validate`,
+  or validation fails on the `dofile`.
 - `desktop-envs/oxwm/home/` — HM side (imports in `default.nix`): alacritty, btop/rofi/thunar,
   picom, dunst, helpers (`volume-osd`, `screenshot`, `vram-usage`), and
   the build-time `oxwm --validate` gate.
