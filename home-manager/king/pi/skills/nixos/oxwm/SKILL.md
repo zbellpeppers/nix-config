@@ -80,6 +80,13 @@ mode `nixos` — HM is integrated).
   completes.** Verify with `readlink -f /run/current-system` (should be
   the diff's store_path), the deployed `~/.config/oxwm/config.lua`
   symlink, and the helper in the profile bin — do not blindly re-switch.
+- **Brightness is DDC/CI, not gamma**: the `brightness` helper uses
+  `ddcutil` VCP 10 (hardware backlight, 0–100%, persists in the
+  monitor, independent of the 2000K gamma ramp). Both Acer ED270R Ms
+  answer on I2C; `ddcutil detect` / `getvcp 10 --display N` is the
+  source of truth. Do NOT use `xrandr --brightness` or `redshift -b`
+  for this: they only dim via the gamma ramp and fight the
+  temperature. (Fallback only: `redshift -P -O 2000 -b LEVEL:LEVEL`.)
 - **Click handlers**: `click = { command = ..., floating = true }`
   spawns the command; `terminal .. " -e btop"` is the bar's monitor
   pattern for ram/vram blocks.

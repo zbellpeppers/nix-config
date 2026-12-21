@@ -69,7 +69,8 @@ Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
 |---|---|
 | Volume Up / Volume Down | ±3% with on-screen popup |
 | Mute | Toggle mute with popup |
-| Brightness Up / Down | ±10% both monitors (xrandr gamma) with popup |
+| Brightness Up / Down | ±5% both monitors (hardware DDC) with popup |
+| Super+PageUp / Super+PageDown | Same as brightness keys |
 
 ## Notes
 

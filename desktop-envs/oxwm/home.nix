@@ -51,28 +51,29 @@
     awk -v u="$used" -v t="$total" 'BEGIN{printf "%.1f/%.1f GB", u/1073741824, t/1073741824}'
   '';
 
-  # Brightness: xrandr gamma scaling (software dimming — no DDC/CI needed;
-  # true hardware backlight would need ddcutil). One level for all
-  # connected outputs, state in ~/.local/state/oxwm/brightness.
-  # DISPLAY/XAUTHORITY inherited from oxwm's session env.
+  # Brightness via DDC/CI (ddcutil VCP 10): real hardware backlight,
+  # 0-100%, persists in the monitors, independent of the redshift
+  # gamma ramp. (xrandr --brightness / redshift -b only dim via gamma
+  # and would fight the 2000K temperature.) Both Acer ED270R Ms
+  # answer on I2C; the monitor itself is the source of truth, so no
+  # state file. ~1s per display per press.
   brightness = pkgs.writeShellScriptBin "brightness" ''
     export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
-    XRANDR=/run/current-system/sw/bin/xrandr
+    DDCUTIL=/etc/profiles/per-user/zachary/bin/ddcutil
     DUNSTIFY=/etc/profiles/per-user/zachary/bin/dunstify
-    state="$HOME/.local/state/oxwm/brightness"
-    mkdir -p "$(dirname "$state")"
-    level=$(cat "$state" 2>/dev/null || echo 1.0)
     case "$1" in
-      up) level=$(awk -v l="$level" 'BEGIN{printf "%.1f", (l+0.1>1.0?1.0:l+0.1)}') ;;
-      down) level=$(awk -v l="$level" 'BEGIN{printf "%.1f", (l-0.1<0.1?0.1:l-0.1)}') ;;
+      up|down) ;;
       *) exit 1 ;;
     esac
-    echo "$level" > "$state"
-    for out in $("$XRANDR" --query | awk '/ connected/{print $1}'); do
-      "$XRANDR" --output "$out" --brightness "$level"
+    new=""
+    for d in 1 2; do
+      cur=$("$DDCUTIL" getvcp 10 --display "$d" 2>/dev/null | awk -F'current value = ' '{print $2}' | awk '{print $1}' | tr -d ',')
+      [ -n "$cur" ] || continue
+      if [ "$1" = up ]; then n=$((cur + 5)); [ "$n" -gt 100 ] && n=100
+      else n=$((cur - 5)); [ "$n" -lt 0 ] && n=0; fi
+      "$DDCUTIL" setvcp 10 "$n" --display "$d" >/dev/null 2>&1 && new=$n
     done
-    pct=$(awk -v l="$level" 'BEGIN{printf "%d", l*100}')
-    "$DUNSTIFY" -u low -t 2500 -r 9998 "Brightness: $pct%"
+    [ -n "$new" ] && "$DUNSTIFY" -u low -t 2500 -r 9998 "Brightness: $new%"
   '';
 
   # Volume OSD: adjust via wpctl, pop a dunst notification with the new level.
@@ -156,7 +157,8 @@ in {
     screenshot # Super+Shift+S: save + clipboard
     volumeOsd # volume keys: wpctl + dunst OSD
     vramUsage # bar VRAM block (amdgpu sysfs)
-    brightness # hardware brightness keys: xrandr + dunst OSD
+    brightness # brightness keys: DDC/CI hardware backlight + dunst OSD
+    ddcutil # DDC/CI monitor control (VCP 10 brightness)
   ];
 
   # picom 13 exits immediately without an explicit backend
