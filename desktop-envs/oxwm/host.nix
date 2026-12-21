@@ -42,7 +42,7 @@ in {
     systemPackages = [pkgs.simp1e-cursors];
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
-      XCURSOR_SIZE = "32";
+      XCURSOR_SIZE = "24";
     };
   };
 
