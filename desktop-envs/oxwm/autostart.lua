@@ -7,15 +7,16 @@ return {
     -- first, so picom starts at the final refresh rate)
     "xrandr --output DisplayPort-0 --mode 1920x1080 --rate 165 --pos 0x0 --output DisplayPort-1 --mode 1920x1080 --rate 165 --pos 1920x0",
     "picom",
-    "firedragon",           -- placed on monitor 0 / tag 1 by the rules in config.lua
-    "steam",                -- monitor 0 / tag 2
-    "vesktop",              -- monitor 1 / tag 1
-    "kdeconnect-sms",       -- monitor 1 / tag 1
-    "zeditor",              -- monitor 1 / tag 2
+    "firedragon",     -- placed on monitor 0 / tag 1 by the rules in config.lua
+    "steam",          -- monitor 0 / tag 2
+    "vesktop",        -- monitor 1 / tag 1
+    "kdeconnect-sms", -- monitor 1 / tag 1
+    "zeditor",        -- monitor 1 / tag 2
+    "proton-mail",    -- monitor 1 / tag 3
     "dunst",
     "nm-applet",
-    "blueman-applet",       -- bluetooth tray icon: pair/connect speaker
-    "redshift -P -O 2000",  -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
+    "blueman-applet",      -- bluetooth tray icon: pair/connect speaker
+    "redshift -P -O 2000", -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
     -- idle lock: warn 30s before locking at 10 min idle; lock-screen
     -- turns monitors off 60s into the lock (DPMS while locked only).
     -- xautolock feeds -locker/-notifier to /bin/sh, so quote them.

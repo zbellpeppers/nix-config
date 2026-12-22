@@ -61,6 +61,7 @@ local rules = {
     { class = "vesktop",                    tag = 1,        monitor = 1 },
     { class = "kdeconnect.sms",             tag = 1,        monitor = 1 },
     { class = "dev.zed.Zed",                tag = 2,        monitor = 1 },
+    { class = "proton-mail",                tag = 3,        monitor = 1 },
     { instance = "gimp",                    floating = true },
     { class = "mpv",                        floating = true },
     { title = "Picture-in-Picture",         floating = true },
