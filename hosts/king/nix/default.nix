@@ -19,7 +19,7 @@
       http-connections = 50;
       keep-derivations = true;
       keep-going = true;
-      nix-path = ["nixpkgs=${inputs.nixpkgs}"];
+      nix-path = ["nixpkgs=${inputs.nixpkgs}"]; # for nixd
       show-trace = true;
       substituters = [
         "https://cache.nixos.org"
