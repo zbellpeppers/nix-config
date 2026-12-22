@@ -33,7 +33,6 @@ local symbols = {
     dwindle = "[D]",
     grid = "[G]",
     monocle = "[M]",
-    scrolling = "[S]",
     floating = "[F]",
 }
 
@@ -65,7 +64,6 @@ local rules = {
     { instance = "gimp",                    floating = true },
     { class = "mpv",                        floating = true },
     { title = "Picture-in-Picture",         floating = true },
-    { class = "Alacritty",                  width = 0.5 },
 }
 
 for _, rule in ipairs(rules) do
@@ -172,9 +170,6 @@ oxwm.key.bind({ modkey }, "J", oxwm.client.focus_stack(1))
 oxwm.key.bind({ modkey }, "K", oxwm.client.focus_stack(-1))
 oxwm.key.bind({ modkey, "Shift" }, "J", oxwm.client.move_stack(1))
 oxwm.key.bind({ modkey, "Shift" }, "K", oxwm.client.move_stack(-1))
-
-oxwm.key.bind({ modkey }, "Left", oxwm.layout.scroll_left())
-oxwm.key.bind({ modkey }, "Right", oxwm.layout.scroll_right())
 
 oxwm.key.bind({ modkey }, "Comma", oxwm.monitor.focus(-1))
 oxwm.key.bind({ modkey }, "Period", oxwm.monitor.focus(1))

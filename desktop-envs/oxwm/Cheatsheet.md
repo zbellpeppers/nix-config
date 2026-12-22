@@ -26,7 +26,6 @@ keybind overlay.
 | Super+Tab / Super+Shift+Tab | Next / previous non-empty tag |
 | Super+Comma / Super+Period | Focus previous / next monitor |
 | Super+Shift+Comma / Super+Shift+Period | Send focused window to previous / next monitor |
-| Super+Left / Super+Right | Scroll left / right (scrolling layout) |
 
 ## Tags (workspaces)
 
@@ -56,7 +55,7 @@ on the right. Autostart placement (rules in `config.lua`):
 | Super+A | Toggle gaps on/off |
 | Super+B | Toggle bar on/off |
 
-Default layout is tiling; tag 2 uses scrolling, tag 9 uses monocle.
+Default layout is tiling; tags 2 and 9 use monocle.
 
 ## Window state
 
