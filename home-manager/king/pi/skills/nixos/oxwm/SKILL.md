@@ -109,6 +109,18 @@ mode `nixos` — HM is integrated).
   `pkgs.oxwm.overrideAttrs` in `host.nix`, `XcursorLibraryLoadCursor`
   with font-cursor fallback; regenerated against the pinned v0.13.0
   source, not master).
+- **Rule matching is substring, not equality**: `class` matches
+  `res_class` (case-sensitive), `instance` matches `res_name`, `title`
+  matches the window name — all via `indexOf` in `applyRules`
+  (upstream `src/wm/core.zig`, v0.13.0). `tag` is 1-based, `monitor`
+  is 0-based, both parsed; transient-for windows inherit their parent's
+  monitor/tags and skip rules entirely. Unmatched windows fall back to
+  the selected monitor + its current tagset ("whatever is focused").
+  Verify live values with `xprop -root _NET_CLIENT_LIST`, then
+  `xprop -id <win> WM_CLASS` (fresh `DISPLAY`/`XAUTHORITY` from
+  `/proc/$(pgrep -x oxwm)/environ` — stale `/tmp/xauth_*` fails with
+  "Authorization required"). Live: Steam `res_class=steam`,
+  kdeconnect-sms `res_class=kdeconnect.sms`.
 - **No `XDG_CURRENT_DESKTOP` in the SDDM session** (only
   `DESKTOP_SESSION=oxwm`): apps that `.lower()` it unguarded crash at
   startup — persepolis 5.2.0 `useful_tools.py:89` (`NoneType` `.lower()`,
