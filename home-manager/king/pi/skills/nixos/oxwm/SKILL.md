@@ -109,6 +109,17 @@ mode `nixos` — HM is integrated).
   `pkgs.oxwm.overrideAttrs` in `host.nix`, `XcursorLibraryLoadCursor`
   with font-cursor fallback; regenerated against the pinned v0.13.0
   source, not master).
+- **No `XDG_CURRENT_DESKTOP` in the SDDM session** (only
+  `DESKTOP_SESSION=oxwm`): apps that `.lower()` it unguarded crash at
+  startup — persepolis 5.2.0 `useful_tools.py:89` (`NoneType` `.lower()`,
+  exit 1; worked under Plasma where it was `KDE`). Declared
+  `XDG_CURRENT_DESKTOP = "oxwm"` in `host.nix` `sessionVariables`
+  (next-login only, like the cursor vars).
+- **User timers fire logged-out** (`Linger=yes` keeps the user manager
+  running with no session): `systemd.user.timers` fire then too, so
+  dunst/PipeWire notifications are lost — gate session-dependent
+  scripts on `systemctl --user is-active --quiet
+  graphical-session.target` (see `helpers/nixpkgs-update-check.nix`).
 - **Brightness is DDC/CI, not gamma**: the `brightness` helper uses
   `ddcutil` VCP 10 (hardware backlight, 0–100%, persists in the
   monitor, independent of the 2000K gamma ramp). Both Acer ED270R Ms
