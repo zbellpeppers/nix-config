@@ -132,6 +132,14 @@ section notes.
 - `oxwm/config.lua` — oxwm Lua config (Mod4, tiling/scrolling/monocle, Iosevka bar, tag loop, autostart placement rules; loads the autostart list from `autostart.lua`); validated at build.
 - `oxwm/autostart.lua` — oxwm autostart commands (one string per entry, run in order at login; deployed to `~/.config/oxwm/autostart.lua`).
 - `oxwm/Cheatsheet.md` — keybind cheatsheet for the config above (Super+J/K, tags, layouts, autostart placement).
+- `sway/host.nix` — sway (Wayland) system side: `programs.sway` + XWayland + greetd/tuigreet (same uid-1000 pin as oxwm, no X11) + `security.pam.services.swaylock` + cursor theme; draft iteration, takes effect when `desktop = "sway"`.
+- `sway/home/default.nix` — sway home side imports: sway, waybar, gtk, apps, screenshot helper, configs, plus shared dunst-based helpers from `oxwm/home/helpers/`.
+- `sway/home/sway.nix` — HM `wayland.windowManager.sway` (checkConfig-validated): foot terminal, rofi-wayland, gaps/borders/colors, for_window placement rules (workspaces 1,2 → DP-0; 3,4,5 → DP-1), swayidle idle-lock/DPMS, outputs at 165 Hz in `extraConfigEarly`.
+- `sway/home/waybar.nix` — waybar (replaces oxwm's built-in bar): workspaces, clock, custom VRAM (sysfs helper), RAM, tray.
+- `sway/home/apps.nix` — home packages: bottom/rofi-wayland/dunst/nm-applet/gammastep/blueman/pavucontrol/grim/slurp/nsxiv/simple-scan (picom/redshift dropped).
+- `sway/home/helpers/screenshot.nix` — `screenshot` (grim + slurp drag-select → ~/Pictures/Screenshots + wl-copy clipboard).
+- `sway/home/configs.nix` + `sway/home/configs/` — bottom.toml and dunstrc (copied from oxwm).
+- `sway/Cheatsheet.md` — keybind cheatsheet for the sway config (workspaces, layouts, autostart placement; notes dropped oxwm features: per-monitor tags, multi-view, num-master, monocle).
 
 ## Dormant trees (never import, never index their contents)
 
