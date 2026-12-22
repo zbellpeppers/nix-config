@@ -78,7 +78,7 @@
     king = {
       hostname = "king";
       username = "zachary";
-      desktop = "sway"; # draft iteration — oxwm stays in tree; not yet activated
+      desktop = "oxwm"; # draft iteration — oxwm stays in tree; not yet activated
 
       extraModules = [
         # Strictly for the fire-dragon browser
