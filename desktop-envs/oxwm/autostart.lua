@@ -13,7 +13,6 @@ return {
     "kdeconnect-sms",       -- monitor 1 / tag 1
     "zeditor",              -- monitor 1 / tag 2
     "dunst",
-    "nixpkgs-update-check", -- after dunst: nixpkgs update → notification + bell
     "nm-applet",
     "blueman-applet",       -- bluetooth tray icon: pair/connect speaker
     "redshift -P -O 2000",  -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)

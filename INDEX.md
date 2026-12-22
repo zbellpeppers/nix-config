@@ -124,7 +124,7 @@ section notes.
 - `oxwm/home/helpers/volume-osd.nix` — `volume-osd` (wpctl + dunst popup) for volume keys.
 - `oxwm/home/helpers/brightness.nix` — `brightness` (DDC/CI VCP 10 hardware backlight + dunst OSD) + ddcutil.
 - `oxwm/home/helpers/vram-usage.nix` — `vram-usage` (amdgpu sysfs, largest card) for the bar VRAM block.
-- `oxwm/home/helpers/nixpkgs-update-check.nix` — `nixpkgs-update-check` (nu): scratch-copy `nix flake update nixpkgs`, notify via dunst + bell if the rev moved (autostart, after dunst).
+- `oxwm/home/helpers/nixpkgs-update-check.nix` — `nixpkgs-update-check` (nu): scratch-copy `nix flake update nixpkgs`, notify via dunst + bell if the rev moved (systemd user timer, every 6h; gated on graphical session).
 - `oxwm/home/helpers/lock-screen.nix` — `lock-screen` (i3lock + DPMS 60s while locked) + i3lock/xset/xautolock (idle lock via autostart, Super+Shift+L).
 - `oxwm/home/helpers/notification-history.nix` — `notification-history`: dunst history in rofi, newest first (Super+V; pick re-displays via `dunstctl history-pop`).
 - `oxwm/home/configs.nix` + `oxwm/home/configs/` — bottom.toml (no net widget), picom.conf (backend=glx, vsync), dunstrc (centered, keyboard-follow) as deployed files.
