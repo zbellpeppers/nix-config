@@ -70,6 +70,9 @@ in {
     systemPackages = with pkgs; [
       simp1e-cursors
       xclip
+      # tuigreet launches X11 sessions via `startx`; services.xserver
+      # alone does not install it (SDDM started X directly).
+      xinit
     ];
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
