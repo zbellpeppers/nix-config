@@ -31,6 +31,10 @@ in {
     # Plasma stays the live desktop — this fragment only takes effect
     # with desktop = "oxwm".
     xserver.enable = true;
+    # Export the generated config as /etc/X11/xorg.conf: startx runs X
+    # with no -config, so without this X never sees the ModulePaths
+    # (libinput) and keyboard/mouse never load.
+    xserver.exportConfiguration = true;
     greetd = {
       enable = true;
       useTextGreeter = true;
@@ -74,6 +78,20 @@ in {
       # alone does not install it (SDDM started X directly).
       xinit
     ];
+    # startx uses this instead of its no-config default; passes the
+    # exported xorg.conf (ModulePaths, InputClass) to X explicitly.
+    etc."X11/xinit/xserverrc" = {
+      mode = "0755";
+      text = ''
+        #!/bin/sh
+        exec /run/current-system/sw/bin/X \
+          -config /etc/X11/xorg.conf \
+          -xkbdir /etc/X11/xkb \
+          -nolisten tcp \
+          -ardelay 275 -arinterval 32 \
+          "$@"
+      '';
+    };
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
       XCURSOR_SIZE = "24";

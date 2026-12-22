@@ -126,14 +126,19 @@ mode `nixos` — HM is integrated).
   `/proc/$(pgrep -x oxwm)/environ` — stale `/tmp/xauth_*` fails with
   "Authorization required"). Live: Steam `res_class=steam`,
   kdeconnect-sms `res_class=kdeconnect.sms`.
-- **greetd/tuigreet needs `pkgs.xinit`**: `services.xserver` alone does
-  not install `startx`/`xinit` (SDDM launched X directly); tuigreet
-  wraps X11 sessions in `startx /usr/bin/env`, so without `xinit` in
-  `host.nix` `systemPackages` every login dies instantly with
-  `exec startx not found` (session open/close churn in `journalctl -u greetd`).
-  A display-manager switch does not kill the running DM process, so
-  logout relaunches the old greeter — a reboot is required for the
-  new DM to take over.
+- **greetd/tuigreet needs `pkgs.xinit` + exported X config**: `services.xserver`
+  alone does not install `startx`/`xinit` (SDDM launched X directly);
+  tuigreet wraps X11 sessions in `startx /usr/bin/env`, so without
+  `xinit` in `host.nix` `systemPackages` every login dies instantly
+  with `exec startx not found` (session open/close churn in
+  `journalctl -u greetd`). And `startx` runs X with no `-config`, so
+  without `xserver.exportConfiguration = true` + an explicit
+  `/etc/X11/xinit/xserverrc` (`-config /etc/X11/xorg.conf`), X never
+  sees the ModulePaths and `(EE) Failed to load module "libinput"`
+  leaves keyboard/mouse dead while the display works — check
+  `~/.local/share/xorg/Xorg.0.log`. A display-manager switch does not
+  kill the running DM process, so logout relaunches the old greeter —
+  a reboot is required for the new DM to take over.
 - **No `XDG_CURRENT_DESKTOP` in the greetd session** (only
   `DESKTOP_SESSION=oxwm`): apps that `.lower()` it unguarded crash at
   startup — persepolis 5.2.0 `useful_tools.py:89` (`NoneType` `.lower()`,
