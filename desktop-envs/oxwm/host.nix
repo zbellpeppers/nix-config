@@ -25,6 +25,15 @@ in {
   # defaults it to false and no file is generated while disabled.
   security.pam.services.i3lock.enable = true;
 
+  # Thunar File Manager
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [
+      thunar-archive-plugin
+      thunar-volman
+    ];
+  };
+
   services = {
     # oxwm is X11-only. greetd + tuigreet (TUI greeter; X11 sessions get
     # a `startx` wrapper by default, so the oxwm .desktop just works).
