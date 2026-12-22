@@ -1,6 +1,7 @@
 {...}: {
   imports = [
     ./oxwm.nix
+    ./gtk.nix
     ./alacritty.nix
     ./apps.nix
     ./helpers/screenshot.nix
