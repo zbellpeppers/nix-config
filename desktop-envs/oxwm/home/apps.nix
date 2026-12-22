@@ -11,5 +11,18 @@
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
+    nsxiv # X11 image viewer (keyboard-first, thumbnail grid)
   ];
+
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "image/png" = ["nsxiv.desktop"];
+      "image/jpeg" = ["nsxiv.desktop"];
+      "image/gif" = ["nsxiv.desktop"];
+      "image/webp" = ["nsxiv.desktop"];
+      "image/bmp" = ["nsxiv.desktop"];
+      "image/tiff" = ["nsxiv.desktop"];
+    };
+  };
 }
