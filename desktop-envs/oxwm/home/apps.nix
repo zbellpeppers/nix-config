@@ -12,6 +12,7 @@
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
     nsxiv # X11 image viewer (keyboard-first, thumbnail grid)
+    simple-scan # SANE scanner frontend (Super+Shift+X; backend in hosts/king/printer; xsane needs GTK2, broken in nixpkgs)
   ];
 
   xdg.mimeApps = {

@@ -63,6 +63,8 @@ local rules = {
     { class = "proton-mail",                tag = 3,        monitor = 1 },
     { instance = "gimp",                    floating = true },
     { class = "mpv",                        floating = true },
+    { class = "simple-scan",                floating = true },
+    { class = "System-config-printer",      floating = true },
     { title = "Picture-in-Picture",         floating = true },
 }
 
@@ -146,6 +148,11 @@ oxwm.key.bind({}, "XF86ScreenLock", oxwm.spawn(lockScreen))
 oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot"))  -- drag-select screenshot: save + clipboard
 
 oxwm.key.bind({ modkey }, "V", oxwm.spawn("notification-history")) -- dunst history in rofi (newest first; pick re-displays)
+
+-- print & scan: queue is declarative (hosts/king/printer), these open the GUIs
+-- (absolute paths, like volume-osd: oxwm's sh inherits no PATH)
+oxwm.key.bind({ modkey, "Shift" }, "P", oxwm.spawn("/run/current-system/sw/bin/system-config-printer")) -- Print Settings (CUPS)
+oxwm.key.bind({ modkey, "Shift" }, "X", oxwm.spawn("/etc/profiles/per-user/zachary/bin/simple-scan")) -- scanner (SANE/airscan)
 
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())
