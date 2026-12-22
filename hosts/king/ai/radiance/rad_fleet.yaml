@@ -38,7 +38,7 @@ models:
   muse:
     priority: 10
     tp: 1
-    model: /models/muse-glimmer-1.5-30b-ktq-v1-m500-tp1.rad
+    model: /models/muse-glimmer-1.5-30b-ktq-v1-m555-dflash2.rad
     # override-chat-template: /chat-templates/muse15.jinja
     kv-cache-dtype: i8
     max-model-len: 262144
@@ -50,6 +50,9 @@ models:
     prefix-resume: nearest
     checkpoint-slots: 32
     vision-tower-placement: ram
+    temp: 1.0
+    top-p: 0.95
+    top-k: 64
 
   # Self-converted 2026-12-13 from nvidia/Nemotron-3.5-Embed-1B-BF16 (bf16,
   # rad-convert --max-ctx 32768 --max-spec 0; plugin hard-caps ctx at 32768).
