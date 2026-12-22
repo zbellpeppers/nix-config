@@ -146,8 +146,8 @@ alias uscreload = systemctl --user reload
 alias uscdreload = systemctl --user daemon-reload
 
 # config editing (this nushell section)
-alias config = zeditor /home/zachary/nix-config/home-manager/common/configs/nushell/config.nu
-alias confal = zeditor /home/zachary/nix-config/home-manager/common/configs/nushell/env.nu
+alias config = hx /home/zachary/nix-config/home-manager/common/configs/nushell/config.nu
+alias confal = hx /home/zachary/nix-config/home-manager/common/configs/nushell/env.nu
 
 # mounting
 alias mountall = sudo mount -av
@@ -171,6 +171,7 @@ alias lt = eza -aT --color=always --group-directories-first --icons=always
 alias ls = ls -al
 
 # nixos rebuild (human entrypoint; agents verify/apply via nix-agent MCP)
+alias nhx = hx /home/zachary/nix-config
 alias nrt = /home/zachary/nix-config/rebuild.nu test
 alias nrs = /home/zachary/nix-config/rebuild.nu switch
 alias nrb = /home/zachary/nix-config/rebuild.nu boot

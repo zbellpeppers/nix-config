@@ -22,7 +22,7 @@
         };
       };
       core = {
-        editor = "zeditor";
+        editor = "hx";
         autocrlf = "input";
       };
       color = {
