@@ -5,8 +5,9 @@ description: "Use when editing the oxwm desktop config on king (desktop-envs/oxw
 
 # oxwm (king)
 
-X11 window manager (nixpkgs 0.13.0, `tonybanters/oxwm`). Config is raw
-Lua, no new flake input. Files:
+X11 window manager (`tonybanters/oxwm`, tag-pinned upstream flake
+input `oxwm` in `flake.nix` — v0.14.0, ahead of nixpkgs 0.13.0; the
+windowManager module itself stays nixpkgs'). Config is raw Lua. Files:
 
 - `desktop-envs/oxwm/config.lua` — the Lua config (Mod4, bar, keybinds).
   Deployed via `xdg.configFile."oxwm/config.lua"`; loads the autostart
@@ -106,13 +107,17 @@ mode `nixos` — HM is integrated).
   oxwm hardcodes `XCreateFontCursor` for root/border cursors, so
   `XCURSOR_THEME` only reaches client windows unless patched. Patch:
   `desktop-envs/oxwm/patches/xcursor-theme.patch` (applied via
-  `pkgs.oxwm.overrideAttrs` in `host.nix`, `XcursorLibraryLoadCursor`
-  with font-cursor fallback; regenerated against the pinned v0.13.0
-  source, not master).
+  `overrideAttrs` on the upstream package in `host.nix`,
+  `XcursorLibraryLoadCursor` with font-cursor fallback; regenerated
+  against the pinned v0.14.0 source — its `src/c/x11.h` + `translateC`
+  layout differs from v0.13.0's direct `@cInclude`s). Bump: change
+  the tag in `flake.nix`, `nix flake lock --update-input oxwm`,
+  regenerate the patch.
 - **Rule matching is substring, not equality**: `class` matches
   `res_class` (case-sensitive), `instance` matches `res_name`, `title`
   matches the window name — all via `indexOf` in `applyRules`
-  (upstream `src/wm/core.zig`, v0.13.0). `tag` is 1-based, `monitor`
+  (upstream `src/wm/core.zig`; semantics verified on v0.13.0 and
+  v0.14.0). `tag` is 1-based, `monitor`
   is 0-based, both parsed; transient-for windows inherit their parent's
   monitor/tags and skip rules entirely. Unmatched windows fall back to
   the selected monitor + its current tagset ("whatever is focused").

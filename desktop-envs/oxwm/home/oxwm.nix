@@ -1,13 +1,15 @@
 {
+  inputs,
   lib,
   pkgs,
   ...
 }: let
-  # Build-time validated: `oxwm --validate` fails the HM build on a Lua
-  # error instead of leaving a broken session behind.
+  # Build-time validated with the same upstream package the session
+  # runs (tag-pinned in flake.nix): `oxwm --validate` fails the HM
+  # build on a Lua error instead of leaving a broken session behind.
   validatedConfig =
     pkgs.runCommand "oxwm-config.lua" {
-      nativeBuildInputs = [pkgs.oxwm];
+      nativeBuildInputs = [inputs.oxwm.packages.${pkgs.stdenv.hostPlatform.system}.oxwm];
       config = builtins.readFile ../config.lua;
       autostart = builtins.readFile ../autostart.lua;
       passAsFile = ["config" "autostart"];

@@ -584,6 +584,27 @@
         "type": "github"
       }
     },
+    "oxwm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796852845,
+        "narHash": "sha256-60MP5N0wadXwNBJJxqdWud9Qly2J0s8qE3ktkErQrRs=",
+        "owner": "tonybanters",
+        "repo": "oxwm",
+        "rev": "887a05ca5a9cd1588709c05cfcfc741a2fe41144",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tonybanters",
+        "ref": "v0.14.0",
+        "repo": "oxwm",
+        "type": "github"
+      }
+    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -693,6 +714,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_6",
         "nur": "nur",
+        "oxwm": "oxwm",
         "plasma-manager": "plasma-manager",
         "ragenix": "ragenix"
       }

@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   pkgs,
   ...
@@ -6,14 +7,17 @@
   # Upstream oxwm hardcodes XCreateFontCursor (font cursor set, ignores
   # XCURSOR_THEME). Patch it to load Xcursor theme cursors instead,
   # falling back to font cursors when the theme lacks a shape.
-  oxwmXcursor = pkgs.oxwm.overrideAttrs (old: {
-    buildInputs = old.buildInputs ++ [pkgs.libxcursor];
-    postPatch =
-      (old.postPatch or "")
-      + ''
-        patch -p1 < ${./patches/xcursor-theme.patch}
-      '';
-  });
+  # Package from the upstream flake (tag-pinned in flake.nix), not
+  # nixpkgs; the windowManager module itself stays nixpkgs'.
+  oxwmXcursor =
+    inputs.oxwm.packages.${pkgs.stdenv.hostPlatform.system}.oxwm.overrideAttrs (old: {
+      buildInputs = old.buildInputs ++ [pkgs.libxcursor];
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          patch -p1 < ${./patches/xcursor-theme.patch}
+        '';
+    });
 in {
   # i3lock (lock-screen helper) authenticates via PAM service "i3lock";
   # without a declared service PAM falls back to `other` (pam_deny) and

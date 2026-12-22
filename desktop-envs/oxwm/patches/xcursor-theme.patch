@@ -1,42 +1,27 @@
 --- a/build.zig
 +++ b/build.zig
-@@ -33,6 +33,7 @@
-     exe.root_module.linkSystemLibrary("X11", .{});
-     exe.root_module.linkSystemLibrary("Xinerama", .{});
-     exe.root_module.linkSystemLibrary("Xft", .{});
-+    exe.root_module.linkSystemLibrary("Xcursor", .{});
-     exe.root_module.linkSystemLibrary("fontconfig", .{});
- 
-     b.installArtifact(exe);
-@@ -70,6 +71,7 @@
-     src_main_unit_tests.root_module.linkSystemLibrary("X11", .{});
-     src_main_unit_tests.root_module.linkSystemLibrary("Xinerama", .{});
-     src_main_unit_tests.root_module.linkSystemLibrary("Xft", .{});
-+    src_main_unit_tests.root_module.linkSystemLibrary("Xcursor", .{});
-     src_main_unit_tests.root_module.linkSystemLibrary("fontconfig", .{});
-     test_step.dependOn(&b.addRunArtifact(src_main_unit_tests).step);
- 
---- a/src/x11/xlib.zig
-+++ b/src/x11/xlib.zig
-@@ -3,6 +3,7 @@
-     @cInclude("X11/Xutil.h");
-     @cInclude("X11/Xatom.h");
-     @cInclude("X11/cursorfont.h");
-+    @cInclude("X11/Xcursor/Xcursor.h");
-     @cInclude("X11/keysym.h");
-     @cInclude("X11/extensions/Xinerama.h");
-     @cInclude("X11/Xft/Xft.h");
-@@ -261,6 +262,7 @@
- 
- pub const Cursor = c.Cursor;
- pub const XCreateFontCursor = c.XCreateFontCursor;
-+pub const XcursorLibraryLoadCursor = c.XcursorLibraryLoadCursor;
- pub const XFreeCursor = c.XFreeCursor;
- pub const XDefineCursor = c.XDefineCursor;
- pub const XC_left_ptr = c.XC_left_ptr;
+@@ -111,7 +111,7 @@
+     lua_headers: std.Build.LazyPath,
+     gestures: bool,
+ ) void {
+-    module.addImport("c_x11", translateC(b, "src/c/x11.h", target, optimize, null, &.{ "X11", "Xinerama", "Xft", "fontconfig" }));
++    module.addImport("c_x11", translateC(b, "src/c/x11.h", target, optimize, null, &.{ "X11", "Xinerama", "Xft", "fontconfig", "Xcursor" }));
+     module.addImport("c_lua", translateC(b, "src/c/lua.h", target, optimize, lua_headers, &.{}));
+     module.addImport("c_time", translateC(b, "src/c/time.h", target, optimize, null, &.{}));
+     module.addImport("c_libinput", if (gestures)
+--- a/src/c/x11.h
++++ b/src/c/x11.h
+@@ -2,6 +2,7 @@
+ #include <X11/Xutil.h>
+ #include <X11/Xatom.h>
+ #include <X11/cursorfont.h>
++#include <X11/Xcursor/Xcursor.h>
+ #include <X11/keysym.h>
+ #include <X11/extensions/Xinerama.h>
+ #include <X11/Xft/Xft.h>
 --- a/src/wm/wm.zig
 +++ b/src/wm/wm.zig
-@@ -41,11 +41,16 @@
+@@ -86,11 +86,16 @@
      resize: xlib.Cursor,
      move: xlib.Cursor,
  
@@ -56,3 +41,13 @@
          };
      }
  };
+--- a/src/x11/xlib.zig
++++ b/src/x11/xlib.zig
+@@ -253,6 +253,7 @@
+ 
+ pub const Cursor = c.Cursor;
+ pub const XCreateFontCursor = c.XCreateFontCursor;
++pub const XcursorLibraryLoadCursor = c.XcursorLibraryLoadCursor;
+ pub const XFreeCursor = c.XFreeCursor;
+ pub const XDefineCursor = c.XDefineCursor;
+ pub const XC_left_ptr = c.XC_left_ptr;

@@ -68,6 +68,16 @@
       url = "github:cosmic-nightlight/cosmic-ext-nightlight/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # ---- desktop (oxwm) ---------------------------------------------------
+    # Track upstream tags directly instead of waiting on nixpkgs
+    # (v0.14.0 vs nixpkgs v0.13.0). Package only: the windowManager
+    # module stays nixpkgs'. Bump = change the tag + regenerate
+    # desktop-envs/oxwm/patches/xcursor-theme.patch against the new src.
+    oxwm = {
+      url = "github:tonybanters/oxwm/v0.14.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs @ {flakelight, ...}:
