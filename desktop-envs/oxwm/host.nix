@@ -52,6 +52,9 @@ in {
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
       XCURSOR_SIZE = "24";
+      # SDDM/oxwm sets no XDG_CURRENT_DESKTOP; apps that assume one
+      # (persepolis: unguarded .lower() on the env var) crash at startup.
+      XDG_CURRENT_DESKTOP = "oxwm";
     };
   };
 
