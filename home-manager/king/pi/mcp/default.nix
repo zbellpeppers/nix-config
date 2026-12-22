@@ -29,6 +29,11 @@ in {
           command = lib.getExe' inputs.nix-agent.packages.${pkgs.system}.default "nix-agent";
           args = [];
           description = "NixOS rebuild operations: check/build/diff/switch/generations/eval_config/locate_option";
+          # pi per-request timeout (default 60s) — synchronous diff/switch/
+          # check and cold eval_config exceed it; nix-agent sends no
+          # progress notifications, so this is a hard wall. Server-side
+          # subprocess timeout is already 1800s (NIX_AGENT_COMMAND_TIMEOUT).
+          timeout = 180;
           env = {
             NIX_AGENT_FLAKE = "/home/zachary/nix-config";
             NIX_AGENT_USAGE_LOG = "1";
