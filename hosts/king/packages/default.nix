@@ -58,5 +58,6 @@
     nu-lint
     nufmt
     ruff
+    pyright
   ];
 }

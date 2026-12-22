@@ -26,6 +26,7 @@
         }
         {
           name = "python";
+          language-servers = ["pyright"];
           formatter = {
             command = "ruff";
             args = [
@@ -52,6 +53,10 @@
       ];
 
       language-server = {
+        pyright = {
+          command = "pyright-langserver";
+          args = ["--stdio"];
+        };
         toml = {
           command = "taplo";
           args = [
