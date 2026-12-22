@@ -26,11 +26,29 @@ in {
   security.pam.services.i3lock.enable = true;
 
   services = {
-    # oxwm is X11-only; SDDM in X11 mode (wayland.enable defaults off) so
-    # the session list offers oxwm. Plasma stays the live desktop — this
-    # fragment only takes effect with desktop = "oxwm".
+    # oxwm is X11-only. greetd + tuigreet (TUI greeter; X11 sessions get
+    # a `startx` wrapper by default, so the oxwm .desktop just works).
+    # Plasma stays the live desktop — this fragment only takes effect
+    # with desktop = "oxwm".
     xserver.enable = true;
-    displayManager.sddm.enable = true;
+    greetd = {
+      enable = true;
+      useTextGreeter = true;
+      settings.default_session.command =
+        # Only zachary (uid 1000) is selectable: the user menu is
+        # pinned to uid 1000..1000, so queen (1001, SSH-only, no local
+        # password) never appears. F3 picks the oxwm session once;
+        # --remember-session keeps it afterwards.
+        lib.concatStringsSep " " [
+          (lib.getExe pkgs.tuigreet)
+          "--time"
+          "--remember"
+          "--remember-session"
+          "--user-menu"
+          "--user-menu-min-uid 1000"
+          "--user-menu-max-uid 1000"
+        ];
+    };
     xserver.windowManager.oxwm.enable = true;
     xserver.windowManager.oxwm.package = oxwmXcursor;
     # Match Plasma's kcminputrc PointerAcceleration=-0.100 (X11 default
@@ -47,7 +65,7 @@ in {
 
   # Cursor: Simp1e Breeze variant at 32px (default is 24). Env vars
   # are read by libXcursor at client startup; no Xresources merge
-  # happens under SDDM, so this is the reliable declarative route.
+  # happens under greetd, so this is the reliable declarative route.
   environment = {
     systemPackages = with pkgs; [
       simp1e-cursors
@@ -56,7 +74,7 @@ in {
     sessionVariables = {
       XCURSOR_THEME = "Simp1e-Breeze";
       XCURSOR_SIZE = "24";
-      # SDDM/oxwm sets no XDG_CURRENT_DESKTOP; apps that assume one
+      # greetd/oxwm sets no XDG_CURRENT_DESKTOP; apps that assume one
       # (persepolis: unguarded .lower() on the env var) crash at startup.
       XDG_CURRENT_DESKTOP = "oxwm";
     };

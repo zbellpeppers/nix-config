@@ -21,7 +21,7 @@ windowManager module itself stays nixpkgs'). Config is raw Lua. Files:
   picom, dunst, helpers (`volume-osd`, `screenshot`, `vram-usage`), and
   the build-time `oxwm --validate` gate.
 - `desktop-envs/oxwm/host.nix` — system side: `services.xserver.windowManager.oxwm`
-  + SDDM in X11 mode.
+  + greetd + tuigreet (TUI; user menu pinned to uid 1000 = zachary only).
 - `desktop-envs/oxwm/Cheatsheet.md` — keybind cheatsheet; keep in sync
   with config.lua changes.
 
@@ -74,7 +74,7 @@ mode `nixos` — HM is integrated).
 ## Pitfalls
 
 - **No PATH in bar commands.** oxwm's `/bin/sh` inherits no PATH from
-  the SDDM X11 session — bare `vram-usage` fails. Always use the
+  the greetd/tuigreet X11 session — bare `vram-usage` fails. Always use the
   absolute `/etc/profiles/per-user/zachary/bin/...` path (same rule as
   the `volume-osd` keybinds in config.lua).
 - **Lua `\u` escapes need braces**: `\u{XXXX}` only. `\uf11b` is a
@@ -100,7 +100,7 @@ mode `nixos` — HM is integrated).
 - **Cursor theme/size**: `environment.sessionVariables.XCURSOR_THEME` /
   `XCURSOR_SIZE` in `desktop-envs/oxwm/host.nix` (renders to
   `/etc/pam/environment`, applied at next login). No `~/.Xresources`
-  merge happens under SDDM, so don't use `xresources` for this. Theme
+  merge happens under greetd, so don't use `xresources` for this. Theme
   packages are dep-free (`simp1e-cursors`, `capitaine-cursors`);
   `kdePackages.breeze` drags Qt/Frameworks — avoid. Verify with
   `rg XCURSOR /etc/pam/environment` after a switch. Caveat: upstream
@@ -126,7 +126,7 @@ mode `nixos` — HM is integrated).
   `/proc/$(pgrep -x oxwm)/environ` — stale `/tmp/xauth_*` fails with
   "Authorization required"). Live: Steam `res_class=steam`,
   kdeconnect-sms `res_class=kdeconnect.sms`.
-- **No `XDG_CURRENT_DESKTOP` in the SDDM session** (only
+- **No `XDG_CURRENT_DESKTOP` in the greetd session** (only
   `DESKTOP_SESSION=oxwm`): apps that `.lower()` it unguarded crash at
   startup — persepolis 5.2.0 `useful_tools.py:89` (`NoneType` `.lower()`,
   exit 1; worked under Plasma where it was `KDE`). Declared
