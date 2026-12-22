@@ -114,7 +114,7 @@ section notes.
 - `cosmic/host.nix` — COSMIC host side: activation snapshots cosmic-settings.json to `~/Desktop/All/Cosmic-Settings/` (outside the repo — never commits).
 - `plasma/default.nix` — plasma home packages.
 - `plasma/nixos.nix` — plasma system side: qt platform theme, excluded plasma6 packages.
-- `oxwm/host.nix` — oxwm (X11) system side: `services.xserver.windowManager.oxwm` (nixpkgs, patched via `patches/xcursor-theme.patch` to use Xcursor theme cursors) + SDDM in X11 mode + cursor theme (simp1e-cursors, `XCURSOR_THEME`/`XCURSOR_SIZE` via `environment.sessionVariables`) + `security.pam.services.i3lock` (without it PAM falls back to `other`/deny and i3lock never unlocks); inert while `desktop = "plasma"`.
+- `oxwm/host.nix` — oxwm (X11) system side: `services.xserver.windowManager.oxwm` (nixpkgs module, package from the upstream flake `oxwm` input, tag-pinned in `flake.nix`, patched via `patches/xcursor-theme.patch` to use Xcursor theme cursors) + SDDM in X11 mode + cursor theme (simp1e-cursors, `XCURSOR_THEME`/`XCURSOR_SIZE` via `environment.sessionVariables`) + `security.pam.services.i3lock` (without it PAM falls back to `other`/deny and i3lock never unlocks); inert while `desktop = "plasma"`.
 - `oxwm/home/default.nix` — oxwm home side imports: oxwm config, alacritty, apps, thunar, helpers, app configs.
 - `oxwm/home/oxwm.nix` — build-time `oxwm --validate`d `config.lua` + `autostart.lua` deployment.
 - `oxwm/home/alacritty.nix` — `programs.alacritty` (restored from git history, zellij shell; oxwm-scoped, foot covers Wayland).
