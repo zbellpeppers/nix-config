@@ -21,7 +21,7 @@ oxwm.set_modkey(modkey)
 oxwm.set_tags({ "1", "2", "3", "4", "5", "6", "7", "8", "9" })
 
 oxwm.set_layout("tiling")
-oxwm.set_tag_layout(2, "scrolling")
+oxwm.set_tag_layout(2, "monocle")
 oxwm.set_tag_layout(9, "monocle")
 oxwm.set_attach_method("aside")
 oxwm.set_floating_position("center")
