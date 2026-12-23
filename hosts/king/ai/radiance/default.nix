@@ -24,7 +24,7 @@ in {
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "stilldeadcode/radiance:2.12.1"; # Track radiance releases per ktq plugin support
+    image = "stilldeadcode/radiance:2.13.0"; # Track radiance releases per ktq plugin support
     user = "1000:100";
     cmd = [
       "--config"
