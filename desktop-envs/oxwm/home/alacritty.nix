@@ -30,7 +30,7 @@
         thickness = 0.2;
       };
       terminal = {
-        shell = "${pkgs.zellij}/bin/zellij";
+        shell = "${pkgs.nushell}/bin/nu";
       };
     };
   };
