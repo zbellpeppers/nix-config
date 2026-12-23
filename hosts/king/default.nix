@@ -8,7 +8,6 @@
     ./audio
     ./boot
     ./docker
-    ./flatpak
     ./fonts
     ./gaming
     ./hardware

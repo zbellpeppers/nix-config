@@ -63,27 +63,6 @@
         "type": "github"
       }
     },
-    "cosmic-ext-nightlight": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795935316,
-        "narHash": "sha256-nx7/2t92/YYaTbOB6X3zZRUhft7mtIE+LxXmEbsK6ak=",
-        "owner": "cosmic-nightlight",
-        "repo": "cosmic-ext-nightlight",
-        "rev": "b70a80de2ab6ce8c46f8375aa3a09680c8ee19aa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "cosmic-nightlight",
-        "ref": "v0.7.0",
-        "repo": "cosmic-ext-nightlight",
-        "type": "github"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1796168165,
@@ -421,22 +400,6 @@
         "type": "github"
       }
     },
-    "nix-flatpak": {
-      "locked": {
-        "lastModified": 1790428548,
-        "narHash": "sha256-OsZ/I7v3ArCrk0XOUvkiU1dFtGtE1qZTHRGjvBXIKUU=",
-        "owner": "gmodena",
-        "repo": "nix-flatpak",
-        "rev": "f1f045fc8b35ff59f88982c1752d3f3a42ca6a61",
-        "type": "github"
-      },
-      "original": {
-        "owner": "gmodena",
-        "ref": "latest",
-        "repo": "nix-flatpak",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": "nixpkgs_5"
@@ -705,13 +668,11 @@
       "inputs": {
         "ai-memory": "ai-memory",
         "chaotic": "chaotic",
-        "cosmic-ext-nightlight": "cosmic-ext-nightlight",
         "flakelight": "flakelight",
         "globalprotect-openconnect": "globalprotect-openconnect",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_3",
         "nix-agent": "nix-agent",
-        "nix-flatpak": "nix-flatpak",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_6",
         "nur": "nur",
