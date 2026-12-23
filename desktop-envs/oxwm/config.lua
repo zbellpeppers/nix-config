@@ -21,8 +21,7 @@ oxwm.set_modkey(modkey)
 oxwm.set_tags({ "1", "2", "3", "4", "5", "6", "7", "8", "9" })
 
 oxwm.set_layout("tiling")
-oxwm.set_tag_layout(2, "monocle")
-oxwm.set_tag_layout(9, "monocle")
+oxwm.set_tag_layout(2, "grid")
 oxwm.set_attach_method("aside")
 oxwm.set_floating_position("center")
 oxwm.auto_tile(true)
@@ -152,7 +151,7 @@ oxwm.key.bind({ modkey }, "V", oxwm.spawn("notification-history")) -- dunst hist
 -- print & scan: queue is declarative (hosts/king/printer), these open the GUIs
 -- (absolute paths, like volume-osd: oxwm's sh inherits no PATH)
 oxwm.key.bind({ modkey, "Shift" }, "P", oxwm.spawn("/run/current-system/sw/bin/system-config-printer")) -- Print Settings (CUPS)
-oxwm.key.bind({ modkey, "Shift" }, "X", oxwm.spawn("/etc/profiles/per-user/zachary/bin/simple-scan")) -- scanner (SANE/airscan)
+oxwm.key.bind({ modkey, "Shift" }, "X", oxwm.spawn("/etc/profiles/per-user/zachary/bin/simple-scan"))   -- scanner (SANE/airscan)
 
 oxwm.key.bind({ modkey, "Shift" }, "Slash", oxwm.show_keybinds())
 oxwm.key.bind({ modkey, "Shift" }, "F", oxwm.client.toggle_fullscreen())
