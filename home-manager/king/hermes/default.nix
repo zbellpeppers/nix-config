@@ -41,6 +41,11 @@ in {
         reasoning_effort = "xhigh";
         reasoning_overrides."radiance/muse" = "xhigh";
       };
+      skills = {
+        # 0 = never fire the automatic post-turn skill review; memory reviews
+        # (memory.nudge_interval, default 10) keep running memory-only.
+        creation_nudge_interval = 0;
+      };
       model = {
         default = "muse";
         provider = "radiance";
