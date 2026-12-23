@@ -15,11 +15,31 @@
     "$I3LOCK" -n -c 000000
     revert
   '';
+  # xautolock only sees X input events, so a playing video/tab is
+  # invisible to it. Gate its locker/notifier on MPRIS playback:
+  # while any player reports Playing, exit without locking —
+  # xautolock restarts its 10-min countdown when the locker exits.
+  # Paused/Stopped (or no players, or playerctl failure) → lock.
+  # Manual Super+Shift+L calls lock-screen directly, ungated.
+  mediaPlaying = "timeout 5 playerctl -a status 2>/dev/null | grep -qx Playing";
+  maybeLock = pkgs.writeShellScriptBin "maybe-lock" ''
+    export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
+    if ${mediaPlaying}; then exit 0; fi
+    exec /etc/profiles/per-user/zachary/bin/lock-screen
+  '';
+  maybeNotifyLock = pkgs.writeShellScriptBin "maybe-notify-lock" ''
+    export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/zachary/bin:/usr/bin:/bin
+    if ${mediaPlaying}; then exit 0; fi
+    exec dunstify "Locking in 30s"
+  '';
 in {
   home.packages = with pkgs; [
     lockScreen # Super+Shift+L / xautolock idle lock (DPMS while locked)
+    maybeLock # xautolock locker: defer while MPRIS media is Playing
+    maybeNotifyLock # xautolock notifier: silent while media is Playing
     i3lock # PAM locker (black screen, -n: no fork)
     xset # DPMS control for lock-screen
-    xautolock # idle timer → lock-screen (autostart)
+    xautolock # idle timer → maybe-lock (autostart)
+    playerctl # MPRIS playback status for the media gates
   ];
 }

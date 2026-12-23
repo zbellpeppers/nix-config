@@ -76,10 +76,12 @@ Default layout is tiling; tags 2 and 9 use monocle.
 
 ## Idle lock
 
-`xautolock` (autostart) locks after 5 min idle, warning 60s ahead;
+`xautolock` (autostart) locks after 10 min idle, warning 30s ahead;
 `lock-screen` then turns monitors off via DPMS after a further 60s
-and restores DPMS off on unlock. Needs a re-login to start
-(Super+Shift+R does not re-run autostart).
+and restores DPMS off on unlock. While MPRIS media is Playing
+(a video/tab), `maybe-lock` defers and the 10-min countdown
+restarts — pausing the media lets the lock proceed. Needs a
+re-login to start (Super+Shift+R does not re-run autostart).
 
 ## Notes
 

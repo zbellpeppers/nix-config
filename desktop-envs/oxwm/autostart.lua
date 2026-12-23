@@ -19,6 +19,9 @@ return {
     "redshift -P -O 2000", -- constant 2000K (XRandR gamma, like Plasma NightColor Constant)
     -- idle lock: warn 30s before locking at 10 min idle; lock-screen
     -- turns monitors off 60s into the lock (DPMS while locked only).
+    -- maybe-lock/maybe-notify-lock defer while MPRIS media is Playing
+    -- (xautolock only sees X input events); a deferred lock restarts
+    -- the 10-min countdown. Manual Super+Shift+L stays ungated.
     -- xautolock feeds -locker/-notifier to /bin/sh, so quote them.
-    "xautolock -time 10 -locker '/etc/profiles/per-user/zachary/bin/lock-screen' -notify 30 -notifier 'dunstify \"Locking in 30s\"'"
+    "xautolock -time 10 -locker '/etc/profiles/per-user/zachary/bin/maybe-lock' -notify 30 -notifier '/etc/profiles/per-user/zachary/bin/maybe-notify-lock'"
 }
