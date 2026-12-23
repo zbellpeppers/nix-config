@@ -35,7 +35,8 @@ section notes.
 - `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, nix-index, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
-- `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix` + `anki-sync.nix`.
+- `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix` + `anki-sync.nix` + `kanata.nix`.
+- `services/kanata.nix` — kanata `eclipse` keyboard remap (layouts.wiki, module-generated defcfg, build-time `--check`); unit `kanata-eclipse` not started on boot, toggle with `systemctl start|stop kanata-eclipse`.
 - `services/anki-sync.nix` — official anki-sync-server on 0.0.0.0:27701 (openFirewall; nginx-proxied), data in `/var/lib/anki-sync` (declared StateDirectory), user password from agenix `anki_sync_password`.
 - `services/restic.nix` — daily restic backup of `/var/lib/ai-memory` + `~/Desktop/All` + `~/College` to the TrueNAS NFS mount `/mnt/nfs` (`restic-backups-king`, timer 03:30, password from agenix `restic_backup_password`).
 
