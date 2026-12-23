@@ -107,20 +107,22 @@ in {
 
       # Resources
       packages = [
-        "npm:@juicesharp/rpiv-ask-user-question"
+        "npm:@agegr/pi-ask-user"
         "npm:pi-background-tasks"
         "npm:pi-attachments"
         "npm:@sting8k/pi-vcc"
+        "npm:pi-context-view"
       ];
       extensions =
         (import ./extensions {inherit pkgs;})
         ++ [
           # built-in BM25 tool_search disabled; use tool-search extension
           "-builtin:tool-search"
-          "rpiv-ask-user-question"
+          "pi-ask-user"
           "pi-background-tasks"
           "pi-attachments"
           "pi-vcc"
+          "pi-context-view"
         ];
     };
   };
