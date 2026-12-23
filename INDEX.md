@@ -137,6 +137,15 @@ section notes.
 - `sway/home/helpers/screenshot.nix` — `screenshot` (grim + slurp drag-select → ~/Pictures/Screenshots + wl-copy clipboard).
 - `sway/home/configs.nix` + `sway/home/configs/` — bottom.toml and dunstrc (copied from oxwm).
 - `sway/Cheatsheet.md` — keybind cheatsheet for the sway config (workspaces, layouts, autostart placement; notes dropped oxwm features: per-monitor tags, multi-view, num-master, monocle).
+- `hyprland/host.nix` — Hyprland (Wayland) system side: `programs.hyprland` + XWayland + greetd/tuigreet (same uid-1000 pin as oxwm, no X11) + `security.pam.services.hyprlock` + hyprland portal + cursor theme; draft iteration, inert while `desktop = "oxwm"`.
+- `hyprland/home/default.nix` — hyprland home side imports: hyprland, waybar, hyprlock, hypridle, gtk, apps, screenshot helper, configs, plus shared dunst-based helpers from `oxwm/home/helpers/` (lock-screen excluded: i3lock/xautolock are X11-only).
+- `hyprland/home/hyprland.nix` — HM `wayland.windowManager.hyprland` (hyprlang pinned, deprecated since 0.55): foot terminal, rofi, master layout (H/L/I/P via layoutmsg), 165 Hz monitors, workspace→monitor pinning (1,2 → DP-1; 3,4,5 → DP-2), window rules, gaps/layout-cycle helpers.
+- `hyprland/home/waybar.nix` — waybar (replaces oxwm's built-in bar): workspaces, clock, custom VRAM (sysfs helper), RAM, tray.
+- `hyprland/home/hyprlock.nix` + `hyprland/home/hypridle.nix` — lock screen (black, purple outline) + idle lock at 10 min, DPMS off at 660s.
+- `hyprland/home/apps.nix` — home packages: bottom/rofi/dunst/nm-applet/gammastep/blueman/pavucontrol/hyprpolkitagent/grim/slurp/wl-clipboard/nsxiv/simple-scan (picom/redshift/maim/xclip dropped).
+- `hyprland/home/helpers/screenshot.nix` — `screenshot` (grim + slurp drag-select → ~/Pictures/Screenshots + wl-copy clipboard).
+- `hyprland/home/configs.nix` + `hyprland/home/configs/` — bottom.toml and dunstrc (copied from oxwm).
+- `hyprland/Cheatsheet.md` — keybind cheatsheet for the hyprland draft (notes dropped oxwm features: per-monitor tags, multi-view, per-tag monocle, keybind overlay; first-login verification: `hyprctl monitors`/`hyprctl clients`).
 
 ## Dormant trees (never import, never index their contents)
 
