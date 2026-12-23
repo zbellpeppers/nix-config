@@ -37,6 +37,10 @@ in {
     };
 
     settings = {
+      agent = {
+        reasoning_effort = "xhigh";
+        reasoning_overrides."radiance/muse" = "xhigh";
+      };
       model = {
         default = "muse";
         provider = "radiance";
