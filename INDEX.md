@@ -45,6 +45,7 @@ section notes.
 - `common/configs/default.nix` — imports the per-tool config modules below.
 - `common/configs/foot/default.nix` — foot terminal (runs zellij, maximized).
 - `common/configs/helix/default.nix` — helix editor config.
+- `common/configs/helix-trainer/default.nix` — helix-trainer opt-in: `use_helix_keymap` so it trains against the live `~/.config/helix/config.toml` at launch (no package change).
 - `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` + `themes/onedark.nu` to `~/.config/nushell/`; starship prompt + zoxide + fish-style `hinter.closure` autosuggestions; One Dark Pro theme applied in `config.nu` with `highlight_resolved_externals` typo-red; `enable = true`). Active interactive shell since 2026-12-12 (foot → zellij → nu).
 - `common/configs/nushell/themes/onedark.nu` — vendored One Dark Pro highlighting theme (nu_scripts; local: auto-activate tail stripped — nu colors only, no terminal repaint, `update terminal` kept for a future foot switch; `shape_external` red bold so unresolved/typo'd commands differ from resolved ones, unlike upstream's all-cyan).
 - `common/configs/nix-search-tv/default.nix` — nix-search-tv (nixpkgs 2.2.10, HM `programs.nix-search-tv`; indexes nixpkgs/home-manager/nur/nixos, cache in `$XDG_CACHE_HOME`; `ns` fzf wrapper built from upstream `nixpkgs.sh` in the pinned nixpkgs source; television integration off — no television on king).
@@ -101,7 +102,7 @@ section notes.
 - `kitsune-mcp/default.nix` — Kitsune browser-automation MCP server (Python, junyeong-nero upstream v0.9.1, kitsune-browser PyPI sdist + postPatch'd `kitsune-browser-mcp` wrapper entry points; mcp extra pinned to `mcp_1`); not in nixpkgs; wired in pi's MCP fleet; companion extension installed manually in FireDragon (profile state, not policy).
 - `mcp-nixos/default.nix` — override of nixpkgs' mcp-nixos: anchor-asserted postPatch swaps the `nix` tool docstring for the condensed `description.txt` (~920→~440 tok; direct in nix-config); companions `patch-description.py` + `description.txt`; wired in pi's MCP fleet.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
-- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.23.0; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
+- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.24.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
 - `rtk/default.nix` — rtk CLI (Rust, rtk-ai upstream v1.4.0, fetchFromGitHub + cargoHash; mirrors pkgs/by-name/rt/rtk/package.nix): self-maintained ahead of nixpkgs (1.3.0); pi's bash compactor — binary behind `king/pi/extensions/rtk/rtk.ts` + `~/.config/rtk/config.toml` (`king/pi/default.nix`); wired in `hosts/king/ai/default.nix`.
 
 ## overlays
