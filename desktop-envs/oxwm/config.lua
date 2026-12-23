@@ -54,7 +54,7 @@ oxwm.gaps.set_outer(5, 5)
 local rules = {
     -- autostart placement; `class` matches res_class (case-sensitive
     -- substring) — verified live via xprop WM_CLASS, not display names
-    { class = "org.garudalinux.firedragon", tag = 1,        monitor = 0 },
+    { class = "zen",                        tag = 1,        monitor = 0 },
     { class = "steam",                      tag = 2,        monitor = 0 },
     { class = "vesktop",                    tag = 1,        monitor = 1 },
     { class = "kdeconnect.sms",             tag = 1,        monitor = 1 },

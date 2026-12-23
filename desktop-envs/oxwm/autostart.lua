@@ -7,7 +7,7 @@ return {
     -- first, so picom starts at the final refresh rate)
     "xrandr --output DisplayPort-0 --mode 1920x1080 --rate 165 --pos 0x0 --output DisplayPort-1 --mode 1920x1080 --rate 165 --pos 1920x0",
     "picom",
-    "firedragon",     -- placed on monitor 0 / tag 1 by the rules in config.lua
+    "zen",            -- placed on monitor 0 / tag 1 by the rules in config.lua
     "steam",          -- monitor 0 / tag 2
     "vesktop",        -- monitor 1 / tag 1
     "kdeconnect-sms", -- monitor 1 / tag 1
