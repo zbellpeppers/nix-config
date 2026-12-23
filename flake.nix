@@ -28,6 +28,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    zen-browser = {
+      url = "github:youwen5/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Strictly for the firedragon browser
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 

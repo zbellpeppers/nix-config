@@ -1,11 +1,15 @@
 {
   pkgs,
   modules,
+  inputs,
   ...
 }: {
   environment.systemPackages = with pkgs; [
     # Helix keybinding trainer (self-maintained; not in nixpkgs)
     (pkgs.callPackage modules.helix-trainer {})
+
+    # Best web browser
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # Privacy focused browser
     firedragon-bin
