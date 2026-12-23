@@ -1,4 +1,7 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  # Shared with radiance: context.<model> is the fleet max-model-len.
+  inherit ((import ../../../hosts/king/ai/radiance/context.nix)) context;
+in {
   imports = [
     ./skills
     ./mcp/default.nix
@@ -36,7 +39,7 @@
                 xhigh = "xhigh";
                 max = null;
               };
-              contextWindow = 262144; # radiance max-model-len (2 full sessions in the KV pool)
+              contextWindow = context.qwen; # radiance max-model-len (2 full sessions in the KV pool)
               # Output cap (not window): 65536 covers long reviews and
               # keeps a sane per-response ceiling below the window.
               maxTokens = 65536;
@@ -62,7 +65,7 @@
                 xhigh = "xhigh";
                 max = "xhigh";
               };
-              contextWindow = 327680; # radiance max-model-len (muse fleet entry)
+              contextWindow = context.muse; # radiance max-model-len (muse fleet entry)
               # Output cap (not window), same ceiling as the qwen entry.
               maxTokens = 65536;
             }

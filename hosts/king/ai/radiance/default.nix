@@ -1,4 +1,26 @@
-{config, ...}: {
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}: let
+  inherit ((import ./context.nix)) context;
+  # Rendered from rad_fleet.yaml.in; @CONTEXT_*@ come from context.nix.
+  fleet = pkgs.writeText "rad_fleet.yaml" (
+    lib.replaceStrings
+    [
+      "@CONTEXT_MUSE@"
+      "@CONTEXT_QWEN@"
+      "@CONTEXT_NEMOTRON_35_EMBED_1B@"
+    ]
+    [
+      (toString context.muse)
+      (toString context.qwen)
+      (toString context."nemotron-35-embed-1b")
+    ]
+    (builtins.readFile ./rad_fleet.yaml.in)
+  );
+in {
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
@@ -22,7 +44,7 @@
     log-driver = "json-file";
     volumes = [
       "/var/lib/ai-models:/models:ro"
-      "/home/zachary/nix-config/hosts/king/ai/radiance/rad_fleet.yaml:/etc/radiance/rad_fleet.yaml:ro"
+      "${fleet}:/etc/radiance/rad_fleet.yaml:ro"
       "/home/zachary/nix-config/hosts/king/ai/radiance/templates:/chat-templates:ro"
       "/var/cache/radiance:/var/cache/radiance"
       "/var/lib/radiance/tier:/var/lib/radiance/tier"
