@@ -11,16 +11,17 @@ in {
     ./mcp.nix # MCP fleet (pi's servers, translated) — see mcp.nix
   ];
 
-  programs.hermes-agent = {
-    enable = true;
-    package = hermesPackage;
-    desktop.enable = true;
-  };
-
   # Full key reference: ./docs/settings-reference.md (generated from v1.0.8 source).
   services.hermes-agent = {
     enable = true;
     package = hermesPackage;
+    gateway.enable = true;
+    settings.webapp = {
+      enabled = true;
+      host = "127.0.0.1";
+      port = 9120;
+    };
+
     # Default workspace: sessions/terminal tools (and the gateway unit) start
     # here instead of $HOME. The module writes this to terminal.cwd.
     workingDirectory = "/home/zachary/nix-config";
