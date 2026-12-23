@@ -6,7 +6,7 @@
     ];
     secrets = {
       github_access_env = {
-        # env format: GITHUB_PERSONAL_ACCESS_TOKEN=*** pi + hermes MCP.
+        # env format: GITHUB_PERSONAL_ACCESS_TOKEN=*** pi + hermes
         file = ../../../secrets/github_access_env.age;
         owner = "zachary";
         mode = "0400";

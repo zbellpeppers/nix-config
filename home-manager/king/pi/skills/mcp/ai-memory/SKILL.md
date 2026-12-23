@@ -91,11 +91,11 @@ CPU sidecar (port 9931, GGUFs) that served them until then is gone; re-benchmark
   AND `embed`), POST it with the root bearer.
 - **Verifying a completed migration**: `serve` runs a **startup embedding
   backfill** — the journal prints `startup embedding backfill completed
-  scopes=N embedded=N failed=N elapsed_ms=N` (plus a startup INFO naming the
+scopes=N embedded=N failed=N elapsed_ms=N` (plus a startup INFO naming the
   stale stored triples when they differ from configured); a fast backfill is
   normal, not a fake success (111 pages ≈ 1 s on GPU). Purity check: root-
   bearer `POST /admin/embed` with `{"dry_run":true,"all_projects":true,
-  "workspace":"default","project":"","reembed":false}` → `would_embed: 0`
+"workspace":"default","project":"","reembed":false}` → `would_embed: 0`
   means every page carries the configured triple.
 - **pi consumers hardcode the embed model name** (tool-search
   `PI_TS_EMBED_MODEL ?? …`, auto-recall `PI_AR_EMBED_MODEL ?? …`; defaults
