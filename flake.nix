@@ -43,7 +43,7 @@
 
     # ai-memory: long-term memory server for the box's agents (pi hooks +
     # routing skills).
-    ai-memory.url = "github:akitaonrails/ai-memory";
+    ai-memory.url = "github:akitaonrails/ai-memory/v3.8.1";
 
     # Hermes Agent (Nous Research) — Home Manager module only; pinned to a
     # release tag, version label overridden in home-manager/king/hermes.
