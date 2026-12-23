@@ -11,6 +11,11 @@ in {
     ./mcp.nix # MCP fleet (pi's servers, translated) — see mcp.nix
   ];
 
+  # Needed for the home-manager module specifically
+  programs.hermes-agent = {
+    enable = true;
+  };
+
   # Full key reference: ./docs/settings-reference.md (generated from v1.0.8 source).
   services.hermes-agent = {
     enable = true;
