@@ -117,7 +117,7 @@ section notes.
 - `oxwm/home/oxwm.nix` — build-time `oxwm --validate`d `config.lua` + `autostart.lua` deployment.
 - `oxwm/home/gtk.nix` — GTK dark mode: plain `xdg.configFile` gtk-3.0/gtk-4.0 `settings.ini` with `gtk-application-prefer-dark-theme=true` (cursor/font/icon preserved; HM gtk module avoided — its dconf activation needs a D-Bus session the NixOS-integrated HM service lacks) — oxwm has no dark switch of its own.
 - `oxwm/home/alacritty.nix` — `programs.alacritty` (restored from git history, zellij shell; oxwm-scoped, foot covers Wayland).
-- `oxwm/home/apps.nix` — upstream home packages: bottom (btm)/rofi/picom/dunst/nm-applet/redshift/blueman/pavucontrol/xev.
+- `oxwm/home/apps.nix` — upstream home packages: bottom (btm)/rofi/picom/dunst/nm-applet/redshift/blueman/pavucontrol/xev/geeqie/simple-scan.
 - `oxwm/home/thunar.nix` — thunar with archive plugin baked into its output (right-click Extract/Compress).
 - `oxwm/home/helpers/screenshot.nix` — `screenshot` (maim drag-select → ~/Pictures/Screenshots + xclip clipboard) + maim/xclip.
 - `oxwm/home/helpers/volume-osd.nix` — `volume-osd` (wpctl + dunst popup) for volume keys.

@@ -11,19 +11,19 @@
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)
-    nsxiv # X11 image viewer (keyboard-first, thumbnail grid)
+    geeqie # GTK image viewer (keyboard shortcuts, thumbnail list; Shift+P print via CUPS)
     simple-scan # SANE scanner frontend (Super+Shift+X; backend in hosts/king/printer; xsane needs GTK2, broken in nixpkgs)
   ];
 
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      "image/png" = ["nsxiv.desktop"];
-      "image/jpeg" = ["nsxiv.desktop"];
-      "image/gif" = ["nsxiv.desktop"];
-      "image/webp" = ["nsxiv.desktop"];
-      "image/bmp" = ["nsxiv.desktop"];
-      "image/tiff" = ["nsxiv.desktop"];
+      "image/png" = ["geeqie.desktop"];
+      "image/jpeg" = ["geeqie.desktop"];
+      "image/gif" = ["geeqie.desktop"];
+      "image/webp" = ["geeqie.desktop"];
+      "image/bmp" = ["geeqie.desktop"];
+      "image/tiff" = ["geeqie.desktop"];
     };
   };
 }
