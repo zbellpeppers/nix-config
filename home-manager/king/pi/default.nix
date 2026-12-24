@@ -1,6 +1,6 @@
 {pkgs, ...}: let
-  # Shared with radiance: context.<model> is the fleet max-model-len.
-  inherit ((import ../../../hosts/king/ai/radiance/context.nix)) context;
+  # Shared with omni: context.<model> is the fleet max-model-len.
+  inherit ((import ../../../hosts/king/ai/omni/context.nix)) context;
 in {
   imports = [
     ./skills
@@ -22,31 +22,8 @@ in {
           baseUrl = "http://127.0.0.1:8000/v1";
           models = [
             {
-              id = "qwen";
-              input = [
-                "text"
-                "image"
-              ];
-              reasoning = true;
-              # qwen4 template accepts only xhigh/high/low/off; medium is
-              # pi's startup default so it maps to the nearest supported level
-              thinkingLevelMap = {
-                off = "off";
-                minimal = null;
-                low = "low";
-                medium = "high";
-                high = "high";
-                xhigh = "xhigh";
-                max = null;
-              };
-              contextWindow = context.qwen; # radiance max-model-len (2 full sessions in the KV pool)
-              # Output cap (not window): 65536 covers long reviews and
-              # keeps a sane per-response ceiling below the window.
-              maxTokens = 65536;
-            }
-            {
               id = "muse";
-              # Fleet entry runs mm-max-patches: 0 — vision tower not loaded.
+              # Omni fleet entry: vision tower in host RAM (placement: ram).
               input = [
                 "text"
                 "image"
@@ -65,8 +42,8 @@ in {
                 xhigh = "xhigh";
                 max = "xhigh";
               };
-              contextWindow = context.muse; # radiance max-model-len (muse fleet entry)
-              # Output cap (not window), same ceiling as the qwen entry.
+              contextWindow = context.muse; # omni max-model-len (muse fleet entry)
+              # Output cap (not window).
               maxTokens = 65536;
             }
           ];
@@ -79,7 +56,6 @@ in {
       defaultProvider = "radiance";
       defaultModel = "muse";
       modelThinkingLevels = {
-        "radiance/qwen" = "xhigh";
         "radiance/muse" = "xhigh";
       };
 

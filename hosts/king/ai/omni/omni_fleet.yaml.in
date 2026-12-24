@@ -1,0 +1,57 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 768
+  host-mib: 49152
+  disk-tier: /var/lib/radiance/tier
+  queue-reserve: 8
+
+scheduler:
+  load-timeout: 180s # a request waits this long for its model, then 503
+  drain-timeout: 30s # a model being evicted gets this long to finish its requests
+  swap-hold: 120s
+  max-in-flight: 8 # global concurrent request cap (0 = unlimited)
+  warm-up: true
+
+defaults:
+  ttl: 30m
+
+models:
+  muse:
+    priority: 10
+    tp: 1
+    model: /models/muse-glimmer-1.5-30b-ktq-m500-tp1-v1.omni
+    kv-cache-dtype: i8
+    max-model-len: @CONTEXT_MUSE@
+    max-num-seqs: 2
+    max-num-batched-tokens: 2048
+    num-speculative-tokens: auto
+    draft-coupling: on
+    draft-verify: block
+    draft-window: fixed
+    prefix-cache-mib: 8192
+    prefix-resume: nearest
+    checkpoint-slots: 32
+    vision-tower-placement: ram
+    # No temp/top-p/top-k: explicit YAML sampling would override the .omni's
+    # embedded per-route HATS sampling (T=0.6 coding/math/tools, T=1.0 prose).
+
+  # Self-converted 2026-12-13 from nvidia/Nemotron-3.5-Embed-1B-BF16 (bf16,
+  # rad-convert --max-ctx 32768 --max-spec 0; plugin hard-caps ctx at 32768).
+  # Unchanged from the radiance fleet; the omni image bundles
+  # nemotron35_embed.so (mistral3, unquantised) for this .rad.
+  nemotron-35-embed-1b:
+    model: /models/nemotron-35-embed-1b.rad
+    tp: 1
+    priority: 1
+    max-num-seqs: 6
+    max-model-len: @CONTEXT_NEMOTRON_35_EMBED_1B@ # model card context = plugin cap
+    # 2048->8192: max-num-batched-tokens doubles as the /v1/embeddings input
+    # cap (Config::max_tok -> IEmbedder::max_input); 2048 rejected 6 pages
+    # >2048 tok (longest 4164). Arena 632 MiB at 2048, ~2.5 GiB at 8192;
+    # fits 3.6 GiB card headroom. Drop to 4608 if bring-up says RAD_E_NOMEM.
+    max-num-batched-tokens: 8192
+    vision-tower-placement: ram # Pixtral tower off the card; desktop compositor keeps VRAM

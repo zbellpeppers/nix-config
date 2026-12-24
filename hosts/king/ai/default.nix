@@ -7,7 +7,7 @@
   imports = [
     ./agent_packages.nix
     ./ai-memory.nix
-    ./radiance
+    ./omni
   ];
 
   # Nix-Agent config
