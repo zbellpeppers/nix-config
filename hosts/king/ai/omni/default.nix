@@ -21,8 +21,7 @@
 in {
   # radiance-omni vLLM engine: https://github.com/rkcth/radiance-omni
   # (fork of StillDeadcode/radiance; .omni multimodal bundles, HATS profiles).
-  # Replaces the radiance/ fleet (retained, unimported). Pinned to the
-  # release the local .omni was built for; do not float to :latest.
+  # Do not float to :latest.
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.omni = {
     image = "ghcr.io/rkcth/radiance-omni:v3.1.1";
@@ -35,10 +34,6 @@ in {
     # Not secret (matches the compose file).
     environment = {
       ROCR_VISIBLE_DEVICES = "0";
-      # Image bundles its own architectures/kernels/quantizers (incl.
-      # museglimmer_ktq + nemotron35_embed); no host /plugins mount —
-      # a stale host plugin dir searched first would shadow them.
-      RADIANCE_HOME = "/opt/radiance/share/radiance";
       HSA_ENABLE_COREDUMP = "0";
     };
     devices = [
@@ -50,7 +45,6 @@ in {
     volumes = [
       "/var/lib/ai-models:/models:ro"
       "${fleet}:/etc/radiance/omni_fleet.yaml:ro"
-      "/var/cache/radiance:/var/cache/radiance"
       "/var/lib/radiance/tier:/var/lib/radiance/tier"
     ];
     # Parity with INSTALL_AMD_DOCKER.md / the compose file.

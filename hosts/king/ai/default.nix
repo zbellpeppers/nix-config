@@ -1,7 +1,6 @@
 {
   pkgs,
   modules,
-  config,
   ...
 }: {
   imports = [
