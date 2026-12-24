@@ -11,6 +11,7 @@
     ./helpers/nixpkgs-update-check.nix
     ./helpers/notification-history.nix
     ./helpers/lock-screen.nix
+    ./helpers/fullscreen-pause.nix
     ./configs.nix
   ];
 }

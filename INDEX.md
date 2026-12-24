@@ -127,6 +127,7 @@ section notes.
 - `oxwm/home/helpers/nixpkgs-update-check.nix` — `nixpkgs-update-check` (nu): scratch-copy `nix flake update nixpkgs`, notify via dunst + bell if the rev moved (systemd user timer, every 6h; gated on graphical session).
 - `oxwm/home/helpers/lock-screen.nix` — `lock-screen` (i3lock + DPMS 60s while locked) + i3lock/xset/xautolock/playerctl (idle lock via autostart, Super+Shift+L); `maybe-lock`/`maybe-notify-lock` defer the idle lock while MPRIS media is Playing.
 - `oxwm/home/helpers/notification-history.nix` — `notification-history`: dunst history in rofi, newest first (Super+V; pick re-displays via `dunstctl history-pop`).
+- `oxwm/home/helpers/fullscreen-pause.nix` — `fullscreen-pause` (systemd user service): polls the focused window's `_NET_WM_STATE` and pauses dunst while it is fullscreen, so no notification pops over fullscreen apps (queued, flushed on unpause).
 - `oxwm/home/configs.nix` + `oxwm/home/configs/` — bottom.toml (no net widget), picom.conf (backend=glx, vsync), dunstrc (centered, keyboard-follow) as deployed files.
 - `oxwm/config.lua` — oxwm Lua config (Mod4, tiling/scrolling/monocle, Iosevka bar, tag loop, autostart placement rules; loads the autostart list from `autostart.lua`); validated at build.
 - `oxwm/autostart.lua` — oxwm autostart commands (one string per entry, run in order at login; deployed to `~/.config/oxwm/autostart.lua`).
