@@ -10,7 +10,7 @@ keybind overlay.
 | Keys | Action |
 |---|---|
 | Super+Return | Terminal (alacritty) |
-| Super+D | App launcher (rofi, history-sorted) |
+| Super+S | App launcher (rofi, history-sorted) |
 | Super+V | Notification history (rofi, newest first; pick re-displays) |
 | Super+Shift+P | Print Settings (CUPS; queue is declarative in `hosts/king/printer`) |
 | Super+Shift+X | Scanner (simple-scan, SANE/airscan) |

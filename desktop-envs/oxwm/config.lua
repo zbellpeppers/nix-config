@@ -121,7 +121,7 @@ oxwm.bar.set_scheme_selected(colors.blue, colors.bg, colors.purple)
 oxwm.bar.set_scheme_urgent(colors.red, colors.bg, colors.red)
 
 oxwm.key.bind({ modkey }, "Return", oxwm.spawn_terminal())
-oxwm.key.bind({ modkey }, "D", oxwm.spawn("rofi -show drun")) -- drun sorts by launch history (most used first)
+oxwm.key.bind({ modkey }, "S", oxwm.spawn("rofi -show drun")) -- drun sorts by launch history (most used first); Super+Shift+S is screenshot
 oxwm.key.bind({ modkey }, "E", oxwm.spawn("thunar"))
 oxwm.key.bind({ modkey }, "Q", oxwm.client.kill())
 

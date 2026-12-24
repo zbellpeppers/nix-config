@@ -3,7 +3,7 @@
   # helpers/*.nix, thunar in thunar.nix.
   home.packages = with pkgs; [
     bottom # bar RAM/VRAM-block click target (binary: btm)
-    rofi # Mod+D launcher (drun: history-sorted, fuzzy)
+    rofi # Mod+S launcher (drun: history-sorted, fuzzy)
     picom # compositing (autostart)
     dunst # notifications (autostart)
     networkmanagerapplet # systray applet (autostart)
