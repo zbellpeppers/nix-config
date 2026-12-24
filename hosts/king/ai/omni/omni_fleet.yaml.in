@@ -14,7 +14,7 @@ scheduler:
   drain-timeout: 30s # a model being evicted gets this long to finish its requests
   swap-hold: 120s
   max-in-flight: 8 # global concurrent request cap (0 = unlimited)
-  warm-up: true
+  warm-up: false
 
 defaults:
   ttl: 15m
