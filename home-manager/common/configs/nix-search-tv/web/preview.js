@@ -65,13 +65,7 @@ function renderPreview(el, index, name, data, sourceUrl) {
     <dl>${rows}</dl>
     ${impl}
     ${docs}
-    <button id="copy-attr" type="button">Copy <code>${esc(index)}/ ${esc(name)}</code></button>
     <details><summary>raw JSON</summary><pre>${esc(JSON.stringify(data, null, 2))}</pre></details>`;
-  document.getElementById("copy-attr").addEventListener("click", (e) => {
-    navigator.clipboard.writeText(`${index}/ ${name}`);
-    e.target.textContent = "Copied!";
-    setTimeout(() => (e.target.textContent = "Copy"), 1200);
-  });
 }
 
 async function fetchPreview(index, name) {
