@@ -6,19 +6,19 @@
 }: {
   programs.nix-search-tv = {
     enable = true;
-    # Upstream Linux defaults, made explicit (noogle left out: it indexes
-    # noogle.dev code search, not needed for package/option lookup).
-    # First run builds indexes under $XDG_CACHE_HOME/nix-search-tv
-    # (refresh every 7d, upstream default); no config.json keys beyond this.
-    settings.indexes = [
-      "nixpkgs"
-      "home-manager"
-      "nur"
-      "nixos"
-    ];
-    # Television integration stays off: programs.television is not enabled
-    # on king (fzf is the finder). Flip enableTelevisionIntegration when
-    # television lands.
+    settings = {
+      # Sources to be indexed
+      indexes = [
+        "nixpkgs"
+        "home-manager"
+        "nur"
+        "nixos"
+        "noogle"
+      ];
+      # How often the sources are fetched for updates
+      update_interval = "48h";
+    };
+    # Television integration stays off unless television enabled
   };
 
   # `ns`: upstream fzf wrapper (nixpkgs.sh from the pinned nixpkgs source
