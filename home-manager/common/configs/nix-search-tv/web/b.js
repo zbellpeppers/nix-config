@@ -5,7 +5,7 @@ const resultsEl = document.getElementById("results");
 const detailEl = document.getElementById("detail");
 const statusEl = document.getElementById("status");
 const tabsEl = document.getElementById("tabs");
-let currentIndex = "nixpkgs";
+let currentIndex = "all";
 let cache = {}; // index -> [names]
 let current = []; // [{index, name}]
 let selected = -1;
@@ -68,7 +68,11 @@ async function init() {
   statusEl.textContent =
     "data loaded on demand per index · indexed " +
     indexes.map((i) => `${i.name}: ${i.last_indexed_at || "?"}`).join(" · ");
-  await loadIndex(currentIndex);
+  if (currentIndex === "all") {
+    await Promise.all(indexes.map((t) => loadIndex(t.name)));
+  } else {
+    await loadIndex(currentIndex);
+  }
 }
 
 function run() {
