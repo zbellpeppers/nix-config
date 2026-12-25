@@ -40,6 +40,28 @@ def last_indexed(index):
         return None
 
 
+_source_cache = {}
+
+
+def source(index, name):
+    """`nix-search-tv source 'index/ name'` — GitHub URL of the
+    declaration, cached in memory (the `ns` ctrl-s equivalent)."""
+    key = (index, name)
+    if key not in _source_cache:
+        proc = subprocess.run(
+            [BIN, "source", f"{index}/ {name}"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"source failed for {index}/ {name}: {proc.stderr[:300]}"
+            )
+        _source_cache[key] = proc.stdout.strip()
+    return _source_cache[key]
+
+
 _preview_cache = {}
 
 

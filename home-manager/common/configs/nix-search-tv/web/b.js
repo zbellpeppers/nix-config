@@ -98,6 +98,18 @@ function run() {
   );
 }
 
+async function fetchSource(index, name) {
+  try {
+    const r = await fetch(
+      `/api/source?index=${encodeURIComponent(index)}&name=${encodeURIComponent(name)}`
+    );
+    if (!r.ok) return "";
+    return (await r.json()).url || "";
+  } catch {
+    return ""; // source is a bonus row; never block the preview
+  }
+}
+
 async function show(i) {
   selected = i;
   resultsEl.querySelectorAll("li").forEach((li, j) =>
@@ -107,7 +119,11 @@ async function show(i) {
   if (!hit) return;
   detailEl.innerHTML = "<p>loading preview…</p>";
   try {
-    renderPreview(detailEl, hit.index, hit.name, await fetchPreview(hit.index, hit.name));
+    const [data, sourceUrl] = await Promise.all([
+      fetchPreview(hit.index, hit.name),
+      fetchSource(hit.index, hit.name),
+    ]);
+    renderPreview(detailEl, hit.index, hit.name, data, sourceUrl);
   } catch (e) {
     detailEl.innerHTML = `<p>preview failed: ${esc(e.message)}</p>`;
   }

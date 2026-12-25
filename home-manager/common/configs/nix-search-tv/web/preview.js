@@ -13,7 +13,13 @@ function field(label, value, asLink) {
   if (asLink) {
     rendered = `<a href="${esc(value)}" target="_blank" rel="noopener">${esc(value)}</a>`;
   } else if (Array.isArray(value)) {
-    rendered = value.map(esc).join(", ");
+    rendered = value
+      .map((v) =>
+        v && typeof v === "object" && v.url
+          ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.url)}</a>`
+          : esc(v)
+      )
+      .join(", ");
   } else if (typeof value === "object") {
     rendered = `<code>${esc(JSON.stringify(value))}</code>`;
   } else {
@@ -22,13 +28,14 @@ function field(label, value, asLink) {
   return `<dt>${esc(label)}</dt><dd>${rendered}</dd>`;
 }
 
-function renderPreview(el, index, name, data) {
+function renderPreview(el, index, name, data, sourceUrl) {
   const meta = data.meta || {};
   const title = meta.name || data._key || name;
   const desc = meta.description || data.description || "";
   const rows = [
     field("version", meta.name && meta.name !== title ? "" : "", false),
     field("homepage", meta.homepage || data.homepage, true),
+    field("source", sourceUrl, true),
     field("license", meta.license?.fullName || meta.license?.shortName, false),
     field("main program", meta.mainProgram, false),
     field("platforms", meta.platforms, false),

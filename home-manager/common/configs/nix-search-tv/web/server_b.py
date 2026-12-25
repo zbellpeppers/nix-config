@@ -86,6 +86,16 @@ class Handler(BaseHTTPRequestHandler):
                         params.get("name", [""])[0],
                     ),
                 )
+            elif parsed.path == "/api/source":
+                self._json(
+                    200,
+                    {
+                        "url": common.source(
+                            params.get("index", [""])[0],
+                            params.get("name", [""])[0],
+                        )
+                    },
+                )
             else:
                 self._json(404, {"error": "not found"})
         except Exception as exc:
