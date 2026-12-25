@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>nix-search — B (client-side)</title>
+<link rel="stylesheet" href="/style.css">
+<header>
+  <h1>nix-search</h1>
+  <span class="variant">B · static data, browser-side filtering</span>
+  <nav id="tabs" aria-label="indexes"></nav>
+  <input id="q" type="search" placeholder="search packages &amp; options…" autocomplete="off" autofocus>
+</header>
+<main>
+  <ul id="results"></ul>
+  <section id="detail"><p>Pick a result to see its preview.</p></section>
+</main>
+<footer id="status">loading…</footer>
+<script src="/preview.js"></script>
+<script src="/b.js"></script>

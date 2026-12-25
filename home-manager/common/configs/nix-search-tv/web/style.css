@@ -1,0 +1,93 @@
+:root {
+  color-scheme: dark;
+  --bg: #1e1e2e;
+  --panel: #292a3a;
+  --accent: #89b4fa;
+  --text: #cdd6f4;
+  --dim: #a6adc8;
+  --border: #45475a;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+header h1 { font-size: 18px; margin: 0; }
+header .variant { color: var(--accent); font-size: 14px; }
+#tabs { display: flex; gap: 6px; }
+#tabs button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+#tabs button.active { background: var(--accent); color: #11111b; border-color: var(--accent); }
+#q {
+  flex: 1 1 320px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(320px, 45%) 1fr;
+  height: calc(100vh - 110px);
+}
+#results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+#results li {
+  padding: 7px 14px;
+  cursor: pointer;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  border-bottom: 1px solid #232338;
+}
+#results li:hover, #results li.selected { background: var(--panel); }
+#results li .idx { color: var(--dim); }
+#detail {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+#detail h2 { margin-top: 0; }
+#detail dl { display: grid; grid-template-columns: 140px 1fr; row-gap: 6px; }
+#detail dt { color: var(--dim); }
+#detail dd { margin: 0; word-break: break-word; }
+#detail .desc { font-size: 16px; }
+#detail pre {
+  background: var(--panel);
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 6px;
+}
+footer {
+  padding: 8px 16px;
+  color: var(--dim);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+button { cursor: pointer; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  #detail { border-top: 1px solid var(--border); }
+}
