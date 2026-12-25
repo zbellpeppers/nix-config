@@ -43,10 +43,10 @@
       name = "nix-search-tv-web/${name}";
       value.source = ./web/${name};
     }) [
-      "common.py"
-      "server_b.py"
-      "b.html"
-      "b.js"
+      "nix_search.py"
+      "server.py"
+      "index.html"
+      "app.js"
       "preview.js"
       "style.css"
     ]);
@@ -54,10 +54,10 @@
   systemd = {
     user.enable = true;
     user.services = {
-      nix-search-tv-web-b = {
+      nix-search-tv-web = {
         Install.WantedBy = ["default.target"];
         Service = {
-          ExecStart = "${pkgs.python3}/bin/python3 ${config.xdg.configHome}/nix-search-tv-web/server_b.py --port 8506";
+          ExecStart = "${pkgs.python3}/bin/python3 ${config.xdg.configHome}/nix-search-tv-web/server.py --port 8506";
           Environment = ["PATH=${lib.makeBinPath [pkgs.nix-search-tv pkgs.coreutils]}"];
         };
       };

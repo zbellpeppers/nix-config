@@ -1,4 +1,4 @@
-// Frontend B: downloads a static per-index JSON once, filters in JS.
+// Downloads a static per-index JSON once, filters in JS.
 // The backend only serves /data/<index>.json and /api/preview.
 const q = document.getElementById("q");
 const resultsEl = document.getElementById("results");

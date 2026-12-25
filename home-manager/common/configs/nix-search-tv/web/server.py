@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Option B: static data, filtering in the browser.
+"""Static data, filtering in the browser.
 
 Builds one JSON array of names per index at startup (from
 `nix-search-tv print`) and serves them as static files. The backend
-only answers /api/preview; all search/filtering is client-side JS.
+only answers /api/preview and /api/source; all search/filtering is
+client-side JS.
 Stdlib only.
 """
 
@@ -19,13 +20,13 @@ from urllib.parse import parse_qs, urlparse
 # sys.path[0] does not reach the sibling modules; add the (unresolved)
 # script directory, where all the symlinks live.
 sys.path.insert(0, str(Path(__file__).parent))
-import common  # noqa: E402
+import nix_search  # noqa: E402
 
 HERE = Path(__file__).parent  # unresolved: symlinks live here, not in the store
 DATA = {}  # index -> (raw bytes, gzipped bytes)
 STATIC = {
-    "/": ("b.html", "text/html"),
-    "/b.js": ("b.js", "text/javascript"),
+    "/": ("index.html", "text/html"),
+    "/app.js": ("app.js", "text/javascript"),
     "/preview.js": ("preview.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
@@ -72,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
                             {
                                 "name": idx,
                                 "count": len(json.loads(raw)),
-                                "last_indexed_at": common.last_indexed(idx),
+                                "last_indexed_at": nix_search.last_indexed(idx),
                             }
                             for idx, (raw, _gz) in sorted(DATA.items())
                         ]
@@ -81,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
             elif parsed.path == "/api/preview":
                 self._json(
                     200,
-                    common.preview(
+                    nix_search.preview(
                         params.get("index", [""])[0],
                         params.get("name", [""])[0],
                     ),
@@ -90,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(
                     200,
                     {
-                        "url": common.source(
+                        "url": nix_search.source(
                             params.get("index", [""])[0],
                             params.get("name", [""])[0],
                         )
@@ -111,7 +112,7 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     args = ap.parse_args()
     global DATA
-    for index, names in common.load_names().items():
+    for index, names in nix_search.load_names().items():
         raw = json.dumps(names).encode()
         DATA[index] = (raw, gzip.compress(raw))
     print(
