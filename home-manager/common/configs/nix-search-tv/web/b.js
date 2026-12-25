@@ -40,7 +40,11 @@ async function loadIndex(index) {
 async function init() {
   const r = await fetch("/api/indexes");
   const { indexes } = await r.json();
-  for (const t of indexes) {
+  const tabs = [
+    { name: "all", count: indexes.reduce((n, t) => n + t.count, 0) },
+    ...indexes,
+  ];
+  for (const t of tabs) {
     const b = document.createElement("button");
     b.textContent = `${t.name} (${t.count.toLocaleString()})`;
     b.className = t.name === currentIndex ? "active" : "";
@@ -48,7 +52,11 @@ async function init() {
       currentIndex = t.name;
       tabsEl.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
-      await loadIndex(currentIndex);
+      if (currentIndex === "all") {
+        await Promise.all(indexes.map((t) => loadIndex(t.name)));
+      } else {
+        await loadIndex(currentIndex);
+      }
       run();
     });
     tabsEl.appendChild(b);
@@ -67,9 +75,13 @@ function run() {
     return;
   }
   const scored = [];
-  for (const name of cache[currentIndex] || []) {
-    const s = score(query, name);
-    if (s >= 0) scored.push({ index: currentIndex, name, s });
+  const sources =
+    currentIndex === "all" ? Object.entries(cache) : [[currentIndex, cache[currentIndex] || []]];
+  for (const [index, names] of sources) {
+    for (const name of names) {
+      const s = score(query, name);
+      if (s >= 0) scored.push({ index, name, s });
+    }
   }
   scored.sort((a, b) => b.s - a.s || a.name.length - b.name.length || a.name.localeCompare(b.name));
   current = scored.slice(0, 200);
