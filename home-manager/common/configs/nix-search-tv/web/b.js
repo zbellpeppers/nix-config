@@ -10,6 +10,9 @@ let cache = {}; // index -> [names]
 let current = []; // [{index, name}]
 let selected = -1;
 let timer = null;
+// true once the user picks a result by hand (click / arrow keys);
+// cleared on the next keystroke or tab switch, which re-arms auto-select.
+let manual = false;
 
 function score(query, name) {
   const sQuery = query.toLowerCase();
@@ -50,6 +53,7 @@ async function init() {
     b.className = t.name === currentIndex ? "active" : "";
     b.addEventListener("click", async () => {
       currentIndex = t.name;
+      manual = false;
       tabsEl.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
       if (currentIndex === "all") {
@@ -71,7 +75,9 @@ function run() {
   const query = q.value.trim();
   if (!query) {
     current = [];
+    selected = -1;
     resultsEl.innerHTML = "";
+    detailEl.innerHTML = "<p>Pick a result to see its preview.</p>";
     return;
   }
   const scored = [];
@@ -96,6 +102,9 @@ function run() {
   resultsEl.querySelectorAll("li").forEach((li) =>
     li.addEventListener("click", () => show(+li.dataset.i))
   );
+  // Auto-select the top match while typing; manual picks (arrows/clicks)
+  // keep control until the next keystroke.
+  if (current.length && !manual) show(0, true);
 }
 
 async function fetchSource(index, name) {
@@ -110,7 +119,8 @@ async function fetchSource(index, name) {
   }
 }
 
-async function show(i) {
+async function show(i, auto = false) {
+  if (!auto) manual = true;
   selected = i;
   resultsEl.querySelectorAll("li").forEach((li, j) =>
     li.classList.toggle("selected", j === i)
@@ -130,6 +140,7 @@ async function show(i) {
 }
 
 q.addEventListener("input", () => {
+  manual = false;
   clearTimeout(timer);
   timer = setTimeout(run, 60);
 });
