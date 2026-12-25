@@ -20,25 +20,10 @@ defaults:
   ttl: 30m
 
 models:
-  # qwen:
-  #   model: /models/qwen4-35b-a3b-iq4r-l-v4-df2-1215.rad
-  #   override-chat-template: /chat-templates/qwen4_testing_v3.jinja
-  #   tp: 1
-  #   ngram-placement: disk
-  #   kv-cache-dtype: i8
-  #   max-model-len: @CONTEXT_QWEN@
-  #   max-num-seqs: 3
-  #   max-num-batched-tokens: 2048 # Tested and confirmed this is optimal
-  #   num-speculative-tokens: 3
-  #   prefix-cache-mib: 8192
-  #   prefix-resume: nearest
-  #   checkpoint-slots: 32
-  #   vision-tower-placement: ram
-
   muse:
     priority: 10
     tp: 1
-    model: /models/muse-glimmer-1.5-30b-ktq-v1-m485-dflash2.rad
+    model: /models/muse-glimmer-1.5-30b-ktq-v1-m470-dflash2.rad
     kv-cache-dtype: i8
     max-model-len: @CONTEXT_MUSE@
     max-num-seqs: 2
@@ -47,9 +32,6 @@ models:
     draft-coupling: on
     draft-verify: block
     draft-window: fixed
-    prefix-cache-mib: 8192
-    prefix-resume: nearest
-    checkpoint-slots: 32
     vision-tower-placement: ram
     temp: 1.0
     top-p: 0.95
