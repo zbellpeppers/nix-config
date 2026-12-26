@@ -10,12 +10,10 @@
     lib.replaceStrings
     [
       "@CONTEXT_MUSE@"
-      "@CONTEXT_QWEN@"
       "@CONTEXT_NEMOTRON_35_EMBED_1B@"
     ]
     [
       (toString context.muse)
-      (toString context.qwen)
       (toString context."nemotron-35-embed-1b")
     ]
     (builtins.readFile ./rad_fleet.yaml.in)
@@ -24,7 +22,7 @@ in {
   # radiance vLLM engine: https://codeberg.org/StillDeadcode/radiance
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.radiance = {
-    image = "stilldeadcode/radiance:2.13.0"; # Track radiance releases per ktq plugin support
+    image = "stilldeadcode/radiance:2.13.0"; # Track radiance version that matches current ktq plugin support
     user = "1000:100";
     cmd = [
       "--config"

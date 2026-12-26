@@ -4,7 +4,6 @@
 {
   context = {
     muse = 327680;
-    qwen = 262144;
     nemotron-35-embed-1b = 32768;
   };
 }
