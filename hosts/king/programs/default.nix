@@ -1,10 +1,15 @@
 {
   options,
   pkgs,
+  config,
   ...
 }: {
   programs = {
-    kdeconnect.enable = true;
+    kdeconnect = {
+      enable = true;
+      openFirewall = config.programs.kdeconnect.enable;
+    };
+
     xwayland.enable = true;
     bash.enable = true;
 
