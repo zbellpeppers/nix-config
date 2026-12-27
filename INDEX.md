@@ -7,7 +7,7 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, NUR, ragenix, nix-agent, nix-index-database, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, ragenix, nix-agent, nix-index-database, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy; per-host overlays (hook, none in use currently).
 - `rebuild.nu` — human activation entrypoint (nushell): switch/test/boot + commit flow + nvd diff; `nr*` aliases in the nushell config target it. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `pi-extensions-typecheck.nu` — pre-rebuild typecheck gate (nushell): `tsc --noEmit --strict` over every in-repo pi extension against the installed pi-coding-agent's own `.d.ts`, replicating the `extensions/default.nix` bundle layout (embedder extensions import `./embed.ts`). The nix build does not typecheck extensions; run before `./rebuild.nu` after editing `home-manager/king/pi/extensions/*`.
@@ -50,7 +50,7 @@ section notes.
 - `common/configs/helix-trainer/default.nix` — helix-trainer opt-in: `use_helix_keymap` so it trains against the live `~/.config/helix/config.toml` at launch (no package change).
 - `common/configs/nushell/` — interactive nushell config (`default.nix` deploys `config.nu` + `env.nu` + `themes/onedark.nu` to `~/.config/nushell/`; starship prompt + zoxide + fish-style `hinter.closure` autosuggestions; One Dark Pro theme applied in `config.nu` with `highlight_resolved_externals` typo-red; `enable = true`). Active interactive shell since 2026-12-12 (foot → zellij → nu).
 - `common/configs/nushell/themes/onedark.nu` — vendored One Dark Pro highlighting theme (nu_scripts; local: auto-activate tail stripped — nu colors only, no terminal repaint, `update terminal` kept for a future foot switch; `shape_external` red bold so unresolved/typo'd commands differ from resolved ones, unlike upstream's all-cyan).
-- `common/configs/nix-search-tv/default.nix` — nix-search-tv (nixpkgs 2.2.10, HM `programs.nix-search-tv`; indexes nixpkgs/home-manager/nur/nixos/noogle, cache in `$XDG_CACHE_HOME` (refresh every 48h); `ns` fzf wrapper built from upstream `nixpkgs.sh` in the pinned nixpkgs source; television integration off — no television on king); `web/` — one stdlib-Python web frontend over the same index: `:8506`, static per-index JSON with browser-side filtering (the server-side variant on `:8505` was tried and dropped), deployed via `xdg.configFile` + `systemd.user.services`.
+- `common/configs/nix-search-tv/default.nix` — nix-search-tv (nixpkgs 2.2.10, HM `programs.nix-search-tv`; indexes nixpkgs/home-manager/nixos/noogle, cache in `$XDG_CACHE_HOME` (refresh every 48h); `ns` fzf wrapper built from upstream `nixpkgs.sh` in the pinned nixpkgs source; television integration off — no television on king); `web/` — one stdlib-Python web frontend over the same index: `:8506`, static per-index JSON with browser-side filtering (the server-side variant on `:8505` was tried and dropped), deployed via `xdg.configFile` + `systemd.user.services`.
 - `common/configs/starship/default.nix` — starship prompt.
 - `common/configs/yazi/default.nix` — yazi file manager (wrapper `y`).
 - `common/configs/zed/default.nix` — zed editor (default editor, MCP integration; extensions via HM `extensions` option → registry auto-install).

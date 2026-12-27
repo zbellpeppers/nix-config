@@ -11,7 +11,6 @@
       indexes = [
         "nixpkgs"
         "home-manager"
-        "nur"
         "nixos"
         "noogle"
       ];

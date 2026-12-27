@@ -122,27 +122,6 @@
         "type": "github"
       }
     },
-    "flake-parts_2": {
-      "inputs": {
-        "nixpkgs-lib": [
-          "nur",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1733312601,
-        "narHash": "sha256-4pDvzqnegAfRkPwO3wmwBhVi/Sye1mzps0zHWYnP88c=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "205b12d8b7cd4802fbcb8e8ef6a0f1408781a4f9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
     "flake-schemas": {
       "locked": {
         "lastModified": 1780327564,
@@ -527,27 +506,6 @@
         "type": "github"
       }
     },
-    "nur": {
-      "inputs": {
-        "flake-parts": "flake-parts_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797936326,
-        "narHash": "sha256-Q0b2VWPh+xbD16zR2R3YE3wnYAvdJlknx/Bh/sRQ7NY=",
-        "owner": "nix-community",
-        "repo": "NUR",
-        "rev": "9a9878b83f42fb06a80995eae5713ffd57e1f0b1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "NUR",
-        "type": "github"
-      }
-    },
     "oxwm": {
       "inputs": {
         "nixpkgs": [
@@ -675,7 +633,6 @@
         "nix-agent": "nix-agent",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_6",
-        "nur": "nur",
         "oxwm": "oxwm",
         "plasma-manager": "plasma-manager",
         "ragenix": "ragenix",

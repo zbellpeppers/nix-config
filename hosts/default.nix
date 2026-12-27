@@ -84,7 +84,6 @@
         # Strictly for the fire-dragon browser
         inputs.chaotic.nixosModules.default
         inputs.nix-agent.nixosModules.default
-        inputs.nur.modules.nixos.default
         inputs.home-manager.nixosModules.home-manager
         inputs.ragenix.nixosModules.default
         inputs.ai-memory.nixosModules.default
