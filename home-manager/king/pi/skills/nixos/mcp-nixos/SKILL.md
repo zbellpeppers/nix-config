@@ -101,6 +101,6 @@ are normalized automatically. nix.dev `info` query may be a bare docname
 
 - Live local system state (installed units, running services) — that's the
   machine, not an index.
-- "Which package provides file X on this box" → `nix-locate` (see nix-config).
+- "Which package provides file X on this box" → no reverse index on this box (`nix-index` removed 2026-12-27); find store paths by name with `fd` (see nix-config).
 - Reading store paths by *name* → `fd -H 'pattern' /nix/store` is faster;
   use `store` actions when you already have an explicit path.

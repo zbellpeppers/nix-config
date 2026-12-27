@@ -38,11 +38,6 @@
       nix-direnv.enable = true;
     };
 
-    # nix-index/nix-locate binaries; the database itself comes from the
-    # nix-index-database flake input (hosts/default.nix), which overrides
-    # programs.nix-index.package with a prebuilt weekly DB wrapper.
-    nix-index.enable = true;
-
     # Workaround: coding agents using ssh
     ssh.systemd-ssh-proxy.enable = false;
 

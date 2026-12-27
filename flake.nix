@@ -28,9 +28,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Prebuilt weekly nix-index database for nix-locate.
-    nix-index-database.url = "github:nix-community/nix-index-database";
-
     ragenix.url = "github:yaxitech/ragenix";
 
     nix-agent.url = "github:JEFF7712/nix-agent";

@@ -7,7 +7,7 @@ section notes.
 
 ## Root
 
-- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, ragenix, nix-agent, nix-index-database, …) and host/home registry.
+- `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, ragenix, nix-agent, …) and host/home registry.
 - `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy; per-host overlays (hook, none in use currently).
 - `rebuild.nu` — human activation entrypoint (nushell): switch/test/boot + commit flow + nvd diff; `nr*` aliases in the nushell config target it. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `pi-extensions-typecheck.nu` — pre-rebuild typecheck gate (nushell): `tsc --noEmit --strict` over every in-repo pi extension against the installed pi-coding-agent's own `.d.ts`, replicating the `extensions/default.nix` bundle layout (embedder extensions import `./embed.ts`). The nix build does not typecheck extensions; run before `./rebuild.nu` after editing `home-manager/king/pi/extensions/*`.
@@ -33,7 +33,7 @@ section notes.
 - `nix/default.nix` — nix settings: flakes, gc, substituters, experimental features.
 - `packages/default.nix` — general system packages (incl. self-maintained helix-trainer).
 - `printer/default.nix` — CUPS + Canon laser driver, avahi browsing.
-- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, nix-index, ydotool, appimage.
+- `programs/default.nix` — system programs: kdeconnect, xwayland, direnv, ydotool, appimage.
 - `secrets/default.nix` — ragenix identities + which secrets mount where under `/run/agenix/`.
 - `security/default.nix` — apparmor.
 - `services/default.nix` — earlyoom, opensnitch firewall, flatpak svc, openssh, irqbalance, keyd; imports `restic.nix` + `anki-sync.nix` + `kanata.nix`.
