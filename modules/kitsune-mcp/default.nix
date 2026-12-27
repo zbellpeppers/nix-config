@@ -38,13 +38,13 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "kitsune-browser-mcp";
-  version = "0.9.1";
+  version = "0.9.3";
   pyproject = true;
 
   src = fetchPypi {
     pname = "kitsune_browser";
     inherit (finalAttrs) version;
-    hash = "sha256-vcKWfs5YP1E16R1pi88DnH5HoQkdAYM6pT7Vx4Bm8Jg=";
+    hash = "sha256-A76qeRfqDUhVapetEiANs7EkuHew+xm1dOKEUNIaChU=";
   };
 
   # Rename to the wrapper package (this derivation installs ITS commands; the
