@@ -90,7 +90,7 @@ in {
         "nm-applet"
         "blueman-applet"
         "gammastep -O 2000" # constant 2000K (redshift's Wayland fork)
-        "firedragon" # workspace 1 by the window rules below
+        "zen" # workspace 1 by the window rules below
         "steam" # workspace 2
         "vesktop" # workspace 3
         "kdeconnect-sms" # workspace 3
@@ -146,7 +146,7 @@ in {
       # re-verify with `hyprctl clients` on first login — Wayland
       # apps report their app_id here, XWayland apps their WM_CLASS.
       windowrule = [
-        "workspace 1, match:class:org.garudalinux.firedragon"
+        "workspace 1, match:class:zen"
         "workspace 2, match:class:steam"
         "workspace 3, match:class:vesktop"
         "workspace 3, match:class:kdeconnect.sms"

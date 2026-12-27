@@ -48,7 +48,7 @@ report their app_id instead).
 Workspaces are **global** — oxwm's per-monitor tags don't exist
 here. Autostart placement (window rules in `hyprland.nix`):
 
-- Workspace 1 (DP-1): FireDragon · Workspace 2 (DP-1): Steam
+- Workspace 1 (DP-1): Zen · Workspace 2 (DP-1): Steam
 - Workspace 3 (DP-2): Vesktop, KDE Connect SMS · Workspace 4 (DP-2): Zed
 - Workspace 5 (DP-2): Proton Mail
 

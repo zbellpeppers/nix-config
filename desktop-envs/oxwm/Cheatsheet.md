@@ -41,7 +41,7 @@ keybind overlay.
 Tags are per-monitor: tag 1 on the left monitor is independent of tag 1
 on the right. Autostart placement (rules in `config.lua`):
 
-- Monitor 0: tag 1 FireDragon, tag 2 Steam
+- Monitor 0: tag 1 Zen, tag 2 Steam
 - Monitor 1: tag 1 Vesktop, tag 2 Zed
 
 ## Layout

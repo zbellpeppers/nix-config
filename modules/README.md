@@ -52,7 +52,7 @@ now tracks nixpkgs; the pattern itself still applies to any mkPackageOption):
    .#nixosConfigurations.king.config.home-manager.users.zachary.programs.<prog>.package`
    resolves to the store path, plus the usual toplevel eval smoke.
 
-## Cherry-picking one package out of an external flake (proven with firedragon, Dec 2026)
+## Cherry-picking one package out of an external flake (proven with firedragon, Dec 2026; firedragon itself removed 2026-12-27)
 
 Don't import a rolling-unstable flake (chaotic-nyx) just for one package —
 its overlay is monolithic and drags its nixpkgs + a dozen inputs in.

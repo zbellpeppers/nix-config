@@ -174,7 +174,7 @@ in {
           # (kitsune-browser PyPI sdist + the kitsune-browser-mcp wrapper's
           # entry points). Spawns its bridge via sys.executable — no PATH needs.
           command = lib.getExe (pkgs.python3Packages.callPackage modules.kitsune-mcp {});
-          description = "Kitsune browser automation: drive the user's open Firefox-based browser (FireDragon) via the Kitsune extension — agent works in background tabs, user tabs read-only, handoffs consent-gated";
+          description = "Kitsune browser automation: drive the user's open Firefox-based browser (Zen) via the Kitsune extension — agent works in background tabs, user tabs read-only, handoffs consent-gated";
           exposure = "deferred";
         };
       };

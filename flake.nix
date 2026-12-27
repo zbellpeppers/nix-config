@@ -28,9 +28,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Strictly for the firedragon browser
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-
     # Prebuilt weekly nix-index database for nix-locate.
     nix-index-database.url = "github:nix-community/nix-index-database";
 

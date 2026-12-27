@@ -1,6 +1,6 @@
 # Self-maintained: kitsune-browser-mcp (junyeong-nero/kitsune) — MCP server
-# that lets AI agents drive a Firefox-based browser (Firefox/Zen/LibreWolf/
-# FireDragon) the user already has open, via the Kitsune WebExtension + a
+# that lets AI agents drive a Firefox-based browser (Firefox/Zen/LibreWolf)
+# the user already has open, via the Kitsune WebExtension + a
 # local bridge. Not in nixpkgs.
 #
 # The PyPI wrapper `kitsune-browser-mcp` has no modules of its own (a
@@ -11,7 +11,7 @@
 # the `setup` subcommand only; kept for parity with the wrapper's dep set.
 #
 # Runtime prerequisite: the Kitsune WebExtension installed in a Gecko 142+
-# browser (FireDragon 162 qualifies). The MCP server spawns the bridge via
+# browser (Zen qualifies). The MCP server spawns the bridge via
 # `sys.executable -m kitsune.bridge` — no PATH dependency, no separate
 # binary to locate.
 #

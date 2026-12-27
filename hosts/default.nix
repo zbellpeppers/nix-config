@@ -81,8 +81,6 @@
       desktop = "oxwm"; # draft iteration — oxwm stays in tree; not yet activated
 
       extraModules = [
-        # Strictly for the fire-dragon browser
-        inputs.chaotic.nixosModules.default
         inputs.nix-agent.nixosModules.default
         inputs.home-manager.nixosModules.home-manager
         inputs.ragenix.nixosModules.default

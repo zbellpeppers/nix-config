@@ -11,9 +11,6 @@
     # Best web browser
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    # Privacy focused browser
-    firedragon-bin
-
     # Nix specific tooling
     alejandra
     nixd
