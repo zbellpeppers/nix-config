@@ -104,7 +104,7 @@ section notes.
 - `kitsune-mcp/default.nix` — Kitsune browser-automation MCP server (Python, junyeong-nero upstream v0.9.1, kitsune-browser PyPI sdist + postPatch'd `kitsune-browser-mcp` wrapper entry points; mcp extra pinned to `mcp_1`); not in nixpkgs; wired in pi's MCP fleet; companion extension installed manually in Zen (profile state, not policy).
 - `mcp-nixos/default.nix` — override of nixpkgs' mcp-nixos: anchor-asserted postPatch swaps the `nix` tool docstring for the condensed `description.txt` (~920→~440 tok; direct in nix-config); companions `patch-description.py` + `description.txt`; wired in pi's MCP fleet.
 - `opnsense-mcp-server/default.nix` — OPNsense firewall MCP server (Python, lucamarien upstream v0.4.2, PyPI sdist, built against sibling fastmcp-slim.nix shim — nixpkgs fastmcp is broken vs mcp 2.x); not in nixpkgs; wired in pi's MCP fleet (replaced the ad-hoc uv-tool install).
-- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.25.0; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
+- `pi-web/pi-web.nix` — pi-web package (npm @agegr/pi-web 0.26.1; tarball ships prebuilt .next, npm build skipped; vendored package-lock.json for `npm ci`); callPackage'd directly by `king/pi-web` (not in the modules registry).
 - `rtk/default.nix` — rtk CLI (Rust, rtk-ai upstream v1.4.0, fetchFromGitHub + cargoHash; mirrors pkgs/by-name/rt/rtk/package.nix): self-maintained ahead of nixpkgs (1.3.0); pi's bash compactor — binary behind `king/pi/extensions/rtk/rtk.ts` + `~/.config/rtk/config.toml` (`king/pi/default.nix`); wired in `hosts/king/ai/default.nix`.
 
 ## overlays

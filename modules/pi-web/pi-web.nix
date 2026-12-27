@@ -14,11 +14,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "pi-web";
-  version = "0.25.0";
+  version = "0.26.1";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@agegr/pi-web/-/pi-web-${finalAttrs.version}.tgz";
-    sha256 = "sha256-ANd4nej5ok5wWDTQoHqTzKM1k0xlGljJZm7eCHlrsiQ=";
+    sha256 = "sha256-ZvIx2CLt89DPMCU2RI+mtt/+xjBBYY5AHF3LG40mABw=";
   };
 
   # tarball ships prebuilt .next/; next build would need devDeps for no gain
@@ -36,18 +36,6 @@ buildNpmPackage (finalAttrs: {
       require("fs").writeFileSync("package.json", JSON.stringify(pkg, null, 2));
     '
 
-    # 0.25.0 fail-closes at launch if it cannot rewrite preview secrets
-    # (≤0.24.1 only warned) — impossible from the read-only store. Secrets
-    # are rotated at build time instead (postInstall); make runtime
-    # rotation a no-op. Fail the build if upstream renames the hook.
-    ${lib.getExe' nodejs "node"} --eval '
-      const fs = require("fs");
-      const p = "bin/rotate-preview-secrets.js";
-      const src = fs.readFileSync(p, "utf8");
-      const needle = "function rotatePreviewSecrets(nextDir) {";
-      if (!src.includes(needle)) throw new Error("rotatePreviewSecrets hook not found in " + p);
-      fs.writeFileSync(p, src.replace(needle, needle + "\n  return { ok: true }; // Nix store: rotated at build time"));
-    '
   '';
 
   # node-pty is a dependency with a native build (node-gyp).
@@ -58,9 +46,9 @@ buildNpmPackage (finalAttrs: {
 
   # Tarball bakes build-time preview secrets into prerender-manifest.json
   # and .next/server/preview-props.json; previewModeId gates the proxy's
-  # revalidate header. Store install is immutable, so rotate both at build
-  # time (one shared secret set — 0.25.0 requires them to agree) instead
-  # of at launch; see the postPatch no-op for runtime rotation.
+  # revalidate header. Rotate both at build time with one shared secret
+  # set (they must agree). Up to 0.25.0 also rotated at launch, which
+  # the read-only store forbids; 0.26.1 dropped runtime rotation.
   postInstall = ''
     export PI_WEB_OUT="$out"
     ${lib.getExe' nodejs "node"} --eval '
@@ -83,7 +71,7 @@ buildNpmPackage (finalAttrs: {
     '
   '';
 
-  npmDepsHash = "sha256-sLm+kZHBlY7ER0ZJo847jgx69kRz9ickULvcgE87l8k=";
+  npmDepsHash = "sha256-a8G+KoOt/FgqeWtovQNyDDRH7GzGtcu6QqD9S8bC3XY=";
 
   meta = {
     description = "Web UI for the pi coding agent";
