@@ -28,6 +28,28 @@ function field(label, value, asLink) {
   return `<dt>${esc(label)}</dt><dd>${rendered}</dd>`;
 }
 
+// Options carry default/example as {"_type":"literalExpression","text":…}
+// (nixos) or bare {"text":…} (home-manager) — Nix source, not data.
+// Render it as a Nix assignment under the option's leaf name; other
+// shapes fall back to the generic field() rendering.
+function nixValue(label, value, leaf) {
+  if (!value || typeof value !== "object" || typeof value.text !== "string") {
+    return field(label, value, false);
+  }
+  if (!value.text.trim()) return "";
+  if (value._type && value._type !== "literalExpression") {
+    return `<dt>${esc(label)}</dt><dd><pre>${esc(value.text.trim())}</pre></dd>`;
+  }
+  const body = value.text.trimEnd().replace(/;$/, "");
+  const attr = leaf
+    ? /^[A-Za-z_][A-Za-z0-9_'-]*$/.test(leaf)
+      ? leaf
+      : JSON.stringify(leaf)
+    : null;
+  const code = attr ? `${attr} = ${body};` : `${body};`;
+  return `<dt>${esc(label)}</dt><dd><pre><code class="nix">${esc(code)}</code></pre></dd>`;
+}
+
 function renderPreview(el, index, name, data, sourceUrl) {
   const meta = data.meta || {};
   // noogle entries carry meta.title / signature / aliases / lambda_expr
@@ -49,8 +71,8 @@ function renderPreview(el, index, name, data, sourceUrl) {
     field("maintainers", (meta.maintainers || []).map((m) => m.name || m.github), false),
     field("aliases", (meta.aliases || []).map((a) => a.join(".")), false),
     field("type", data.type, false),
-    field("default", data.default, false),
-    field("example", data.example, false),
+    nixValue("default", data.default, (data._key || name).split(".").pop()),
+    nixValue("example", data.example, (data._key || name).split(".").pop()),
     field("declarations", data.declarations, false),
   ].join("");
   const impl = meta.lambda_expr
