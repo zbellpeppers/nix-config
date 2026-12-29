@@ -54,17 +54,16 @@ oxwm.gaps.set_outer(5, 5)
 local rules = {
     -- autostart placement; `class` matches res_class (case-sensitive
     -- substring) — verified live via xprop WM_CLASS, not display names
-    { class = "zen",                        tag = 1,        monitor = 0 },
-    { class = "steam",                      tag = 2,        monitor = 0 },
-    { class = "vesktop",                    tag = 1,        monitor = 1 },
-    { class = "kdeconnect.sms",             tag = 1,        monitor = 1 },
-    { class = "dev.zed.Zed",                tag = 2,        monitor = 1 },
-    { class = "proton-mail",                tag = 3,        monitor = 1 },
-    { instance = "gimp",                    floating = true },
-    { class = "mpv",                        floating = true },
-    { class = "simple-scan",                floating = true },
-    { class = "System-config-printer",      floating = true },
-    { title = "Picture-in-Picture",         floating = true },
+    { class = "steam",                 tag = 2,        monitor = 0 },
+    { class = "vesktop",               tag = 1,        monitor = 1 },
+    { class = "kdeconnect.sms",        tag = 1,        monitor = 1 },
+    { class = "dev.zed.Zed",           tag = 2,        monitor = 1 },
+    { class = "proton-mail",           tag = 3,        monitor = 1 },
+    { instance = "gimp",               floating = true },
+    { class = "mpv",                   floating = true },
+    { class = "simple-scan",           floating = true },
+    { class = "System-config-printer", floating = true },
+    { title = "Picture-in-Picture",    floating = true },
 }
 
 for _, rule in ipairs(rules) do
