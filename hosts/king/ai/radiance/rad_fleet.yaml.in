@@ -28,10 +28,11 @@ models:
     max-model-len: @CONTEXT_MUSE@
     max-num-seqs: 2
     max-num-batched-tokens: 2048
+    checkpoint-policy: tip-only
     num-speculative-tokens: auto
     draft-coupling: on
-    draft-verify: block
-    draft-window: fixed
+    draft-verify: traversal
+    embedding-placement: ram
     vision-tower-placement: ram
     temp: 1.0
     top-p: 0.95
