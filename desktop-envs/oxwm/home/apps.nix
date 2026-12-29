@@ -7,7 +7,7 @@
     picom # compositing (autostart)
     dunst # notifications (autostart)
     networkmanagerapplet # systray applet (autostart)
-    redshift # constant 2000K via config.lua autostart
+    gammastep # constant 2000K via autostart.lua (redshift removed from nixpkgs)
     pavucontrol # sink/source volume UI (dmenu)
     blueman # bluetooth manager + tray applet (autostart)
     xev # X11 keysym viewer (debug volume keys)

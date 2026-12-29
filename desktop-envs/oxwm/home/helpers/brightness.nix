@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   # Brightness via DDC/CI (ddcutil VCP 10): real hardware backlight,
-  # 0-100%, persists in the monitors, independent of the redshift
-  # gamma ramp. (xrandr --brightness / redshift -b only dim via gamma
+  # 0-100%, persists in the monitors, independent of the gammastep
+  # gamma ramp. (xrandr --brightness / gammastep -b only dim via gamma
   # and would fight the 2000K temperature.) Both Acer ED270R Ms
   # answer on I2C; the monitor itself is the source of truth, so no
   # state file. ~1s per display per press.

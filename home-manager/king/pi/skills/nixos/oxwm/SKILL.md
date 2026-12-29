@@ -154,9 +154,9 @@ mode `nixos` — HM is integrated).
   `ddcutil` VCP 10 (hardware backlight, 0–100%, persists in the
   monitor, independent of the 2000K gamma ramp). Both Acer ED270R Ms
   answer on I2C; `ddcutil detect` / `getvcp 10 --display N` is the
-  source of truth. Do NOT use `xrandr --brightness` or `redshift -b`
+  source of truth. Do NOT use `xrandr --brightness` or `gammastep -b`
   for this: they only dim via the gamma ramp and fight the
-  temperature. (Fallback only: `redshift -P -O 2000 -b LEVEL:LEVEL`.)
+  temperature. (Fallback only: `gammastep -P -O 2000 -b LEVEL:LEVEL`.)
 - **Click handlers**: `click = { command = ..., floating = true }`
   spawns the command; `terminal .. " -e btop"` is the bar's monitor
   pattern for ram/vram blocks.
