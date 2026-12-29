@@ -80,6 +80,10 @@
       username = "zachary";
       desktop = "oxwm"; # draft iteration — oxwm stays in tree; not yet activated
 
+      overlays = [
+        (import ../overlays/fastmcp.nix)
+      ];
+
       extraModules = [
         inputs.nix-agent.nixosModules.default
         inputs.home-manager.nixosModules.home-manager
@@ -92,7 +96,14 @@
         }
         inputs.globalprotect-openconnect.nixosModules.default
         {
-          programs.globalprotect-openconnect.enable = true;
+          programs.globalprotect-openconnect = {
+            enable = true;
+            # The module's default builds from the host's pkgs (nettle
+            # 4.0: libhogweed.so.6 -> .7 breaks auto-patchelf on the
+            # prebuilt binaries). Use the input's own package, built
+            # against its pinned nixpkgs (flake.nix).
+            package = inputs.globalprotect-openconnect.packages.x86_64-linux.default;
+          };
         }
       ];
     };

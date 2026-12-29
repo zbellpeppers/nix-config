@@ -8,7 +8,10 @@
     persepolis # for college
     vesktop
     protonmail-desktop
-    proton-vpn
+    # nixpkgs pname "proton-vpn" fails the new pythonMetadataCheckPhase:
+    # upstream setup.py declares name="proton-vpn-gtk-app", so no
+    # dist-info matches the pname. Skip that check only.
+    (proton-vpn.overrideAttrs (_: {dontCheckPythonMetadata = true;}))
     proton-authenticator
     proton-pass
     onlyoffice-desktopeditors

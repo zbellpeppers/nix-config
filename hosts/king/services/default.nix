@@ -15,7 +15,14 @@
     earlyoom.enable = true;
 
     # Interactive per-app firewall (complements networking.firewall).
-    opensnitch.enable = true;
+    opensnitch = {
+      enable = true;
+      # ebpf build fails on linuxPackages_latest (7.4): LLVM 23 `llc`
+      # DataLayout crash against the new kernel headers. Userspace /proc
+      # monitoring keeps the daemon + UI working; revisit when nixpkgs
+      # carries an opensnitch-ebpf fix for 7.4.
+      settings.ProcMonitorMethod = "proc";
+    };
 
     flatpak.enable = true;
 

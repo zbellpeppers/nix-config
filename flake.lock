@@ -28,11 +28,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797971543,
-        "narHash": "sha256-5axIk3aEuo3P0Gylfp86zGAcsUnHNFjq91opxq3EoZQ=",
+        "lastModified": 1798043720,
+        "narHash": "sha256-gifYeEm6O533s7Xb0NCQT2jVZYayvTdFQBcEDuEc/Nw=",
         "owner": "akitaonrails",
         "repo": "ai-memory",
-        "rev": "bf6e470d1ea801781b2f1042b922444f34000e04",
+        "rev": "6e63c5121c80d30afba8d6e14ce76e6a942fa5c8",
         "type": "github"
       },
       "original": {
@@ -181,11 +181,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797886584,
-        "narHash": "sha256-/AQsXnml9hZj/uuNgklRmO37Qb9eP4qPEJC2a5OoZiQ=",
+        "lastModified": 1798495839,
+        "narHash": "sha256-sMFFfgYac/L3OFZnEocKDMTd1DU7FpOCmq99jgfevWU=",
         "owner": "nix-community",
         "repo": "flakelight",
-        "rev": "90502b5afce771ee7405cd48c4af4bbfb8d60ab1",
+        "rev": "9209d8248b2571d230dacd6214e97cfda02f82d9",
         "type": "github"
       },
       "original": {
@@ -198,17 +198,15 @@
       "inputs": {
         "flake-utils": "flake-utils_2",
         "naersk": "naersk",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs_2",
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797734754,
-        "narHash": "sha256-UQfDhVfuZ/ESm7SoDbmEGpD5MOJTD2i/4gfPpa/Dc7o=",
+        "lastModified": 1798528791,
+        "narHash": "sha256-YfEY8PHQ5GNoQttrFG777fAKgCL4vX9d5I+4Ac/1fCk=",
         "owner": "yuezk",
         "repo": "GlobalProtect-openconnect",
-        "rev": "3f2dde11259d9fd523af4b25fc9ecfd50aadd550",
+        "rev": "2db31ede491b1866b51fb01e57b4f4930d1b9941",
         "type": "github"
       },
       "original": {
@@ -221,7 +219,7 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "uv2nix": "uv2nix"
@@ -269,11 +267,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797920665,
-        "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
+        "lastModified": 1798514847,
+        "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "69436795f4d77a0db0af50be012a19f746a44517",
+        "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
         "type": "github"
       },
       "original": {
@@ -307,14 +305,14 @@
     "nix-agent": {
       "inputs": {
         "flake-utils": "flake-utils_3",
-        "nixpkgs": "nixpkgs_3"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796426075,
-        "narHash": "sha256-YJwhcK/d5NR7od3IEhuJkdarNFFuxkwUYhNQ8X3IsvY=",
+        "lastModified": 1798064064,
+        "narHash": "sha256-uiRAppPqiqrHss/uINHjUmZkJueZke1hmUnKxkd7gr0=",
         "owner": "JEFF7712",
         "repo": "nix-agent",
-        "rev": "f30923ad2e8d70cc6f62ab67d214245fc072996a",
+        "rev": "57b19ec754ba1c924b798ecbc3a42e60dc98b94b",
         "type": "github"
       },
       "original": {
@@ -341,6 +339,22 @@
     },
     "nixpkgs_2": {
       "locked": {
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
         "lastModified": 1792502884,
         "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
         "owner": "NixOS",
@@ -355,7 +369,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
+    "nixpkgs_4": {
       "locked": {
         "lastModified": 1783522502,
         "narHash": "sha256-iffAls3iaNTyJC2faYcUXSI+Gp02cDjYl+MygxKl2GI=",
@@ -371,13 +385,13 @@
         "type": "github"
       }
     },
-    "nixpkgs_4": {
+    "nixpkgs_5": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798271609,
+        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       },
       "original": {
@@ -387,7 +401,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1796087880,
         "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
@@ -502,7 +516,7 @@
         "agenix": "agenix",
         "crane": "crane",
         "flake-utils": "flake-utils_4",
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_6",
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
@@ -527,7 +541,7 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "nix-agent": "nix-agent",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "oxwm": "oxwm",
         "plasma-manager": "plasma-manager",
         "ragenix": "ragenix",
@@ -707,11 +721,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797760463,
-        "narHash": "sha256-dDX4mRKsYwIldMPyoUOK7l69Sb0LM5uOwpER1YdPZ8A=",
+        "lastModified": 1798110574,
+        "narHash": "sha256-R7wxfPpEVYhSjWjx75X/SZRQ/PT4WSd3/eDmKQtR3jo=",
         "owner": "youwen5",
         "repo": "zen-browser-flake",
-        "rev": "6a7cc4f49d4c1be7d7ea3d6d0040a625d588fbb8",
+        "rev": "19962316b34b89461886609ae3bafcfaa2d896c7",
         "type": "github"
       },
       "original": {

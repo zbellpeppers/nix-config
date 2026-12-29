@@ -8,7 +8,7 @@ section notes.
 ## Root
 
 - `flake.nix` — flake entry: inputs (nixpkgs unstable, flakelight, home-manager, plasma-manager, ragenix, nix-agent, …) and host/home registry.
-- `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy; per-host overlays (hook, none in use currently).
+- `hosts/default.nix` — host registry: builds `nixosConfigurations.king` + home-manager configs from `hosts/` and `home-manager/`; machine-independent nixpkgs policy; per-host overlays (king: `overlays/fastmcp.nix`).
 - `rebuild.nu` — human activation entrypoint (nushell): switch/test/boot + commit flow + nvd diff; `nr*` aliases in the nushell config target it. Agents verify/apply via nix-agent (skill `nix-agent`); boot/test stay human.
 - `pi-extensions-typecheck.nu` — pre-rebuild typecheck gate (nushell): `tsc --noEmit --strict` over every in-repo pi extension against the installed pi-coding-agent's own `.d.ts`, replicating the `extensions/default.nix` bundle layout (embedder extensions import `./embed.ts`). The nix build does not typecheck extensions; run before `./rebuild.nu` after editing `home-manager/king/pi/extensions/*`.
 - `secrets/secrets.nix` — ragenix declarations (identities, public keys). Never print secret contents.
@@ -110,6 +110,7 @@ section notes.
 ## overlays
 
 - `overlays/rust-app-deps.nix` — appends sqlite/zstd/oniguruma/aws-lc to rust apps' buildInputs (alsa/oniguruma gotcha family).
+- `overlays/fastmcp.nix` — disables one drifted fastmcp 3.4.7 test (`test_storage_data_structure`) until nixpkgs/upstream updates it; wired into king via `hosts/default.nix`.
 
 ## desktop-envs — per-DE fragments (selected by `desktop` arg)
 

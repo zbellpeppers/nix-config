@@ -42,9 +42,12 @@
     # 0.19.2 (its locked nixpkgs); this repo's nixpkgs has 0.15.2.
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.1";
 
+    # Pinned nixpkgs (not follows): the prebuilt binaries link
+    # libhogweed.so.6, renamed to .7 in nettle 4.0. Pin = this input's
+    # own flake.lock rev (1e69be93); verified standalone build.
     globalprotect-openconnect = {
       url = "github:yuezk/GlobalProtect-openconnect";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
     };
 
     # ---- desktop (oxwm) ---------------------------------------------------
