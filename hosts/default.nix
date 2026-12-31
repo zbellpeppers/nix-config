@@ -82,6 +82,7 @@
 
       overlays = [
         (import ../overlays/fastmcp.nix)
+        inputs.nix-cachyos-kernel.overlays.pinned
       ];
 
       extraModules = [

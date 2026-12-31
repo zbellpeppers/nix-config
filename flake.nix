@@ -59,6 +59,9 @@
       url = "github:tonybanters/oxwm/v0.14.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # ---- kernels (cachyos) ---------------------------------------------------
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 
   outputs = inputs @ {flakelight, ...}:
