@@ -23,7 +23,7 @@ models:
   muse:
     priority: 10
     tp: 1
-    model: /models/muse-glimmer-1.5-30b-ktq-v1-m545-dflash2.rad
+    model: /models/muse-glimmer-1.5-30b-ktq-v1-m470-dflash2.rad
     kv-cache-dtype: i8
     max-model-len: @CONTEXT_MUSE@
     max-num-seqs: 2
